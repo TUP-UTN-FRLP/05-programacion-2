@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Deportes | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="pagina-cabecera">
+    <div>
+        <h1>Deportes</h1>
+        <p>Administrá los deportes que se pueden jugar en las canchas.</p>
+    </div>
+    <a class="boton" href="{% url 'canchas:deporte_crear' %}">+ Nuevo deporte</a>
+</div>
+
+<section>
+    {% if deportes %}
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Deporte</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for deporte in deportes %}
+                    <tr>
+                        <td><a href="{% url 'canchas:deporte_detalle' deporte.pk %}">{{ deporte.nombre }}</a></td>
+                        <td class="acciones">
+                            <a href="{% url 'canchas:deporte_editar' deporte.pk %}">Editar</a>
+                            <a class="peligro" href="{% url 'canchas:deporte_borrar' deporte.pk %}">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="estado-vacio">Todavía no hay deportes registrados.</p>
+    {% endif %}
+</section>
+{% endblock %}
