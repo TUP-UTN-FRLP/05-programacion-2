@@ -1,18 +1,12 @@
 from django.contrib import admin
 
-from .models import Persona, PersonaFisica, PersonaJuridica, Domicilio
+from .models import Duenio, PersonaFisica, PersonaJuridica
 
 
-class DomicilioInline(admin.StackedInline):
-    model = Domicilio
-    autocomplete_fields = ['localidad']
-    extra = 0
-
-
-@admin.register(Persona)
-class PersonaAdmin(admin.ModelAdmin):
-    # Necesario para buscar dueños con autocomplete desde Mascota.
-    # Busca por nombre, DNI (física) o CUIT/CUIL.
+@admin.register(Duenio)
+class DuenioAdmin(admin.ModelAdmin):
+    # Necesario para buscar duenios con autocomplete desde Mascota.
+    # Busca por nombre, DNI (fisica) o CUIT/CUIL.
     search_fields = ['nombre', 'personafisica__apellido', 'personafisica__dni', 'cuit_cuil']
     list_display = ('__str__', 'activo')
 
@@ -21,21 +15,41 @@ class PersonaAdmin(admin.ModelAdmin):
         return super().get_queryset(request).select_related('personafisica', 'personajuridica')
 
     def has_add_permission(self, request):
-        # Las altas se hacen como persona física o jurídica.
+        # Las altas se hacen como persona fisica o juridica.
         return False
 
 
 @admin.register(PersonaFisica)
 class PersonaFisicaAdmin(admin.ModelAdmin):
-    list_display = ('apellido', 'nombre', 'dni', 'telefono', 'activo')
+    list_display = ('apellido', 'nombre', 'dni', 'telefono', 'direccion', 'activo')
     list_filter = ('activo',)
     search_fields = ['nombre', 'apellido', 'dni']
-    inlines = [DomicilioInline]
+    fieldsets = (
+        ('Datos personales', {
+            'fields': ('apellido', 'nombre', 'dni', 'cuit_cuil', 'fecha_nacimiento')
+        }),
+        ('Contacto y acceso', {
+            'fields': ('email', 'telefono', 'direccion', 'user')
+        }),
+        ('Estado y suspension', {
+            'fields': ('activo', 'fecha_suspension', 'motivo_suspension'),
+            'classes': ('collapse',),
+        }),
+    )
 
 
 @admin.register(PersonaJuridica)
 class PersonaJuridicaAdmin(admin.ModelAdmin):
-    list_display = ('nombre', 'cuit_cuil', 'telefono', 'activo')
+    list_display = ('nombre', 'cuit_cuil', 'telefono', 'direccion', 'activo')
     list_filter = ('activo',)
     search_fields = ['nombre', 'cuit_cuil']
-    inlines = [DomicilioInline]
+    fieldsets = (
+        ('Datos de la organizacion', {
+            'fields': ('nombre', 'cuit_cuil', 'email', 'telefono', 'direccion')
+        }),
+        ('Estado y suspension', {
+            'fields': ('activo', 'fecha_suspension', 'motivo_suspension'),
+            'classes': ('collapse',),
+        }),
+    )
+

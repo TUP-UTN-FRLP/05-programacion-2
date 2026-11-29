@@ -11,23 +11,31 @@ class Turno(models.Model):
         ATENDIDO = 'ATENDIDO', 'Atendido'
         CANCELADO = 'CANCELADO', 'Cancelado'
 
-    mascota = models.ForeignKey('mascotas.Mascota',
-                                on_delete=models.PROTECT,
-                                related_name='turnos'
-                                )
-    veterinario = models.ForeignKey('veterinarios.Veterinario',
-                                    on_delete=models.PROTECT,
-                                    related_name='turnos'
-                                    )
-    # Quién sacó el turno: el dueño desde el portal o alguien del personal.
-    creado_por = models.ForeignKey(settings.AUTH_USER_MODEL,
-                                   on_delete=models.PROTECT,
-                                   related_name='turnos_creados'
-                                   )
+    mascota = models.ForeignKey(
+        'mascotas.Mascota',
+        on_delete=models.PROTECT,
+        related_name='turnos',
+    )
+    veterinario = models.ForeignKey(
+        'veterinarios.Veterinario',
+        on_delete=models.PROTECT,
+        related_name='turnos',
+    )
+    # Quien saco el turno: el duenio desde el portal o alguien del personal (opcional).
+    creado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='turnos_creados',
+    )
     fecha_hora = models.DateTimeField('fecha y hora de inicio')
     motivo = models.CharField(max_length=200)
-    estado = models.CharField(max_length=10, choices=Estado.choices,
-                              default=Estado.PENDIENTE)
+    estado = models.CharField(
+        max_length=10,
+        choices=Estado.choices,
+        default=Estado.PENDIENTE,
+    )
 
     class Meta:
         verbose_name = 'turno'
@@ -35,15 +43,20 @@ class Turno(models.Model):
         ordering = ['-fecha_hora']
         constraints = [
             # Un veterinario no puede tener dos turnos en el mismo bloque.
-            models.UniqueConstraint(fields=['veterinario', 'fecha_hora'],
-                                    name='un_turno_por_bloque_y_veterinario'),
+            models.UniqueConstraint(
+                fields=['veterinario', 'fecha_hora'],
+                name='un_turno_por_bloque_y_veterinario',
+            ),
         ]
 
     def clean(self):
         errores = {}
 
-        # 1) La hora de inicio cae en la grilla de bloques fijos.
+        # 1) La hora de inicio cae en la grilla de bloques fijos y no es pasada al crear.
         if self.fecha_hora:
+            if self.pk is None and self.fecha_hora < timezone.now():
+                errores['fecha_hora'] = 'No se puede crear un turno en una fecha y hora pasada.'
+
             hora = timezone.localtime(self.fecha_hora) if timezone.is_aware(self.fecha_hora) else self.fecha_hora
             minutos_del_dia = hora.hour * 60 + hora.minute
             duracion = settings.DURACION_TURNO_MINUTOS
@@ -52,17 +65,17 @@ class Turno(models.Model):
 
         # 2) Una mascota inactiva no recibe turnos nuevos.
         if self.pk is None and self.mascota_id and not self.mascota.activa:
-            errores['mascota'] = 'La mascota está inactiva: no puede recibir turnos nuevos.'
+            errores['mascota'] = 'La mascota esta inactiva: no puede recibir turnos nuevos.'
 
-        # 3) Atendido y Cancelado no vuelven atrás.
+        # 3) Atendido y Cancelado no vuelven atras.
         if self.pk is not None:
             estado_anterior = Turno.objects.filter(pk=self.pk).values_list('estado', flat=True).first()
             if estado_anterior and estado_anterior != self.Estado.PENDIENTE and estado_anterior != self.estado:
                 errores['estado'] = 'Un turno atendido o cancelado no puede cambiar de estado.'
 
-        # 4) Solo un turno atendido puede tener atención.
-        if self.estado != self.Estado.ATENDIDO and hasattr(self, 'atencion'):
-            errores.setdefault('estado', 'Este turno ya tiene una atención cargada: tiene que quedar como atendido.')
+        # 4) Solo un turno atendido puede tener consulta.
+        if self.estado != self.Estado.ATENDIDO and hasattr(self, 'consulta'):
+            errores.setdefault('estado', 'Este turno ya tiene una consulta cargada: tiene que quedar como atendido.')
 
         if errores:
             raise ValidationError(errores)

@@ -1,4 +1,7 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Especie(models.Model):
@@ -15,10 +18,11 @@ class Especie(models.Model):
 
 class Raza(models.Model):
     # Cada especie tiene una raza "Mestizo".
-    especie = models.ForeignKey(Especie,
-                                on_delete=models.PROTECT,
-                                related_name='razas'
-                                )
+    especie = models.ForeignKey(
+        Especie,
+        on_delete=models.PROTECT,
+        related_name='razas',
+    )
     nombre = models.CharField(max_length=50)
 
     class Meta:
@@ -26,8 +30,10 @@ class Raza(models.Model):
         verbose_name_plural = 'razas'
         ordering = ['especie__nombre', 'nombre']
         constraints = [
-            models.UniqueConstraint(fields=['especie', 'nombre'],
-                                    name='raza_unica_por_especie'),
+            models.UniqueConstraint(
+                fields=['especie', 'nombre'],
+                name='raza_unica_por_especie',
+            ),
         ]
 
     def __str__(self):
@@ -40,34 +46,46 @@ class Mascota(models.Model):
         MACHO = 'M', 'Macho'
         HEMBRA = 'H', 'Hembra'
 
-    raza = models.ForeignKey(Raza,
-                             on_delete=models.PROTECT,
-                             related_name='mascotas'
-                             )
+    raza = models.ForeignKey(
+        Raza,
+        on_delete=models.PROTECT,
+        related_name='mascotas',
+    )
     nombre = models.CharField(max_length=50)
     sexo = models.CharField(max_length=1, choices=Sexo.choices)
     fecha_nacimiento = models.DateField(null=True, blank=True)
-    peso = models.DecimalField('peso (kg)', max_digits=5, decimal_places=2,
-                               null=True, blank=True)
+    peso = models.DecimalField(
+        'peso (kg)',
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0.01)],
+    )
     color = models.CharField(max_length=50, blank=True)
-    # Único pero opcional: null=True permite muchas mascotas sin microchip.
+    # Unico pero opcional: null=True permite muchas mascotas sin microchip.
     microchip = models.CharField(max_length=20, unique=True, null=True, blank=True)
     castrado = models.BooleanField(default=False)
     activa = models.BooleanField(default=True)
-    # Atajo para llegar a los dueños: mascota.duenios.all().
+    # Atajo para llegar a los duenios: mascota.duenios.all().
     # La tabla intermedia es MascotaDuenio, que guarda es_principal.
-    duenios = models.ManyToManyField('duenios.Persona',
-                                     through='MascotaDuenio',
-                                     related_name='mascotas'
-                                     )
+    duenios = models.ManyToManyField(
+        'duenios.Duenio',
+        through='MascotaDuenio',
+        related_name='mascotas',
+    )
 
     class Meta:
         verbose_name = 'mascota'
         verbose_name_plural = 'mascotas'
         ordering = ['nombre']
 
+    def clean(self):
+        if self.fecha_nacimiento and self.fecha_nacimiento > timezone.localdate():
+            raise ValidationError({'fecha_nacimiento': 'La fecha de nacimiento no puede ser futura.'})
+
     def save(self, *args, **kwargs):
-        # Un microchip vacío se guarda como NULL para no chocar con el UNIQUE.
+        # Un microchip vacio se guarda como NULL para no chocar con el UNIQUE.
         if not self.microchip:
             self.microchip = None
         super().save(*args, **kwargs)
@@ -77,31 +95,37 @@ class Mascota(models.Model):
 
 
 class MascotaDuenio(models.Model):
-    """Une personas y mascotas (N:M). Ser dueño es tener una fila acá."""
+    """Une duenios y mascotas (N:M). Ser duenio es tener una fila aca."""
 
-    mascota = models.ForeignKey(Mascota,
-                                on_delete=models.PROTECT,
-                                related_name='mascota_duenios'
-                                )
-    persona = models.ForeignKey('duenios.Persona',
-                                on_delete=models.PROTECT,
-                                related_name='mascota_duenios'
-                                )
+    mascota = models.ForeignKey(
+        Mascota,
+        on_delete=models.PROTECT,
+        related_name='mascota_duenios',
+    )
+    duenio = models.ForeignKey(
+        'duenios.Duenio',
+        on_delete=models.PROTECT,
+        related_name='mascota_duenios',
+    )
     es_principal = models.BooleanField('responsable principal', default=False)
 
     class Meta:
-        verbose_name = 'dueño de la mascota'
-        verbose_name_plural = 'dueños de la mascota'
+        verbose_name = 'duenio de la mascota'
+        verbose_name_plural = 'duenios de la mascota'
         constraints = [
-            models.UniqueConstraint(fields=['mascota', 'persona'],
-                                    name='duenio_unico_por_mascota'),
-            # Como máximo un responsable principal por mascota.
+            models.UniqueConstraint(
+                fields=['mascota', 'duenio'],
+                name='duenio_unico_por_mascota',
+            ),
+            # Como maximo un responsable principal por mascota.
             # Que haya al menos uno se controla en el admin.
-            models.UniqueConstraint(fields=['mascota'],
-                                    condition=models.Q(es_principal=True),
-                                    name='un_principal_por_mascota'),
+            models.UniqueConstraint(
+                fields=['mascota'],
+                condition=models.Q(es_principal=True),
+                name='un_principal_por_mascota',
+            ),
         ]
 
     def __str__(self):
         principal = ' (principal)' if self.es_principal else ''
-        return f'{self.persona} - {self.mascota.nombre}{principal}'
+        return f'{self.duenio} - {self.mascota.nombre}{principal}'

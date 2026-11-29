@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Vacuna, Medicamento, Atencion, VacunaAplicada, Tratamiento
+from .models import Consulta, Medicamento, Tratamiento, Vacuna, VacunaAplicada
 
 
 class VacunaAplicadaInline(admin.TabularInline):
@@ -25,13 +25,13 @@ class MedicamentoAdmin(admin.ModelAdmin):
     search_fields = ['nombre']
 
 
-@admin.register(Atencion)
-class AtencionAdmin(admin.ModelAdmin):
-    list_display = ('fecha', 'turno')
+@admin.register(Consulta)
+class ConsultaAdmin(admin.ModelAdmin):
+    list_display = ('turno', 'importe')
     search_fields = ['turno__mascota__nombre', 'diagnostico']
     autocomplete_fields = ['turno']
     inlines = [VacunaAplicadaInline, TratamientoInline]
 
     def has_delete_permission(self, request, obj=None):
-        # Las atenciones no se borran.
+        # Las consultas no se borran.
         return False
