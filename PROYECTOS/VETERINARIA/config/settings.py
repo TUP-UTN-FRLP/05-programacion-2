@@ -40,7 +40,7 @@ INSTALLED_APPS = [
 
     # Apps propias del proyecto (las del DER)
     'geografica',
-    'personas',
+    'duenios',
     'mascotas',
     'veterinarios',
     'turnos',

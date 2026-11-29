@@ -56,7 +56,7 @@ class Mascota(models.Model):
     activa = models.BooleanField(default=True)
     # Atajo para llegar a los dueños: mascota.duenios.all().
     # La tabla intermedia es MascotaDuenio, que guarda es_principal.
-    duenios = models.ManyToManyField('personas.Persona',
+    duenios = models.ManyToManyField('duenios.Persona',
                                      through='MascotaDuenio',
                                      related_name='mascotas'
                                      )
@@ -83,7 +83,7 @@ class MascotaDuenio(models.Model):
                                 on_delete=models.PROTECT,
                                 related_name='mascota_duenios'
                                 )
-    persona = models.ForeignKey('personas.Persona',
+    persona = models.ForeignKey('duenios.Persona',
                                 on_delete=models.PROTECT,
                                 related_name='mascota_duenios'
                                 )

@@ -30,7 +30,7 @@ class Persona(models.Model):
 
     class Meta:
         verbose_name = 'persona'
-        verbose_name_plural = 'personas'
+        verbose_name_plural = 'duenios'
         ordering = ['nombre']
 
     def clean(self):

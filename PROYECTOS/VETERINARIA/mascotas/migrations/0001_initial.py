@@ -9,7 +9,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('personas', '0001_initial'),
+        ('duenios', '0001_initial'),
     ]
 
     operations = [
@@ -50,7 +50,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('es_principal', models.BooleanField(default=False, verbose_name='responsable principal')),
                 ('mascota', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='mascota_duenios', to='mascotas.mascota')),
-                ('persona', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='mascota_duenios', to='personas.persona')),
+                ('persona', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='mascota_duenios', to='duenios.persona')),
             ],
             options={
                 'verbose_name': 'dueño de la mascota',
@@ -60,7 +60,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='mascota',
             name='duenios',
-            field=models.ManyToManyField(related_name='mascotas', through='mascotas.MascotaDuenio', to='personas.persona'),
+            field=models.ManyToManyField(related_name='mascotas', through='mascotas.MascotaDuenio', to='duenios.persona'),
         ),
         migrations.CreateModel(
             name='Raza',
