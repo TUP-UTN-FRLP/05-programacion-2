@@ -2,18 +2,18 @@ from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.forms.models import BaseInlineFormSet
 
-from .models import Especie, Raza, Mascota, MascotaDuenio
+from .models import Especie, Mascota, MascotaDuenio, Raza
 
 
 class MascotaDuenioFormSet(BaseInlineFormSet):
-    """Toda mascota tiene al menos un dueño y exactamente un principal."""
+    """Toda mascota tiene al menos un duenio y exactamente un principal."""
 
     def clean(self):
         super().clean()
         filas = [form.cleaned_data for form in self.forms
                  if form.cleaned_data and not form.cleaned_data.get('DELETE')]
         if not filas:
-            raise ValidationError('La mascota tiene que tener al menos un dueño.')
+            raise ValidationError('La mascota tiene que tener al menos un duenio.')
         principales = sum(1 for fila in filas if fila.get('es_principal'))
         if principales != 1:
             raise ValidationError('Tiene que haber exactamente un responsable principal.')
@@ -22,7 +22,7 @@ class MascotaDuenioFormSet(BaseInlineFormSet):
 class MascotaDuenioInline(admin.TabularInline):
     model = MascotaDuenio
     formset = MascotaDuenioFormSet
-    autocomplete_fields = ['persona']
+    autocomplete_fields = ['duenio']
     extra = 1
 
 

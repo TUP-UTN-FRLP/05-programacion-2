@@ -39,13 +39,13 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # Apps propias del proyecto (las del DER)
-    'geografica',
-    'personas',
+    'duenios',
     'mascotas',
     'veterinarios',
     'turnos',
-    'atenciones',
+    'consultas',
     'accesos',
+    'portal'
 ]
 
 MIDDLEWARE = [

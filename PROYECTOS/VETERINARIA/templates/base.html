@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Inicio{% endblock %} | Veterinaria</title>
 
-    <!-- Bootstrap 5 + íconos -->
+    <!-- Bootstrap 5 + iconos (CDN) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
@@ -13,7 +13,7 @@
 </head>
 <body class="d-flex flex-column min-vh-100 bg-light">
 
-    <!-- Barra de navegación -->
+    <!-- Barra de navegacion -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-success">
         <div class="container">
             <a class="navbar-brand fw-bold" href="/">
@@ -21,7 +21,7 @@
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                     data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
-                    aria-expanded="false" aria-label="Mostrar u ocultar el menú">
+                    aria-expanded="false" aria-label="Mostrar u ocultar el menu">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -29,7 +29,7 @@
                 {# TODO: reemplazar los "#" por {% url 'nombre' %} a medida que existan las urls de cada app #}
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-people"></i> Personas</a>
+                        <a class="nav-link" href="#"><i class="bi bi-people"></i> Duenios</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#"><i class="bi bi-balloon-heart"></i> Mascotas</a>
@@ -41,7 +41,7 @@
                         <a class="nav-link" href="#"><i class="bi bi-calendar-check"></i> Turnos</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-clipboard2-pulse"></i> Atenciones</a>
+                        <a class="nav-link" href="#"><i class="bi bi-clipboard2-pulse"></i> Consultas</a>
                     </li>
                 </ul>
 
@@ -49,7 +49,7 @@
                     {% if user.is_authenticated %}
                         {% if user.is_staff %}
                             <li class="nav-item">
-                                <a class="nav-link" href="/admin/"><i class="bi bi-gear"></i> Administración</a>
+                                <a class="nav-link" href="/admin/"><i class="bi bi-gear"></i> Administracion</a>
                             </li>
                         {% endif %}
                         <li class="nav-item dropdown">
@@ -58,20 +58,20 @@
                                 <i class="bi bi-person-circle"></i> {{ user.get_full_name|default:user.get_username }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="#">Cambiar contraseña</a></li>
+                                <li><a class="dropdown-item" href="#">Cambiar contrasenia</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    {# El cierre de sesión se hace por POST (Django 5+) #}
+                                    {# El cierre de sesion se hace por POST (Django 5+) #}
                                     <form method="post" action="#">
                                         {% csrf_token %}
-                                        <button type="submit" class="dropdown-item">Cerrar sesión</button>
+                                        <button type="submit" class="dropdown-item">Cerrar sesion</button>
                                     </form>
                                 </li>
                             </ul>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="#"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesión</a>
+                            <a class="nav-link" href="#"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesion</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -95,11 +95,11 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Pie de página -->
+    <!-- Pie de pagina -->
     <footer class="bg-dark text-light py-3 mt-auto">
         <div class="container d-flex flex-column flex-md-row justify-content-between small">
             <span>&copy; {% now "Y" %} Veterinaria &middot; TUP13 - Grupo 5</span>
-            <span>Programación 2</span>
+            <span>Programacion 2</span>
         </div>
     </footer>
 
