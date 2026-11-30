@@ -32,22 +32,22 @@ class PersonaFisicaForm(forms.ModelForm):
 class PersonaJuridicaForm(forms.ModelForm):
     class Meta:
         model = PersonaJuridica
-        fields = ['nombre', 'cuit', 'telefono', 'email']
+        fields = ['nombre', 'cuit_cuil', 'telefono', 'email']
         labels = {
             'nombre': 'Razón Social / Nombre',
-            'cuit': 'CUIT',
+            'cuit_cuil': 'CUIT/CUIL',
             'telefono': 'Teléfono',
             'email': 'Correo Electrónico',
         }     
         widgets = {
              'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'cuit': forms.TextInput(attrs={'class': 'form-control', 'inputmode': 'numeric', 'maxlength': '11'}),
+            'cuit_cuil': forms.TextInput(attrs={'class': 'form-control', 'inputmode': 'numeric', 'maxlength': '11'}),
             'telefono': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
         }
 
-    def clean_cuit(self):
-        cuit = self.cleaned_data.get('cuit', '').strip()
-        if not re.fullmatch(r'\d{11}', cuit):
+    def clean_cuit_cuil(self):
+        cuit_cuil = self.cleaned_data.get('cuit', '').strip()
+        if not re.fullmatch(r'\d{11}', cuit_cuil):
             raise forms.ValidationError("El CUIT debe contener exactamente 11 dígitos numéricos, sin guiones ni espacios.")
-        return cuit    
+        return cuit_cuil    
