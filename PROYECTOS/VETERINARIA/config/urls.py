@@ -16,9 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import TemplateView
 
 urlpatterns = [
+    # Inicio provisorio: lo completa la tarea "Vista de inicio (home.html)".
+    path('', TemplateView.as_view(template_name='home.html'), name='home'),
     path('admin/', admin.site.urls),
     path('portal/', include('portal.urls')),
     path('duenios/', include('duenios.urls')), 
+    path('accesos/', include('accesos.urls')),
 ]

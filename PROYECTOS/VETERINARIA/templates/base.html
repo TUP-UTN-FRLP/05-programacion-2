@@ -58,11 +58,11 @@
                                 <i class="bi bi-person-circle"></i> {{ user.get_full_name|default:user.get_username }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="#">Cambiar contrasenia</a></li>
+                                <li><a class="dropdown-item" href="{% url 'accesos:password_change' %}">Cambiar contrasenia</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     {# El cierre de sesion se hace por POST (Django 5+) #}
-                                    <form method="post" action="#">
+                                    <form method="post" action="{% url 'accesos:logout' %}">
                                         {% csrf_token %}
                                         <button type="submit" class="dropdown-item">Cerrar sesion</button>
                                     </form>
@@ -71,7 +71,7 @@
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="#"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesion</a>
+                            <a class="nav-link" href="{% url 'accesos:login' %}"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesion</a>
                         </li>
                     {% endif %}
                 </ul>

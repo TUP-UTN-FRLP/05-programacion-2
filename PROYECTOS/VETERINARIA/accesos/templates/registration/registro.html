@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Crear cuenta{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3"><i class="bi bi-person-plus"></i> Crear cuenta</h1>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include "accesos/_campos_form.html" %}
+                    <button type="submit" class="btn btn-success w-100">Crear cuenta</button>
+                </form>
+
+                <p class="text-center small mt-3 mb-0">
+                    ¿Ya tenés cuenta? <a href="{% url 'accesos:login' %}">Iniciá sesión</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
