@@ -7,7 +7,7 @@ from .forms import PersonaFisicaForm, PersonaJuridicaForm
 
 
 #listado con buscador
-class duenioListView(ListView):
+class DuenioListView(ListView):
     model = Duenio
     template_name = 'duienios/duenio_list.html'
     context_object_name = 'duenios'
