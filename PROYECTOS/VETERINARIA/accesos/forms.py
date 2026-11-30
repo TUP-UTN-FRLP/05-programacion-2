@@ -9,10 +9,16 @@ from duenios.validators import validar_dni
 from .models import PerfilSeguridad
 
 
-def bootstrapear(form):
-    """Agrega las clases de Bootstrap a los campos de un form."""
-    for campo in form.fields.values():
+def bootstrapear(form, iconos=None):
+    """Agrega las clases de Bootstrap a los campos de un form.
+
+    `iconos` es un dict {campo: clase de Bootstrap Icons} para el ícono que
+    se dibuja a la izquierda del campo (ver accesos/_campo.html).
+    """
+    for nombre, campo in form.fields.items():
         campo.widget.attrs.setdefault('class', 'form-control')
+        if iconos and nombre in iconos:
+            campo.icono = iconos[nombre]
     return form
 
 
@@ -41,6 +47,8 @@ class LoginDNIForm(AuthenticationForm):
             'maxlength': 8,
             'placeholder': '12345678',
         })
+        campo.help_text = '8 dígitos, sin puntos.'
+        bootstrapear(self, {'username': 'bi-person-vcard', 'password': 'bi-lock'})
 
     def clean_username(self):
         # Quita espacios sueltos, pero no puntos: el formato válido es solo dígitos.
@@ -108,7 +116,13 @@ class RegistroForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        bootstrapear(self)
+        bootstrapear(self, {
+            'dni': 'bi-person-vcard',
+            'nombre': 'bi-person',
+            'apellido': 'bi-person',
+            'password1': 'bi-lock',
+            'password2': 'bi-shield-lock',
+        })
 
     def clean_dni(self):
         dni = self.cleaned_data['dni']

@@ -325,7 +325,7 @@ class CambiarClaveTests(TestCase):
         self.client.force_login(self.user)
         respuesta = self.client.get(self.url)
         self.assertEqual(respuesta.status_code, 200)
-        self.assertTemplateUsed(respuesta, 'registration/password_change_form.html')
+        self.assertTemplateUsed(respuesta, 'accesos/cambiar_clave.html')
 
     def test_cambia_la_clave_y_mantiene_la_sesion(self):
         self.client.force_login(self.user)
@@ -407,3 +407,54 @@ class RedireccionAInicioTests(LoginBaseTestCase):
         self.user.save()
         self.client.force_login(self.user)
         self.assertContains(self.client.get(reverse('home')), 'Hola, Ana Pérez')
+
+
+class DisenoPantallasDeAccesoTests(LoginBaseTestCase):
+    def test_login_usa_el_diseno_de_acceso(self):
+        respuesta = self.client.get(self.url)
+        self.assertContains(respuesta, 'auth-card')
+        self.assertContains(respuesta, 'bi-person-vcard')   # ícono del DNI
+        self.assertContains(respuesta, 'Registrate')
+
+    def test_login_tiene_boton_para_ver_la_clave(self):
+        respuesta = self.client.get(self.url)
+        self.assertContains(respuesta, 'data-mostrar-clave="id_password"')
+
+    def test_login_no_ofrece_funciones_que_no_existen(self):
+        respuesta = self.client.get(self.url)
+        self.assertNotContains(respuesta, 'Recordarme')
+        self.assertNotContains(respuesta, 'Olvidó')
+
+    def test_registro_tiene_boton_para_ver_las_dos_claves(self):
+        respuesta = self.client.get(reverse('accesos:registro'))
+        self.assertContains(respuesta, 'data-mostrar-clave="id_password1"')
+        self.assertContains(respuesta, 'data-mostrar-clave="id_password2"')
+
+    def test_registro_muestra_los_requisitos_reales_de_la_clave(self):
+        respuesta = self.client.get(reverse('accesos:registro'))
+        self.assertContains(respuesta, 'por lo menos 8 caracteres')
+
+    def test_error_de_campo_se_muestra_con_el_estilo_de_error(self):
+        respuesta = self.intentar(dni='123')
+        self.assertContains(respuesta, 'auth-error')
+        self.assertContains(respuesta, 'is-invalid')
+
+    def test_error_de_login_se_muestra_como_alerta(self):
+        respuesta = self.intentar(clave='incorrecta')
+        self.assertContains(respuesta, 'alert-danger')
+        self.assertContains(respuesta, 'DNI o contraseña incorrectos.')
+
+    def test_login_conserva_el_dni_tipeado_al_fallar(self):
+        respuesta = self.intentar(clave='incorrecta')
+        self.assertContains(respuesta, f'value="{DNI}"')
+
+    def test_cambio_de_clave_usa_el_mismo_diseno(self):
+        self.client.force_login(self.user)
+        respuesta = self.client.get(reverse('accesos:password_change'))
+        self.assertContains(respuesta, 'auth-card')
+        self.assertContains(respuesta, 'data-mostrar-clave="id_old_password"')
+
+    def test_base_carga_los_estilos_y_el_script(self):
+        respuesta = self.client.get(self.url)
+        self.assertContains(respuesta, 'css/main.css')
+        self.assertContains(respuesta, 'js/mostrar-clave.js')

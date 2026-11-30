@@ -126,6 +126,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# Carpeta static/ del proyecto (css/main.css con la paleta de la veterinaria).
+STATICFILES_DIRS = [BASE_DIR / 'static']
 
 
 # Login / logout (app accesos). El usuario entra con su DNI.

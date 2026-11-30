@@ -34,13 +34,17 @@ class RegistroView(FormView):
 
 
 class CambiarClaveView(SuccessMessageMixin, PasswordChangeView):
-    template_name = 'registration/password_change_form.html'
+    template_name = 'accesos/cambiar_clave.html'
     # Se queda en la misma pantalla y muestra el mensaje (el home aún no existe).
     success_url = reverse_lazy('accesos:password_change')
     success_message = 'Tu contraseña fue actualizada.'
 
     def get_form(self, form_class=None):
-        return bootstrapear(super().get_form(form_class))
+        return bootstrapear(super().get_form(form_class), {
+            'old_password': 'bi-key',
+            'new_password1': 'bi-lock',
+            'new_password2': 'bi-shield-lock',
+        })
 
     def form_valid(self, form):
         respuesta = super().form_valid(form)

@@ -3,57 +3,33 @@
 {% block title %}Iniciar sesion{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-3"><i class="bi bi-box-arrow-in-right"></i> Iniciar sesion</h1>
-
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ next }}">
-
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger" role="alert">
-                            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
-                        </div>
-                    {% endif %}
-
-                    <div class="mb-3">
-                        <label for="{{ form.username.id_for_label }}" class="form-label">DNI</label>
-                        <input type="text"
-                               name="{{ form.username.html_name }}"
-                               id="{{ form.username.id_for_label }}"
-                               value="{{ form.username.value|default_if_none:'' }}"
-                               class="form-control{% if form.username.errors %} is-invalid{% endif %}"
-                               inputmode="numeric" maxlength="8" placeholder="12345678"
-                               autocomplete="username" autofocus required>
-                        {% for error in form.username.errors %}
-                            <div class="invalid-feedback">{{ error }}</div>
-                        {% endfor %}
-                        <div class="form-text">8 digitos, sin puntos.</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="{{ form.password.id_for_label }}" class="form-label">Contrasenia</label>
-                        <input type="password"
-                               name="{{ form.password.html_name }}"
-                               id="{{ form.password.id_for_label }}"
-                               class="form-control{% if form.password.errors %} is-invalid{% endif %}"
-                               autocomplete="current-password" required>
-                        {% for error in form.password.errors %}
-                            <div class="invalid-feedback">{{ error }}</div>
-                        {% endfor %}
-                    </div>
-
-                    <button type="submit" class="btn btn-success w-100">Entrar</button>
-                </form>
-
-                <p class="text-center small mt-3 mb-0">
-                    ¿No tenés cuenta? <a href="{% url 'accesos:registro' %}">Registrate</a>
-                </p>
-            </div>
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i></div>
+            <span class="auth-overline">Veterinaria</span>
+            <h1 class="auth-title">Iniciar sesión</h1>
+            <p class="auth-subtitle">Ingresá con tu DNI y tu contraseña</p>
         </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            {% include "accesos/_errores.html" %}
+            {% include "accesos/_campo.html" with field=form.username %}
+            {% include "accesos/_campo.html" with field=form.password %}
+
+            <button type="submit" class="btn btn-success w-100 auth-submit">
+                <span>Ingresar</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            ¿No tenés cuenta?
+            <a href="{% url 'accesos:registro' %}">Registrate <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </p>
     </div>
 </div>
 {% endblock %}
