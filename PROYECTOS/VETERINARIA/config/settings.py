@@ -57,6 +57,8 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Obliga a cambiar la clave temporal que da el personal (app accesos).
+    'accesos.middleware.CambioDeClaveObligatorioMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 

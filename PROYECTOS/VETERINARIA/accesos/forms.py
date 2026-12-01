@@ -68,7 +68,10 @@ class LoginDNIForm(AuthenticationForm):
         user = self._buscar_usuario()
         if user is None:
             return
-        perfil, _ = PerfilSeguridad.objects.get_or_create(user=user)
+        # Si no tenía perfil, no es una cuenta con clave temporal: no se le exige cambiarla.
+        perfil, _ = PerfilSeguridad.objects.get_or_create(
+            user=user, defaults={'debe_cambiar_clave': False},
+        )
         perfil.intentos_fallidos += 1
         perfil.save(update_fields=['intentos_fallidos'])
 
