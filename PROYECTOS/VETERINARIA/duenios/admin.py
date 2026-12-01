@@ -5,7 +5,7 @@ from .models import Duenio, PersonaFisica, PersonaJuridica
 
 @admin.register(Duenio)
 class DuenioAdmin(admin.ModelAdmin):
-    # Necesario para buscar duenios con autocomplete desde Mascota.
+    # Necesario para buscar dueños con autocomplete desde Mascota.
     # Busca por nombre, DNI (fisica) o CUIT/CUIL.
     search_fields = ['nombre', 'personafisica__apellido', 'personafisica__dni', 'cuit_cuil']
     list_display = ('__str__', 'activo')

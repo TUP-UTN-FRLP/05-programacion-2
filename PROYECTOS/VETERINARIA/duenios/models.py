@@ -8,7 +8,7 @@ from .validators import validar_cuit_cuil, validar_dni
 class Duenio(models.Model):
     """Tabla base: una persona fisica o una organizacion (persona juridica).
 
-    Ser duenio de una mascota no es un campo: es figurar en MascotaDuenio
+    Ser dueño de una mascota no es un campo: es figurar en MascotaDuenio
     (app mascotas).
     """
 
@@ -37,14 +37,14 @@ class Duenio(models.Model):
     )
 
     class Meta:
-        verbose_name = 'duenio'
-        verbose_name_plural = 'duenios'
+        verbose_name = 'dueño'
+        verbose_name_plural = 'dueños'
         ordering = ['nombre']
 
     def clean(self):
         # Activo: los datos de suspension van vacios. Suspendido: van los dos.
         if self.activo and (self.fecha_suspension or self.motivo_suspension):
-            raise ValidationError('Un duenio activo no tiene fecha ni motivo de suspension.')
+            raise ValidationError('Un dueño activo no tiene fecha ni motivo de suspensión.')
         if not self.activo and not (self.fecha_suspension and self.motivo_suspension):
             raise ValidationError('Para suspender hay que completar la fecha y el motivo.')
 
@@ -73,8 +73,8 @@ class PersonaFisica(Duenio):
     )
 
     class Meta:
-        verbose_name = 'persona fisica'
-        verbose_name_plural = 'personas fisicas'
+        verbose_name = 'persona física'
+        verbose_name_plural = 'personas físicas'
         ordering = ['apellido', 'nombre']
 
     def __str__(self):
@@ -86,10 +86,9 @@ class PersonaJuridica(Duenio):
     # No tiene usuario, asi que las organizaciones no entran al portal.
 
     class Meta:
-        verbose_name = 'persona juridica'
-        verbose_name_plural = 'personas juridicas'
+        verbose_name = 'persona jurídica'
+        verbose_name_plural = 'personas jurídicas'
         ordering = ['nombre']
 
     def __str__(self):
         return f'{self.nombre} (CUIT {self.cuit_cuil})'
-

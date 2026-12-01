@@ -110,8 +110,8 @@ class MascotaDuenio(models.Model):
     es_principal = models.BooleanField('responsable principal', default=False)
 
     class Meta:
-        verbose_name = 'duenio de la mascota'
-        verbose_name_plural = 'duenios de la mascota'
+        verbose_name = 'dueño de la mascota'
+        verbose_name_plural = 'dueños de la mascota'
         constraints = [
             models.UniqueConstraint(
                 fields=['mascota', 'duenio'],
