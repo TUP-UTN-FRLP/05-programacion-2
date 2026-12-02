@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Eliminar unidad{% endblock %}
+
+{% block contenido %}
+  <h1>Eliminar unidad</h1>
+  <p>¿Seguro que querés eliminar la unidad <strong>{{ unidad }}</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    <a href="{% url 'unidades:detalle' unidad.pk %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+{% endblock %}
