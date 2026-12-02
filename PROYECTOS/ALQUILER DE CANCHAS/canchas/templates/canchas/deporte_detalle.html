@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ deporte.nombre }} | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="pagina-cabecera">
+    <div>
+        <h1>{{ deporte.nombre }}</h1>
+        <p>Detalle del deporte.</p>
+    </div>
+    <a class="enlace-volver" href="{% url 'canchas:deporte_lista' %}">← Volver a deportes</a>
+</div>
+
+<section>
+    <p><strong>Nombre:</strong> {{ deporte.nombre }}</p>
+    <div class="formulario-acciones">
+        <a class="boton" href="{% url 'canchas:deporte_editar' deporte.pk %}">Editar</a>
+        <a class="peligro" href="{% url 'canchas:deporte_borrar' deporte.pk %}">Eliminar</a>
+    </div>
+</section>
+{% endblock %}

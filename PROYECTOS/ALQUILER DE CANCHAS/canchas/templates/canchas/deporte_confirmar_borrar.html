@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Eliminar deporte | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<h1>Eliminar deporte</h1>
+<section>
+    <p>¿Querés eliminar <strong>{{ deporte.nombre }}</strong>?</p>
+    <p class="advertencia">Si el deporte tiene canchas asociadas, no se va a poder eliminar.</p>
+    <form method="post" class="formulario-acciones">
+        {% csrf_token %}
+        <button class="boton boton-peligro" type="submit">Sí, eliminar</button>
+        <a href="{% url 'canchas:deporte_detalle' deporte.pk %}">Cancelar</a>
+    </form>
+</section>
+{% endblock %}
