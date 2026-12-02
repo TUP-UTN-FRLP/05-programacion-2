@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Acceso Administrativo | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-xl-9 col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <span class="badge bg-dark text-uppercase">Protocolo de Seguridad Interna</span>
+                <h1 class="h3 fw-bold mt-1 mb-0">Formulario de Acceso para Administradores y Superadministradores</h1>
+            </div>
+            <a href="{% url 'usuarios:acceso_usuario' %}" class="btn btn-outline-secondary btn-sm">
+                &larr; Volver al Acceso de Usuario
+            </a>
+        </div>
+
+        <!-- Formulario extendido con validación de credenciales adicionales de Staff -->
+        <div class="card-institucional overflow-hidden">
+            <div class="card-header-staff d-flex justify-content-between align-items-center">
+                <span>Verificación Multi-Credencial de Personal Administrativo</span>
+                <span class="badge bg-warning text-dark">Administrador &amp; Superadministrador</span>
+            </div>
+
+            <div class="p-4 p-md-5">
+                <p class="text-muted mb-4">
+                    Este formulario exclusivo verifica que el operador posee permisos de
+                    <strong>Administrador</strong> o <strong>Superadministrador</strong>.
+                    Todos los campos son validados en el servidor contra el padrón de legajos de NexoWork S.A.
+                </p>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    <strong>Error de Validación de Credenciales Administrativas:</strong>
+                    {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'usuarios:acceso_admin' %}" novalidate>
+                    {% csrf_token %}
+
+                    <h2 class="h6 fw-bold text-uppercase text-secondary border-bottom pb-2 mb-3">
+                        1. Credenciales Primarias de Cuenta
+                    </h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">
+                                {{ form.username.label }} *
+                            </label>
+                            {{ form.username }}
+                            {% for error in form.username.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">
+                                {{ form.password.label }} *
+                            </label>
+                            {{ form.password }}
+                            {% for error in form.password.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <h2 class="h6 fw-bold text-uppercase text-secondary border-bottom pb-2 mb-3">
+                        2. Credenciales Adicionales de Identidad y Legajo
+                    </h2>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label for="{{ form.dni.id_for_label }}" class="form-label fw-semibold">
+                                {{ form.dni.label }} *
+                            </label>
+                            {{ form.dni }}
+                            <div class="form-text">7 u 8 dígitos numéricos registrados.</div>
+                            {% for error in form.dni.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="{{ form.legajo_staff.id_for_label }}" class="form-label fw-semibold">
+                                {{ form.legajo_staff.label }} *
+                            </label>
+                            {{ form.legajo_staff }}
+                            <div class="form-text">Formato obligatorio ADM-XXXX o SUP-XXXX.</div>
+                            {% for error in form.legajo_staff.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="{{ form.codigo_seguridad_staff.id_for_label }}" class="form-label fw-semibold">
+                                {{ form.codigo_seguridad_staff.label }} *
+                            </label>
+                            {{ form.codigo_seguridad_staff }}
+                            <div class="form-text">Token de autorización de personal administrativo.</div>
+                            {% for error in form.codigo_seguridad_staff.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.nivel_solicitado.id_for_label }}" class="form-label fw-semibold">
+                                {{ form.nivel_solicitado.label }} *
+                            </label>
+                            {{ form.nivel_solicitado }}
+                            <div class="form-text">
+                                Debe coincidir exactamente con el rol asignado a su legajo en la base de datos.
+                            </div>
+                            {% for error in form.nivel_solicitado.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div
+                        class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-2 border-top">
+                        <span class="small text-muted">
+                            Al ingresar será redirigido automáticamente al <strong>Espacio de trabajo</strong>.
+                        </span>
+                        <button type="submit" class="btn btn-warning btn-lg fw-bold px-5">
+                            Validar Credenciales e Ingresar al Espacio de trabajo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

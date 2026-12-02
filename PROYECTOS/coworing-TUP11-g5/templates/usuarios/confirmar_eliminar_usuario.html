@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Confirmar Eliminación de Usuario | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card-institucional overflow-hidden">
+            <div class="card-header bg-danger text-white fw-bold p-3">
+                Confirmación de Baja de Usuario por Jerarquía Administrativa
+            </div>
+            <div class="p-4">
+                <p class="mb-3">
+                    Está a punto de eliminar del sistema al siguiente usuario bajo su autorización como
+                    <strong>{% if user.es_superadministrador %}Superadministrador{% elif user.es_administrador %}Administrador{% else %}Usuario{% endif %}</strong>:
+                </p>
+
+                <div class="p-3 bg-light border rounded mb-4">
+                    <div><strong>Nombre Completo:</strong> {{ usuario_objetivo.get_full_name }}</div>
+                    <div><strong>Usuario:</strong> <code>{{ usuario_objetivo.username }}</code></div>
+                    <div><strong>DNI:</strong> {{ usuario_objetivo.dni }}</div>
+                    <div><strong>Rol:</strong> {% if usuario_objetivo.es_superadministrador %}Superadministrador{% elif usuario_objetivo.es_administrador %}Administrador{% else %}Usuario{% endif %}</div>
+                    {% if usuario_objetivo.legajo_staff %}
+                        <div><strong>Legajo Staff:</strong> {{ usuario_objetivo.legajo_staff }}</div>
+                    {% endif %}
+                </div>
+
+                <form method="post" action="{% url 'usuarios:eliminar_usuario' usuario_objetivo.id %}">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between gap-2">
+                        <a href="{% url 'peticiones:dashboard_admin' %}" class="btn btn-outline-secondary">
+                            Cancelar y Volver al Espacio de trabajo
+                        </a>
+                        <button type="submit" class="btn btn-danger fw-bold">
+                            Confirmar Eliminación Definitiva
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Espacio de trabajo | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<!-- Encabezado del Espacio de trabajo de Usuario -->
+<div class="card-institucional p-4 mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <span class="badge badge-nivel-1 mb-2">
+                Usuario
+            </span>
+            <h1 class="h3 fw-bold mb-1">
+                Espacio de trabajo &mdash; {{ user.get_full_name }}
+            </h1>
+            <p class="text-muted small mb-0">
+                <strong>Usuario:</strong> {{ user.username }} |
+                <strong>DNI:</strong> {{ user.dni }} |
+                <strong>Correo:</strong> {{ user.email }}
+                {% if user.empresa_o_profesion %}
+                    | <strong>Actividad:</strong> {{ user.empresa_o_profesion }}
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <span class="badge bg-light text-dark border p-2">
+                Peticiones enviadas: <strong>{{ mis_peticiones|length }}</strong>
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Columna Izquierda: Formulario para generar Petición o Consulta -->
+    <div class="col-lg-5">
+        <div class="card-institucional">
+            <div class="card-header-institucional">
+                Nueva Petición o Consulta a la Administración
+            </div>
+            <div class="p-4">
+                <p class="small text-muted mb-3">
+                    Complete el siguiente formulario para enviar una solicitud de reserva de espacio,
+                    consulta de membresía o requerimiento operativo. Nuestro equipo de administradores
+                    evaluará su petición.
+                </p>
+
+                {% if form_peticion.non_field_errors %}
+                    <div class="alert alert-danger small py-2">
+                        {% for error in form_peticion.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'usuarios:panel_usuario' %}" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">{{ form_peticion.tipo.label }} *</label>
+                        {{ form_peticion.tipo }}
+                        {% for error in form_peticion.tipo.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">{{ form_peticion.espacio.label }}</label>
+                        {{ form_peticion.espacio }}
+                        {% for error in form_peticion.espacio.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">{{ form_peticion.asunto.label }} *</label>
+                        {{ form_peticion.asunto }}
+                        {% for error in form_peticion.asunto.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-sm-7">
+                            <label class="form-label fw-semibold small">{{ form_peticion.fecha_solicitada.label }} *</label>
+                            {{ form_peticion.fecha_solicitada }}
+                            {% for error in form_peticion.fecha_solicitada.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-sm-5">
+                            <label class="form-label fw-semibold small">{{ form_peticion.cantidad_personas.label }} *</label>
+                            {{ form_peticion.cantidad_personas }}
+                            {% for error in form_peticion.cantidad_personas.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">{{ form_peticion.descripcion.label }} *</label>
+                        {{ form_peticion.descripcion }}
+                        {% for error in form_peticion.descripcion.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        Enviar Petición a la Administración
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Estado de Mis Peticiones Generadas -->
+    <div class="col-lg-7">
+        <div class="card-institucional h-100">
+            <div class="card-header-institucional d-flex justify-content-between align-items-center">
+                <span>Mis Peticiones y Consultas Registradas</span>
+                <span class="badge bg-secondary">Seguimiento en Tiempo Real</span>
+            </div>
+            <div class="p-4">
+                {% if mis_peticiones %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Asunto y Detalle</th>
+                                    <th>Espacio / Cupo</th>
+                                    <th>Estado</th>
+                                    <th>Dictamen Administrativo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for peticion in mis_peticiones %}
+                                    <tr>
+                                        <td class="fw-bold text-muted">#{{ peticion.id }}</td>
+                                        <td>
+                                            <div class="fw-bold">{{ peticion.asunto }}</div>
+                                            <span class="badge bg-light text-dark border mb-1">{{ peticion.get_tipo_display }}</span>
+                                            <div class="small text-muted">{{ peticion.descripcion }}</div>
+                                            <div class="small text-secondary mt-1">
+                                                Fecha solicitada: {{ peticion.fecha_solicitada|date:"d/m/Y" }}
+                                            </div>
+                                        </td>
+                                        <td class="small">
+                                            {% if peticion.espacio %}
+                                                <strong>{{ peticion.espacio.codigo }}</strong><br>
+                                                {{ peticion.espacio.nombre }}
+                                            {% else %}
+                                                <span class="text-muted">Consulta general</span>
+                                            {% endif %}
+                                            <div class="text-muted">{{ peticion.cantidad_personas }} pers.</div>
+                                        </td>
+                                        <td>
+                                            {% if peticion.estado == 'PENDIENTE' %}
+                                                <span class="badge bg-warning text-dark">Pendiente</span>
+                                            {% elif peticion.estado == 'ACEPTADA' %}
+                                                <span class="badge bg-success">Aceptada</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Denegada</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="small">
+                                            {% if peticion.evaluado_por %}
+                                                <div>{{ peticion.observacion_resolucion }}</div>
+                                                <div class="text-muted mt-1">
+                                                    Evaluado por: <strong>{{ peticion.evaluado_por.get_full_name }}</strong>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted fst-italic">Aguardando revisión del Staff</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-light border text-center py-4 mb-0">
+                        Aún no ha enviado peticiones. Utilice el formulario lateral para registrar su primera consulta.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
