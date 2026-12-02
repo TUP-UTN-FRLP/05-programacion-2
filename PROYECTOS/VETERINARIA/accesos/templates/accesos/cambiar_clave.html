@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Cambiar contrasenia{% endblock %}
+
+{# Ojo: no se llama registration/password_change_form.html porque el admin de Django #}
+{# trae uno con ese nombre y, al estar antes en INSTALLED_APPS, tapa al nuestro. #}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo"><i class="bi bi-key-fill" aria-hidden="true"></i></div>
+            <span class="auth-overline">Veterinaria</span>
+            <h1 class="auth-title">Cambiar contraseña</h1>
+            <p class="auth-subtitle">Ingresá tu contraseña actual y elegí una nueva</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "accesos/_campos_form.html" %}
+
+            <button type="submit" class="btn btn-success w-100 auth-submit">
+                <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                <span>Guardar contraseña</span>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

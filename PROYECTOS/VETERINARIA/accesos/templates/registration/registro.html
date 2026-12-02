@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Crear cuenta{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i></div>
+            <span class="auth-overline">Veterinaria</span>
+            <h1 class="auth-title">Crear cuenta</h1>
+            <p class="auth-subtitle">Completá tus datos para registrarte</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% include "accesos/_errores.html" %}
+
+            <div class="row gx-3">
+                <div class="col-md-6">{% include "accesos/_campo.html" with field=form.nombre %}</div>
+                <div class="col-md-6">{% include "accesos/_campo.html" with field=form.apellido %}</div>
+            </div>
+            {% include "accesos/_campo.html" with field=form.dni %}
+            {% include "accesos/_campo.html" with field=form.password1 %}
+            {% include "accesos/_campo.html" with field=form.password2 %}
+
+            <button type="submit" class="btn btn-success w-100 auth-submit">
+                <i class="bi bi-person-check" aria-hidden="true"></i>
+                <span>Crear cuenta</span>
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            ¿Ya tenés cuenta?
+            <a href="{% url 'accesos:login' %}">Iniciá sesión <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,432 @@
+/* ==========================================================================
+   Veterinaria · estilos principales
+
+   Se carga DESPUÉS de Bootstrap 5 (ver templates/base.html) y funciona
+   redefiniendo sus variables CSS: las clases de Bootstrap que ya se usan
+   (btn-success, bg-success, alert-*, card, table, badge...) toman la paleta
+   sin tocar los templates.
+
+   Orden: 1. Paleta  2. Variables de Bootstrap  3. Tipografía  4. Forma
+          5. Botones  6. Formularios  7. Cards  8. Tablas  9. Badges
+          10. Alertas  11. Pantallas de acceso (login, registro)
+   ========================================================================== */
+
+
+/* 1. Paleta ---------------------------------------------------------------- */
+
+:root {
+    /* Roles funcionales */
+    --vet-primary: #198754;          /* acciones principales, navegación activa */
+    --vet-primary-hover: #157347;
+    --vet-primary-active: #146c43;
+    --vet-secondary: #495057;        /* controles neutros, metadatos, encabezados de tabla */
+    --vet-info: #0d6efd;             /* links y avisos informativos */
+    --vet-info-hover: #0a58ca;
+    --vet-dark: #212529;             /* texto de alto contraste */
+    --vet-surface: #f8f9fa;          /* fondo de la app, encabezados */
+    --vet-surface-hover: #f1f3f5;    /* fila de tabla en hover */
+    --vet-white: #ffffff;
+    --vet-border: #dee2e6;           /* bordes de cards, tablas y campos */
+
+    /* Escala semántica de estados (fondo suave + texto oscuro + borde) */
+    --vet-success-bg: #d1e7dd;  --vet-success-text: #0f5132;  --vet-success-border: #badbcc;
+    --vet-warning-bg: #fff3cd;  --vet-warning-text: #664d03;  --vet-warning-border: #ffecb5;
+    --vet-danger-bg:  #f8d7da;  --vet-danger-text:  #842029;  --vet-danger-border:  #f5c2c7;
+    --vet-info-bg:    #cff4fc;  --vet-info-text:    #055160;  --vet-info-border:    #b6effb;
+
+    /* Elevación (se usa poca sombra: la jerarquía va por capas y bordes) */
+    --vet-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.04);
+    --vet-shadow-popover: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    --vet-shadow-modal: 0 1rem 3rem rgba(0, 0, 0, 0.175);
+    --vet-focus-ring: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+
+    /* Tipografía */
+    --vet-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+
+/* 2. Variables de Bootstrap ------------------------------------------------ */
+
+:root {
+    --bs-primary: var(--vet-primary);
+    --bs-primary-rgb: 25, 135, 84;
+    --bs-primary-text-emphasis: var(--vet-success-text);
+    --bs-primary-bg-subtle: var(--vet-success-bg);
+    --bs-primary-border-subtle: var(--vet-success-border);
+
+    --bs-secondary: var(--vet-secondary);
+    --bs-secondary-rgb: 73, 80, 87;
+    --bs-secondary-color: var(--vet-secondary);
+
+    --bs-success: var(--vet-primary);
+    --bs-success-rgb: 25, 135, 84;
+    --bs-success-text-emphasis: var(--vet-success-text);
+    --bs-success-bg-subtle: var(--vet-success-bg);
+    --bs-success-border-subtle: var(--vet-success-border);
+
+    --bs-warning-text-emphasis: var(--vet-warning-text);
+    --bs-warning-bg-subtle: var(--vet-warning-bg);
+    --bs-warning-border-subtle: var(--vet-warning-border);
+
+    --bs-danger-text-emphasis: var(--vet-danger-text);
+    --bs-danger-bg-subtle: var(--vet-danger-bg);
+    --bs-danger-border-subtle: var(--vet-danger-border);
+
+    --bs-info: #0dcaf0;
+    --bs-info-rgb: 13, 202, 240;
+    --bs-info-text-emphasis: var(--vet-info-text);
+    --bs-info-bg-subtle: var(--vet-info-bg);
+    --bs-info-border-subtle: var(--vet-info-border);
+
+    --bs-body-color: var(--vet-dark);
+    --bs-body-color-rgb: 33, 37, 41;
+    --bs-body-bg: var(--vet-surface);
+    --bs-body-bg-rgb: 248, 249, 250;
+    --bs-emphasis-color: var(--vet-dark);
+    --bs-border-color: var(--vet-border);
+
+    /* Los links son azules (info); el verde queda para acciones */
+    --bs-link-color: var(--vet-info);
+    --bs-link-color-rgb: 13, 110, 253;
+    --bs-link-hover-color: var(--vet-info-hover);
+    --bs-link-hover-color-rgb: 10, 88, 202;
+
+    --bs-body-font-family: var(--vet-font);
+    --bs-body-font-size: 0.875rem;       /* 14px: body-md */
+    --bs-body-line-height: 1.5;          /* 21px */
+
+    --bs-border-radius: 0.25rem;         /* 4px: botones, campos, items */
+    --bs-border-radius-lg: 0.5rem;       /* 8px: cards, alertas, paneles */
+}
+
+
+/* 3. Tipografía ------------------------------------------------------------ */
+
+body {
+    font-feature-settings: 'cv11', 'ss01';   /* variantes de Inter más legibles */
+}
+
+h1, .h1 { font-size: 2rem;     line-height: 2.5rem;  font-weight: 600; letter-spacing: -0.02em; }
+h2, .h2 { font-size: 1.5rem;   line-height: 2rem;    font-weight: 600; letter-spacing: -0.015em; }
+h3, .h3 { font-size: 1.25rem;  line-height: 1.75rem; font-weight: 600; letter-spacing: -0.01em; }
+h4, .h4,
+h5, .h5,
+h6, .h6 { font-size: 1rem;     line-height: 1.5rem;  font-weight: 600; letter-spacing: -0.005em; }
+
+.form-label, label { font-weight: 500; }                    /* label-md */
+small, .small, .form-text { font-size: 0.75rem; line-height: 1.125rem; }  /* body-sm */
+
+/* Cifras alineadas para pesos, dosis, temperaturas y montos */
+.table, .tabular-nums { font-variant-numeric: tabular-nums; }
+
+
+/* 4. Forma y navegación ---------------------------------------------------- */
+
+.navbar { box-shadow: none; border-bottom: 1px solid var(--vet-primary-active); }
+
+.dropdown-menu {
+    border: 1px solid var(--vet-border);
+    box-shadow: var(--vet-shadow-popover);
+}
+
+.modal-content { box-shadow: var(--vet-shadow-modal); }
+.modal-backdrop { --bs-backdrop-bg: #212529; --bs-backdrop-opacity: 0.5; }
+
+
+/* 5. Botones --------------------------------------------------------------- */
+
+.btn {
+    --bs-btn-padding-y: 0.375rem;
+    --bs-btn-padding-x: 0.75rem;
+    --bs-btn-font-size: 0.875rem;
+    --bs-btn-font-weight: 500;
+}
+
+/* Primario: verde clínico (btn-success ya trae estos mismos valores) */
+.btn-primary,
+.btn-success {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--vet-primary);
+    --bs-btn-border-color: var(--vet-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--vet-primary-hover);
+    --bs-btn-hover-border-color: #146c43;
+    --bs-btn-focus-shadow-rgb: 25, 135, 84;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--vet-primary-active);
+    --bs-btn-active-border-color: #13653f;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: var(--vet-primary);
+    --bs-btn-disabled-border-color: var(--vet-primary);
+}
+
+/* Secundario: fondo blanco, borde gris, texto gris oscuro */
+.btn-secondary,
+.btn-outline-secondary {
+    --bs-btn-color: var(--vet-secondary);
+    --bs-btn-bg: var(--vet-white);
+    --bs-btn-border-color: var(--vet-border);
+    --bs-btn-hover-color: var(--vet-secondary);
+    --bs-btn-hover-bg: var(--vet-surface);
+    --bs-btn-hover-border-color: var(--vet-border);
+    --bs-btn-focus-shadow-rgb: 73, 80, 87;
+    --bs-btn-active-color: var(--vet-secondary);
+    --bs-btn-active-bg: var(--vet-surface-hover);
+    --bs-btn-active-border-color: var(--vet-border);
+    --bs-btn-disabled-color: var(--vet-secondary);
+    --bs-btn-disabled-bg: var(--vet-white);
+    --bs-btn-disabled-border-color: var(--vet-border);
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+    --bs-btn-color: var(--vet-primary);
+    --bs-btn-border-color: var(--vet-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--vet-primary);
+    --bs-btn-hover-border-color: var(--vet-primary);
+    --bs-btn-focus-shadow-rgb: 25, 135, 84;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--vet-primary-active);
+    --bs-btn-active-border-color: var(--vet-primary-active);
+}
+
+
+/* 6. Formularios ----------------------------------------------------------- */
+
+.form-control,
+.form-select {
+    min-height: 38px;
+    font-size: 0.875rem;
+    background-color: var(--vet-white);
+    border: 1px solid var(--vet-border);
+}
+
+/* Foco azul por defecto; verde cuando el campo es válido */
+.form-control:focus,
+.form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.form-control.is-valid:focus,
+.form-select.is-valid:focus,
+.was-validated .form-control:valid:focus {
+    border-color: var(--vet-primary);
+    box-shadow: var(--vet-focus-ring);
+}
+
+.invalid-feedback { font-size: 0.75rem; margin-top: 0.25rem; }
+
+
+/* 7. Cards ----------------------------------------------------------------- */
+
+.card {
+    --bs-card-border-color: var(--vet-border);
+    --bs-card-border-radius: 0.5rem;
+    --bs-card-inner-border-radius: calc(0.5rem - 1px);
+    --bs-card-cap-bg: var(--vet-surface);
+    --bs-card-cap-padding-y: 0.75rem;
+    --bs-card-cap-padding-x: 1rem;
+    --bs-card-spacer-y: 1rem;
+    --bs-card-spacer-x: 1rem;
+    --bs-card-bg: var(--vet-white);
+    box-shadow: none;
+}
+
+.card-header {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--vet-dark);
+    border-bottom: 1px solid var(--vet-border);
+}
+
+/* Card accionable: sube apenas al pasar el mouse */
+a.card:hover,
+.card-hover:hover { box-shadow: var(--vet-shadow-hover); }
+
+
+/* 8. Tablas ---------------------------------------------------------------- */
+
+.table {
+    --bs-table-bg: var(--vet-white);
+    --bs-table-border-color: var(--vet-border);
+    --bs-table-hover-bg: var(--vet-surface-hover);
+    --bs-table-hover-color: var(--vet-dark);
+    --bs-table-striped-bg: var(--vet-surface);
+}
+
+.table > :not(caption) > * > * { padding: 0.75rem; }
+
+.table > thead > tr > th {
+    background-color: var(--vet-surface);
+    color: var(--vet-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-bottom: 2px solid var(--vet-border);
+}
+
+
+/* 9. Badges y chips de estado --------------------------------------------- */
+
+.badge {
+    padding: 0.35em 0.65em;
+    font-size: 0.6875rem;                 /* 11px: label-xs */
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-radius: 9999px;                /* píldora: solo para badges */
+    vertical-align: middle;
+}
+
+/* Uso: <span class="badge badge-soft-success">Vacunado</span> */
+.badge-soft-success { background-color: var(--vet-success-bg); color: var(--vet-success-text); border: 1px solid var(--vet-success-border); }
+.badge-soft-warning { background-color: var(--vet-warning-bg); color: var(--vet-warning-text); border: 1px solid var(--vet-warning-border); }
+.badge-soft-danger  { background-color: var(--vet-danger-bg);  color: var(--vet-danger-text);  border: 1px solid var(--vet-danger-border); }
+.badge-soft-info    { background-color: var(--vet-info-bg);    color: var(--vet-info-text);    border: 1px solid var(--vet-info-border); }
+
+
+/* 10. Alertas clínicas ----------------------------------------------------- */
+
+.alert {
+    --bs-alert-padding-y: 1rem;
+    --bs-alert-padding-x: 1.25rem;
+    --bs-alert-border-radius: 0.5rem;
+    border-left-width: 4px;               /* acento a la izquierda */
+}
+
+.alert-success { border-left-color: var(--vet-primary); }
+.alert-warning { border-left-color: #ffc107; }
+.alert-danger  { border-left-color: #dc3545; }
+.alert-info    { border-left-color: #0dcaf0; }
+
+
+/* 11. Pantallas de acceso (login, registro, cambio de clave) --------------- */
+
+.auth-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 1rem 0 2rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 28rem;
+    padding: 1.5rem;
+    background: var(--vet-white);
+    border: 1px solid var(--vet-border);
+    border-radius: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .auth-card { padding: 2rem; }
+}
+
+.auth-header { text-align: center; margin-bottom: 1.5rem; }
+
+.auth-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    border-radius: 50%;
+    background: var(--vet-success-bg);
+    color: var(--vet-success-text);
+    font-size: 1.5rem;
+}
+
+.auth-overline {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--vet-secondary);
+}
+
+.auth-title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.auth-subtitle { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--vet-secondary); }
+
+.auth-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    margin-top: 0.25rem;
+}
+
+.auth-footer {
+    margin: 1.25rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--vet-secondary);
+}
+
+.auth-footer a { color: var(--vet-primary); font-weight: 600; text-decoration: none; }
+.auth-footer a:hover { color: var(--vet-primary-hover); text-decoration: underline; }
+
+.auth-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: #dc3545;
+}
+
+.auth-help ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
+
+/* Campo con ícono a la izquierda y, en las claves, botón de ver/ocultar */
+.input-icon { position: relative; }
+.input-icon .form-control { height: 2.5rem; }
+.input-icon--lead .form-control { padding-left: 2.5rem; }
+.input-icon--toggle .form-control { padding-right: 2.5rem; }
+
+.input-icon-lead {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    color: var(--vet-secondary);
+    pointer-events: none;
+}
+
+.input-icon-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--vet-secondary);
+}
+
+.input-icon-toggle:hover { color: var(--vet-dark); }
+.input-icon-toggle:focus-visible { outline: 2px solid var(--vet-primary); outline-offset: 1px; }
+
+/* En estas pantallas el foco es verde, como en el diseño */
+.input-icon .form-control:focus {
+    border-color: var(--vet-primary);
+    box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.15);
+}
+
+.input-icon.is-invalid .form-control { border-color: #dc3545; }
+.input-icon.is-invalid .form-control:focus { box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.15); }

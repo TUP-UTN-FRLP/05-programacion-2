@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesion{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i></div>
+            <span class="auth-overline">Veterinaria</span>
+            <h1 class="auth-title">Iniciar sesión</h1>
+            <p class="auth-subtitle">Ingresá con tu DNI y tu contraseña</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+
+            {% include "accesos/_errores.html" %}
+            {% include "accesos/_campo.html" with field=form.username %}
+            {% include "accesos/_campo.html" with field=form.password %}
+
+            <button type="submit" class="btn btn-success w-100 auth-submit">
+                <span>Ingresar</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            ¿No tenés cuenta?
+            <a href="{% url 'accesos:registro' %}">Registrate <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </p>
+    </div>
+</div>
+{% endblock %}

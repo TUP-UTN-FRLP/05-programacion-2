@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% comment %}
+    Versión mínima para que el login tenga adónde redirigir.
+    Integrante 1 la completa (accesos a Dueños, Mascotas, Turnos y Portal).
+{% endcomment %}
+
+{% block content %}
+<div class="py-4">
+    <h1 class="h3 mb-3">
+        <i class="bi bi-heart-pulse-fill text-success"></i>
+        {% if user.is_authenticated %}
+            Hola, {{ user.get_full_name|default:user.get_username }}
+        {% else %}
+            Veterinaria
+        {% endif %}
+    </h1>
+
+    {% if user.is_authenticated %}
+        <p class="text-muted">Ya iniciaste sesión.</p>
+    {% else %}
+        <p class="text-muted">
+            <a href="{% url 'accesos:login' %}">Iniciá sesión</a> o
+            <a href="{% url 'accesos:registro' %}">creá tu cuenta</a> para continuar.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

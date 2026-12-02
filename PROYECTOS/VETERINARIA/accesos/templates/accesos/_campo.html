@@ -1,0 +1,24 @@
+{# Un campo con etiqueta, ícono a la izquierda, botón de ver/ocultar clave, errores y ayuda. #}
+{# Uso: {% include "accesos/_campo.html" with field=form.dni %} #}
+<div class="mb-3">
+    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+    <div class="input-icon{% if field.field.icono %} input-icon--lead{% endif %}{% if field.field.widget.input_type == 'password' %} input-icon--toggle{% endif %}{% if field.errors %} is-invalid{% endif %}">
+        {% if field.field.icono %}
+            <i class="bi {{ field.field.icono }} input-icon-lead" aria-hidden="true"></i>
+        {% endif %}
+        {{ field }}
+        {% if field.field.widget.input_type == 'password' %}
+            <button type="button" class="input-icon-toggle"
+                    data-mostrar-clave="{{ field.id_for_label }}"
+                    aria-label="Mostrar contraseña" aria-pressed="false">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+        {% endif %}
+    </div>
+    {% for error in field.errors %}
+        <div class="auth-error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>
+    {% endfor %}
+    {% if field.help_text %}
+        <div class="form-text auth-help">{{ field.help_text|safe }}</div>
+    {% endif %}
+</div>
