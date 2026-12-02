@@ -34,7 +34,7 @@ El proyecto 1 lo desarrolla la cátedra en paralelo, a lo largo de la cursada, c
 | 9 | Peluquería | TUP11 - Grupo 5 |
 | 10 | Club deportivo (cuotas) |  |
 | 11 | Hostel | TUP13 - Grupo 06 |
-| 12 | Tienda de ropa | TUP13 - Grupo 01  |
+| 12 | Tienda de ropa | TUP13 - Grupo 01 - TUP11 - Grupo 09 |
 | 13 | Cine |  |
 | 14 | Eventos y entradas |  |
 | 15 | Stock de farmacia | TUP13 - Grupo 9 |
