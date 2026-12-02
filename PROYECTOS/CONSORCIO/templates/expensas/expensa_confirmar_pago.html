@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Registrar pago{% endblock %}
+
+{% block contenido %}
+  <h1>Registrar pago</h1>
+  <p>
+    ¿Confirmás el pago de la expensa <strong>{{ expensa.mes|stringformat:"02d" }}/{{ expensa.anio }}</strong>
+    de la unidad <strong>{{ expensa.unidad }}</strong> por <strong>${{ expensa.monto }}</strong>?
+  </p>
+  <p class="text-muted">Se registra con la fecha de hoy.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success">Confirmar pago</button>
+    <a href="{% url 'expensas:detalle' expensa.pk %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+{% endblock %}

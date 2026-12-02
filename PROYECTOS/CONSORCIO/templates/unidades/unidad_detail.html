@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Unidad {{ unidad }}{% endblock %}
+
+{% block contenido %}
+  <h1>Unidad {{ unidad }}</h1>
+  <dl class="row">
+    <dt class="col-sm-3">Titular</dt>
+    <dd class="col-sm-9">
+      <a href="{% url 'propietarios:detalle' unidad.titular.pk %}">{{ unidad.titular }}</a>
+    </dd>
+    <dt class="col-sm-3">Porcentaje</dt>
+    <dd class="col-sm-9">{{ unidad.porcentaje }}%</dd>
+  </dl>
+
+  <h2 class="h4 mt-4">Expensas</h2>
+  {% with expensas=unidad.expensas.all %}
+    {% if expensas %}
+      <div class="table-responsive">
+        <table class="table table-sm bg-white">
+          <thead>
+            <tr><th>Período</th><th>Monto</th><th>Estado</th><th>Fecha de pago</th></tr>
+          </thead>
+          <tbody>
+            {% for expensa in expensas %}
+              <tr>
+                <td>{{ expensa.mes|stringformat:"02d" }}/{{ expensa.anio }}</td>
+                <td>${{ expensa.monto }}</td>
+                <td>{{ expensa.estado }}</td>
+                <td>{{ expensa.fecha_pago|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted">No tiene expensas registradas.</p>
+    {% endif %}
+  {% endwith %}
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a href="{% url 'unidades:editar' unidad.pk %}" class="btn btn-primary">Editar</a>
+    <a href="{% url 'unidades:eliminar' unidad.pk %}" class="btn btn-outline-danger">Eliminar</a>
+    <a href="{% url 'unidades:lista' %}" class="btn btn-secondary">Volver</a>
+  </div>
+{% endblock %}

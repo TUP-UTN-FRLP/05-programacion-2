@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Unidades{% endblock %}
+
+{% block contenido %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="m-0">Unidades</h1>
+    <a href="{% url 'unidades:crear' %}" class="btn btn-success">Nueva unidad</a>
+  </div>
+
+  {% if unidad_list %}
+    <div class="table-responsive">
+      <table class="table table-striped bg-white">
+        <thead>
+          <tr>
+            <th>Unidad</th>
+            <th>Titular</th>
+            <th>Porcentaje</th>
+            <th>Expensas</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for unidad in unidad_list %}
+            <tr>
+              <td><a href="{% url 'unidades:detalle' unidad.pk %}">{{ unidad }}</a></td>
+              <td><a href="{% url 'propietarios:detalle' unidad.titular.pk %}">{{ unidad.titular.nombre }}</a></td>
+              <td>{{ unidad.porcentaje }}%</td>
+              <td>{{ unidad.expensas.count }}</td>
+              <td class="text-end">
+                <a href="{% url 'unidades:editar' unidad.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                <a href="{% url 'unidades:eliminar' unidad.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">Todavía no hay unidades cargadas.</p>
+  {% endif %}
+{% endblock %}

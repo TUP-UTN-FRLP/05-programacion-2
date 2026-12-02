@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{% if object %}Editar unidad{% else %}Nueva unidad{% endif %}{% endblock %}
+
+{% block contenido %}
+  <h1>{% if object %}Editar unidad{% else %}Nueva unidad{% endif %}</h1>
+  <form method="post" class="bg-white p-4 rounded shadow-sm" novalidate>
+    {% csrf_token %}
+    {% include 'includes/campos_form.html' %}
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <a href="{% url 'unidades:lista' %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+{% endblock %}

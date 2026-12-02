@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+  <h1 class="mb-4">Gestión de expensas</h1>
+  <div class="row g-3">
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Propietarios</h5>
+          <p class="card-text">Titulares de las unidades del edificio.</p>
+          <a href="{% url 'propietarios:lista' %}" class="btn btn-primary">Ver propietarios</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Unidades</h5>
+          <p class="card-text">Departamentos con su titular y porcentaje de expensas.</p>
+          <a href="{% url 'unidades:lista' %}" class="btn btn-primary">Ver unidades</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Expensas</h5>
+          <p class="card-text">Expensas mensuales por unidad y control de pagos.</p>
+          <a href="{% url 'expensas:lista' %}" class="btn btn-primary">Ver expensas</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

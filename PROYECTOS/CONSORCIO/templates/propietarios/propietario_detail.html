@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ propietario.nombre }}{% endblock %}
+
+{% block contenido %}
+  <h1>{{ propietario.nombre }}</h1>
+  <dl class="row">
+    <dt class="col-sm-3">DNI</dt>
+    <dd class="col-sm-9">{{ propietario.dni }}</dd>
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">{{ propietario.email }}</dd>
+  </dl>
+
+  <h2 class="h4 mt-4">Unidades</h2>
+  {% with unidades=propietario.unidades.all %}
+    {% if unidades %}
+      <ul>
+        {% for unidad in unidades %}
+          <li>{{ unidad }} ({{ unidad.porcentaje }}%)</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">No tiene unidades a su nombre.</p>
+    {% endif %}
+  {% endwith %}
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    <a href="{% url 'propietarios:editar' propietario.pk %}" class="btn btn-primary">Editar</a>
+    <a href="{% url 'propietarios:eliminar' propietario.pk %}" class="btn btn-outline-danger">Eliminar</a>
+    <a href="{% url 'propietarios:lista' %}" class="btn btn-secondary">Volver</a>
+  </div>
+{% endblock %}

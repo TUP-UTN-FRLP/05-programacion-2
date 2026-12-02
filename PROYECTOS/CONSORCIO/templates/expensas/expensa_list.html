@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Expensas{% endblock %}
+
+{% block contenido %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="m-0">Expensas</h1>
+    <a href="{% url 'expensas:crear' %}" class="btn btn-success">Nueva expensa</a>
+  </div>
+
+  <div class="btn-group mb-3" role="group">
+    <a href="{% url 'expensas:lista' %}" class="btn btn-outline-secondary {% if not estado %}active{% endif %}">Todas</a>
+    <a href="?estado=impagas" class="btn btn-outline-secondary {% if estado == 'impagas' %}active{% endif %}">Impagas</a>
+    <a href="?estado=pagadas" class="btn btn-outline-secondary {% if estado == 'pagadas' %}active{% endif %}">Pagadas</a>
+  </div>
+
+  {% if expensa_list %}
+    <div class="table-responsive">
+      <table class="table table-striped bg-white">
+        <thead>
+          <tr>
+            <th>Período</th>
+            <th>Unidad</th>
+            <th>Titular</th>
+            <th>Monto</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for expensa in expensa_list %}
+            <tr>
+              <td>{{ expensa.mes|stringformat:"02d" }}/{{ expensa.anio }}</td>
+              <td><a href="{% url 'unidades:detalle' expensa.unidad.pk %}">{{ expensa.unidad }}</a></td>
+              <td>{{ expensa.unidad.titular.nombre }}</td>
+              <td>${{ expensa.monto }}</td>
+              <td>
+                <span class="badge {% if expensa.pagada %}text-bg-success{% else %}text-bg-warning{% endif %}">
+                  {{ expensa.estado }}
+                </span>
+              </td>
+              <td class="text-end">
+                <a href="{% url 'expensas:detalle' expensa.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
+                {% if not expensa.pagada %}
+                  <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-sm btn-success">Registrar pago</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No hay expensas para mostrar.</p>
+  {% endif %}
+{% endblock %}
