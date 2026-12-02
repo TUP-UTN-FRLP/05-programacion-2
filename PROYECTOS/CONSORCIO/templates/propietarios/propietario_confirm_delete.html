@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Eliminar propietario{% endblock %}
+
+{% block contenido %}
+  <h1>Eliminar propietario</h1>
+  <p>¿Seguro que querés eliminar a <strong>{{ propietario.nombre }}</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    <a href="{% url 'propietarios:detalle' propietario.pk %}" class="btn btn-secondary">Cancelar</a>
+  </form>
+{% endblock %}

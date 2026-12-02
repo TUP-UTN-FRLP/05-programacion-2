@@ -1,0 +1,5 @@
+{% for mensaje in messages %}
+  <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
+    {{ mensaje }}
+  </div>
+{% endfor %}
