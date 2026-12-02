@@ -5,6 +5,12 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 
+MESES = [
+    (1, 'Enero'), (2, 'Febrero'), (3, 'Marzo'), (4, 'Abril'),
+    (5, 'Mayo'), (6, 'Junio'), (7, 'Julio'), (8, 'Agosto'),
+    (9, 'Septiembre'), (10, 'Octubre'), (11, 'Noviembre'), (12, 'Diciembre'),
+]
+
 
 class Expensa(models.Model):
     unidad = models.ForeignKey(
@@ -13,6 +19,7 @@ class Expensa(models.Model):
         related_name='expensas',
     )
     mes = models.PositiveSmallIntegerField(
+        choices=MESES,
         validators=[MinValueValidator(1), MaxValueValidator(12)],
     )
     anio = models.PositiveSmallIntegerField(validators=[MinValueValidator(2000)])

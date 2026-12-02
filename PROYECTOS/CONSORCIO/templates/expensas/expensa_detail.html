@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Expensa {{ expensa }}{% endblock %}
+
+{% block contenido %}
+  <h1>Expensa {{ expensa.mes|stringformat:"02d" }}/{{ expensa.anio }}</h1>
+  <dl class="row">
+    <dt class="col-sm-3">Unidad</dt>
+    <dd class="col-sm-9"><a href="{% url 'unidades:detalle' expensa.unidad.pk %}">{{ expensa.unidad }}</a></dd>
+    <dt class="col-sm-3">Titular</dt>
+    <dd class="col-sm-9"><a href="{% url 'propietarios:detalle' expensa.unidad.titular.pk %}">{{ expensa.unidad.titular.nombre }}</a></dd>
+    <dt class="col-sm-3">Monto</dt>
+    <dd class="col-sm-9">${{ expensa.monto }}</dd>
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">
+      <span class="badge {% if expensa.pagada %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ expensa.estado }}</span>
+    </dd>
+    <dt class="col-sm-3">Fecha de pago</dt>
+    <dd class="col-sm-9">{{ expensa.fecha_pago|default:"—" }}</dd>
+    <dt class="col-sm-3">Deuda total de la unidad</dt>
+    <dd class="col-sm-9">${{ deuda_unidad }}</dd>
+  </dl>
+
+  <div class="d-flex flex-wrap gap-2 mt-4">
+    {% if not expensa.pagada %}
+      <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-success">Registrar pago</a>
+    {% endif %}
+    <a href="{% url 'expensas:lista' %}" class="btn btn-secondary">Volver</a>
+  </div>
+{% endblock %}
