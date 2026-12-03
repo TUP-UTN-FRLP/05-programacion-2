@@ -1,0 +1,15 @@
+# Python y Entornos Virtuales
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Django y Variables de Entorno
+*.log
+local_settings.py
+.env
+staticfiles/
+media/
+db.sqlite3

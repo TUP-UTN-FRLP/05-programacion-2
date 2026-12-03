@@ -1,0 +1,57 @@
+<!-- Barra de navegación principal (botón "Acceso" arriba a la derecha) -->
+<header class="sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-cowork position-relative">
+        <div class="container">
+            <a class="navbar-brand-cowork" href="{% url 'base:landing' %}">
+                <span class="brand-logo">N</span>
+                NexoWork
+                <span class="brand-tag">Coworking Hub</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 ms-auto pt-3 pt-lg-0">
+                    <a href="{% url 'base:landing' %}" class="btn btn-sm btn-outline-light">
+                        Inicio
+                    </a>
+                    <a href="{% url 'espacios:disponibilidad' %}" class="btn btn-sm btn-outline-light">
+                        Disponibilidad
+                    </a>
+
+                    {% if user.is_authenticated %}
+                    <span
+                        class="badge {% if user.es_superadministrador %}badge-nivel-3{% elif user.es_administrador %}badge-nivel-2{% else %}badge-nivel-1{% endif %} px-3 py-2">
+                        {{ user.username }} | {% if user.es_superadministrador %}Superadministrador{% elif user.es_administrador %}Administrador{% else %}Usuario{% endif %}
+                    </span>
+
+                    {% if user.es_superadministrador %}
+                    <a href="{% url 'peticiones:dashboard_superadmin' %}" class="btn btn-sm btn-warning">
+                        Espacio de trabajo
+                    </a>
+                    {% elif user.es_administrador %}
+                    <a href="{% url 'peticiones:dashboard_admin' %}" class="btn btn-sm btn-warning">
+                        Espacio de trabajo
+                    </a>
+                    {% else %}
+                    <a href="{% url 'usuarios:panel_usuario' %}" class="btn btn-sm btn-info">
+                        Espacio de trabajo
+                    </a>
+                    {% endif %}
+
+                    <a href="{% url 'usuarios:cerrar_sesion' %}" class="btn btn-sm btn-outline-light">
+                        Cerrar Sesión
+                    </a>
+                    {% else %}
+                    <a href="{% url 'usuarios:acceso_usuario' %}" class="btn btn-acceso-principal">
+                        Acceso
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
