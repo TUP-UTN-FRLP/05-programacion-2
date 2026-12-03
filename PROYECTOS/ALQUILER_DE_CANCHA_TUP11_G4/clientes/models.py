@@ -1,10 +1,15 @@
 from django.db import models
+from clientes.validaciones import (
+    validar_nombre,
+    validar_telefono,
+    validar_dni,
+)
 
 
 class Cliente(models.Model):
-    nombre = models.CharField(max_length=100)
-    telefono = models.CharField(max_length=25)
-    dni = models.CharField(max_length=8, unique=True)
+    nombre = models.CharField(max_length=100, validators=[validar_nombre])
+    telefono = models.CharField(max_length=25, validators=[validar_telefono])
+    dni = models.CharField(max_length=8, unique=True, validators=[validar_dni])
 
     class Meta:
         verbose_name = "Cliente"
