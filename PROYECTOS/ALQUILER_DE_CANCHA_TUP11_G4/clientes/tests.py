@@ -1,3 +1,163 @@
-from django.test import TestCase
+"""Pruebas unitarias y de vistas para la aplicación clientes."""
 
-# Create your tests here.
+from django.core.exceptions import ValidationError
+from django.test import TestCase
+from django.urls import reverse
+
+from clientes.models import Cliente
+from clientes.validaciones import validar_dni, validar_nombre, validar_telefono
+
+
+class ValidacionesClienteTest(TestCase):
+    """Pruebas de las funciones de validación en clientes.validaciones."""
+
+    def test_validar_nombre_valido(self):
+        validar_nombre("Juan Pérez")
+        validar_nombre("  María   José  ")
+        validar_nombre("Jean-Luc O'Connor")
+
+    def test_validar_nombre_invalido(self):
+        with self.assertRaises(ValidationError):
+            validar_nombre(12345)
+
+        with self.assertRaises(ValidationError):
+            validar_nombre("  Jo  ")
+
+        with self.assertRaises(ValidationError):
+            validar_nombre("Juan123")
+
+        with self.assertRaises(ValidationError):
+            validar_nombre("Juan_Perez")
+
+    def test_validar_telefono_valido(self):
+        validar_telefono("221-555-1234")
+        validar_telefono("+54 9 221 555 1234")
+        validar_telefono("1122334455")
+
+    def test_validar_telefono_invalido(self):
+        with self.assertRaises(ValidationError):
+            validar_telefono(2215551234)
+
+        with self.assertRaises(ValidationError):
+            validar_telefono("   ")
+
+        with self.assertRaises(ValidationError):
+            validar_telefono("(221) 555-1234")
+
+        with self.assertRaises(ValidationError):
+            validar_telefono("12345")
+
+        with self.assertRaises(ValidationError):
+            validar_telefono("221-ABC-1234")
+
+    def test_validar_dni_valido(self):
+        validar_dni("1234567")
+        validar_dni("  35123456  ")
+
+    def test_validar_dni_invalido(self):
+        with self.assertRaises(ValidationError):
+            validar_dni(35123456)
+
+        with self.assertRaises(ValidationError):
+            validar_dni("123456")
+
+        with self.assertRaises(ValidationError):
+            validar_dni("123456789")
+
+        with self.assertRaises(ValidationError):
+            validar_dni("35.123.456")
+
+        with self.assertRaises(ValidationError):
+            validar_dni("3512345A")
+
+
+class ClienteCrudViewsTest(TestCase):
+    """Pruebas de integración del CRUD de clientes."""
+
+    def setUp(self):
+        self.cliente = Cliente.objects.create(
+            nombre="Lucas Gómez",
+            dni="30111222",
+            telefono="221-444-5566",
+        )
+
+    def test_lista_clientes(self):
+        url = reverse("clientes:lista")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Lucas Gómez")
+
+    def test_detalle_cliente(self):
+        url = reverse("clientes:detalle", kwargs={"pk": self.cliente.pk})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "30111222")
+
+    def test_crear_cliente_valido(self):
+        url = reverse("clientes:crear")
+        datos = {
+            "nombre": "  Sofía   Martínez  ",
+            "dni": "32987654",
+            "telefono": "221 666 7788",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 302)
+
+        creado = Cliente.objects.get(dni="32987654")
+        self.assertEqual(creado.nombre, "Sofía Martínez")
+        self.assertRedirects(
+            response, reverse("clientes:detalle", kwargs={"pk": creado.pk})
+        )
+
+    def test_crear_cliente_invalido(self):
+        url = reverse("clientes:crear")
+        datos = {
+            "nombre": "A",
+            "dni": "123",
+            "telefono": "abc",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Cliente.objects.count(), 1)
+        self.assertContains(
+            response, "El nombre debe tener al menos 3 caracteres."
+            )
+
+    def test_crear_cliente_dni_duplicado(self):
+        url = reverse("clientes:crear")
+        datos = {
+            "nombre": "Otro Cliente",
+            "dni": "30111222",
+            "telefono": "221-999-0000",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Cliente.objects.count(), 1)
+
+    def test_editar_cliente_valido(self):
+        url = reverse("clientes:editar", kwargs={"pk": self.cliente.pk})
+        datos = {
+            "nombre": "Lucas Gómez Editado",
+            "dni": "30111222",
+            "telefono": "221-111-2222",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 302)
+
+        self.cliente.refresh_from_db()
+        self.assertEqual(self.cliente.nombre, "Lucas Gómez Editado")
+        self.assertEqual(self.cliente.telefono, "221-111-2222")
+
+    def test_eliminar_cliente_flujo_completo(self):
+        url = reverse("clientes:eliminar", kwargs={"pk": self.cliente.pk})
+
+        # GET muestra confirmación y no borra todavía
+        response_get = self.client.get(url)
+        self.assertEqual(response_get.status_code, 200)
+        self.assertEqual(Cliente.objects.count(), 1)
+
+        # POST elimina el registro y redirige al listado
+        response_post = self.client.post(url)
+        self.assertEqual(response_post.status_code, 302)
+        self.assertEqual(Cliente.objects.count(), 0)
+        self.assertRedirects(response_post, reverse("clientes:lista"))
