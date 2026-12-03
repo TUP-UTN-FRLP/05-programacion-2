@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Acceso de Usuario | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <div class="card-institucional">
+            <div class="card-header-institucional">
+                <span>Iniciar sesión</span>
+            </div>
+            <div class="p-4">
+                <p class="small text-muted mb-3">
+                    Inicie sesión con su correo electrónico y contraseña. El sistema lo llevará al espacio
+                    correspondiente a su rol.
+                </p>
+
+                {% if next %}
+                <div class="alert alert-info py-2 small">
+                    Para continuar con el alquiler, debe iniciar sesión o crear una cuenta.
+                </div>
+                {% endif %}
+
+                {% if login_form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small">
+                        {% for error in login_form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'usuarios:acceso_usuario' %}" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="mb-3">
+                        <label for="{{ login_form.email.id_for_label }}" class="form-label fw-semibold">
+                            {{ login_form.email.label }}
+                        </label>
+                        {{ login_form.email }}
+                        {% for error in login_form.email.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ login_form.password.id_for_label }}" class="form-label fw-semibold">
+                            {{ login_form.password.label }}
+                        </label>
+                        {{ login_form.password }}
+                        {% for error in login_form.password.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        Iniciar Sesión
+                    </button>
+                </form>
+
+                <div class="mt-3">
+                    <a href="{% url 'usuarios:registro_usuario' %}?next={{ next|urlencode }}"
+                        class="btn btn-outline-success w-100 fw-semibold">
+                        ¿No tienes una cuenta? (Crear perfil)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

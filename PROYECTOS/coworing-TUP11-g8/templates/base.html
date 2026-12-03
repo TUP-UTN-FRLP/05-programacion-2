@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}NexoWork Hub | Gestión de Coworking{% endblock %}</title>
+
+    <!-- Tipografías futuristas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Estilos propios (orden: tema -> componentes -> página) -->
+    <link href="{% static 'css/tema.css' %}" rel="stylesheet">
+    <link href="{% static 'css/componentes.css' %}" rel="stylesheet">
+    {% block estilos %}{% endblock %}
+</head>
+
+<body>
+    {% include 'parciales/_navbar.html' %}
+
+    <main class="container py-4">
+        {% include 'parciales/_mensajes.html' %}
+
+        {% block contenido %}
+        {% endblock %}
+    </main>
+
+    {% include 'parciales/_footer.html' %}
+
+    <!-- Bootstrap JS (carrusel, menú colapsable) + interacciones propias -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/interacciones.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

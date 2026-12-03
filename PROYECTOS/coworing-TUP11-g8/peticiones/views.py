@@ -1,0 +1,260 @@
+"""
+Vistas de la aplicación peticiones.
+
+Gestiona el Dashboard Administrativo (para Nivel 2 y Nivel 3), donde se listan
+las peticiones pendientes con opciones para "Aceptar" o "Denegar", el historial
+de resoluciones y el gestor de usuarios adaptado al nivel de permisos.
+"""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
+from espacios.models import EspacioTrabajo
+from usuarios.decorators import (
+    requiere_nivel_administrador,
+    requiere_nivel_superadministrador,
+)
+from usuarios.forms import CreacionUsuarioJerarquicoForm
+from usuarios.models import CustomUser
+from .forms import (
+    FiltroPeticionesForm,
+    ReservaAdministrativaForm,
+    ReservaEspacioForm,
+    ResolucionPeticionForm,
+)
+from .models import Peticion
+
+
+PETICIONES_POR_PAGINA = 10
+USUARIOS_POR_PAGINA = 10
+
+
+def _texto_error(exc):
+    """Convierte una ValidationError en un texto legible para mensajes."""
+    return ' '.join(exc.messages)
+
+
+def _contexto_dashboard(request):
+    peticiones_pendientes = Peticion.objects.filter(
+        estado=Peticion.EstadoPeticion.PENDIENTE
+    ).select_related('solicitante', 'espacio')
+
+    # Registro completo de peticiones con filtros y paginación
+    form_filtros = FiltroPeticionesForm(request.GET or None)
+    registro = form_filtros.filtrar(
+        Peticion.objects.select_related('solicitante', 'espacio', 'evaluado_por')
+    )
+    pagina_registro = Paginator(registro, PETICIONES_POR_PAGINA).get_page(
+        request.GET.get('pagina')
+    )
+
+    # Padrón de usuarios con búsqueda, paginación y permisos del operador actual
+    busqueda_usuario = request.GET.get('q_usuario', '').strip()
+    usuarios_sistema = CustomUser.objects.select_related('creado_por')
+    if busqueda_usuario:
+        usuarios_sistema = usuarios_sistema.filter(
+            Q(first_name__icontains=busqueda_usuario)
+            | Q(last_name__icontains=busqueda_usuario)
+            | Q(username__icontains=busqueda_usuario)
+            | Q(email__icontains=busqueda_usuario)
+            | Q(dni__icontains=busqueda_usuario)
+        )
+    pagina_usuarios = Paginator(usuarios_sistema, USUARIOS_POR_PAGINA).get_page(
+        request.GET.get('pagina_usuarios')
+    )
+    usuarios_con_permiso = [
+        {
+            'instancia': u,
+            'puede_eliminar': request.user.puede_gestionar_usuario(u),
+        }
+        for u in pagina_usuarios
+    ]
+
+    form_creacion_usuario = CreacionUsuarioJerarquicoForm(operador=request.user)
+
+    metricas = {
+        'total_pendientes': peticiones_pendientes.count(),
+        'total_aceptadas': Peticion.objects.filter(estado=Peticion.EstadoPeticion.ACEPTADA).count(),
+        'total_denegadas': Peticion.objects.filter(estado=Peticion.EstadoPeticion.DENEGADA).count(),
+        'total_usuarios_comunes': CustomUser.objects.filter(
+            nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_1_COMUN
+        ).count(),
+        'total_administradores': CustomUser.objects.filter(
+            nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_2_ADMIN
+        ).count(),
+        'total_superadmins': CustomUser.objects.filter(
+            nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN
+        ).count(),
+    }
+
+    contexto = {
+        'peticiones_pendientes': peticiones_pendientes,
+        'form_filtros': form_filtros,
+        'pagina_registro': pagina_registro,
+        'busqueda_usuario': busqueda_usuario,
+        'pagina_usuarios': pagina_usuarios,
+        'usuarios_con_permiso': usuarios_con_permiso,
+        'form_creacion_usuario': form_creacion_usuario,
+        'form_reserva_administrativa': ReservaAdministrativaForm(),
+        'metricas': metricas,
+    }
+
+    return contexto
+
+
+@requiere_nivel_administrador
+def dashboard_administrativo(request):
+    """Renderiza el panel operativo del Administrador."""
+    contexto = _contexto_dashboard(request)
+    return render(request, 'peticiones/dashboard_admin.html', contexto)
+
+
+@requiere_nivel_superadministrador
+def dashboard_superadministrativo(request):
+    """Renderiza el panel propio del Superadministrador."""
+    contexto = _contexto_dashboard(request)
+    return render(request, 'peticiones/dashboard_superadmin.html', contexto)
+
+
+@login_required(login_url='usuarios:acceso_usuario')
+@require_http_methods(['GET', 'POST'])
+def solicitar_reserva(request, espacio_id):
+    """Registra como pendiente la solicitud de alquiler de un espacio."""
+    espacio = get_object_or_404(EspacioTrabajo, pk=espacio_id, disponible=True)
+    if not request.user.es_usuario_comun:
+        messages.warning(
+            request,
+            'Los alquileres deben solicitarse desde una cuenta de Usuario.',
+        )
+        return redirect('usuarios:redireccion_post_login')
+
+    inicial = {
+        campo: request.GET[campo]
+        for campo in ('fecha_solicitada', 'hora_inicio')
+        if request.GET.get(campo)
+    }
+    form = ReservaEspacioForm(request.POST or None, espacio=espacio, initial=inicial)
+    if request.method == 'POST' and form.is_valid():
+        datos = form.cleaned_data
+        peticion = Peticion(
+            solicitante=request.user,
+            espacio=espacio,
+            tipo=Peticion.TipoPeticion.RESERVA_ESPACIO,
+            asunto=f'Reserva {espacio.codigo}',
+            fecha_solicitada=datos['fecha_solicitada'],
+            hora_inicio=datos['hora_inicio'],
+            horas=datos['horas'],
+            cantidad_personas=datos['cantidad_personas'],
+            descripcion=datos['descripcion'],
+        )
+        try:
+            peticion.save()
+        except ValidationError as exc:
+            form.add_error(None, exc.messages)
+        else:
+            messages.success(
+                request,
+                f'La solicitud de alquiler de {espacio.nombre} fue enviada y espera '
+                'la aprobación de la administración.',
+            )
+            return redirect('usuarios:panel_usuario')
+
+    return render(request, 'peticiones/reservar_espacio.html', {
+        'espacio': espacio,
+        'form': form,
+    })
+
+
+@requiere_nivel_administrador
+@require_http_methods(['POST'])
+def crear_reserva_administrativa(request):
+    """Crea y confirma una reserva a nombre de un usuario común."""
+    form = ReservaAdministrativaForm(request.POST)
+    if form.is_valid():
+        datos = form.cleaned_data
+        espacio = datos['espacio']
+        peticion = Peticion(
+            solicitante=datos['solicitante'],
+            espacio=espacio,
+            tipo=Peticion.TipoPeticion.RESERVA_ESPACIO,
+            asunto=f'Reserva {espacio.codigo}',
+            fecha_solicitada=datos['fecha_solicitada'],
+            hora_inicio=datos['hora_inicio'],
+            horas=datos['horas'],
+            cantidad_personas=datos['cantidad_personas'],
+            descripcion=datos['descripcion'],
+        )
+        try:
+            peticion.resolver(
+                operador_staff=request.user,
+                nuevo_estado=Peticion.EstadoPeticion.ACEPTADA,
+                observacion='Reserva confirmada por Administración.',
+            )
+        except ValidationError as exc:
+            messages.error(request, f'No se pudo confirmar la reserva: {_texto_error(exc)}')
+        else:
+            messages.success(
+                request,
+                f'Reserva confirmada para {datos["solicitante"].get_full_name()} '
+                f'en {espacio.nombre}.',
+            )
+    else:
+        for campo, errores in form.errors.items():
+            etiqueta = form.fields[campo].label if campo in form.fields else 'Formulario'
+            for error in errores:
+                messages.error(request, f'{etiqueta}: {error}')
+
+    return redirect('usuarios:redireccion_post_login')
+
+
+@requiere_nivel_administrador
+@require_http_methods(['POST'])
+def procesar_peticion(request, peticion_id):
+    """
+    Procesa la acción de "Aceptar" o "Denegar" sobre una petición pendiente.
+
+    Verifica en el servidor que el operador tenga Nivel 2 o Nivel 3 y ejecuta
+    el método de dominio `peticion.resolver(...)` que invoca `full_clean()`.
+    """
+    peticion = get_object_or_404(Peticion, pk=peticion_id)
+
+    form = ResolucionPeticionForm(request.POST)
+    if form.is_valid():
+        decision = form.cleaned_data['decision']
+        observacion = form.cleaned_data['observacion_resolucion']
+        try:
+            peticion.resolver(
+                operador_staff=request.user,
+                nuevo_estado=decision,
+                observacion=observacion,
+            )
+            etiqueta = 'ACEPTADA' if decision == Peticion.EstadoPeticion.ACEPTADA else 'DENEGADA'
+            messages.success(
+                request,
+                f'La petición #{peticion.pk} ("{peticion.asunto}") de '
+                f'{peticion.solicitante.get_full_name()} fue {etiqueta} correctamente.'
+            )
+        except ValidationError as exc:
+            messages.error(request, f'No se pudo resolver la petición: {_texto_error(exc)}')
+    else:
+        messages.error(request, 'Los datos enviados para evaluar la petición no son válidos.')
+
+    return redirect('usuarios:redireccion_post_login')
+
+
+@login_required(login_url='usuarios:acceso_usuario')
+@require_http_methods(['POST'])
+def cancelar_peticion(request, peticion_id):
+    """Permite al Usuario retirar una petición propia que sigue pendiente."""
+    peticion = get_object_or_404(Peticion, pk=peticion_id, solicitante=request.user)
+    try:
+        peticion.cancelar(request.user)
+    except ValidationError as exc:
+        messages.error(request, _texto_error(exc))
+    else:
+        messages.success(request, f'La petición #{peticion.pk} fue cancelada.')
+    return redirect('usuarios:panel_usuario')
