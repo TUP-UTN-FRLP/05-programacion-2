@@ -6,7 +6,7 @@ class Cliente(models.Model):
     telefono = models.CharField(max_length=25)
     dni = models.CharField(max_length=8, unique=True)
 
-    class Meta():
+    class Meta:
         verbose_name = "Cliente"
         verbose_name_plural = "Clientes"
         ordering = ["nombre"]
