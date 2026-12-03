@@ -1,5 +1,5 @@
 # Sistema de Alquiler de Canchas — Programación 2 (TUP - UTN)
-jeje
+
 Aplicación web en desarrollo con **Django 5.2**, **Python 3** y **SQLite** para la gestión de alquiler de canchas, estructurada siguiendo el patrón MVT y dividida en aplicaciones por dominio.
 
 ## Comisión y grupo
