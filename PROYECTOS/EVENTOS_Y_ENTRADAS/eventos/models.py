@@ -1,15 +1,15 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 
-# Create your models here.
-
-#nombre, lugar, fecha, capacidad y precio
 
 class Evento(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
     lugar = models.CharField(max_length=50)
     fecha = models.DateField()
-    capacidad = models.IntegerField()
-    precio = models.DecimalField(max_digits=7, decimal_places=2, default=0)
+    capacidad = models.IntegerField(validators=[MinValueValidator(1)])
+    precio = models.DecimalField(max_digits=7, decimal_places=2,
+        default=0, validators=[MinValueValidator(0)])
+
 
 
 class Provincia(models.Model):
@@ -27,7 +27,7 @@ class Provincia(models.Model):
 
 
 class Departamento(models.Model):
-    cogigo_georef = models.CharField(max_length=2, unique=True)
+    codigo_georef = models.CharField(max_length=2, unique=True)
     categoria = models.CharField(max_length=100, blank=True) # partido / comuna
     nombre = models.CharField(max_length=100)
     provincia = models.ForeignKey(Provincia, on_delete=models.PROTECT, related_name='departamentos')
