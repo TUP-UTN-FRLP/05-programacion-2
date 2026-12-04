@@ -128,6 +128,7 @@ class CanchaCrudViewsTest(TestCase):
         creada = CanchaBasquet.objects.get(nombre="Cancha Básquet 2")
         self.assertEqual(creada.capacidad_jugadores, 10)
         self.assertTrue(creada.estado)
+        self.assertTrue(creada.es_techada)
 
     def test_crear_cancha_futbol_valida(self):
         url = reverse("canchas:crear")
@@ -201,6 +202,7 @@ class CanchaCrudViewsTest(TestCase):
         datos = {
             "nombre": "Arena Básquet Renovada",
             "precio_hora": "19500.00",
+            "es_techada": "false",
         }
         response = self.client.post(url, data=datos)
         self.assertEqual(response.status_code, 302)
@@ -209,6 +211,7 @@ class CanchaCrudViewsTest(TestCase):
         self.assertEqual(self.cancha_basquet.nombre, "Arena Básquet Renovada")
         self.assertEqual(self.cancha_basquet.precio_hora, Decimal("19500.00"))
         self.assertFalse(self.cancha_basquet.estado)
+        self.assertFalse(self.cancha_basquet.es_techada)
 
     def test_eliminar_cancha_flujo_completo(self):
         url = reverse(
