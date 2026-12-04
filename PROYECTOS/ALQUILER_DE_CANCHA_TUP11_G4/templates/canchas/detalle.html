@@ -1,10 +1,10 @@
+{% extends "base.html" %}
+
 <!--
    Muestra la ficha completa de una cancha (nombre, deporte, capacidad de
    jugadores, precio por hora y estado disponible/no disponible) con accesos
    para editar, eliminar o volver al listado.
 -->
-
-{% extends "base.html" %}
 
 {% block titulo %}{{ cancha.nombre }} - Detalle de Cancha{% endblock %}
 
@@ -23,6 +23,15 @@
 
             <dt class="col-sm-3">Capacidad de jugadores</dt>
             <dd class="col-sm-9">{{ cancha.capacidad_jugadores }} jugadores</dd>
+
+            <dt class="col-sm-3">Techada</dt>
+            <dd class="col-sm-9">
+                {% if cancha.es_techada %}
+                    <span class="badge bg-info text-dark">Techada</span>
+                {% else %}
+                    <span class="badge bg-light text-dark border">Descubierta</span>
+                {% endif %}
+            </dd>
 
             <dt class="col-sm-3">Precio por hora</dt>
             <dd class="col-sm-9">${{ cancha.precio_hora }}</dd>

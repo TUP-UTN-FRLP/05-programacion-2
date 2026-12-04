@@ -136,6 +136,7 @@ class CanchaCrudViewsTest(TestCase):
             "nombre": "Cancha Fútbol 7",
             "precio_hora": "24000.00",
             "cantidad_jugadores": "14",
+            "es_techada": "false",
             "estado": "on",
         }
         response = self.client.post(url, data=datos)
@@ -144,6 +145,7 @@ class CanchaCrudViewsTest(TestCase):
         creada = CanchaFutbol.objects.get(nombre="Cancha Fútbol 7")
         self.assertEqual(creada.cantidad_jugadores, 14)
         self.assertEqual(creada.tipo_deporte, "Fútbol")
+        self.assertFalse(creada.es_techada)
 
     def test_crear_cancha_futbol_sin_jugadores_invalida(self):
         url = reverse("canchas:crear")
@@ -159,6 +161,23 @@ class CanchaCrudViewsTest(TestCase):
         self.assertContains(
             response,
             "Debés indicar la cantidad de jugadores para una cancha de Fútbol",
+        )
+
+    def test_crear_cancha_futbol_sin_techo_invalida(self):
+        url = reverse("canchas:crear")
+        datos = {
+            "tipo_deporte": "futbol",
+            "nombre": "Cancha Fútbol Sin Techo",
+            "precio_hora": "22000.00",
+            "cantidad_jugadores": "10",
+            "estado": "on",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Cancha.objects.count(), 1)
+        self.assertContains(
+            response,
+            "Debés indicar si la cancha de fútbol es techada o no.",
         )
 
     def test_crear_cancha_nombre_duplicado(self):

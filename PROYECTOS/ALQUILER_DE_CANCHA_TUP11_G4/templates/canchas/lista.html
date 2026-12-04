@@ -1,10 +1,10 @@
+{% extends "base.html" %}
+
 <!--
    Lista todas las canchas en una tabla con nombre, deporte, jugadores, precio
    por hora, estado y acciones rápidas (ver, editar, eliminar), además del
    acceso a crear una nueva cancha o un aviso si aún no hay registros.
 -->
-
-{% extends "base.html" %}
 
 {% block titulo %}Canchas - Alquiler de Canchas{% endblock %}
 
@@ -22,6 +22,7 @@
                     <th>Nombre</th>
                     <th>Deporte</th>
                     <th>Jugadores</th>
+                    <th>Techada</th>
                     <th>Precio / hora</th>
                     <th>Estado</th>
                     <th class="text-end">Acciones</th>
@@ -37,6 +38,13 @@
                         </td>
                         <td>{{ cancha.tipo_deporte }}</td>
                         <td>{{ cancha.capacidad_jugadores }}</td>
+                        <td>
+                            {% if cancha.es_techada %}
+                                <span class="badge bg-info text-dark">Techada</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark border">Descubierta</span>
+                            {% endif %}
+                        </td>
                         <td>${{ cancha.precio_hora }}</td>
                         <td>
                             {% if cancha.estado %}

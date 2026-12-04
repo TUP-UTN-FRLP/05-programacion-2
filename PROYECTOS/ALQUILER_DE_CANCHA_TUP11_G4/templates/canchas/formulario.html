@@ -1,10 +1,10 @@
+{% extends "base.html" %}
+
 <!--
    Plantilla compartida para crear y editar canchas con CanchaForm y
    Bootstrap 5; muestra errores de validación, oculta o muestra la cantidad
    de jugadores según el deporte elegido y adapta título y botón según la acción.
 -->
-
-{% extends "base.html" %}
 
 {% block titulo %}{{ titulo_pagina }} - Alquiler de Canchas{% endblock %}
 
@@ -75,20 +75,31 @@
         const selectDeporte = document.getElementById("id_tipo_deporte");
         const grupoJugadores = document.getElementById("grupo-cantidad-jugadores");
         const inputJugadores = document.getElementById("id_cantidad_jugadores");
+        const selectTechada = document.getElementById("id_es_techada");
 
         if (!selectDeporte || !grupoJugadores) return;
 
-        function actualizarVisibilidadJugadores() {
+        function actualizarCamposPorDeporte(esCambioManual) {
             const esFutbol = selectDeporte.value === "futbol";
             grupoJugadores.classList.toggle("d-none", !esFutbol);
 
             if (!esFutbol && inputJugadores && !selectDeporte.disabled) {
                 inputJugadores.value = "";
             }
+
+            if (selectTechada && !selectDeporte.disabled && esCambioManual) {
+                if (esFutbol && selectTechada.value === "true") {
+                    selectTechada.value = "";
+                } else if (!esFutbol && selectTechada.value === "") {
+                    selectTechada.value = "true";
+                }
+            }
         }
 
-        actualizarVisibilidadJugadores();
-        selectDeporte.addEventListener("change", actualizarVisibilidadJugadores);
+        actualizarCamposPorDeporte(false);
+        selectDeporte.addEventListener("change", function () {
+            actualizarCamposPorDeporte(true);
+        });
     });
 </script>
 {% endblock %}

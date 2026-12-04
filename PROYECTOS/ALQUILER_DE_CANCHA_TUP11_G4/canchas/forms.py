@@ -17,6 +17,15 @@ class CanchaForm(forms.Form):
         (TIPO_FUTBOL, "Fútbol"),
     ]
 
+    TECHO_VACIO = ""
+    TECHO_SI = "true"
+    TECHO_NO = "false"
+    OPCIONES_TECHO = [
+        (TECHO_VACIO, "---------"),
+        (TECHO_SI, "Sí (techada)"),
+        (TECHO_NO, "No (descubierta)"),
+    ]
+
     tipo_deporte = forms.ChoiceField(
         label="Tipo de cancha",
         choices=OPCIONES_DEPORTE,
@@ -62,6 +71,14 @@ class CanchaForm(forms.Form):
         help_text="Ingresá un número par entre 10 y 22 "
         "(ej: 10 para Fútbol 5, 14 para Fútbol 7, 22 para Fútbol 11).",
     )
+    es_techada = forms.ChoiceField(
+        label="¿Es techada?",
+        choices=OPCIONES_TECHO,
+        required=False,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Obligatorio para Fútbol. En Básquet viene techada por "
+        "defecto, pero podés cambiarlo.",
+    )
     estado = forms.BooleanField(
         label="Disponible para reservar",
         required=False,
@@ -76,12 +93,16 @@ class CanchaForm(forms.Form):
         if self.instance is not None:
             es_futbol = hasattr(self.instance, "canchafutbol")
             tipo_actual = self.TIPO_FUTBOL if es_futbol else self.TIPO_BASQUET
+            techada_actual = self.instance.es_techada
 
             self.fields["tipo_deporte"].initial = tipo_actual
             self.fields["tipo_deporte"].disabled = True
             self.fields["nombre"].initial = self.instance.nombre
             self.fields["precio_hora"].initial = self.instance.precio_hora
             self.fields["estado"].initial = self.instance.estado
+            self.fields["es_techada"].initial = (
+                self.TECHO_SI if techada_actual else self.TECHO_NO
+            )
 
             if es_futbol:
                 self.fields["cantidad_jugadores"].initial = (
@@ -89,6 +110,17 @@ class CanchaForm(forms.Form):
                 )
             else:
                 self.fields["cantidad_jugadores"].disabled = True
+        else:
+            tipo_seleccionado = None
+            if self.is_bound:
+                tipo_seleccionado = self.data.get("tipo_deporte")
+            if not tipo_seleccionado:
+                tipo_seleccionado = self.TIPO_BASQUET
+
+            if tipo_seleccionado == self.TIPO_BASQUET:
+                self.fields["es_techada"].initial = self.TECHO_SI
+            else:
+                self.fields["es_techada"].initial = self.TECHO_VACIO
 
     def clean_nombre(self):
         nombre = " ".join(self.cleaned_data.get("nombre", "").split())
@@ -98,13 +130,21 @@ class CanchaForm(forms.Form):
         if consulta.exists():
             raise ValidationError(
                 "Ya existe una cancha registrada con ese nombre."
-                )
+            )
         return nombre
 
     def clean(self):
         cleaned_data = super().clean()
         tipo = cleaned_data.get("tipo_deporte")
         cantidad = cleaned_data.get("cantidad_jugadores")
+        techo_valor = cleaned_data.get("es_techada")
+
+        if techo_valor == self.TECHO_SI:
+            es_techada_bool = True
+        elif techo_valor == self.TECHO_NO:
+            es_techada_bool = False
+        else:
+            es_techada_bool = None
 
         if tipo == self.TIPO_FUTBOL:
             if cantidad is None:
@@ -118,9 +158,18 @@ class CanchaForm(forms.Form):
                     validar_cantidad_jugadores_futbol(cantidad)
                 except ValidationError as error:
                     self.add_error("cantidad_jugadores", error)
+
+            if es_techada_bool is None:
+                self.add_error(
+                    "es_techada",
+                    "Debés indicar si la cancha de fútbol es techada o no.",
+                )
         elif tipo == self.TIPO_BASQUET:
             cleaned_data["cantidad_jugadores"] = None
+            if es_techada_bool is None:
+                es_techada_bool = True
 
+        cleaned_data["es_techada_bool"] = es_techada_bool
         return cleaned_data
 
     def save(self):
@@ -128,6 +177,7 @@ class CanchaForm(forms.Form):
         precio_hora = self.cleaned_data["precio_hora"]
         estado = self.cleaned_data["estado"]
         tipo = self.cleaned_data["tipo_deporte"]
+        es_techada = self.cleaned_data["es_techada_bool"]
 
         if self.instance is None:
             if tipo == self.TIPO_FUTBOL:
@@ -136,11 +186,13 @@ class CanchaForm(forms.Form):
                     precio_hora=precio_hora,
                     estado=estado,
                     cantidad_jugadores=self.cleaned_data["cantidad_jugadores"],
+                    es_techada=es_techada,
                 )
             return CanchaBasquet.objects.create(
                 nombre=nombre,
                 precio_hora=precio_hora,
                 estado=estado,
+                es_techada=es_techada,
             )
 
         if hasattr(self.instance, "canchafutbol"):
@@ -151,6 +203,7 @@ class CanchaForm(forms.Form):
             cancha_especifica.cantidad_jugadores = (
                 self.cleaned_data["cantidad_jugadores"]
             )
+            cancha_especifica.es_techada = es_techada
             cancha_especifica.save()
             return cancha_especifica
 
@@ -158,5 +211,6 @@ class CanchaForm(forms.Form):
         cancha_especifica.nombre = nombre
         cancha_especifica.precio_hora = precio_hora
         cancha_especifica.estado = estado
+        cancha_especifica.es_techada = es_techada
         cancha_especifica.save()
         return cancha_especifica
