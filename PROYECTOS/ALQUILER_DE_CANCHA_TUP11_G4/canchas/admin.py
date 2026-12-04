@@ -9,6 +9,9 @@ class AdminCancha(admin.ModelAdmin):
     search_fields = ["nombre"]
     ordering = ["nombre"]
 
+    def has_add_permission(self, request):
+        return False
+
 
 @admin.register(CanchaBasquet)
 class AdminCanchaBasquet(admin.ModelAdmin):
