@@ -25,7 +25,6 @@ def _obtener_o_inicializar_empresa():
 
     empresa_existente = ConfiguracionEmpresa.objects.first()
     if empresa_existente is not None:
-        empresa_existente.activa = True
         return empresa_existente
 
     return ConfiguracionEmpresa(
