@@ -1,10 +1,10 @@
+{% extends "base.html" %}
+
 <!-- 
    Pantalla de resguardo previa al borrado que identifica al cliente por nombre 
    y DNI, advierte que la acción no se puede deshacer y envía la confirmación 
    mediante POST con su {% csrf_token %}.
 -->
-
-{% extends "base.html" %}
 
 {% block titulo %}Eliminar cliente - Alquiler de Canchas{% endblock %}
 

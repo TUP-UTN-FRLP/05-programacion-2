@@ -1,10 +1,10 @@
+{% extends "base.html" %}
+
 <!--
    Pantalla de confirmación previa al borrado de una cancha; muestra nombre y
    deporte, advierte que la acción no se puede deshacer y envía el POST con
    {% csrf_token %} para eliminar o volver al detalle.
 -->
-
-{% extends "base.html" %}
 
 {% block titulo %}Eliminar cancha - Alquiler de Canchas{% endblock %}
 
