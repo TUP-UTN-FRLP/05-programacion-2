@@ -6,7 +6,8 @@ from canchas.models import Cancha
 
 
 def cancha_lista(request):
-    canchas = Cancha.objects.select_related("canchabasquet", "canchafutbol").all()
+    canchas = Cancha.objects.select_related("canchabasquet",
+                                            "canchafutbol").all()
     return render(request, "canchas/lista.html", {"canchas": canchas})
 
 
@@ -58,7 +59,8 @@ def cancha_editar(request, pk):
             cancha_actualizada = form.save()
             messages.success(
                 request,
-                f"Cancha '{cancha_actualizada.nombre}' actualizada correctamente.",
+                f"Cancha '{cancha_actualizada.nombre}'"
+                " actualizada correctamente.",
             )
             return redirect("canchas:detalle", pk=cancha_actualizada.pk)
         messages.error(

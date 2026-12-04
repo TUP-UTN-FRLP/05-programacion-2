@@ -59,7 +59,8 @@ class CanchaForm(forms.Form):
                 "step": "2",
             }
         ),
-        help_text="Obligatorio si elegís Fútbol. En Básquet siempre son 10 jugadores.",
+        help_text="Obligatorio si elegís Fútbol. En Básquet "
+        "siempre son 10 jugadores.",
     )
     estado = forms.BooleanField(
         label="Disponible para reservar",
@@ -95,7 +96,9 @@ class CanchaForm(forms.Form):
         if self.instance is not None:
             consulta = consulta.exclude(pk=self.instance.pk)
         if consulta.exists():
-            raise ValidationError("Ya existe una cancha registrada con ese nombre.")
+            raise ValidationError(
+                "Ya existe una cancha registrada con ese nombre."
+                )
         return nombre
 
     def clean(self):
@@ -107,7 +110,8 @@ class CanchaForm(forms.Form):
             if cantidad is None:
                 self.add_error(
                     "cantidad_jugadores",
-                    "Debés indicar la cantidad de jugadores para una cancha de Fútbol.",
+                    "Debés indicar la cantidad de jugadores para una "
+                    "cancha de Fútbol.",
                 )
             else:
                 try:
@@ -144,7 +148,9 @@ class CanchaForm(forms.Form):
             cancha_especifica.nombre = nombre
             cancha_especifica.precio_hora = precio_hora
             cancha_especifica.estado = estado
-            cancha_especifica.cantidad_jugadores = self.cleaned_data["cantidad_jugadores"]
+            cancha_especifica.cantidad_jugadores = (
+                self.cleaned_data["cantidad_jugadores"]
+            )
             cancha_especifica.save()
             return cancha_especifica
 

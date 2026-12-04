@@ -45,7 +45,10 @@ class Cancha(models.Model):
 
     def __str__(self):
         disponibilidad = "Disponible" if self.estado else "No disponible"
-        return f"{self.nombre} ({self.tipo_deporte} - ${self.precio_hora}/h - {disponibilidad})"
+        return (
+            f"{self.nombre} ({self.tipo_deporte} - "
+            f"${self.precio_hora}/h - {disponibilidad})"
+        )
 
 
 class CanchaBasquet(Cancha):
@@ -59,7 +62,8 @@ class CanchaBasquet(Cancha):
 class CanchaFutbol(Cancha):
     cantidad_jugadores = models.PositiveIntegerField(
         validators=[validar_cantidad_jugadores_futbol],
-        help_text="Cantidad total de jugadores en cancha (ej: 10 para Fútbol 5, 14 para Fútbol 7, 22 para Fútbol 11).",
+        help_text="Cantidad total de jugadores en cancha (ej: 10 para "
+        "Fútbol 5, 14 para Fútbol 7, 22 para Fútbol 11).",
     )
 
     class Meta:

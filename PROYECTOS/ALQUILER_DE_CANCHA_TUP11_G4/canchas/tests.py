@@ -158,7 +158,7 @@ class CanchaCrudViewsTest(TestCase):
         self.assertEqual(Cancha.objects.count(), 1)
         self.assertContains(
             response,
-            "Debés indicar la cantidad de jugadores para una cancha de Fútbol.",
+            "Debés indicar la cantidad de jugadores para una cancha de Fútbol",
         )
 
     def test_crear_cancha_nombre_duplicado(self):
@@ -192,7 +192,8 @@ class CanchaCrudViewsTest(TestCase):
         self.assertFalse(self.cancha_basquet.estado)
 
     def test_eliminar_cancha_flujo_completo(self):
-        url = reverse("canchas:eliminar", kwargs={"pk": self.cancha_basquet.pk})
+        url = reverse(
+            "canchas:eliminar", kwargs={"pk": self.cancha_basquet.pk})
 
         response_get = self.client.get(url)
         self.assertEqual(response_get.status_code, 200)
