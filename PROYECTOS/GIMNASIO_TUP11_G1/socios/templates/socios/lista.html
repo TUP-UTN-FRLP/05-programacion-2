@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Socios</title>
+</head>
+
+<body>
+    <h1>Socios</h1>
+    <table>
+        <tr>
+            <th>Apellido</th>
+            <th>Nombre</th>
+            <th>DNI</th>
+            <th>Fecha de alta</th>
+        </tr>
+        {% for socio in socios %}
+        <tr>
+            <td>{{ socio.apellido }}</td>
+            <td>{{ socio.nombre }}</td>
+            <td>{{ socio.dni }}</td>
+            <td>{{ socio.fecha_alta }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">Todavía no hay socios.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+
+</html>
