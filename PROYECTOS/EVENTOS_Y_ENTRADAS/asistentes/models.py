@@ -5,7 +5,7 @@ from django.db import models
 class Asistente(models.Model):
     nombre = models.CharField(max_length=100)
     dni = models.CharField(max_length=8, unique=True)
-    email = models.EmailFieldField(max_length=50, blank=True)
+    email = models.EmailField(max_length=50, blank=True)
 
 
 class AsistenteRegular(Asistente):
@@ -14,4 +14,3 @@ class AsistenteRegular(Asistente):
 
 class AsistenteVip(Asistente):
     codigo = models.CharField(max_length=7, unique=True)
-
