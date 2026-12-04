@@ -8,107 +8,123 @@
 {% endblock %}
 
 {% block contenido %}
-<!-- ===================== CARRUSEL DE BIENVENIDA ===================== -->
-<section id="carruselBienvenida" class="carousel slide carrusel-hero mb-5" data-bs-ride="carousel"
-    data-bs-interval="6000" aria-label="Presentación de NexoWork">
+<!-- ===================== HERO NEUMÓRFICO DE BIENVENIDA ===================== -->
+<div class="neu-card neu-hero-shell mb-5">
+    <section id="carruselBienvenida" class="carousel slide carrusel-hero" data-bs-ride="carousel"
+        data-bs-interval="6000" aria-label="Presentación de NexoWork">
 
-    <div class="carousel-indicators">
-        <button type="button" data-bs-target="#carruselBienvenida" data-bs-slide-to="0" class="active"
-            aria-current="true" aria-label="Diapositiva 1"></button>
-        <button type="button" data-bs-target="#carruselBienvenida" data-bs-slide-to="1"
-            aria-label="Diapositiva 2"></button>
-        <button type="button" data-bs-target="#carruselBienvenida" data-bs-slide-to="2"
-            aria-label="Diapositiva 3"></button>
-    </div>
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#carruselBienvenida" data-bs-slide-to="0" class="active"
+                aria-current="true" aria-label="Diapositiva 1"></button>
+            <button type="button" data-bs-target="#carruselBienvenida" data-bs-slide-to="1"
+                aria-label="Diapositiva 2"></button>
+            <button type="button" data-bs-target="#carruselBienvenida" data-bs-slide-to="2"
+                aria-label="Diapositiva 3"></button>
+        </div>
 
-    <div class="carousel-inner">
-        <!-- Diapositiva 1: bienvenida institucional -->
-        <div class="carousel-item active">
-            <img src="{% static 'img/carrusel/slide-1.jpg' %}" class="carrusel-imagen" alt="Sala de reuniones de NexoWork">
-            <div class="carrusel-contenido">
-                <span class="carrusel-etiqueta">Sede corporativa central</span>
-                <h1 class="carrusel-titulo">
-                    Bienvenidos a
-                    <span class="texto-gradiente">{% if empresa %}{{ empresa.nombre_comercial }}{% else %}NexoWork Hub{% endif %}</span>
-                </h1>
-                <p class="carrusel-lead">
-                    {% if empresa %}
-                    {{ empresa.eslogan_bienvenida }}
-                    {% else %}
-                    Impulsamos el trabajo colaborativo, la innovación profesional y el crecimiento empresarial.
-                    {% endif %}
-                </p>
-                <p class="carrusel-descripcion d-none d-md-block">
-                    {% if empresa %}
-                    {{ empresa.descripcion_institucional }}
-                    {% else %}
-                    NexoWork Espacios Profesionales S.A. es la empresa propietaria y operadora de este ecosistema
-                    de trabajo colaborativo, con gestión centralizada de peticiones y reservas.
-                    {% endif %}
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="{% url 'usuarios:acceso_usuario' %}" class="btn btn-neon btn-lg">
-                        Ingresar a la Plataforma
-                    </a>
-                    <a href="#catalogo" class="btn btn-outline-light btn-lg">Ver espacios</a>
+        <div class="carousel-inner">
+            <!-- Diapositiva 1: bienvenida institucional -->
+            <div class="carousel-item active">
+                <img src="{% static 'img/carrusel/slide-1.jpg' %}" class="carrusel-imagen" alt="Sala de reuniones de NexoWork">
+                <div class="carrusel-contenido">
+                    <span class="neu-kicker">Sede corporativa central</span>
+                    <h1 class="carrusel-titulo">
+                        Bienvenidos a {% if empresa %}{{ empresa.nombre_comercial }}{% else %}NexoWork Hub{% endif %}
+                    </h1>
+                    <p class="carrusel-lead">
+                        {% if empresa %}
+                        {{ empresa.eslogan_bienvenida }}
+                        {% else %}
+                        Impulsamos el trabajo colaborativo, la innovación profesional y el crecimiento empresarial.
+                        {% endif %}
+                    </p>
+                    <p class="carrusel-descripcion d-none d-md-block">
+                        {% if empresa %}
+                        {{ empresa.descripcion_institucional }}
+                        {% else %}
+                        NexoWork Espacios Profesionales S.A. es la empresa propietaria y operadora de este ecosistema
+                        de trabajo colaborativo, con gestión centralizada de peticiones y reservas.
+                        {% endif %}
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'usuarios:acceso_usuario' %}" class="neu-btn neu-btn-lg neu-btn-blue">
+                            Ingresar a la Plataforma
+                        </a>
+                        <a href="#catalogo" class="neu-btn neu-btn-lg">
+                            Ver espacios
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diapositiva 2: oficinas privadas -->
+            <div class="carousel-item">
+                <img src="{% static 'img/carrusel/slide-2.jpg' %}" class="carrusel-imagen" alt="Oficina privada equipada">
+                <div class="carrusel-contenido">
+                    <span class="neu-kicker">Oficinas privadas</span>
+                    <h2 class="carrusel-titulo">Tu equipo, tu espacio profesional</h2>
+                    <p class="carrusel-lead">
+                        Oficinas acustizadas y equipadas, listas para trabajar desde el primer día.
+                    </p>
+                    <p class="carrusel-descripcion d-none d-md-block">
+                        Espacios diseñados para estudios profesionales, startups y equipos corporativos con privacidad,
+                        climatización independiente y equipamiento audiovisual integrado.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="#catalogo" class="neu-btn neu-btn-lg neu-btn-blue">Explorar oficinas</a>
+                        <a href="{% url 'espacios:disponibilidad' %}" class="neu-btn neu-btn-lg">Ver disponibilidad</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diapositiva 3: puestos flexibles -->
+            <div class="carousel-item">
+                <img src="{% static 'img/carrusel/slide-3.jpg' %}" class="carrusel-imagen" alt="Puestos de trabajo flexibles">
+                <div class="carrusel-contenido">
+                    <span class="neu-kicker">Puestos flexibles</span>
+                    <h2 class="carrusel-titulo">Trabajá con flexibilidad total</h2>
+                    <p class="carrusel-lead">
+                        Conectividad por fibra óptica, horarios amplios y reserva por hora desde la plataforma.
+                    </p>
+                    <p class="carrusel-descripcion d-none d-md-block">
+                        Registrate en minutos para gestionar reservas de puestos individuales, salas de directorio y
+                        auditorios desde tu propio Espacio de trabajo.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'usuarios:registro_usuario' %}" class="neu-btn neu-btn-lg neu-btn-blue">Crear cuenta</a>
+                        <a href="#catalogo" class="neu-btn neu-btn-lg">Ver espacios</a>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Diapositiva 2: oficinas privadas -->
-        <div class="carousel-item">
-            <img src="{% static 'img/carrusel/slide-2.jpg' %}" class="carrusel-imagen" alt="Oficina privada equipada">
-            <div class="carrusel-contenido">
-                <span class="carrusel-etiqueta">Oficinas privadas</span>
-                <h2 class="carrusel-titulo">Tu equipo, <span class="texto-gradiente">tu espacio</span></h2>
-                <p class="carrusel-lead">
-                    Oficinas acustizadas y equipadas, listas para trabajar desde el primer día.
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="#catalogo" class="btn btn-neon btn-lg">Explorar oficinas</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Diapositiva 3: puestos flexibles -->
-        <div class="carousel-item">
-            <img src="{% static 'img/carrusel/slide-3.jpg' %}" class="carrusel-imagen" alt="Puestos de trabajo flexibles">
-            <div class="carrusel-contenido">
-                <span class="carrusel-etiqueta">Puestos flexibles</span>
-                <h2 class="carrusel-titulo">Trabajá <span class="texto-gradiente">sin límites</span></h2>
-                <p class="carrusel-lead">
-                    Conectividad por fibra óptica, horarios amplios y reserva por hora desde la plataforma.
-                </p>
-                <div class="d-flex flex-wrap gap-3">
-                    <a href="{% url 'usuarios:registro_usuario' %}" class="btn btn-neon btn-lg">Crear cuenta</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <button class="carousel-control-prev" type="button" data-bs-target="#carruselBienvenida" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Anterior</span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#carruselBienvenida" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Siguiente</span>
-    </button>
-</section>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carruselBienvenida" data-bs-slide="prev">
+            <span class="neu-carousel-arrow" aria-hidden="true">&#8249;</span>
+            <span class="visually-hidden">Anterior</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carruselBienvenida" data-bs-slide="next">
+            <span class="neu-carousel-arrow" aria-hidden="true">&#8250;</span>
+            <span class="visually-hidden">Siguiente</span>
+        </button>
+    </section>
+</div>
 
 <!-- ===================== CATÁLOGO DE ESPACIOS ===================== -->
 <section id="catalogo">
-    <div class="d-flex justify-content-between align-items-end mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
         <div>
-            <span class="carrusel-etiqueta mb-2">Catálogo</span>
-            <h2 class="h4 titulo-futurista mb-0">Espacios disponibles en sede</h2>
+            <span class="neu-kicker mb-2">Catálogo</span>
+            <h2 class="h4 mb-0">Espacios disponibles en sede</h2>
         </div>
+        <a href="{% url 'espacios:disponibilidad' %}" class="neu-btn neu-btn-sm">
+            Consultar grilla horaria
+        </a>
     </div>
 
     <div class="row g-4">
         {% for espacio in espacios %}
         <div class="col-md-6 col-lg-3">
-            <div class="card-institucional tarjeta-espacio h-100 d-flex flex-column p-3">
+            <article class="neu-card tarjeta-espacio h-100 d-flex flex-column">
                 {% if espacio.tipo == 'PUESTO_FLEX' %}
                 <img class="espacio-imagen" src="{% static 'img/espacios/puesto-flex.jpg' %}"
                     alt="Vista del puesto flexible {{ espacio.nombre }}" loading="lazy">
@@ -119,25 +135,29 @@
                 <img class="espacio-imagen" src="{% static 'img/espacios/sala-reuniones.jpg' %}"
                     alt="Vista del espacio {{ espacio.nombre }}" loading="lazy">
                 {% endif %}
+
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge bg-secondary">{{ espacio.codigo }}</span>
-                    <span class="badge badge-nivel-1">Piso {{ espacio.piso }}</span>
+                    <span class="neu-badge neu-badge-code">{{ espacio.codigo }}</span>
+                    <span class="neu-badge neu-badge-slate">Piso {{ espacio.piso }}</span>
                 </div>
+
                 <h3 class="h6 mb-1">{{ espacio.nombre }}</h3>
-                <p class="text-primary small fw-semibold mb-2">{{ espacio.get_tipo_display }}</p>
+                <p class="espacio-subtitulo">{{ espacio.get_tipo_display }}</p>
                 <p class="small text-muted flex-grow-1 mb-3">{{ espacio.equipamiento }}</p>
-                <div class="border-top pt-2 d-flex justify-content-between align-items-center small">
+
+                <div class="border-top pt-3 d-flex justify-content-between align-items-center small">
                     <span><strong>Capacidad:</strong> {{ espacio.capacidad }} pers.</span>
-                    <span class="precio-neon">${{ espacio.tarifa_hora }}/h</span>
+                    <span class="espacio-precio">${{ espacio.tarifa_hora }}/h</span>
                 </div>
-                <a href="{% url 'peticiones:solicitar_reserva' espacio.id %}" class="btn btn-outline-primary btn-sm mt-3">
+
+                <a href="{% url 'peticiones:solicitar_reserva' espacio.id %}" class="neu-btn w-100 mt-3">
                     Solicitar alquiler
                 </a>
-            </div>
+            </article>
         </div>
         {% empty %}
         <div class="col-12">
-            <div class="alert alert-secondary mb-0">
+            <div class="neu-card p-4 text-center text-muted">
                 No hay espacios cargados actualmente en la sede.
             </div>
         </div>

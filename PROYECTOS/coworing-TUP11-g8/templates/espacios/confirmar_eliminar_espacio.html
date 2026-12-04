@@ -3,35 +3,44 @@
 {% block titulo %}Eliminar {{ espacio.codigo }} | NexoWork Coworking{% endblock %}
 
 {% block contenido %}
-<div class="row justify-content-center">
+<div class="row justify-content-center py-3">
     <div class="col-lg-6">
-        <section class="card-institucional">
-            <div class="card-header-institucional">Eliminar espacio</div>
-            <div class="p-4">
-                <p>
-                    ¿Eliminar <strong>{{ espacio.codigo }} &mdash; {{ espacio.nombre }}</strong>?
-                    Esta acción no se puede deshacer.
-                </p>
+        <section class="neu-card overflow-hidden">
+            <div class="neu-section-header">
+                <div>
+                    <span class="neu-badge neu-badge-danger mb-2 d-inline-block">Baja de inventario</span>
+                    <h1 class="h4 mb-0">Eliminar espacio</h1>
+                </div>
+            </div>
+            <div class="p-4 p-md-5 pt-4">
+                <div class="neu-inset p-3 mb-4">
+                    <div class="fw-bold">{{ espacio.codigo }} &mdash; {{ espacio.nombre }}</div>
+                    <div class="small text-muted">{{ espacio.get_tipo_display }} &middot; Piso {{ espacio.piso }} &middot; Capacidad {{ espacio.capacidad }} pers.</div>
+                </div>
+
                 {% if tiene_historial %}
-                <div class="alert alert-warning">
+                <div class="neu-alert alert alert-warning mb-4">
                     Este espacio tiene peticiones registradas, por lo que no puede eliminarse sin perder
                     el historial. Le recomendamos <strong>deshabilitarlo</strong>: dejará de aparecer en el
                     catálogo y no recibirá nuevas solicitudes.
                 </div>
-                <div class="d-flex gap-2">
-                    <a href="{% url 'espacios:gestion' %}" class="btn btn-outline-secondary flex-fill">Volver</a>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'espacios:gestion' %}" class="neu-btn flex-fill">Volver</a>
                     {% if espacio.disponible %}
                     <form method="post" action="{% url 'espacios:alternar_disponibilidad' espacio.id %}" class="flex-fill">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-warning w-100">Deshabilitar espacio</button>
+                        <button type="submit" class="neu-btn neu-btn-amber w-100">Deshabilitar espacio</button>
                     </form>
                     {% endif %}
                 </div>
                 {% else %}
-                <form method="post" class="d-flex gap-2">
+                <p class="small text-muted mb-4">
+                    ¿Desea eliminar definitivamente este espacio? Esta acción no se puede deshacer.
+                </p>
+                <form method="post" class="d-flex flex-wrap gap-3">
                     {% csrf_token %}
-                    <a href="{% url 'espacios:gestion' %}" class="btn btn-outline-secondary flex-fill">Cancelar</a>
-                    <button type="submit" class="btn btn-danger flex-fill">Eliminar definitivamente</button>
+                    <a href="{% url 'espacios:gestion' %}" class="neu-btn flex-fill">Cancelar</a>
+                    <button type="submit" class="neu-btn neu-btn-danger flex-fill">Eliminar definitivamente</button>
                 </form>
                 {% endif %}
             </div>

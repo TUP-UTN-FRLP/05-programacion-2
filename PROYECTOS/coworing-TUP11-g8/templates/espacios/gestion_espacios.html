@@ -3,28 +3,29 @@
 {% block titulo %}Gestión de espacios | NexoWork Coworking{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-0">Gestión de espacios</h1>
+        <span class="neu-kicker mb-2">Inventario físico</span>
+        <h1 class="h3 mb-1">Gestión de espacios</h1>
         <p class="small text-muted mb-0">Alta, edición, habilitación y baja de los espacios del coworking.</p>
     </div>
-    <div class="d-flex gap-2">
-        <a href="{% url 'usuarios:redireccion_post_login' %}" class="btn btn-outline-secondary btn-sm">&larr; Volver al panel</a>
-        <a href="{% url 'espacios:disponibilidad' %}" class="btn btn-outline-info btn-sm">Ver disponibilidad</a>
-        <a href="{% url 'espacios:crear' %}" class="btn btn-primary btn-sm fw-semibold">+ Nuevo espacio</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'usuarios:redireccion_post_login' %}" class="neu-btn neu-btn-sm">&larr; Volver al Espacio de trabajo</a>
+        <a href="{% url 'espacios:disponibilidad' %}" class="neu-btn neu-btn-sm">Ver disponibilidad</a>
+        <a href="{% url 'espacios:crear' %}" class="neu-btn neu-btn-sm neu-btn-blue">+ Nuevo espacio</a>
     </div>
 </div>
 
-<section class="card-institucional">
-    <div class="card-header-institucional d-flex justify-content-between align-items-center">
-        <span>Espacios registrados</span>
-        <span class="badge bg-secondary">{{ espacios|length }} espacio(s)</span>
+<section class="neu-card overflow-hidden">
+    <div class="neu-section-header">
+        <h2 class="neu-section-title">Espacios registrados</h2>
+        <span class="neu-inset-pill">{{ espacios|length }} espacio(s)</span>
     </div>
     <div class="p-4">
         {% if espacios %}
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+        <div class="neu-table-wrap table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
                     <tr>
                         <th>Código</th>
                         <th>Nombre y tipo</th>
@@ -43,27 +44,27 @@
                             <div class="fw-bold">{{ espacio.nombre }}</div>
                             <div class="small text-muted">{{ espacio.get_tipo_display }}</div>
                         </td>
-                        <td>{{ espacio.piso }}</td>
+                        <td><span class="neu-badge neu-badge-slate">Piso {{ espacio.piso }}</span></td>
                         <td>{{ espacio.capacidad }} pers.</td>
-                        <td>${{ espacio.tarifa_hora|floatformat:2 }}</td>
+                        <td class="fw-bold">${{ espacio.tarifa_hora|floatformat:2 }}</td>
                         <td>
                             {% if espacio.disponible %}
-                            <span class="badge bg-success">Habilitado</span>
+                            <span class="neu-badge neu-badge-success">Habilitado</span>
                             {% else %}
-                            <span class="badge bg-secondary">Deshabilitado</span>
+                            <span class="neu-badge neu-badge-muted">Deshabilitado</span>
                             {% endif %}
-                            <div class="small text-muted">{{ espacio.total_peticiones }} petición(es)</div>
+                            <div class="small text-muted mt-1">{{ espacio.total_peticiones }} petición(es)</div>
                         </td>
                         <td class="text-end">
-                            <div class="d-inline-flex gap-1">
-                                <a href="{% url 'espacios:editar' espacio.id %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                <a href="{% url 'espacios:editar' espacio.id %}" class="neu-btn neu-btn-sm">Editar</a>
                                 <form method="post" action="{% url 'espacios:alternar_disponibilidad' espacio.id %}">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm {% if espacio.disponible %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                                    <button type="submit" class="neu-btn neu-btn-sm {% if espacio.disponible %}neu-btn-soft-warning{% else %}neu-btn-soft-success{% endif %}">
                                         {% if espacio.disponible %}Deshabilitar{% else %}Habilitar{% endif %}
                                     </button>
                                 </form>
-                                <a href="{% url 'espacios:eliminar' espacio.id %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                <a href="{% url 'espacios:eliminar' espacio.id %}" class="neu-btn neu-btn-sm neu-btn-soft-danger">Eliminar</a>
                             </div>
                         </td>
                     </tr>
@@ -72,7 +73,9 @@
             </table>
         </div>
         {% else %}
-        <div class="alert alert-light border mb-0">Todavía no hay espacios cargados.</div>
+        <div class="neu-inset p-4 text-center text-muted">
+            Todavía no hay espacios cargados.
+        </div>
         {% endif %}
     </div>
 </section>

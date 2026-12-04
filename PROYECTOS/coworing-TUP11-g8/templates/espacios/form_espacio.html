@@ -3,37 +3,46 @@
 {% block titulo %}{% if espacio %}Editar {{ espacio.codigo }}{% else %}Nuevo espacio{% endif %} | NexoWork Coworking{% endblock %}
 
 {% block contenido %}
-<div class="row justify-content-center">
+<div class="row justify-content-center py-2">
     <div class="col-lg-8">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h1 class="h3 fw-bold mb-0">{% if espacio %}Editar espacio {{ espacio.codigo }}{% else %}Nuevo espacio{% endif %}</h1>
-            <a href="{% url 'espacios:gestion' %}" class="btn btn-outline-secondary btn-sm">&larr; Volver</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <span class="neu-kicker mb-2">Catálogo físico</span>
+                <h1 class="h3 mb-0">{% if espacio %}Editar espacio {{ espacio.codigo }}{% else %}Nuevo espacio{% endif %}</h1>
+            </div>
+            <a href="{% url 'espacios:gestion' %}" class="neu-btn neu-btn-sm">&larr; Volver a Gestión</a>
         </div>
-        <section class="card-institucional">
-            <div class="card-header-institucional">Datos del espacio</div>
-            <div class="p-4">
+
+        <section class="neu-card overflow-hidden">
+            <div class="neu-section-header">
+                <h2 class="neu-section-title">Datos del espacio</h2>
+            </div>
+            <div class="p-4 p-md-5">
                 {% if form.non_field_errors %}
-                <div class="alert alert-danger">
+                <div class="neu-alert alert alert-danger mb-4">
                     {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
                 </div>
                 {% endif %}
+
                 <form method="post" novalidate>
                     {% csrf_token %}
                     <div class="row g-3">
                         {% for field in form %}
                         {% if field.name == 'disponible' %}
-                        <div class="col-12">
-                            <div class="form-check">
+                        <div class="col-12 pt-1">
+                            <div class="neu-inset p-3 d-flex align-items-center gap-2">
                                 {{ field }}
-                                <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label|capfirst }}</label>
+                                <label class="form-check-label fw-semibold ms-1" for="{{ field.id_for_label }}">
+                                    {{ field.label|capfirst }}
+                                </label>
                             </div>
                         </div>
                         {% else %}
                         <div class="{% if field.name == 'equipamiento' or field.name == 'nombre' %}col-12{% else %}col-md-6{% endif %}">
-                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label|capfirst }} *</label>
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label|capfirst }} *</label>
                             {{ field }}
                             {% for error in field.errors %}
-                            <div class="text-danger small mt-1">{{ error }}</div>
+                            <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
                             {% endfor %}
                         </div>
                         {% endif %}
@@ -43,7 +52,7 @@
                         Código con formato SALA-X00, OFI-X00, BOX-X00 o AUD-X00. Un puesto flex admite hasta
                         4 personas y un auditorio al menos 10.
                     </p>
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold mt-4">
+                    <button type="submit" class="neu-btn neu-btn-blue w-100 mt-4">
                         {% if espacio %}Guardar cambios{% else %}Crear espacio{% endif %}
                     </button>
                 </form>

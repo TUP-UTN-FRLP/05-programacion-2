@@ -3,43 +3,56 @@
 {% block titulo %}Confirmar baja de usuario | NexoWork Coworking{% endblock %}
 
 {% block contenido %}
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-6">
-        <div class="card-institucional overflow-hidden">
-            <div class="card-header bg-danger text-white fw-bold p-3">
-                Confirmar {{ accion }} de cuenta
+<div class="row justify-content-center py-3">
+    <div class="col-md-8 col-lg-6">
+        <section class="neu-card overflow-hidden">
+            <div class="neu-section-header">
+                <div>
+                    <span class="neu-badge neu-badge-danger mb-2 d-inline-block">Acción de seguridad</span>
+                    <h1 class="h4 mb-0">Confirmar {{ accion }} de cuenta</h1>
+                </div>
             </div>
-            <div class="p-4">
+            <div class="p-4 p-md-5 pt-4">
                 <p class="mb-3">
-                    Está a punto de {{ accion }} la cuenta siguiente como
+                    Está a punto de <strong>{{ accion }}</strong> la siguiente cuenta operando como
                     <strong>{% if user.es_superadministrador %}Superadministrador{% elif user.es_administrador %}Administrador{% else %}Usuario{% endif %}</strong>:
                 </p>
+
                 {% if accion == 'desactivar' %}
-                <div class="alert alert-warning small">
-                    Se bloqueará el acceso y se conservará el historial de reservas y acciones administrativas.
+                <div class="neu-alert alert alert-warning small mb-4">
+                    Se bloqueará el acceso de esta cuenta administrativa y se conservará íntegramente su historial de reservas y dictámenes.
                 </div>
                 {% endif %}
 
-                <div class="p-3 bg-light border rounded mb-4">
-                    <div><strong>Nombre Completo:</strong> {{ usuario_objetivo.get_full_name }}</div>
-                    <div><strong>Usuario:</strong> <code>{{ usuario_objetivo.username }}</code></div>
-                    <div><strong>DNI:</strong> {{ usuario_objetivo.dni }}</div>
-                    <div><strong>Rol:</strong> {% if usuario_objetivo.es_superadministrador %}Superadministrador{% elif usuario_objetivo.es_administrador %}Administrador{% else %}Usuario{% endif %}</div>
+                <div class="neu-inset p-4 mb-4">
+                    <div class="mb-2"><strong>Nombre Completo:</strong> {{ usuario_objetivo.get_full_name }}</div>
+                    <div class="mb-2"><strong>Usuario:</strong> <code>{{ usuario_objetivo.username }}</code></div>
+                    <div class="mb-2"><strong>DNI:</strong> {{ usuario_objetivo.dni }}</div>
+                    <div>
+                        <strong>Rol:</strong>
+                        {% if usuario_objetivo.es_superadministrador %}
+                        <span class="neu-badge neu-badge-role-super ms-1">Superadministrador</span>
+                        {% elif usuario_objetivo.es_administrador %}
+                        <span class="neu-badge neu-badge-role-admin ms-1">Administrador</span>
+                        {% else %}
+                        <span class="neu-badge neu-badge-role-user ms-1">Usuario</span>
+                        {% endif %}
+                    </div>
                 </div>
 
                 <form method="post" action="{% url 'usuarios:eliminar_usuario' usuario_objetivo.id %}">
                     {% csrf_token %}
-                    <div class="d-flex justify-content-between gap-2">
-                        <a href="{% url 'usuarios:redireccion_post_login' %}" class="btn btn-outline-secondary">
-                            Cancelar y Volver al Espacio de trabajo
+                    <div class="d-flex flex-wrap justify-content-between gap-3">
+                        <a href="{% url 'usuarios:redireccion_post_login' %}" class="neu-btn">
+                            Cancelar y volver al Espacio de trabajo
                         </a>
-                        <button type="submit" class="btn btn-danger fw-bold">
+                        <button type="submit" class="neu-btn neu-btn-danger">
                             Confirmar {{ accion }}
                         </button>
                     </div>
                 </form>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

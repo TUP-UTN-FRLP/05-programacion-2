@@ -1,143 +1,161 @@
 /* =========================================================================
-   NexoWork Hub — Tema futurista (capa base)
-   Variables de diseño, fondo general y ajustes globales sobre Bootstrap 5.3.
-   Orden de carga: bootstrap.min.css -> tema.css -> componentes.css -> paginas
+   NexoWork Hub — Sistema de Diseño Light Neumorphism (Soft UI)
+   Capa 1: Variables CSS (:root), tipografía, superficie base y Bootstrap 5.3
    ========================================================================= */
 
-:root,
-[data-bs-theme="dark"] {
-    /* Paleta neón */
-    --nx-cian: #22d3ee;
-    --nx-cian-rgb: 34, 211, 238;
-    --nx-violeta: #a855f7;
-    --nx-violeta-rgb: 168, 85, 247;
-    --nx-verde: #34f5a5;
-    --nx-ambar: #fbbf24;
-    --nx-rosa: #f472b6;
+:root {
+    /* Paleta oficial Light Neumorphism */
+    --neu-bg: #E0E5EC;
+    --neu-light: #FFFFFF;
+    --neu-dark: #B8C2D1;
+    --neu-text: #1E293B;
+    --neu-muted: #475569;
+    --neu-accent-blue: #89A8E0;
+    --neu-accent-amber: #F4C96B;
 
-    /* Superficies */
-    --nx-fondo: #050816;
-    --nx-fondo-2: #0b1028;
-    --nx-vidrio: rgba(15, 23, 52, 0.62);
-    --nx-vidrio-fuerte: rgba(17, 25, 58, 0.85);
-    --nx-borde: rgba(var(--nx-cian-rgb), 0.18);
-    --nx-borde-fuerte: rgba(var(--nx-cian-rgb), 0.45);
-    --nx-texto: #e6edff;
-    --nx-texto-suave: #9aa8c7;
+    /* Tonos complementarios Soft UI de alto contraste */
+    --neu-blue-deep: #5B7EC2;
+    --neu-amber-deep: #D9A438;
+    --neu-slate-pill: #2C3A4E;
+    --neu-divider: rgba(148, 163, 184, 0.35);
 
-    /* Efectos */
-    --nx-gradiente: linear-gradient(120deg, var(--nx-cian), var(--nx-violeta));
-    --nx-brillo: 0 0 24px rgba(var(--nx-cian-rgb), 0.35);
-    --nx-radio: 1rem;
-    --nx-fuente-titulos: 'Orbitron', 'Segoe UI', sans-serif;
-    --nx-fuente-texto: 'Exo 2', 'Segoe UI', Roboto, sans-serif;
+    /* Estados semánticos suaves con texto oscuro legible */
+    --neu-success-bg: #D4ECE1;
+    --neu-success-text: #14533C;
+    --neu-warning-bg: #F6E7C1;
+    --neu-warning-text: #6B480D;
+    --neu-danger-bg: #F3D6DC;
+    --neu-danger-text: #7F1D2D;
+    --neu-info-bg: #D6E3F6;
+    --neu-info-text: #1E3A6E;
 
-    /* Variables de Bootstrap redefinidas */
-    --bs-body-bg: var(--nx-fondo);
-    --bs-body-color: var(--nx-texto);
-    --bs-secondary-color: var(--nx-texto-suave);
-    --bs-border-color: var(--nx-borde);
-    --bs-primary: var(--nx-cian);
-    --bs-primary-rgb: var(--nx-cian-rgb);
-    --bs-link-color: var(--nx-cian);
-    --bs-link-color-rgb: var(--nx-cian-rgb);
-    --bs-link-hover-color: #67e8f9;
-    --bs-body-font-family: var(--nx-fuente-texto);
+    /* Sombras neumórficas reutilizables */
+    --neu-shadow-card: 8px 8px 16px var(--neu-dark), -8px -8px 16px var(--neu-light);
+    --neu-shadow-lg: 12px 12px 24px var(--neu-dark), -12px -12px 24px var(--neu-light);
+    --neu-shadow-sm: 5px 5px 10px var(--neu-dark), -5px -5px 10px var(--neu-light);
+    --neu-shadow-xs: 3px 3px 6px var(--neu-dark), -3px -3px 6px var(--neu-light);
+    --neu-shadow-inset: inset 5px 5px 10px var(--neu-dark), inset -5px -5px 10px var(--neu-light);
+    --neu-shadow-inset-sm: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+
+    /* Radios y tipografía */
+    --neu-radius-card: 22px;
+    --neu-radius-inset: 14px;
+    --neu-radius-pill: 999px;
+    --neu-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    /* Sincronización con variables globales de Bootstrap 5.3 */
+    --bs-body-bg: var(--neu-bg);
+    --bs-body-color: var(--neu-text);
+    --bs-secondary-color: var(--neu-muted);
+    --bs-border-color: var(--neu-divider);
+    --bs-primary: #6E92D6;
+    --bs-primary-rgb: 110, 146, 214;
+    --bs-link-color: #365899;
+    --bs-link-hover-color: #1E3A6E;
+    --bs-body-font-family: var(--neu-font-sans);
+    --bs-heading-color: var(--neu-text);
 }
 
 /* ---------- Estructura general ---------- */
+html {
+    scroll-behavior: smooth;
+    background-color: var(--neu-bg);
+}
+
 body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background-color: var(--nx-fondo);
-    background-image:
-        radial-gradient(ellipse at 10% -10%, rgba(var(--nx-violeta-rgb), 0.22), transparent 45%),
-        radial-gradient(ellipse at 95% 10%, rgba(var(--nx-cian-rgb), 0.16), transparent 40%),
-        linear-gradient(180deg, var(--nx-fondo) 0%, var(--nx-fondo-2) 100%);
-    background-attachment: fixed;
-    color: var(--nx-texto);
-    font-family: var(--nx-fuente-texto);
-    position: relative;
-}
-
-/* Grilla holográfica de fondo */
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: -1;
-    background-image:
-        linear-gradient(rgba(var(--nx-cian-rgb), 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(var(--nx-cian-rgb), 0.05) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+    background-color: var(--neu-bg);
+    color: var(--neu-text);
+    font-family: var(--neu-font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
 }
 
 main {
     flex: 1;
 }
 
-h1, h2, h3, .display-6, .navbar-brand-cowork, .titulo-futurista {
-    font-family: var(--nx-fuente-titulos);
-    letter-spacing: 0.04em;
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--neu-font-sans);
+    color: var(--neu-text);
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }
 
-h4, h5, h6, .h4, .h5, .h6 {
-    font-family: var(--nx-fuente-texto);
-    font-weight: 700;
+p, li, td, th, label, span {
+    color: inherit;
+}
+
+code {
+    background: var(--neu-bg);
+    color: #2B4C8C;
+    padding: 0.18rem 0.5rem;
+    border-radius: 8px;
+    box-shadow: var(--neu-shadow-inset-sm);
+    font-size: 0.84em;
+    font-weight: 600;
+}
+
+hr,
+.border-top,
+.border-bottom,
+.border {
+    border-color: var(--neu-divider) !important;
+}
+
+.text-muted,
+.text-secondary {
+    color: var(--neu-muted) !important;
+}
+
+.text-primary {
+    color: #3B5FA3 !important;
+}
+
+.text-success {
+    color: var(--neu-success-text) !important;
+}
+
+.text-danger {
+    color: #B91C1C !important;
+}
+
+.text-warning-emphasis {
+    color: var(--neu-warning-text) !important;
 }
 
 ::selection {
-    background: rgba(var(--nx-cian-rgb), 0.35);
-    color: #fff;
+    background: rgba(137, 168, 224, 0.45);
+    color: var(--neu-text);
 }
 
-/* Barra de scroll */
-::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: var(--nx-fondo); }
+/* Barra de desplazamiento acorde al estilo claro */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--neu-bg);
+}
+
 ::-webkit-scrollbar-thumb {
-    background: linear-gradient(var(--nx-cian), var(--nx-violeta));
-    border-radius: 10px;
+    background: var(--neu-dark);
+    border-radius: 999px;
+    border: 2px solid var(--neu-bg);
 }
 
-/* ---------- Ajustes de utilidades de Bootstrap al tema oscuro ---------- */
-.text-muted,
-.text-secondary {
-    color: var(--nx-texto-suave) !important;
+::-webkit-scrollbar-thumb:hover {
+    background: #9AA8BC;
 }
 
-.text-primary { color: var(--nx-cian) !important; }
-.text-success { color: var(--nx-verde) !important; }
-/* En tema oscuro "text-dark" se lee como texto principal, salvo sobre fondos claros */
-.text-dark { color: var(--nx-texto) !important; }
-.bg-warning.text-dark { color: #1a1204 !important; }
-
-.bg-light {
-    background-color: rgba(255, 255, 255, 0.06) !important;
-    color: var(--nx-texto) !important;
-}
-
-.bg-light.text-dark { color: var(--nx-texto) !important; }
-
-.border,
-.border-top,
-.border-bottom {
-    border-color: var(--nx-borde) !important;
-}
-
-.texto-gradiente {
-    background: var(--nx-gradiente);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-/* Accesibilidad: respetar usuarios que prefieren menos movimiento */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

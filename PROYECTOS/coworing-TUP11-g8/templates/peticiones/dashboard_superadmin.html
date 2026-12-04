@@ -1,13 +1,16 @@
 {% extends 'peticiones/dashboard_admin.html' %}
 
-{% block titulo %}Panel Superadministrador | NexoWork Coworking{% endblock %}
+{% block titulo %}Espacio de trabajo — Superadministrador | NexoWork Coworking{% endblock %}
 
 {% block contenido %}
-<div class="alert alert-primary border-0 shadow-sm">
-    <strong>Panel de Superadministrador</strong>
-    <div class="small">
-        Desde aquí puede gestionar solicitudes, usuarios y la configuración institucional.
+<div class="neu-alert alert alert-info mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <strong>Panel de Superadministrador</strong>
+        <div class="small text-muted">
+            Desde este Espacio de trabajo puede gestionar solicitudes, usuarios, administradores y la identidad institucional.
+        </div>
     </div>
+    <span class="neu-badge neu-badge-role-super">Jerarquía máxima</span>
 </div>
 {{ block.super }}
 {% endblock %}

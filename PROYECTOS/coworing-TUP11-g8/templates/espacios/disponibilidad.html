@@ -3,70 +3,79 @@
 {% block titulo %}Disponibilidad | NexoWork Coworking{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
-    <div>
-        <h1 class="h3 fw-bold mb-0">Disponibilidad de espacios</h1>
-        <p class="small text-muted mb-0">
-            {{ fecha|date:"l d/m/Y"|capfirst }} &mdash; horario de atención {{ apertura|time:"H:i" }} a {{ cierre|time:"H:i" }} hs.
-        </p>
-    </div>
-    <form method="get" class="d-flex gap-2 align-items-center">
-        <a href="?fecha={{ dia_anterior|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary" title="Día anterior">&laquo;</a>
-        <input type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}" class="form-control form-control-sm"
-            onchange="this.form.submit()" aria-label="Fecha a consultar">
-        <a href="?fecha={{ dia_siguiente|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary" title="Día siguiente">&raquo;</a>
-        <noscript><button type="submit" class="btn btn-sm btn-primary">Ver</button></noscript>
-    </form>
-</div>
-
-<div class="d-flex flex-wrap gap-3 small mb-3">
-    <span><span class="celda-leyenda celda-libre"></span> Libre</span>
-    <span><span class="celda-leyenda celda-pendiente"></span> Solicitud pendiente</span>
-    <span><span class="celda-leyenda celda-ocupado"></span> Reservado</span>
-    {% if puede_reservar %}<span class="text-muted">Haga clic en una franja libre para solicitarla.</span>{% endif %}
-</div>
-
-<section class="card-institucional">
-    <div class="p-3">
-        {% if filas %}
-        <div class="table-responsive">
-            <table class="table table-sm table-bordered align-middle text-center mb-0 grilla-disponibilidad">
-                <thead>
-                    <tr>
-                        <th class="text-start">Espacio</th>
-                        {% for franja in franjas %}
-                        <th class="small">{{ franja|time:"H:i" }}</th>
-                        {% endfor %}
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for fila in filas %}
-                    <tr>
-                        <th class="text-start small">
-                            <code>{{ fila.espacio.codigo }}</code>
-                            <div class="fw-normal text-muted">{{ fila.espacio.nombre }}</div>
-                        </th>
-                        {% for celda in fila.celdas %}
-                        <td class="celda-{{ celda.estado }}{% if celda.pasado %} celda-pasada{% endif %}"
-                            title="{{ fila.espacio.codigo }} {{ celda.inicio|time:'H:i' }} hs — {% if celda.estado == 'ocupado' %}Reservado{% elif celda.estado == 'pendiente' %}Solicitud pendiente{% else %}Libre{% endif %}{% if celda.reserva and user.tiene_acceso_administrativo %} (#{{ celda.reserva.id }} {{ celda.reserva.solicitante.get_full_name }}){% endif %}">
-                            {% if celda.estado == 'libre' and puede_reservar and not celda.pasado %}
-                            <a href="{% url 'peticiones:solicitar_reserva' fila.espacio.id %}?fecha_solicitada={{ fecha|date:'Y-m-d' }}&amp;hora_inicio={{ celda.inicio|time:'H:i' }}"
-                                class="stretched-link small text-decoration-none" aria-label="Solicitar {{ fila.espacio.codigo }} a las {{ celda.inicio|time:'H:i' }}">+</a>
-                            {% elif celda.estado == 'ocupado' %}
-                            <span class="small">&#9632;</span>
-                            {% elif celda.estado == 'pendiente' %}
-                            <span class="small">&hellip;</span>
-                            {% endif %}
-                        </td>
-                        {% endfor %}
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+<div class="neu-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="neu-kicker mb-2">Ocupación por franja</span>
+            <h1 class="h3 mb-1">Disponibilidad de espacios</h1>
+            <p class="small text-muted mb-0">
+                {{ fecha|date:"l d/m/Y"|capfirst }} &mdash; horario de atención {{ apertura|time:"H:i" }} a {{ cierre|time:"H:i" }} hs.
+            </p>
         </div>
-        {% else %}
-        <div class="alert alert-light border mb-0">No hay espacios habilitados.</div>
+
+        <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <a href="?fecha={{ dia_anterior|date:'Y-m-d' }}" class="neu-btn neu-btn-sm" title="Día anterior">&laquo;</a>
+            <input type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}" class="form-control form-control-sm"
+                aria-label="Fecha a consultar">
+            <button type="submit" class="neu-btn neu-btn-sm neu-btn-blue">Consultar</button>
+            <a href="?fecha={{ dia_siguiente|date:'Y-m-d' }}" class="neu-btn neu-btn-sm" title="Día siguiente">&raquo;</a>
+        </form>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3 small pt-3 mt-3 border-top">
+        <span class="fw-semibold"><span class="celda-leyenda celda-leyenda-libre"></span> Libre</span>
+        <span class="fw-semibold"><span class="celda-leyenda celda-leyenda-pendiente"></span> Pendiente</span>
+        <span class="fw-semibold"><span class="celda-leyenda celda-leyenda-ocupado"></span> Reservado</span>
+        {% if puede_reservar %}
+        <span class="text-muted ms-md-auto">Seleccione una franja <strong>Libre</strong> para solicitar su alquiler.</span>
         {% endif %}
     </div>
+</div>
+
+<section class="neu-card p-4">
+    {% if filas %}
+    <div class="neu-table-wrap table-responsive">
+        <table class="table table-sm align-middle mb-0 grilla-disponibilidad">
+            <thead>
+                <tr>
+                    <th class="text-start">Espacio</th>
+                    {% for franja in franjas %}
+                    <th>{{ franja|time:"H:i" }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for fila in filas %}
+                <tr>
+                    <th class="text-start small">
+                        <code>{{ fila.espacio.codigo }}</code>
+                        <div class="fw-bold mt-1">{{ fila.espacio.nombre }}</div>
+                        <div class="fw-normal text-muted">{{ fila.espacio.capacidad }} pers. &middot; ${{ fila.espacio.tarifa_hora }}/h</div>
+                    </th>
+                    {% for celda in fila.celdas %}
+                    <td class="celda-{{ celda.estado }}{% if celda.pasado %} celda-pasada{% endif %}"
+                        title="{{ fila.espacio.codigo }} {{ celda.inicio|time:'H:i' }} hs — {% if celda.estado == 'ocupado' %}Reservado{% elif celda.estado == 'pendiente' %}Pendiente{% else %}Libre{% endif %}{% if celda.reserva and user.tiene_acceso_administrativo %} (#{{ celda.reserva.id }} {{ celda.reserva.solicitante.get_full_name }}){% endif %}">
+                        {% if celda.estado == 'libre' and puede_reservar and not celda.pasado %}
+                        <a href="{% url 'peticiones:solicitar_reserva' fila.espacio.id %}?fecha_solicitada={{ fecha|date:'Y-m-d' }}&amp;hora_inicio={{ celda.inicio|time:'H:i' }}"
+                            class="neu-slot-pill stretched-link" aria-label="Solicitar {{ fila.espacio.codigo }} a las {{ celda.inicio|time:'H:i' }}">Libre</a>
+                        {% elif celda.estado == 'ocupado' %}
+                        <span class="neu-slot-pill">Reservado</span>
+                        {% elif celda.estado == 'pendiente' %}
+                        <span class="neu-slot-pill">Pendiente</span>
+                        {% else %}
+                        <span class="neu-slot-pill">Libre</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="neu-inset p-4 text-center text-muted">
+        No hay espacios habilitados actualmente.
+    </div>
+    {% endif %}
 </section>
 {% endblock %}
