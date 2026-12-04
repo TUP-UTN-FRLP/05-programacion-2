@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 
 # Permite letras (con acentos y ñ), números, espacios y guiones.
-PATRON_NOMBRE_CANCHA = r"^[^\W_]+(?:[ -][^\W_]+)*$"
+PATRON_NOMBRE_CANCHA = r"^[^\W_]+(?:(?:\s*-\s*|\s+)[^\W_]+)*$"
 
 
 def validar_nombre_cancha(valor):
