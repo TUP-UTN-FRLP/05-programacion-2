@@ -10,6 +10,9 @@ class Evento(models.Model):
     precio = models.DecimalField(max_digits=7, decimal_places=2,
         default=0, validators=[MinValueValidator(0)])
 
+    def __str__(self):
+        return f'{self.nombre}, {self.lugar}, {self.fecha}'
+
 
 
 class Provincia(models.Model):
