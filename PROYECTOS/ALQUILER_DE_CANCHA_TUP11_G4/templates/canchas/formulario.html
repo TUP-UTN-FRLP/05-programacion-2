@@ -37,7 +37,7 @@
                                 {% endif %}
                             </div>
                         {% else %}
-                            <div class="mb-3">
+                            <div class="mb-3" {% if field.name == "cantidad_jugadores" %}id="grupo-cantidad-jugadores"{% endif %}>
                                 <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
                                 {{ field }}
                                 {% if field.errors %}
@@ -63,4 +63,26 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const selectDeporte = document.getElementById("id_tipo_deporte");
+        const grupoJugadores = document.getElementById("grupo-cantidad-jugadores");
+        const inputJugadores = document.getElementById("id_cantidad_jugadores");
+
+        if (!selectDeporte || !grupoJugadores) return;
+
+        function actualizarVisibilidadJugadores() {
+            const esFutbol = selectDeporte.value === "futbol";
+            grupoJugadores.classList.toggle("d-none", !esFutbol);
+
+            if (!esFutbol && inputJugadores && !selectDeporte.disabled) {
+                inputJugadores.value = "";
+            }
+        }
+
+        actualizarVisibilidadJugadores();
+        selectDeporte.addEventListener("change", actualizarVisibilidadJugadores);
+    });
+</script>
 {% endblock %}

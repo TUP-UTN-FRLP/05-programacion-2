@@ -48,7 +48,7 @@ class CanchaForm(forms.Form):
         ),
     )
     cantidad_jugadores = forms.IntegerField(
-        label="Cantidad de jugadores (solo Fútbol)",
+        label="Cantidad de jugadores",
         required=False,
         widget=forms.NumberInput(
             attrs={
@@ -59,8 +59,8 @@ class CanchaForm(forms.Form):
                 "step": "2",
             }
         ),
-        help_text="Obligatorio si elegís Fútbol. En Básquet "
-        "siempre son 10 jugadores.",
+        help_text="Ingresá un número par entre 10 y 22 "
+        "(ej: 10 para Fútbol 5, 14 para Fútbol 7, 22 para Fútbol 11).",
     )
     estado = forms.BooleanField(
         label="Disponible para reservar",
