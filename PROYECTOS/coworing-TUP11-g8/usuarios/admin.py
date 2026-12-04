@@ -15,24 +15,21 @@ class CustomUserAdmin(UserAdmin):
         'last_name',
         'dni',
         'nivel_jerarquia',
-        'legajo_staff',
         'is_active',
     )
     list_filter = ('nivel_jerarquia', 'is_staff', 'is_superuser', 'is_active')
-    search_fields = ('username', 'first_name', 'last_name', 'dni', 'email', 'legajo_staff')
+    search_fields = ('username', 'first_name', 'last_name', 'dni', 'email')
     ordering = ('-nivel_jerarquia', 'last_name')
 
     fieldsets = UserAdmin.fieldsets + (
         (
-            'Jerarquía y Credenciales Coworking',
+            'Jerarquía y Perfil Coworking',
             {
                 'fields': (
                     'dni',
                     'telefono',
                     'empresa_o_profesion',
                     'nivel_jerarquia',
-                    'legajo_staff',
-                    'codigo_seguridad_staff',
                     'creado_por',
                 )
             },

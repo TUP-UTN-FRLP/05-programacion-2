@@ -121,8 +121,6 @@ class Command(BaseCommand):
                 'telefono': '+54 221 501-0001',
                 'empresa_o_profesion': 'Dirección General NexoWork S.A.',
                 'nivel_jerarquia': CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN,
-                'legajo_staff': 'SUP-0001',
-                'codigo_seguridad_staff': 'SUPER-UTN-2026',
             },
         )
 
@@ -138,8 +136,6 @@ class Command(BaseCommand):
                 'telefono': '+54 221 502-0002',
                 'empresa_o_profesion': 'Coordinación Operativa de Sede',
                 'nivel_jerarquia': CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
-                'legajo_staff': 'ADM-1001',
-                'codigo_seguridad_staff': 'STAFF-2026',
                 'creado_por': superadmin,
             },
         )

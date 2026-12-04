@@ -25,9 +25,6 @@
                     <div><strong>Usuario:</strong> <code>{{ usuario_objetivo.username }}</code></div>
                     <div><strong>DNI:</strong> {{ usuario_objetivo.dni }}</div>
                     <div><strong>Rol:</strong> {% if usuario_objetivo.es_superadministrador %}Superadministrador{% elif usuario_objetivo.es_administrador %}Administrador{% else %}Usuario{% endif %}</div>
-                    {% if usuario_objetivo.legajo_staff %}
-                        <div><strong>Legajo Staff:</strong> {{ usuario_objetivo.legajo_staff }}</div>
-                    {% endif %}
                 </div>
 
                 <form method="post" action="{% url 'usuarios:eliminar_usuario' usuario_objetivo.id %}">

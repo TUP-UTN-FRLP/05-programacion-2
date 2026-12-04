@@ -136,8 +136,6 @@ class RegistroUsuarioComunForm(UserCreationForm):
         usuario.nivel_jerarquia = CustomUser.NivelJerarquia.NIVEL_1_COMUN
         usuario.is_staff = False
         usuario.is_superuser = False
-        usuario.legajo_staff = None
-        usuario.codigo_seguridad_staff = ''
         if commit:
             usuario.save()
         return usuario
@@ -164,8 +162,6 @@ class CreacionUsuarioJerarquicoForm(UserCreationForm):
             'telefono',
             'empresa_o_profesion',
             'nivel_jerarquia',
-            'legajo_staff',
-            'codigo_seguridad_staff',
         )
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de usuario'}),
@@ -176,14 +172,6 @@ class CreacionUsuarioJerarquicoForm(UserCreationForm):
             'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '+54 221 ...'}),
             'empresa_o_profesion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Empresa / Área'}),
             'nivel_jerarquia': forms.Select(attrs={'class': 'form-select'}),
-            'legajo_staff': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Solo para Administrador (ADM-XXXX)',
-            }),
-            'codigo_seguridad_staff': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Solo para Administrador (ej: STAFF-2026)',
-            }),
         }
 
     def __init__(self, operador=None, *args, **kwargs):
@@ -208,8 +196,6 @@ class CreacionUsuarioJerarquicoForm(UserCreationForm):
             self.fields['nivel_jerarquia'].choices = [
                 (CustomUser.NivelJerarquia.NIVEL_1_COMUN, 'Usuario'),
             ]
-            self.fields['legajo_staff'].disabled = True
-            self.fields['codigo_seguridad_staff'].disabled = True
 
     def clean(self):
         """Valida que el operador no viole la jerarquía de creación de usuarios."""
@@ -226,10 +212,6 @@ class CreacionUsuarioJerarquicoForm(UserCreationForm):
                 raise ValidationError(
                     'Desde el gestor operativo se crean Usuarios y Administradores.'
                 )
-
-        if nivel_elegido == CustomUser.NivelJerarquia.NIVEL_1_COMUN:
-            cleaned_data['legajo_staff'] = None
-            cleaned_data['codigo_seguridad_staff'] = ''
 
         return cleaned_data
 

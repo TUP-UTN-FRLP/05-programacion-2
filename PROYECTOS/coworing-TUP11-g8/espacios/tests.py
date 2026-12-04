@@ -68,8 +68,6 @@ class GestionYDisponibilidadTestCase(TestCase):
             email='admin@nexowork.com.ar',
             dni='32333444',
             nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
-            legajo_staff='ADM-1001',
-            codigo_seguridad_staff='STAFF-2026',
         )
         self.usuario = CustomUser.objects.create_user(
             username='usuario_comun',

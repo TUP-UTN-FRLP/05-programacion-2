@@ -26,8 +26,6 @@ class JerarquiaYPeticionesTestCase(TestCase):
             email='super@nexowork.com.ar',
             dni='25111222',
             nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN,
-            legajo_staff='SUP-0001',
-            codigo_seguridad_staff='SUPER-UTN-2026',
         )
         self.admin_nivel2 = CustomUser.objects.create_user(
             username='admin_sede',
@@ -37,8 +35,6 @@ class JerarquiaYPeticionesTestCase(TestCase):
             email='admin@nexowork.com.ar',
             dni='32333444',
             nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
-            legajo_staff='ADM-1001',
-            codigo_seguridad_staff='STAFF-2026',
             creado_por=self.superadmin,
         )
         self.usuario_comun = CustomUser.objects.create_user(
@@ -74,8 +70,6 @@ class JerarquiaYPeticionesTestCase(TestCase):
                 email='ilegal@nexowork.com.ar',
                 dni='38999888',
                 nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN,
-                legajo_staff='SUP-0099',
-                codigo_seguridad_staff='CLAVE-9999',
                 creado_por=self.admin_nivel2,
             )
             nuevo_super.set_password('PasswordSegura123!')
@@ -210,8 +204,6 @@ class JerarquiaYPeticionesTestCase(TestCase):
                 'dni': '36888777',
                 'empresa_o_profesion': 'Operaciones',
                 'nivel_jerarquia': CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
-                'legajo_staff': 'ADM-1099',
-                'codigo_seguridad_staff': 'STAFF-1099',
                 'password1': 'PasswordSegura456!',
                 'password2': 'PasswordSegura456!',
             },
