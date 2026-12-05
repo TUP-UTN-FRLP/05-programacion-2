@@ -5,6 +5,8 @@ from django.db import models
 class Evento(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
     lugar = models.CharField(max_length=50)
+    # localidad = models.ForeignKey('Localidad', on_delete=models.PROTECT,
+    #    related_name='eventos')
     fecha = models.DateField()
     capacidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio = models.DecimalField(max_digits=7, decimal_places=2,
@@ -30,10 +32,11 @@ class Provincia(models.Model):
 
 
 class Departamento(models.Model):
-    codigo_georef = models.CharField(max_length=2, unique=True)
+    codigo_georef = models.CharField(max_length=5, unique=True)
     categoria = models.CharField(max_length=100, blank=True) # partido / comuna
     nombre = models.CharField(max_length=100)
-    provincia = models.ForeignKey(Provincia, on_delete=models.PROTECT, related_name='departamentos')
+    provincia = models.ForeignKey(Provincia, on_delete=models.PROTECT,
+        related_name='departamentos')
 
     class Meta:
         verbose_name = 'departamento'
@@ -48,10 +51,8 @@ class Localidad(models.Model):
     codigo_georef = models.CharField(max_length=20, unique=True)
     categoria = models.CharField(max_length=100, blank=True)
     nombre = models.CharField(max_length=100)
-    provincia = models.ForeignKey(Provincia, on_delete=models.PROTECT)
-    departamento = models.ForeignKey(Departamento, on_delete=models.PROTECT, related_name='localidades')
-    # acá tal vez iría un models.OneToOneField() con lugar de evento.
-    # y es acá porque un lugar tiene muchos eventos, y no al revés
+    departamento = models.ForeignKey(Departamento, on_delete=models.PROTECT,
+        related_name='localidades')
 
     class Meta:
         verbose_name = 'localidad'
