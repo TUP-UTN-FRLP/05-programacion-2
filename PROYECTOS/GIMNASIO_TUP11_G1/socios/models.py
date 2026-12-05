@@ -16,8 +16,9 @@ class Socio(models.Model):
     apellido = models.CharField(max_length=100, validators=[solo_letras])
     dni = models.CharField(
         max_length=10, unique=True, validators=[validar_dni]
-        )
+    )
     fecha_alta = models.DateField(auto_now_add=True)
+    activo = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
         self.nombre = self.nombre.strip().title()
