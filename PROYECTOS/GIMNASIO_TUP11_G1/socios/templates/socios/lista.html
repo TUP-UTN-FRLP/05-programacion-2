@@ -25,6 +25,7 @@
             <td>{{ socio.fecha_alta }}</td>
             <td>
                 <a href="{% url 'socios:editar' socio.pk %}">Editar</a>
+                <a href="{% url 'socios:baja' socio.pk %}">Dar de baja</a>
             </td>
         </tr>
         {% empty %}

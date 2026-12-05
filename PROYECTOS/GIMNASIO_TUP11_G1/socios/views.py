@@ -33,3 +33,12 @@ def editar_socio(request, pk):
     return render(
         request, 'socios/form.html', {'form': form, 'titulo': 'Editar socio'}
     )
+
+
+def baja_socio(request, pk):
+    socio = get_object_or_404(Socio, pk=pk, activo=True)
+    if request.method == 'POST':
+        socio.activo = False
+        socio.save()
+        return redirect('socios:lista')
+    return render(request, 'socios/confirmar_baja.html', {'socio': socio})
