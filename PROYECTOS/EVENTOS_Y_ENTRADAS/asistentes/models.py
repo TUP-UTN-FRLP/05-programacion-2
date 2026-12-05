@@ -21,7 +21,7 @@ class Asistente(models.Model):
     codigo_vip = models.CharField(max_length=7, unique=True, null=True, blank=True)
 
     def __str__(self):
-        return f'{self.apellido} {self.nombre}, {self.email}'
+        return f'{self.apellido.upper()} {self.nombre.title()} {self.email}'
 
     def clean(self):
         super().clean()
