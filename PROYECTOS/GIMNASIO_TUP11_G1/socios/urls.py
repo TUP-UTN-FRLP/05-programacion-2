@@ -5,4 +5,5 @@ app_name = 'socios'
 
 urlpatterns = [
     path('', views.lista_socios, name='lista'),
+    path('nuevo/', views.crear_socio, name='crear'),
 ]
