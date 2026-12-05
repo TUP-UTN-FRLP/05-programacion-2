@@ -121,6 +121,9 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
+# Los mensajes de error usan la clase "danger" de Bootstrap.
+MESSAGE_TAGS = {message_constants.ERROR: "danger"}
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
