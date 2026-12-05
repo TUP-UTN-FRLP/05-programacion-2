@@ -15,6 +15,7 @@
             <th>Nombre</th>
             <th>DNI</th>
             <th>Fecha de alta</th>
+            <th>Acciones</th>
         </tr>
         {% for socio in socios %}
         <tr>
@@ -22,10 +23,13 @@
             <td>{{ socio.nombre }}</td>
             <td>{{ socio.dni }}</td>
             <td>{{ socio.fecha_alta }}</td>
+            <td>
+                <a href="{% url 'socios:editar' socio.pk %}">Editar</a>
+            </td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="4">Todavía no hay socios.</td>
+            <td colspan="5">Todavía no hay socios.</td>
         </tr>
         {% endfor %}
     </table>

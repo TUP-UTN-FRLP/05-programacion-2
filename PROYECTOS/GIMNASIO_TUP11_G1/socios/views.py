@@ -19,3 +19,17 @@ def crear_socio(request):
     return render(
         request, 'socios/form.html', {'form': form, 'titulo': 'Nuevo socio'}
     )
+
+
+def editar_socio(request, pk):
+    socio = get_object_or_404(Socio, pk=pk, activo=True)
+    if request.method == 'POST':
+        form = SocioForm(request.POST, instance=socio)
+        if form.is_valid():
+            form.save()
+            return redirect('socios:lista')
+    else:
+        form = SocioForm(instance=socio)
+    return render(
+        request, 'socios/form.html', {'form': form, 'titulo': 'Editar socio'}
+    )
