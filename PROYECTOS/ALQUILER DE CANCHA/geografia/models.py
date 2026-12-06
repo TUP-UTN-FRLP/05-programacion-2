@@ -8,12 +8,11 @@ from .validaciones import (validar_codigo_postal,
 class Sede(models.Model):
     nombre = models.CharField(max_length=100,
                                 help_text="Campo obligatorio. Nombre de la sede",
-                                validators=[validar_extension_nombre,
-                                            partial(validar_nombre_no_se_repite, model_class='Sede')])
+                                validators=[validar_extension_nombre])
     direccion = models.CharField(max_length=200,
                                 help_text="Campo obligatorio. Dirección de la sede",
                                 validators=[validar_extension_texto])
-    ciudad = models.ForeignKey('Ciudad', on_delete=models.PROTECT)
+    ciudad = models.ForeignKey('Ciudad', on_delete=models.PROTECT, related_name='sedes')
 
     class Meta:
         verbose_name = "Sede"
@@ -27,12 +26,11 @@ class Sede(models.Model):
 class Ciudad(models.Model):
     nombre = models.CharField(max_length=100,
                                 help_text="Campo obligatorio. Nombre de la ciudad",
-                                validators=[validar_extension_nombre, 
-                                            partial(validar_nombre_no_se_repite, model_class='Ciudad')])
+                                validators=[validar_extension_nombre])
     cod_postal = models.CharField(max_length=10,
                                 help_text="Código postal de la ciudad. Ejemplo: 1234 o 1234-5678",
                                 validators=[validar_codigo_postal])
-    provincia = models.ForeignKey('Provincia', on_delete=models.PROTECT)
+    provincia = models.ForeignKey('Provincia', on_delete=models.PROTECT, related_name='ciudades')
 
     class Meta:
         verbose_name = "Ciudad"
@@ -40,19 +38,18 @@ class Ciudad(models.Model):
         ordering = ['nombre']
         constraints = [
             models.UniqueConstraint(fields=['nombre', 'provincia'],
-            name='unique_ciudad_provincia')
+            name='unique_ciudad_por_provincia')
         ]
 
     def __str__(self):
-        return self.nombre
+        return f'{self.nombre} - {self.provincia.nombre} ({self.provincia.pais.nombre})'
 
 
 class Provincia(models.Model):
     nombre = models.CharField(max_length=100,
                                 help_text="Campo obligatorio. Nombre de la provincia",
-                                validators=[validar_extension_nombre,
-                                            partial(validar_nombre_no_se_repite, model_class='Provincia')])
-    pais = models.ForeignKey('Pais', on_delete=models.PROTECT)
+                                validators=[validar_extension_nombre])
+    pais = models.ForeignKey('Pais', on_delete=models.PROTECT, related_name='provincias')
     
     class Meta:
         verbose_name = "Provincia"
@@ -60,11 +57,11 @@ class Provincia(models.Model):
         ordering = ['nombre']
         constraints = [
             models.UniqueConstraint(fields=['nombre', 'pais'],
-            name='unique_provincia_pais')
+            name='unique_provincia_por_pais')
         ]
 
     def __str__(self):
-        return self.nombre
+        return f'{self.nombre} ({self.pais.nombre})'
 
 
 class Pais(models.Model):
