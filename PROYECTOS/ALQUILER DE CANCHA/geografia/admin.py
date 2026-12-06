@@ -1,8 +1,8 @@
 from django.contrib import admin
-from .models import Locacion, Provincia, Ciudad, Pais
+from .models import Sede, Provincia, Ciudad, Pais
 
-@admin.register(Locacion)
-class LocacionAdmin(admin.ModelAdmin):
+@admin.register(Sede)
+class SedeAdmin(admin.ModelAdmin):
     list_display = ('nombre', 'direccion', 'ciudad')
     search_fields = ('nombre',)
     list_filter = ('ciudad',)
