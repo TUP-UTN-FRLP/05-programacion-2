@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}{% if perfil.es_interno %}Tickets{% else %}Mis tickets{% endif %}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">{% if perfil.es_interno %}Tickets{% else %}Mis tickets{% endif %}</h1>
+    {% if not perfil.es_interno %}<a class="btn btn-primary" href="{% url 'tickets:alta' %}">+ Nuevo ticket</a>{% endif %}
+</div>
+<div class="d-flex flex-wrap gap-3 mb-3">
+    <ul class="nav nav-pills">
+        <li class="nav-item"><a class="nav-link{% if not estado_actual %} active{% endif %}" href="?asignacion={{ asignacion_actual }}">Todos</a></li>
+        {% for valor, nombre in estados %}
+        <li class="nav-item"><a class="nav-link{% if estado_actual == valor %} active{% endif %}" href="?estado={{ valor }}&asignacion={{ asignacion_actual }}">{{ nombre }}</a></li>
+        {% endfor %}
+    </ul>
+    {% if perfil.es_interno %}
+    <ul class="nav nav-pills">
+        <li class="nav-item"><a class="nav-link{% if not asignacion_actual %} active{% endif %}" href="?estado={{ estado_actual }}">Cualquiera</a></li>
+        <li class="nav-item"><a class="nav-link{% if asignacion_actual == 'mios' %} active{% endif %}" href="?estado={{ estado_actual }}&asignacion=mios">Asignados a mí</a></li>
+        <li class="nav-item"><a class="nav-link{% if asignacion_actual == 'mi_area' %} active{% endif %}" href="?estado={{ estado_actual }}&asignacion=mi_area">De mi área ({{ perfil.rol }})</a></li>
+        <li class="nav-item"><a class="nav-link{% if asignacion_actual == 'sin_asignar' %} active{% endif %}" href="?estado={{ estado_actual }}&asignacion=sin_asignar">Sin asignar</a></li>
+    </ul>
+    {% endif %}
+</div>
+{% include "tickets/_tabla.html" %}
+{% endblock %}
