@@ -1,3 +1,9 @@
 from django.db import models
 
-# Create your models here.
+class Cancha(models.Model):
+    numero_cancha = models.IntegerField()
+    deporte = models.CharField(max_length=100)
+    cantidad_jugadores = models.IntegerField()
+    precio = models.DecimalField(max_digits=10, decimal_places=2)
+    descripcion = models.CharField(max_length=255)
+    
