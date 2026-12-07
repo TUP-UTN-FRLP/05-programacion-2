@@ -255,3 +255,30 @@ body { background-color: var(--fondo-pagina); }
     color: #fff;
     transform: translateX(-2px);
 }
+
+/* ================================================================
+   Enlaces del contenido (asuntos, usuarios, roles, categorías...)
+   Solo los <a> sin clase: botones, menú y tarjetas tienen su propio estilo.
+   ================================================================ */
+main a:not([class]) {
+    color: #1d6f80;                 /* turquesa oscuro, legible sobre blanco */
+    font-weight: 600;
+    text-decoration: none;
+    /* Subrayado propio que crece al pasar el mouse. */
+    background-image: linear-gradient(var(--color-menu), var(--color-menu));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 2px;
+    padding-bottom: 1px;
+    transition: color .15s ease-in-out, background-size .25s ease-in-out;
+}
+main a:not([class]):hover,
+main a:not([class]):focus-visible {
+    color: var(--color-menu-oscuro);
+    background-size: 100% 2px;
+}
+main a:not([class]):focus-visible {
+    outline: 2px solid var(--color-menu);
+    outline-offset: 2px;
+    border-radius: .2rem;
+}
