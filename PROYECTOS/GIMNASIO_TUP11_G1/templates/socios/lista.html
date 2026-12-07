@@ -8,6 +8,12 @@
     <a href="{% url 'socios:crear' %}" class="btn btn-primary">Nuevo socio</a>
 </div>
 
+<div class="btn-group mb-3">
+    <a href="{% url 'socios:lista' %}" class="btn btn-outline-dark {% if not ver_bajas %}active{% endif %}">Activos</a>
+    <a href="{% url 'socios:lista' %}?ver=bajas"
+        class="btn btn-outline-dark {% if ver_bajas %}active{% endif %}">Inactivos</a>
+</div>
+
 <table class="table table-striped">
     <thead>
         <tr>
@@ -26,13 +32,20 @@
             <td>{{ socio.dni }}</td>
             <td>{{ socio.fecha_alta|date:"d/m/Y" }}</td>
             <td>
+                {% if ver_bajas %}
+                <form method="post" action="{% url 'socios:alta' socio.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-success">Dar de alta</button>
+                </form>
+                {% else %}
                 <a href="{% url 'socios:editar' socio.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
                 <a href="{% url 'socios:baja' socio.pk %}" class="btn btn-sm btn-outline-danger">Dar de baja</a>
+                {% endif %}
             </td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="5">Todavía no hay socios.</td>
+            <td colspan="5">No hay socios para mostrar.</td>
         </tr>
         {% endfor %}
     </tbody>
