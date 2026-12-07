@@ -1,9 +1,11 @@
 from django import forms
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 
 from canchas.models import Cancha
 from clientes.models import Cliente
 from reservas.models import Reserva
+from reservas.servicios import validar_reserva
 
 
 class ReservaForm(forms.ModelForm):
@@ -62,3 +64,31 @@ class ReservaForm(forms.ModelForm):
             )
         else:
             self.fields["cancha"].queryset = Cancha.objects.filter(estado=True)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        cliente = cleaned_data.get("cliente")
+        cancha = cleaned_data.get("cancha")
+        fecha = cleaned_data.get("fecha")
+        hora_inicio = cleaned_data.get("hora_inicio")
+        horas = cleaned_data.get("horas")
+
+        if cliente and cancha and fecha and hora_inicio and horas is not None:
+            excluir = (
+                self.instance
+                if self.instance and self.instance.pk
+                else None
+            )
+            try:
+                validar_reserva(
+                    cliente=cliente,
+                    cancha=cancha,
+                    fecha=fecha,
+                    hora_inicio=hora_inicio,
+                    horas=horas,
+                    excluir_reserva=excluir,
+                )
+            except ValidationError as exc:
+                raise ValidationError(exc.messages) from exc
+
+        return cleaned_data

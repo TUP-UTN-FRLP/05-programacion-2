@@ -3,6 +3,7 @@
 from datetime import date, time
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.db.models import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
@@ -10,6 +11,11 @@ from django.urls import reverse
 from canchas.models import CanchaBasquet, CanchaFutbol
 from clientes.models import Cliente
 from reservas.models import Reserva
+from reservas.servicios import (
+    actualizar_reserva,
+    crear_reserva,
+    validar_duracion_horas,
+)
 
 
 class ReservaModelTest(TestCase):
@@ -153,3 +159,147 @@ class ReservaCrudViewsTest(TestCase):
         self.assertEqual(response_post.status_code, 302)
         self.assertEqual(Reserva.objects.count(), 0)
         self.assertRedirects(response_post, reverse("reservas:lista"))
+
+
+class ReservaServiciosTest(TestCase):
+    """Pruebas de las reglas de negocio en reservas.servicios."""
+
+    def setUp(self):
+        self.cliente = Cliente.objects.create(
+            nombre="Sofía Giménez",
+            dni="38999111",
+            telefono="221-412-7890",
+        )
+        self.cancha = CanchaFutbol.objects.create(
+            nombre="Cancha Fútbol 7 Sur",
+            precio_hora=Decimal("25000.00"),
+            estado=True,
+            cantidad_jugadores=14,
+            es_techada=False,
+        )
+        self.cancha_inactiva = CanchaBasquet.objects.create(
+            nombre="Cancha Básquet En Obra",
+            precio_hora=Decimal("18000.00"),
+            estado=False,
+            es_techada=True,
+        )
+        self.reserva_base = crear_reserva(
+            cliente=self.cliente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(18, 0),
+            horas=2,
+            estado=Reserva.ESTADO_RESERVADO,
+        )
+
+    def test_duracion_valida_y_fuera_de_rango(self):
+        validar_duracion_horas(1)
+        validar_duracion_horas(2)
+        validar_duracion_horas(3)
+
+        for invalida in (0, 4, -1, True, "2"):
+            with self.subTest(duracion=invalida):
+                with self.assertRaises(ValidationError):
+                    validar_duracion_horas(invalida)
+
+    def test_cancha_no_disponible_rechazada(self):
+        with self.assertRaises(ValidationError):
+            crear_reserva(
+                cliente=self.cliente,
+                cancha=self.cancha_inactiva,
+                fecha=date(2026, 12, 20),
+                hora_inicio=time(10, 0),
+                horas=1,
+            )
+
+    def test_solapamiento_parcial_y_total_rechazados(self):
+        with self.assertRaises(ValidationError):
+            crear_reserva(
+                cliente=self.cliente,
+                cancha=self.cancha,
+                fecha=date(2026, 12, 20),
+                hora_inicio=time(19, 0),
+                horas=2,
+            )
+
+        with self.assertRaises(ValidationError):
+            crear_reserva(
+                cliente=self.cliente,
+                cancha=self.cancha,
+                fecha=date(2026, 12, 20),
+                hora_inicio=time(17, 0),
+                horas=3,
+            )
+
+    def test_horarios_contiguos_y_otra_fecha_permitidos(self):
+        antes = crear_reserva(
+            cliente=self.cliente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(16, 0),
+            horas=2,
+        )
+        despues = crear_reserva(
+            cliente=self.cliente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(20, 0),
+            horas=1,
+        )
+        otro_dia = crear_reserva(
+            cliente=self.cliente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 21),
+            hora_inicio=time(18, 0),
+            horas=2,
+        )
+
+        self.assertEqual(antes.hora_fin, time(18, 0))
+        self.assertEqual(despues.hora_fin, time(21, 0))
+        self.assertEqual(otro_dia.fecha, date(2026, 12, 21))
+
+    def test_actualizar_reserva_sin_autocolision_y_validando_choque(self):
+        actualizada = actualizar_reserva(
+            self.reserva_base,
+            cliente=self.cliente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(18, 0),
+            horas=3,
+            estado=Reserva.ESTADO_PAGADO,
+        )
+        self.assertEqual(actualizada.hora_fin, time(21, 0))
+        self.assertEqual(actualizada.estado, Reserva.ESTADO_PAGADO)
+
+        otra = crear_reserva(
+            cliente=self.cliente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(14, 0),
+            horas=1,
+        )
+        with self.assertRaises(ValidationError):
+            actualizar_reserva(
+                otra,
+                cliente=self.cliente,
+                cancha=self.cancha,
+                fecha=date(2026, 12, 20),
+                hora_inicio=time(18, 0),
+                horas=1,
+                estado=Reserva.ESTADO_RESERVADO,
+            )
+
+    def test_vista_crear_rechaza_horario_solapado(self):
+        url = reverse("reservas:crear")
+        datos = {
+            "cliente": self.cliente.pk,
+            "cancha": self.cancha.pk,
+            "fecha": "2026-12-20",
+            "hora_inicio": "19:00",
+            "horas": "1",
+            "estado": Reserva.ESTADO_RESERVADO,
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Reserva.objects.count(), 1)
+        self.assertContains(response, "superpone")
