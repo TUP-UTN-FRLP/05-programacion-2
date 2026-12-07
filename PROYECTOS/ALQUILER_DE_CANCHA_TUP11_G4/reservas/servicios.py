@@ -1,6 +1,6 @@
 """Servicios y reglas de negocio para la gestión de reservas."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 from django.core.exceptions import ValidationError
 
@@ -8,6 +8,22 @@ from reservas.models import Reserva
 
 HORAS_MINIMAS = 1
 HORAS_MAXIMAS = 3
+HORA_APERTURA = time(8, 0)
+HORA_CIERRE = time(0, 0)
+
+
+def validar_horario_servicio(fecha, hora_inicio, horas):
+    """Valida que la reserva esté dentro del horario de atención del predio."""
+    inicio_dt, fin_dt = calcular_rango_horario(fecha, hora_inicio, horas)
+    apertura_dt = datetime.combine(fecha, HORA_APERTURA)
+    cierre_dt = datetime.combine(fecha + timedelta(days=1), HORA_CIERRE)
+
+    if inicio_dt < apertura_dt or fin_dt > cierre_dt:
+        raise ValidationError(
+            f"El horario de atención del complejo es de "
+            f"{HORA_APERTURA.strftime('%H:%M')} a "
+            f"{HORA_CIERRE.strftime('%H:%M')} hs."
+        )
 
 
 def validar_duracion_horas(horas):
@@ -108,6 +124,7 @@ def validar_reserva(
     validar_disponibilidad_cancha(cancha)
 
     if fecha is not None and hora_inicio is not None:
+        validar_horario_servicio(fecha, hora_inicio, horas)
         validar_sin_solapamiento(
             cancha=cancha,
             fecha=fecha,

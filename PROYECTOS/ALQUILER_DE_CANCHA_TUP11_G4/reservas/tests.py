@@ -192,6 +192,34 @@ class ReservaServiciosTest(TestCase):
             estado=Reserva.ESTADO_RESERVADO,
         )
 
+    def test_horario_fuera_de_atencion_rechazado(self):
+        with self.assertRaises(ValidationError):
+            crear_reserva(
+                cliente=self.cliente,
+                cancha=self.cancha,
+                fecha=date(2026, 12, 20),
+                hora_inicio=time(7, 0),
+                horas=1,
+            )
+
+        with self.assertRaises(ValidationError):
+            crear_reserva(
+                cliente=self.cliente,
+                cancha=self.cancha,
+                fecha=date(2026, 12, 20),
+                hora_inicio=time(23, 0),
+                horas=2,
+            )
+
+        en_cierre = crear_reserva(
+            cliente=self.cliente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(22, 0),
+            horas=2,
+        )
+        self.assertEqual(en_cierre.hora_fin, time(0, 0))
+
     def test_duracion_valida_y_fuera_de_rango(self):
         validar_duracion_horas(1)
         validar_duracion_horas(2)
