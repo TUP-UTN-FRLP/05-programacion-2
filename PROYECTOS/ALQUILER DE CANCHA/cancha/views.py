@@ -4,4 +4,4 @@ from django.http import HttpResponse
 
 def listar_canchas(req):
     cancha = Cancha.objects.all()
-    return HttpResponse(cancha)
+    return render(req, 'cancha/listar_canchas.html', {'canchas': cancha})
