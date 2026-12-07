@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo|default:'Nueva cancha' }} | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="pagina-cabecera">
+    <div>
+        <h1>{% if object %}Editar cancha{% else %}Nueva cancha{% endif %}</h1>
+        <p>Completá los datos de la cancha.</p>
+    </div>
+    <a class="enlace-volver" href="{% url 'canchas:list' %}">← Volver a canchas</a>
+</div>
+
+<section>
+    <form method="post" class="formulario">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
+        {% endif %}
+        {% for campo in form %}
+            <div class="campo">
+                {{ campo.label_tag }}
+                {{ campo }}
+                {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        <div class="formulario-acciones">
+            <button class="boton" type="submit">Guardar cancha</button>
+            <a href="{% url 'canchas:list' %}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500&display=swap">
     <title>{% block titulo %}Alquiler de Canchas{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=4">
 </head>
 <body>
 
@@ -19,7 +19,7 @@
 
         <nav>
             <a href="{% url 'inicio' %}">Inicio</a>
-            <a href="#">Canchas</a>
+            <a href="{% url 'canchas:list' %}">Canchas</a>
             <a href="{% url 'canchas:deporte_lista' %}">Deportes</a>
             <a href="#">Reservas</a>
             <a href="{% url 'usuarios:lista' %}">Usuarios</a>
