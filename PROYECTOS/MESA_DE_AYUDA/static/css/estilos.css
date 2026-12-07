@@ -312,3 +312,40 @@ main .nav-pills .nav-link.active { box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
 @media (max-width: 575.98px) {
     main .nav-pills { border-radius: 1.25rem; }
 }
+
+/* ================================================================
+   Tablas del portal (tickets, usuarios, roles, categorías)
+   ================================================================ */
+/* La tarjeta que envuelve la tabla: bordes redondeados y sombra suave. */
+.card:has(> .table-responsive) {
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+}
+main .table {
+    --bs-table-border-color: #edf1f3;
+    --bs-table-hover-bg: #f2fafc;
+    --bs-table-hover-color: inherit;
+}
+main .table > :not(caption) > * > * { padding: .85rem 1rem; }
+
+/* Encabezado: celeste del portal, texto chico en mayúsculas. */
+main .table > thead > tr > th,
+main .table > thead.table-light > tr > th {
+    background-color: #e3f4f8;
+    color: #1d6f80;
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    border-bottom: 0;
+    white-space: nowrap;
+}
+
+/* Al pasar el mouse, la fila se marca con una franja turquesa a la izquierda. */
+main .table > tbody > tr > :first-child { box-shadow: inset 3px 0 0 transparent; transition: box-shadow .15s ease-in-out; }
+main .table-hover > tbody > tr:hover > :first-child { box-shadow: inset 3px 0 0 var(--color-menu), inset 0 0 0 9999px var(--bs-table-hover-bg); }
+
+/* La última fila no necesita línea de cierre: ya la cierra la tarjeta. */
+main .table > tbody > tr:last-child > * { border-bottom: 0; }
