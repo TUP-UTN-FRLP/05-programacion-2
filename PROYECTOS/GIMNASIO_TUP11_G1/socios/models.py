@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.validators import RegexValidator
 from django.db import models
 
@@ -26,14 +27,24 @@ class Socio(models.Model):
         null=True,
         blank=True,
     )
+    clave_cambiada = models.BooleanField(default=False, editable=False)
 
     def save(self, *args, **kwargs):
         self.nombre = self.nombre.strip().title()
         self.apellido = self.apellido.strip().title()
+        if self.activo and not self.usuario:
+            self.crear_usuario()
         super().save(*args, **kwargs)
         if self.usuario and self.usuario.is_active != self.activo:
             self.usuario.is_active = self.activo
             self.usuario.save()
+
+    def crear_usuario(self):
+        if not User.objects.filter(username=self.dni).exists():
+            self.usuario = User.objects.create_user(
+                username=self.dni, password=self.dni
+            )
+            self.clave_cambiada = False
 
     def __str__(self):
         return f"{self.apellido}, {self.nombre}"
