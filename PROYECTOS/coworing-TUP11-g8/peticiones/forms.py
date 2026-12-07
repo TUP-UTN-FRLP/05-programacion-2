@@ -147,66 +147,42 @@ class ReservaAdministrativaForm(forms.Form):
         return cleaned_data
 
 
-class PeticionUsuarioForm(forms.ModelForm):
+class ConsultaUsuarioForm(forms.ModelForm):
     """
-    Formulario disponible en el Panel de Usuario Común (Nivel 1) para generar
-    una nueva petición o consulta dirigida a la administración del coworking.
+    Formulario del panel del Usuario para enviar una consulta a la administración.
+
+    Regla 6 de cátedra: no hay categorías de petición. Las reservas de espacios
+    se piden por su propio flujo (`peticiones:solicitar_reserva`), así que este
+    formulario genera siempre una Consulta, sin espacio ni horario.
     """
 
     class Meta:
         model = Peticion
-        fields = [
-            'tipo',
-            'espacio',
-            'asunto',
-            'fecha_solicitada',
-            'hora_inicio',
-            'horas',
-            'cantidad_personas',
-            'descripcion',
-        ]
+        fields = ['asunto', 'descripcion']
+        labels = {
+            'asunto': 'Asunto',
+            'descripcion': 'Detalle de la consulta',
+        }
         widgets = {
-            'tipo': forms.Select(attrs={'class': 'form-select'}),
-            'espacio': forms.Select(attrs={'class': 'form-select'}),
             'asunto': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: Reserva de Sala de Directorio para presentación trimestral',
-            }),
-            'fecha_solicitada': forms.DateInput(format=FORMATO_FECHA_HTML, attrs={
-                'class': 'form-control',
-                'type': 'date',
-            }),
-            'hora_inicio': forms.TimeInput(attrs={
-                'class': 'form-control',
-                'type': 'time',
-                'step': 1800,
-            }),
-            'horas': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'min': 1,
-                'max': 24,
-            }),
-            'cantidad_personas': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'min': 1,
-                'max': 150,
+                'placeholder': 'Ej: Planes mensuales para un equipo de 6 personas',
             }),
             'descripcion': forms.Textarea(attrs={
                 'class': 'form-control',
-                'rows': 4,
-                'placeholder': (
-                    'Detalle los requerimientos de su petición o consulta '
-                    '(horario estimado, equipamiento necesario, dudas sobre membresía, etc.)...'
-                ),
+                'rows': 5,
+                'placeholder': 'Escriba su consulta para la administración del coworking.',
             }),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['espacio'].queryset = EspacioTrabajo.objects.filter(disponible=True)
-        self.fields['espacio'].empty_label = '--- Sin espacio específico (Consulta general) ---'
-        self.fields['hora_inicio'].help_text = 'Obligatoria para reservas de un espacio.'
-        self.fields['horas'].help_text = 'Obligatoria para reservas de un espacio.'
+        # Se fija antes de validar: el modelo valida la coherencia según el tipo
+        # y el tipo por defecto del campo es Reserva de espacio.
+        self.instance.tipo = Peticion.TipoPeticion.CONSULTA_GENERAL
+        self.instance.espacio = None
+        self.instance.hora_inicio = None
+        self.instance.horas = None
 
 
 class ResolucionPeticionForm(forms.Form):

@@ -86,9 +86,9 @@ class JerarquiaYPeticionesTestCase(TestCase):
         """Verifica que Nivel 1 pueda crear una petición y Nivel 2 pueda aceptarla."""
         peticion = Peticion.objects.create(
             solicitante=self.usuario_comun,
-            tipo=Peticion.TipoPeticion.RESERVA_ESPACIO,
-            asunto='Reserva de sala para reunión de equipo',
-            descripcion='Necesitamos reservar una sala para 6 personas el próximo lunes por la mañana.',
+            tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
+            asunto='Consulta por planes para un equipo',
+            descripcion='Necesitamos saber el costo mensual de un puesto para 6 personas.',
             cantidad_personas=6,
         )
         self.assertEqual(peticion.estado, Peticion.EstadoPeticion.PENDIENTE)
@@ -104,7 +104,7 @@ class JerarquiaYPeticionesTestCase(TestCase):
         peticion.resolver(
             operador_staff=self.admin_nivel2,
             nuevo_estado=Peticion.EstadoPeticion.ACEPTADA,
-            observacion='Sala reservada y confirmada.',
+            observacion='Le enviamos los planes por correo.',
         )
         peticion.refresh_from_db()
         self.assertEqual(peticion.estado, Peticion.EstadoPeticion.ACEPTADA)
@@ -728,3 +728,84 @@ class EdicionDeReservasTestCase(TestCase):
         respuesta = self.client.get(reverse('usuarios:panel_usuario'))
         self.assertContains(respuesta, self._url(pendiente))
         self.assertNotContains(respuesta, self._url(aceptada))
+
+
+class ReservasYConsultasTestCase(TestCase):
+    """Regla 6: sin categorías. Solo hay reservas de espacio y consultas."""
+
+    def setUp(self):
+        ReservasYHorariosTestCase.setUp(self)
+
+    _reserva = ReservasYHorariosTestCase._reserva
+
+    def test_solo_existen_reserva_y_consulta(self):
+        self.assertEqual(
+            set(Peticion.TipoPeticion.values),
+            {Peticion.TipoPeticion.RESERVA_ESPACIO, Peticion.TipoPeticion.CONSULTA_GENERAL},
+        )
+
+    def test_reserva_sin_espacio_es_invalida(self):
+        with self.assertRaises(ValidationError):
+            Peticion.objects.create(
+                solicitante=self.usuario_comun,
+                tipo=Peticion.TipoPeticion.RESERVA_ESPACIO,
+                asunto='Reserva sin espacio',
+                descripcion='Una reserva tiene que indicar qué espacio ocupa.',
+            )
+
+    def test_consulta_no_puede_llevar_horario(self):
+        with self.assertRaises(ValidationError):
+            Peticion.objects.create(
+                solicitante=self.usuario_comun,
+                tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
+                asunto='Consulta con horario',
+                descripcion='Una consulta no ocupa ningún espacio en ningún horario.',
+                fecha_solicitada=self.manana,
+                hora_inicio=time(10, 0),
+                horas=1,
+            )
+
+    def test_panel_crea_una_consulta(self):
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.post(reverse('usuarios:panel_usuario'), {
+            'asunto': 'Planes mensuales',
+            'descripcion': 'Quisiera conocer los planes mensuales para dos personas.',
+        })
+        self.assertRedirects(respuesta, reverse('usuarios:panel_usuario'))
+        consulta = Peticion.objects.get(solicitante=self.usuario_comun)
+        self.assertEqual(consulta.tipo, Peticion.TipoPeticion.CONSULTA_GENERAL)
+        self.assertIsNone(consulta.espacio)
+        self.assertIsNone(consulta.hora_inicio)
+        self.assertEqual(consulta.estado, Peticion.EstadoPeticion.PENDIENTE)
+
+    def test_panel_ignora_campos_de_reserva_enviados_a_mano(self):
+        self.client.force_login(self.usuario_comun)
+        self.client.post(reverse('usuarios:panel_usuario'), {
+            'tipo': Peticion.TipoPeticion.RESERVA_ESPACIO,
+            'espacio': self.espacio.pk,
+            'hora_inicio': '10:00',
+            'horas': 2,
+            'asunto': 'Intento de reservar por el panel',
+            'descripcion': 'Esto no debe crear una reserva, solo una consulta.',
+        })
+        consulta = Peticion.objects.get(solicitante=self.usuario_comun)
+        self.assertEqual(consulta.tipo, Peticion.TipoPeticion.CONSULTA_GENERAL)
+        self.assertIsNone(consulta.espacio)
+        self.assertIsNone(consulta.horas)
+
+    def test_panel_no_muestra_categorias(self):
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.get(reverse('usuarios:panel_usuario'))
+        self.assertContains(respuesta, 'Nueva consulta')
+        self.assertNotContains(respuesta, 'name="tipo"')
+        self.assertNotContains(respuesta, 'Membresía')
+        self.assertContains(respuesta, reverse('espacios:disponibilidad'))
+
+    def test_consulta_no_se_puede_modificar_como_reserva(self):
+        consulta = Peticion.objects.create(
+            solicitante=self.usuario_comun,
+            tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
+            asunto='Consulta cualquiera',
+            descripcion='Detalle suficiente de la consulta enviada.',
+        )
+        self.assertFalse(consulta.puede_editarse)

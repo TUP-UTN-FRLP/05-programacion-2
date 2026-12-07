@@ -36,102 +36,57 @@
 </section>
 
 <div class="row g-4">
-    <!-- Columna Izquierda: Formulario para generar Petición o Consulta -->
-    <div class="col-lg-5">
+    <!-- Columna Izquierda: Reservas y Consultas -->
+    <div class="col-lg-5 d-flex flex-column gap-4">
         <section class="neu-card overflow-hidden">
             <div class="neu-section-header">
-                <h2 class="neu-section-title">Nueva Petición o Consulta</h2>
+                <h2 class="neu-section-title">Reservar un espacio</h2>
             </div>
             <div class="p-4">
                 <p class="small text-muted mb-3">
-                    Complete el formulario para enviar una solicitud de reserva de espacio,
-                    consulta de membresía o requerimiento operativo. Nuestro equipo administrativo
-                    evaluará su solicitud.
+                    Elija el espacio y el horario desde la grilla de disponibilidad o el catálogo.
+                    Su reserva quedará pendiente hasta que la administración la apruebe.
                 </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'espacios:disponibilidad' %}" class="neu-btn neu-btn-blue flex-fill">
+                        Ver disponibilidad
+                    </a>
+                    <a href="{% url 'base:landing' %}#catalogo" class="neu-btn flex-fill">
+                        Catálogo de espacios
+                    </a>
+                </div>
+            </div>
+        </section>
 
-                {% if form_peticion.non_field_errors %}
+        <section class="neu-card overflow-hidden">
+            <div class="neu-section-header">
+                <h2 class="neu-section-title">Nueva consulta</h2>
+            </div>
+            <div class="p-4">
+                <p class="small text-muted mb-3">
+                    Envíe sus dudas a la administración: planes, equipamiento, facturación o cualquier
+                    otro tema. Verá la respuesta en la lista de la derecha.
+                </p>
+                {% if form_consulta.non_field_errors %}
                 <div class="neu-alert alert alert-danger small py-2 mb-3">
-                    {% for error in form_peticion.non_field_errors %}
+                    {% for error in form_consulta.non_field_errors %}
                     <div>{{ error }}</div>
                     {% endfor %}
                 </div>
                 {% endif %}
-
                 <form method="post" action="{% url 'usuarios:panel_usuario' %}" novalidate>
                     {% csrf_token %}
-
+                    {% for field in form_consulta %}
                     <div class="mb-3">
-                        <label class="form-label">{{ form_peticion.tipo.label }} *</label>
-                        {{ form_peticion.tipo }}
-                        {% for error in form_peticion.tipo.errors %}
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }} *</label>
+                        {{ field }}
+                        {% for error in field.errors %}
                         <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
                         {% endfor %}
                     </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">{{ form_peticion.espacio.label }}</label>
-                        {{ form_peticion.espacio }}
-                        {% for error in form_peticion.espacio.errors %}
-                        <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">{{ form_peticion.asunto.label }} *</label>
-                        {{ form_peticion.asunto }}
-                        {% for error in form_peticion.asunto.errors %}
-                        <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-sm-7">
-                            <label class="form-label">{{ form_peticion.fecha_solicitada.label }} *</label>
-                            {{ form_peticion.fecha_solicitada }}
-                            {% for error in form_peticion.fecha_solicitada.errors %}
-                            <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                        <div class="col-sm-5">
-                            <label class="form-label">{{ form_peticion.cantidad_personas.label }} *</label>
-                            {{ form_peticion.cantidad_personas }}
-                            {% for error in form_peticion.cantidad_personas.errors %}
-                            <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-sm-7">
-                            <label class="form-label">{{ form_peticion.hora_inicio.label }}</label>
-                            {{ form_peticion.hora_inicio }}
-                            {% for error in form_peticion.hora_inicio.errors %}
-                            <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                        <div class="col-sm-5">
-                            <label class="form-label">{{ form_peticion.horas.label }}</label>
-                            {{ form_peticion.horas }}
-                            {% for error in form_peticion.horas.errors %}
-                            <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                        <div class="col-12 form-text">
-                            Horario obligatorio si solicita la reserva de un espacio.
-                            Consulte la <a href="{% url 'espacios:disponibilidad' %}">disponibilidad</a> antes de elegir.
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label">{{ form_peticion.descripcion.label }} *</label>
-                        {{ form_peticion.descripcion }}
-                        {% for error in form_peticion.descripcion.errors %}
-                        <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
-                        {% endfor %}
-                    </div>
-
+                    {% endfor %}
                     <button type="submit" class="neu-btn neu-btn-blue w-100">
-                        Enviar Petición a la Administración
+                        Enviar consulta
                     </button>
                 </form>
             </div>
@@ -142,7 +97,7 @@
     <div class="col-lg-7">
         <section class="neu-card h-100 overflow-hidden">
             <div class="neu-section-header">
-                <h2 class="neu-section-title">Mis Peticiones y Consultas Registradas</h2>
+                <h2 class="neu-section-title">Mis reservas y consultas</h2>
                 <span class="neu-inset-pill">Seguimiento en tiempo real</span>
             </div>
             <div class="p-4">

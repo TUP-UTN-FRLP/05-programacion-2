@@ -15,7 +15,7 @@ from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
-from peticiones.forms import PeticionUsuarioForm
+from peticiones.forms import ConsultaUsuarioForm
 from peticiones.models import Peticion
 from .decorators import requiere_nivel_administrador, requiere_usuario_autenticado
 from .forms import (
@@ -144,30 +144,28 @@ def panel_usuario(request):
         return redireccion_post_login(request)
 
     if request.method == 'POST':
-        form_peticion = PeticionUsuarioForm(request.POST)
-        if form_peticion.is_valid():
-            nueva_peticion = form_peticion.save(commit=False)
-            nueva_peticion.solicitante = request.user
-            nueva_peticion.save()
+        form_consulta = ConsultaUsuarioForm(request.POST)
+        form_consulta.instance.solicitante = request.user
+        if form_consulta.is_valid():
+            nueva_consulta = form_consulta.save()
             messages.success(
                 request,
-                f'Su petición "{nueva_peticion.asunto}" fue registrada correctamente '
-                f'y se encuentra PENDIENTE de evaluación administrativa.'
+                f'Su consulta "{nueva_consulta.asunto}" fue enviada a la administración.'
             )
             return redirect('usuarios:panel_usuario')
         messages.error(
             request,
-            'Revise los campos del formulario antes de enviar su petición.'
+            'Revise los campos del formulario antes de enviar su consulta.'
         )
     else:
-        form_peticion = PeticionUsuarioForm()
+        form_consulta = ConsultaUsuarioForm()
 
     mis_peticiones = Peticion.objects.filter(
         solicitante=request.user
     ).select_related('espacio', 'evaluado_por')
 
     contexto = {
-        'form_peticion': form_peticion,
+        'form_consulta': form_consulta,
         'mis_peticiones': mis_peticiones,
     }
     return render(request, 'usuarios/panel_usuario.html', contexto)

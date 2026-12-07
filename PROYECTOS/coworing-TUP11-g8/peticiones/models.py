@@ -35,13 +35,13 @@ class Peticion(models.Model):
     """
 
     class TipoPeticion(models.TextChoices):
-        """Categorías de petición o consulta disponibles para el usuario."""
+        """
+        Regla 6 de cátedra: sin categorías de petición. Una petición es una
+        reserva directa de un espacio o una consulta general a la administración.
+        """
 
-        RESERVA_ESPACIO = 'RESERVA_ESPACIO', 'Solicitud de Reserva de Espacio'
-        MEMBRESIA_MENSUAL = 'MEMBRESIA_MENSUAL', 'Consulta por Plan / Membresía Mensual'
-        EQUIPAMIENTO_SOPORTE = 'EQUIPAMIENTO_SOPORTE', 'Requerimiento Técnico o Equipamiento'
-        EVENTO_CORPORATIVO = 'EVENTO_CORPORATIVO', 'Organización de Evento / Jornada'
-        CONSULTA_GENERAL = 'CONSULTA_GENERAL', 'Consulta Administrativa General'
+        RESERVA_ESPACIO = 'RESERVA_ESPACIO', 'Reserva de espacio'
+        CONSULTA_GENERAL = 'CONSULTA_GENERAL', 'Consulta'
 
     class EstadoPeticion(models.TextChoices):
         """Estados del ciclo de vida de la petición."""
@@ -261,6 +261,13 @@ class Peticion(models.Model):
         4. Si el estado es PENDIENTE, no puede tener evaluador.
         """
         super().clean()
+
+        if self.tipo == self.TipoPeticion.RESERVA_ESPACIO and not self.espacio_id:
+            raise ValidationError({'espacio': 'Una reserva debe indicar el espacio a reservar.'})
+        if self.tipo == self.TipoPeticion.CONSULTA_GENERAL and (self.hora_inicio or self.horas):
+            raise ValidationError(
+                'Una consulta no lleva horario: para ocupar un espacio, solicite una reserva.'
+            )
 
         validar_cupo_espacio(self.espacio, self.cantidad_personas)
         self._validar_reserva()

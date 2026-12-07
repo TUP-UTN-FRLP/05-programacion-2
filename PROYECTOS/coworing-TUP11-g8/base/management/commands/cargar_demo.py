@@ -190,8 +190,7 @@ class Command(BaseCommand):
             )
             Peticion.objects.create(
                 solicitante=usuario2,
-                espacio=espacios_creados['OFI-B02'],
-                tipo=Peticion.TipoPeticion.MEMBRESIA_MENSUAL,
+                tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
                 asunto='Consulta por membresía corporativa para 6 arquitectos',
                 descripcion=(
                     'Quisiéramos conocer el arancel mensual bonificado para ocupar la Oficina '
@@ -202,8 +201,7 @@ class Command(BaseCommand):
             )
             peticion_aprobada = Peticion.objects.create(
                 solicitante=usuario1,
-                espacio=espacios_creados['BOX-A01'],
-                tipo=Peticion.TipoPeticion.EQUIPAMIENTO_SOPORTE,
+                tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
                 asunto='Habilitación de monitor externo HDMI en puesto flex',
                 descripcion=(
                     'Necesito conectar una segunda pantalla durante la jornada del jueves '
