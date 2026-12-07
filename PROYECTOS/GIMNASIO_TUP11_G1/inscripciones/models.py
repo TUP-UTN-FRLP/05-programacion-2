@@ -37,6 +37,10 @@ class Inscripcion(models.Model):
                 raise ValidationError({
                     'clase': 'La clase no tiene cupos disponibles.'
                 })
+        if self.socio_id and not self.socio.activo:
+            raise ValidationError({
+                'socio': 'El socio está dado de baja.'
+            })
 
     def __str__(self):
         return f"{self.socio} - {self.clase} - {self.fecha_inscripcion:%d/%m/%Y}"
