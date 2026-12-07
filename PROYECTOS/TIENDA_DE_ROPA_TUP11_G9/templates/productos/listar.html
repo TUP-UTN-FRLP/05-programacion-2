@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Productos | Tienda de ropa {% endblock %}
+
+{% block contenido %}
+   <h2>Listado de productos</h2>
+   <ul>
+    {% for producto in productos %}
+      <li>
+         <a href="{% url 'productos:detalle' producto.pk %}">{{ producto }}</a>
+         - $ {{ producto.precio }} - stock: {{ producto.stock }}
+      </li>
+      {% empty %}
+      <li>Todavia no hay productos cargados.</li>
+      {% endfor %}
+   </ul>
+{% endblock %}

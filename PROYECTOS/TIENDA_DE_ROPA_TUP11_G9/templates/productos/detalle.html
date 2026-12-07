@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ producto.nombre}} | Tienda de ropa{% endblock %}
+{% block contenido %}
+  <h2>{{ producto.nombre }}</h2>
+  <p>Talle: {{ producto.talle}}</p>
+  <p>Precio: $ {{ producto.precio }}</p>
+  <p>Stock: {{ producto.stock }}</p>
+  
+
+  <p><a href="{% url 'productos:listar' %}">Volver al listado</a></p>
+{% endblock %}
