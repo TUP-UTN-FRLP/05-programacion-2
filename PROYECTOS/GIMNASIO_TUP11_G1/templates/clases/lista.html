@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Clases{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Clases</h1>
+    <a href="{% url 'clases:crear' %}" class="btn btn-primary">Nueva clase</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Actividad</th>
+            <th>Día</th>
+            <th>Horario</th>
+            <th>Cupos libres</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for clase in clases %}
+        <tr>
+            <td>{{ clase.actividad }}</td>
+            <td>{{ clase.get_dia_display }}</td>
+            <td>{{ clase.horario|time:"H:i" }}</td>
+            <td>{{ clase.cupos_disponibles }} de {{ clase.cupo_maximo }}</td>
+            <td>
+                <a href="{% url 'clases:editar' clase.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                <a href="{% url 'clases:eliminar' clase.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Todavía no hay clases.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
