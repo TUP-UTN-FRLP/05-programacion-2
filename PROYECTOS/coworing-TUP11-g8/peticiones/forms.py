@@ -8,13 +8,17 @@ from espacios.models import EspacioTrabajo
 from usuarios.models import CustomUser
 from .models import Peticion
 
+# <input type="date"> solo acepta AAAA-MM-DD; sin esto Django usa el formato
+# local (dd/mm/aaaa) y el navegador muestra el campo vacío al precargarlo.
+FORMATO_FECHA_HTML = '%Y-%m-%d'
+
 
 class ReservaEspacioForm(forms.Form):
     """Datos necesarios para pedir el alquiler de un espacio disponible."""
 
     fecha_solicitada = forms.DateField(
         label='Fecha de uso',
-        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control', 'type': 'date'}),
     )
     hora_inicio = forms.TimeField(
         label='Hora de inicio',
@@ -83,7 +87,7 @@ class ReservaAdministrativaForm(forms.Form):
     )
     fecha_solicitada = forms.DateField(
         label='Fecha',
-        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control', 'type': 'date'}),
     )
     hora_inicio = forms.TimeField(
         label='Hora de inicio',
@@ -168,7 +172,7 @@ class PeticionUsuarioForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': 'Ej: Reserva de Sala de Directorio para presentación trimestral',
             }),
-            'fecha_solicitada': forms.DateInput(attrs={
+            'fecha_solicitada': forms.DateInput(format=FORMATO_FECHA_HTML, attrs={
                 'class': 'form-control',
                 'type': 'date',
             }),
@@ -246,12 +250,12 @@ class FiltroPeticionesForm(forms.Form):
     desde = forms.DateField(
         required=False,
         label='Desde',
-        widget=forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
     )
     hasta = forms.DateField(
         required=False,
         label='Hasta',
-        widget=forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
     )
     q = forms.CharField(
         required=False,

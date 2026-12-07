@@ -602,3 +602,129 @@ class ReservasVencidasYCorreoTestCase(TestCase):
         peticion.refresh_from_db()
         self.assertEqual(peticion.estado, Peticion.EstadoPeticion.ACEPTADA)
         self.assertContains(respuesta, 'no se pudo enviar el correo')
+
+
+class EdicionDeReservasTestCase(TestCase):
+    """El Usuario puede modificar sus reservas mientras sigan pendientes."""
+
+    def setUp(self):
+        ReservasYHorariosTestCase.setUp(self)
+
+    _reserva = ReservasYHorariosTestCase._reserva
+
+    def _datos(self, **cambios):
+        datos = {
+            'fecha_solicitada': (self.manana + timedelta(days=1)).isoformat(),
+            'hora_inicio': '15:00',
+            'horas': 3,
+            'cantidad_personas': 2,
+            'descripcion': 'Cambio de horario por agenda del equipo.',
+        }
+        datos.update(cambios)
+        return datos
+
+    def _url(self, peticion):
+        return reverse('peticiones:editar_reserva', args=[peticion.pk])
+
+    # --- Método de dominio ----------------------------------------------------
+
+    def test_solicitante_modifica_su_reserva_pendiente(self):
+        peticion = self._reserva(time(10, 0), 2)
+        peticion.editar(self.usuario_comun, hora_inicio=time(14, 0), horas=1, cantidad_personas=3)
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.hora_inicio, time(14, 0))
+        self.assertEqual(peticion.horas, 1)
+        self.assertEqual(peticion.cantidad_personas, 3)
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.PENDIENTE)
+
+    def test_otro_usuario_no_puede_modificarla(self):
+        peticion = self._reserva(time(10, 0), 2)
+        with self.assertRaises(ValidationError):
+            peticion.editar(self.otro_usuario, horas=1)
+
+    def test_reserva_aceptada_no_puede_modificarse(self):
+        peticion = self._reserva(time(10, 0), 2, estado_aceptada=True)
+        with self.assertRaises(ValidationError):
+            peticion.editar(self.usuario_comun, horas=1)
+
+    def test_no_se_puede_cambiar_el_espacio_ni_el_estado(self):
+        peticion = self._reserva(time(10, 0), 2)
+        with self.assertRaises(ValidationError):
+            peticion.editar(self.usuario_comun, estado=Peticion.EstadoPeticion.ACEPTADA)
+
+    def test_no_puede_moverse_a_un_horario_pasado(self):
+        peticion = self._reserva(time(10, 0), 2)
+        with self.assertRaises(ValidationError):
+            peticion.editar(
+                self.usuario_comun, fecha_solicitada=timezone.localdate() - timedelta(days=1)
+            )
+        self.assertEqual(peticion.fecha_solicitada, self.manana)
+
+    def test_no_puede_moverse_sobre_una_reserva_aceptada(self):
+        self._reserva(time(14, 0), 2, solicitante=self.otro_usuario, estado_aceptada=True)
+        peticion = self._reserva(time(10, 0), 2)
+        with self.assertRaises(ValidationError):
+            peticion.editar(self.usuario_comun, hora_inicio=time(15, 0))
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.hora_inicio, time(10, 0))
+
+    def test_reserva_vencida_puede_reprogramarse(self):
+        peticion = self._reserva(time(10, 0), 2)
+        Peticion.objects.filter(pk=peticion.pk).update(
+            fecha_solicitada=timezone.localdate() - timedelta(days=2)
+        )
+        peticion.refresh_from_db()
+        peticion.editar(self.usuario_comun, fecha_solicitada=self.manana)
+        self.assertFalse(peticion.esta_vencida)
+
+    # --- Vista ----------------------------------------------------------------
+
+    def test_formulario_se_precarga_con_la_reserva(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.get(self._url(peticion))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, f'Modificar reserva #{peticion.pk}')
+        self.assertEqual(respuesta.context['form'].initial['hora_inicio'], time(10, 0))
+
+    def test_post_guarda_los_cambios(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.post(self._url(peticion), self._datos())
+        self.assertRedirects(respuesta, reverse('usuarios:panel_usuario'))
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.hora_inicio, time(15, 0))
+        self.assertEqual(peticion.horas, 3)
+        self.assertEqual(peticion.fecha_solicitada, self.manana + timedelta(days=1))
+
+    def test_post_superpuesto_muestra_error_y_no_guarda(self):
+        self._reserva(time(15, 0), 2, solicitante=self.otro_usuario, estado_aceptada=True)
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.post(
+            self._url(peticion),
+            self._datos(fecha_solicitada=self.manana.isoformat(), hora_inicio='16:00', horas=1),
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'ya está reservado')
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.hora_inicio, time(10, 0))
+
+    def test_no_puede_editar_reserva_ajena_por_url(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.otro_usuario)
+        self.assertEqual(self.client.get(self._url(peticion)).status_code, 404)
+
+    def test_reserva_aceptada_redirige_al_panel(self):
+        peticion = self._reserva(time(10, 0), 2, estado_aceptada=True)
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.get(self._url(peticion))
+        self.assertRedirects(respuesta, reverse('usuarios:panel_usuario'))
+
+    def test_panel_muestra_boton_modificar_solo_en_pendientes(self):
+        pendiente = self._reserva(time(10, 0), 2)
+        aceptada = self._reserva(time(15, 0), 1, estado_aceptada=True)
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.get(reverse('usuarios:panel_usuario'))
+        self.assertContains(respuesta, self._url(pendiente))
+        self.assertNotContains(respuesta, self._url(aceptada))

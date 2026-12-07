@@ -323,6 +323,54 @@ class Peticion(models.Model):
         self.fecha_resolucion = timezone.now()
         self.save()
 
+    CAMPOS_EDITABLES_RESERVA = (
+        'fecha_solicitada',
+        'hora_inicio',
+        'horas',
+        'cantidad_personas',
+        'descripcion',
+    )
+
+    @property
+    def puede_editarse(self):
+        """True si es una reserva de espacio que sigue pendiente de revisión."""
+        return self.estado == self.EstadoPeticion.PENDIENTE and self.es_reserva_con_horario
+
+    def editar(self, usuario, **datos):
+        """
+        Permite al solicitante modificar una reserva propia mientras siga PENDIENTE.
+
+        Solo cambia fecha, horario, duración, personas y detalle; el espacio se
+        mantiene (para otro espacio corresponde una nueva solicitud). Vuelve a
+        aplicar todas las validaciones de la reserva: horario futuro, horario de
+        atención, capacidad y superposición con reservas aceptadas.
+        """
+        if usuario.pk != self.solicitante_id:
+            raise ValidationError('Solo el solicitante puede modificar esta reserva.')
+        if not self.puede_editarse:
+            raise ValidationError(
+                'Solo pueden modificarse reservas de espacio que siguen pendientes de revisión.'
+            )
+        campos_invalidos = set(datos) - set(self.CAMPOS_EDITABLES_RESERVA)
+        if campos_invalidos:
+            raise ValidationError(f'Campos no editables: {", ".join(sorted(campos_invalidos))}.')
+
+        originales = {campo: getattr(self, campo) for campo in datos}
+        for campo, valor in datos.items():
+            setattr(self, campo, valor)
+        try:
+            if not (self.hora_inicio and self.horas):
+                raise ValidationError('Indique la hora de inicio y la duración de la reserva.')
+            if self.esta_vencida:
+                raise ValidationError({
+                    'hora_inicio': 'El nuevo horario de la reserva ya pasó. Elija uno futuro.'
+                })
+            self.save()
+        except ValidationError:
+            for campo, valor in originales.items():
+                setattr(self, campo, valor)
+            raise
+
     def save(self, *args, **kwargs):
         """Garantiza la ejecución de self.full_clean() antes de guardar en la BD."""
         self.full_clean()

@@ -180,6 +180,49 @@ def solicitar_reserva(request, espacio_id):
     })
 
 
+@login_required(login_url='usuarios:acceso_usuario')
+@require_http_methods(['GET', 'POST'])
+def editar_reserva(request, peticion_id):
+    """Permite al Usuario modificar una reserva propia que sigue pendiente."""
+    peticion = get_object_or_404(
+        Peticion.objects.select_related('espacio'),
+        pk=peticion_id,
+        solicitante=request.user,
+    )
+    if not peticion.puede_editarse:
+        messages.error(
+            request,
+            'Solo pueden modificarse reservas de espacio que siguen pendientes de revisión.',
+        )
+        return redirect('usuarios:panel_usuario')
+
+    espacio = peticion.espacio
+    inicial = {campo: getattr(peticion, campo) for campo in Peticion.CAMPOS_EDITABLES_RESERVA}
+    form = ReservaEspacioForm(request.POST or None, espacio=espacio, initial=inicial)
+    if request.method == 'POST' and form.is_valid():
+        try:
+            peticion.editar(request.user, **form.cleaned_data)
+        except ValidationError as exc:
+            if hasattr(exc, 'error_dict'):
+                for campo, errores in exc.message_dict.items():
+                    form.add_error(campo if campo in form.fields else None, errores)
+            else:
+                form.add_error(None, exc.messages)
+        else:
+            messages.success(
+                request,
+                f'La reserva #{peticion.pk} de {espacio.nombre} fue modificada y sigue '
+                'pendiente de aprobación.',
+            )
+            return redirect('usuarios:panel_usuario')
+
+    return render(request, 'peticiones/reservar_espacio.html', {
+        'espacio': espacio,
+        'form': form,
+        'peticion': peticion,
+    })
+
+
 @requiere_nivel_administrador
 @require_http_methods(['POST'])
 def crear_reserva_administrativa(request):

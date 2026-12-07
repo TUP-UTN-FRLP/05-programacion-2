@@ -197,10 +197,15 @@
                                     <span class="neu-badge neu-badge-danger">Denegada</span>
                                     {% endif %}
                                     {% if peticion.estado == 'PENDIENTE' %}
-                                    <form method="post" action="{% url 'peticiones:cancelar_peticion' peticion.id %}" class="mt-2">
-                                        {% csrf_token %}
-                                        <button type="submit" class="neu-btn neu-btn-sm neu-btn-soft-danger">Cancelar</button>
-                                    </form>
+                                    <div class="d-flex flex-wrap gap-2 mt-2">
+                                        {% if peticion.puede_editarse %}
+                                        <a href="{% url 'peticiones:editar_reserva' peticion.id %}" class="neu-btn neu-btn-sm neu-btn-blue">Modificar</a>
+                                        {% endif %}
+                                        <form method="post" action="{% url 'peticiones:cancelar_peticion' peticion.id %}" class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="neu-btn neu-btn-sm neu-btn-soft-danger">Cancelar</button>
+                                        </form>
+                                    </div>
                                     {% endif %}
                                 </td>
                                 <td class="small">

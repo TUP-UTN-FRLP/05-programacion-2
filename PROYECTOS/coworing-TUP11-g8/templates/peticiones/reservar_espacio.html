@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block titulo %}Solicitar alquiler | NexoWork Coworking{% endblock %}
+{% block titulo %}{% if peticion %}Modificar reserva{% else %}Solicitar alquiler{% endif %} | NexoWork Coworking{% endblock %}
 
 {% block contenido %}
 <div class="row justify-content-center py-2">
@@ -8,11 +8,17 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <div>
                 <span class="neu-kicker mb-2">Reserva de espacio</span>
-                <h1 class="h3 mb-0">Solicitar alquiler</h1>
+                <h1 class="h3 mb-0">{% if peticion %}Modificar reserva #{{ peticion.id }}{% else %}Solicitar alquiler{% endif %}</h1>
             </div>
+            {% if peticion %}
+            <a href="{% url 'usuarios:panel_usuario' %}" class="neu-btn neu-btn-sm">
+                &larr; Volver a mi panel
+            </a>
+            {% else %}
             <a href="{% url 'base:landing' %}" class="neu-btn neu-btn-sm">
                 &larr; Volver a los espacios
             </a>
+            {% endif %}
         </div>
 
         <section class="neu-card overflow-hidden">
@@ -43,7 +49,12 @@
                 </div>
 
                 <p class="text-muted small mb-4">
+                    {% if peticion %}
+                    Puede cambiar la fecha, el horario, la duración, las personas o el detalle. Para reservar otro
+                    espacio, cancele esta solicitud y envíe una nueva. La reserva seguirá pendiente de aprobación.
+                    {% else %}
                     La solicitud quedará pendiente hasta que la administración verifique y apruebe la reserva.
+                    {% endif %}
                 </p>
 
                 {% if form.non_field_errors %}
@@ -69,7 +80,7 @@
                     </div>
 
                     <button type="submit" class="neu-btn neu-btn-blue w-100 mt-4">
-                        Enviar solicitud de alquiler
+                        {% if peticion %}Guardar cambios{% else %}Enviar solicitud de alquiler{% endif %}
                     </button>
                 </form>
             </div>

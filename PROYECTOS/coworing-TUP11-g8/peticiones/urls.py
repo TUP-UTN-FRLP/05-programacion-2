@@ -14,6 +14,7 @@ urlpatterns = [
     ),
     path('resolver/<int:peticion_id>/', views.procesar_peticion, name='procesar_peticion'),
     path('cancelar/<int:peticion_id>/', views.cancelar_peticion, name='cancelar_peticion'),
+    path('editar/<int:peticion_id>/', views.editar_reserva, name='editar_reserva'),
     path(
         'reservar/<int:espacio_id>/',
         views.solicitar_reserva,
