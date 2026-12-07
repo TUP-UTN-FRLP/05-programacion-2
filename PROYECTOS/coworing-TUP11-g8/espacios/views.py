@@ -26,7 +26,14 @@ HORA_CIERRE_POR_DEFECTO = time(20, 0)
 def catalogo_espacios(request):
     """Muestra el listado público de espacios físicos del coworking."""
     espacios = EspacioTrabajo.objects.filter(disponible=True)
-    return render(request, 'base/landing.html', {'espacios': espacios})
+    return render(
+        request,
+        'base/landing.html',
+        {
+            'espacios': espacios,
+            'empresa': ConfiguracionEmpresa.vigente(),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
