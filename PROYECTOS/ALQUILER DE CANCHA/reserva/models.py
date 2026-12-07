@@ -1,8 +1,6 @@
 from django.db import models
 
-from django.core.exceptions import ValidationError
-from django.utils import timezone
-from datetime import time
+from .validaciones import validar_reserva
 
 class Reserva(models.Model):
 
@@ -49,50 +47,7 @@ class Reserva(models.Model):
 
     def clean(self):
         super().clean()
-
-        hora_apertura = time(10, 0)
-        hora_cierre = time(22, 0)
-
-        # No permitir reservas en fechas pasadas
-        if self.fecha and self.fecha < timezone.localdate():
-            raise ValidationError({
-                "fecha": "No se pueden realizar reservas en fechas pasadas."
-            })
-
-        # Validar rango horario 10:00 a 22:00
-        if self.hora_inicio and self.hora_inicio < hora_apertura:
-            raise ValidationError({
-                "hora_inicio": "La hora de inicio no puede ser anterior a las 10:00."
-            })
-
-        if self.hora_fin and self.hora_fin > hora_cierre:
-            raise ValidationError({
-                "hora_fin": "La hora de finalización no puede superar las 22:00."
-            })
-
-        # Validar que fin sea mayor que inicio
-        if self.hora_inicio and self.hora_fin and self.hora_fin <= self.hora_inicio:
-            raise ValidationError({
-                "hora_fin": "La hora de finalización debe ser mayor que la hora de inicio."
-            })
-
-        # Validar solapamiento con otras reservas activas de la misma cancha
-        if self.cancha_id and self.fecha and self.hora_inicio and self.hora_fin:
-            reservas_solapadas = Reserva.objects.filter(
-                cancha=self.cancha,
-                fecha=self.fecha,
-                estado__in=[self.Estado.PENDIENTE, self.Estado.CONFIRMADA],
-                hora_inicio__lt=self.hora_fin,
-                hora_fin__gt=self.hora_inicio,
-            )
-
-            if self.pk:
-                reservas_solapadas = reservas_solapadas.exclude(pk=self.pk)
-
-            if reservas_solapadas.exists():
-                raise ValidationError(
-                    "La cancha ya tiene una reserva en ese horario."
-                )
+        validar_reserva(self)
 
     def save(self, *args, **kwargs):
         self.full_clean()
