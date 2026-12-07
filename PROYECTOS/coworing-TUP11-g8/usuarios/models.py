@@ -30,9 +30,11 @@ class CustomUser(AbstractUser):
     class NivelJerarquia(models.IntegerChoices):
         """Enumeración de niveles jerárquicos del sistema."""
 
-        NIVEL_1_COMUN = 1, 'Nivel 1 - Usuario Común'
-        NIVEL_2_ADMIN = 2, 'Nivel 2 - Administrador'
-        NIVEL_3_SUPERADMIN = 3, 'Nivel 3 - Superadministrador'
+        # Las etiquetas son las que ve la gente (regla 5: sin niveles numéricos
+        # ni "Común"); el número queda solo como valor interno.
+        NIVEL_1_COMUN = 1, 'Usuario'
+        NIVEL_2_ADMIN = 2, 'Administrador'
+        NIVEL_3_SUPERADMIN = 3, 'Superadministrador'
 
     first_name = models.CharField(
         max_length=80,
@@ -140,6 +142,35 @@ class CustomUser(AbstractUser):
             )
 
         return False
+
+    @property
+    def tiene_historial(self):
+        """True si el usuario envió o resolvió peticiones (no conviene borrarlo)."""
+        return self.peticiones_realizadas.exists() or self.peticiones_evaluadas.exists()
+
+    def dar_de_baja(self):
+        """
+        Desactiva la cuenta conservando su historial. Las solicitudes que el
+        usuario dejó pendientes se cancelan para que no queden en las bandejas.
+        Retorna la cantidad de solicitudes canceladas.
+        """
+        from django.utils import timezone
+
+        canceladas = 0
+        for peticion in self.peticiones_realizadas.filter(estado='PENDIENTE'):
+            peticion.estado = 'CANCELADA'
+            peticion.observacion_resolucion = 'Cancelada por baja de la cuenta.'
+            peticion.fecha_resolucion = timezone.now()
+            peticion.save()
+            canceladas += 1
+        self.is_active = False
+        self.save(update_fields=['is_active'])
+        return canceladas
+
+    def reactivar(self):
+        """Vuelve a habilitar el acceso de una cuenta dada de baja."""
+        self.is_active = True
+        self.save(update_fields=['is_active'])
 
     def clean(self):
         """

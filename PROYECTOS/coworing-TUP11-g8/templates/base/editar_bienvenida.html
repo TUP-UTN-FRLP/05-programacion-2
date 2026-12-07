@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block titulo %}Editar Mensaje de Bienvenida | NexoWork Coworking{% endblock %}
+{% block titulo %}Configuración institucional | NexoWork Coworking{% endblock %}
 
 {% block contenido %}
 <div class="row justify-content-center">
@@ -8,7 +8,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
             <div>
                 <span class="neu-badge neu-badge-role-super mb-2 d-inline-block">Superadministrador</span>
-                <h1 class="h3 mb-0">Editar Mensaje de Bienvenida</h1>
+                <h1 class="h3 mb-0">Configuración institucional</h1>
             </div>
             <a href="{% url 'peticiones:dashboard_superadmin' %}" class="neu-btn neu-btn-sm">
                 &larr; Volver al Espacio de trabajo
@@ -23,8 +23,8 @@
             <div class="p-4 p-md-5">
                 <p class="text-muted small mb-4">
                     Desde esta sección exclusiva para el rol de <strong>Superadministrador</strong> puede actualizar
-                    el título comercial, el eslogan principal y la descripción institucional que se muestran públicamente
-                    en la página de inicio del coworking.
+                    los textos de la página de inicio, los datos de contacto de la sede y el horario de atención.
+                    Las reservas solo pueden pedirse dentro de ese horario.
                 </p>
 
                 {% if form.non_field_errors %}
@@ -68,6 +68,21 @@
                         <div class="form-text">Mínimo 40 caracteres explicando la propuesta de valor del espacio.</div>
                         {% for error in form.descripcion_institucional.errors %}
                         <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <h3 class="h6 mt-4 mb-3">Contacto y horario de atención</h3>
+                    <div class="row g-3 mb-4">
+                        {% for field in form %}
+                        {% if field.name in 'direccion_sede telefono_contacto email_institucional hora_apertura hora_cierre' %}
+                        <div class="{% if field.name == 'direccion_sede' %}col-12{% elif field.name in 'hora_apertura hora_cierre' %}col-6 col-md-3{% else %}col-md-6{% endif %}">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label|capfirst }} *</label>
+                            {{ field }}
+                            {% for error in field.errors %}
+                            <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
                         {% endfor %}
                     </div>
 

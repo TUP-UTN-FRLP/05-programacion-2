@@ -1,7 +1,6 @@
 """
 Vistas de la aplicación espacios.
 
-- Catálogo público de espacios disponibles.
 - Gestión (alta, edición, habilitación y baja) de espacios para Administradores
   y Superadministradores.
 - Grilla de disponibilidad por espacio y franja horaria para un día dado.
@@ -21,19 +20,6 @@ from .models import EspacioTrabajo
 
 HORA_APERTURA_POR_DEFECTO = time(8, 0)
 HORA_CIERRE_POR_DEFECTO = time(20, 0)
-
-
-def catalogo_espacios(request):
-    """Muestra el listado público de espacios físicos del coworking."""
-    espacios = EspacioTrabajo.objects.filter(disponible=True)
-    return render(
-        request,
-        'base/landing.html',
-        {
-            'espacios': espacios,
-            'empresa': ConfiguracionEmpresa.vigente(),
-        },
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -83,6 +69,17 @@ def alternar_disponibilidad(request, espacio_id):
     espacio.save()
     estado = 'habilitado' if espacio.disponible else 'deshabilitado'
     messages.success(request, f'El espacio {espacio.codigo} fue {estado}.')
+    if not espacio.disponible:
+        futuras = Peticion.reservas_futuras_activas(espacio=espacio)
+        aceptadas = futuras.filter(estado=Peticion.EstadoPeticion.ACEPTADA).count()
+        pendientes = futuras.filter(estado=Peticion.EstadoPeticion.PENDIENTE).count()
+        if aceptadas or pendientes:
+            messages.warning(
+                request,
+                f'El espacio {espacio.codigo} tiene {aceptadas} reserva(s) aceptada(s) y '
+                f'{pendientes} pendiente(s) de hoy en adelante. Siguen vigentes: no recibirá '
+                'nuevas solicitudes, pero revise esas reservas con los usuarios.'
+            )
     return redirect('espacios:gestion')
 
 

@@ -10,7 +10,8 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 from espacios.models import EspacioTrabajo
 from usuarios.decorators import requiere_nivel_superadministrador
-from .forms import MensajeBienvenidaForm
+from peticiones.models import Peticion
+from .forms import ConfiguracionInstitucionalForm
 from .models import ConfiguracionEmpresa
 
 
@@ -68,25 +69,32 @@ def landing_page(request):
 @require_http_methods(['GET', 'POST'])
 def editar_bienvenida(request):
     """
-    Permite exclusivamente al Superadministrador editar el nombre comercial,
-    eslogan de bienvenida y descripción institucional mostrados en la Landing Page.
+    Permite exclusivamente al Superadministrador editar la configuración
+    institucional: textos de bienvenida de la portada, datos de contacto y
+    horario de atención (que limita las reservas).
     """
     empresa = _obtener_o_inicializar_empresa()
 
     if request.method == 'POST':
-        form = MensajeBienvenidaForm(request.POST, instance=empresa)
+        form = ConfiguracionInstitucionalForm(request.POST, instance=empresa)
         if form.is_valid():
-            form.save()
-            messages.success(
-                request,
-                'El mensaje de bienvenida institucional fue actualizado con éxito.'
-            )
+            empresa = form.save()
+            messages.success(request, 'La configuración institucional fue actualizada con éxito.')
+            if {'hora_apertura', 'hora_cierre'} & set(form.changed_data):
+                fuera = Peticion.reservas_fuera_de_horario(empresa.hora_apertura, empresa.hora_cierre)
+                if fuera:
+                    listado = ', '.join(f'#{reserva.pk}' for reserva in fuera[:10])
+                    messages.warning(
+                        request,
+                        f'Hay {len(fuera)} reserva(s) futura(s) que quedan fuera del nuevo horario '
+                        f'({listado}). Siguen registradas: revíselas con los usuarios.'
+                    )
             return redirect('peticiones:dashboard_superadmin')
         messages.error(
             request,
             'Por favor corrija los errores indicados en el formulario antes de guardar.'
         )
     else:
-        form = MensajeBienvenidaForm(instance=empresa)
+        form = ConfiguracionInstitucionalForm(instance=empresa)
 
     return render(request, 'base/editar_bienvenida.html', {'form': form})

@@ -32,8 +32,8 @@ def validar_evaluador_autorizado(evaluador):
 
     if not evaluador.tiene_acceso_administrativo:
         raise ValidationError(
-            'Violación de permisos: Un Usuario Común (Nivel 1) no tiene autorización '
-            'para aceptar ni denegar peticiones.'
+            'Violación de permisos: un Usuario no tiene autorización '
+            'para resolver reservas ni responder consultas.'
         )
 
 

@@ -729,3 +729,37 @@ textarea:focus {
     .navbar-brand-cowork { font-size: 1.12rem; }
     .brand-tag { display: none; }
 }
+
+/* ===================== MOSTRAR / OCULTAR CONTRASEÑA ===================== */
+/* Botón del ojo junto a los campos de contraseña (static/js/contrasena.js) */
+.password-toggle-btn {
+    border-radius: 0 var(--neu-radius-pill) var(--neu-radius-pill) 0;
+    min-width: 3rem;
+}
+
+.password-toggle-btn .eye-icon-wrap {
+    position: relative;
+    display: inline-block;
+    line-height: 1;
+}
+
+/* Oculta: el ojo aparece tachado */
+.password-toggle-btn:not(.is-visible) .eye-icon-wrap::after {
+    content: "";
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 50%;
+    height: 2px;
+    background-color: currentColor;
+    transform: rotate(-32deg);
+    border-radius: 2px;
+}
+
+/* Visible: botón hundido con el azul del tema */
+.password-toggle-btn.is-visible,
+.password-toggle-btn.is-visible:hover {
+    color: var(--neu-blue-deep);
+    background: var(--neu-info-bg);
+    box-shadow: var(--neu-shadow-inset-sm);
+}

@@ -1021,3 +1021,197 @@ class BandejaDeConsultasTestCase(TestCase):
         respuesta = self.client.get(reverse('usuarios:panel_usuario'))
         self.assertContains(respuesta, 'Respondida')
         self.assertContains(respuesta, 'Tenemos planes desde $50.000 por mes.')
+
+
+class BajaYReactivacionTestCase(TestCase):
+    """Puntos 11 y 12: dar de baja sin perder historial y reactivar cuentas."""
+
+    def setUp(self):
+        ReservasYHorariosTestCase.setUp(self)
+
+    _reserva = ReservasYHorariosTestCase._reserva
+
+    def _baja(self, operador, usuario):
+        self.client.force_login(operador)
+        return self.client.post(reverse('usuarios:eliminar_usuario', args=[usuario.pk]))
+
+    def test_usuario_con_historial_se_desactiva_y_conserva_peticiones(self):
+        aceptada = self._reserva(time(10, 0), 2, estado_aceptada=True)
+        pendiente = self._reserva(time(15, 0), 1)
+        self._baja(self.admin_nivel2, self.usuario_comun)
+        self.usuario_comun.refresh_from_db()
+        self.assertFalse(self.usuario_comun.is_active)
+        aceptada.refresh_from_db()
+        pendiente.refresh_from_db()
+        self.assertEqual(aceptada.estado, Peticion.EstadoPeticion.ACEPTADA)
+        self.assertEqual(pendiente.estado, Peticion.EstadoPeticion.CANCELADA)
+        self.assertIn('baja', pendiente.observacion_resolucion)
+
+    def test_usuario_sin_historial_se_elimina(self):
+        self._baja(self.admin_nivel2, self.otro_usuario)
+        self.assertFalse(CustomUser.objects.filter(pk=self.otro_usuario.pk).exists())
+
+    def test_confirmacion_indica_si_se_desactiva_o_elimina(self):
+        self._reserva(time(10, 0), 2)
+        self.client.force_login(self.admin_nivel2)
+        con_historial = self.client.get(reverse('usuarios:eliminar_usuario', args=[self.usuario_comun.pk]))
+        sin_historial = self.client.get(reverse('usuarios:eliminar_usuario', args=[self.otro_usuario.pk]))
+        self.assertEqual(con_historial.context['accion'], 'desactivar')
+        self.assertEqual(sin_historial.context['accion'], 'eliminar')
+
+    def test_admin_reactiva_un_usuario(self):
+        self._reserva(time(10, 0), 2)
+        self._baja(self.admin_nivel2, self.usuario_comun)
+        respuesta = self.client.post(reverse('usuarios:reactivar_usuario', args=[self.usuario_comun.pk]))
+        self.assertEqual(respuesta.status_code, 302)
+        self.usuario_comun.refresh_from_db()
+        self.assertTrue(self.usuario_comun.is_active)
+
+    def test_admin_no_puede_reactivar_a_otro_admin(self):
+        otro_admin = CustomUser.objects.create_user(
+            'admin_dos', 'admin2@correo.com', 'PasswordSegura123!', first_name='Ana',
+            last_name='Ríos', dni='30111222', nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
+        )
+        otro_admin.dar_de_baja()
+        self.client.force_login(self.admin_nivel2)
+        self.client.post(reverse('usuarios:reactivar_usuario', args=[otro_admin.pk]))
+        otro_admin.refresh_from_db()
+        self.assertFalse(otro_admin.is_active)
+        # El superadministrador sí puede
+        self.client.force_login(self.superadmin)
+        self.client.post(reverse('usuarios:reactivar_usuario', args=[otro_admin.pk]))
+        otro_admin.refresh_from_db()
+        self.assertTrue(otro_admin.is_active)
+
+    def test_gestor_muestra_boton_reactivar(self):
+        self._reserva(time(10, 0), 2)
+        self.usuario_comun.dar_de_baja()
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.get(reverse('peticiones:dashboard_admin'))
+        self.assertContains(
+            respuesta, reverse('usuarios:reactivar_usuario', args=[self.usuario_comun.pk])
+        )
+
+    def test_login_de_cuenta_dada_de_baja_explica_el_motivo(self):
+        self.usuario_comun.dar_de_baja()
+        respuesta = self.client.post(reverse('usuarios:acceso_usuario'), {
+            'email': self.usuario_comun.email,
+            'password': 'PasswordSegura123!',
+        })
+        self.assertContains(respuesta, 'fue dada de baja')
+        # Con clave incorrecta no se revela nada
+        respuesta = self.client.post(reverse('usuarios:acceso_usuario'), {
+            'email': self.usuario_comun.email,
+            'password': 'otra-clave',
+        })
+        self.assertNotContains(respuesta, 'fue dada de baja')
+
+
+class ConfiguracionYEspaciosTestCase(TestCase):
+    """Puntos 13 y 14: horario editable y aviso al deshabilitar un espacio."""
+
+    def setUp(self):
+        ReservasYHorariosTestCase.setUp(self)
+        self.empresa = ConfiguracionEmpresa.objects.create(
+            nombre_comercial='NexoWork La Plata', razon_social='NexoWork Espacios S.A.',
+            cuit='30-71234567-9', eslogan_bienvenida='Bienvenido a tu espacio profesional',
+            descripcion_institucional='Empresa de gestión de espacios de trabajo colaborativo en La Plata.',
+            direccion_sede='Av. 7 N° 842, La Plata', telefono_contacto='+54 221 425-8900',
+            email_institucional='contacto@nexowork.com.ar',
+            hora_apertura=time(8, 0), hora_cierre=time(20, 0),
+        )
+
+    _reserva = ReservasYHorariosTestCase._reserva
+
+    def _datos_empresa(self, **cambios):
+        datos = {
+            'nombre_comercial': self.empresa.nombre_comercial,
+            'eslogan_bienvenida': self.empresa.eslogan_bienvenida,
+            'descripcion_institucional': self.empresa.descripcion_institucional,
+            'direccion_sede': self.empresa.direccion_sede,
+            'telefono_contacto': self.empresa.telefono_contacto,
+            'email_institucional': self.empresa.email_institucional,
+            'hora_apertura': '08:00',
+            'hora_cierre': '20:00',
+        }
+        datos.update(cambios)
+        return datos
+
+    def test_superadmin_cambia_el_horario_de_atencion(self):
+        self.client.force_login(self.superadmin)
+        self.client.post(reverse('base:editar_bienvenida'), self._datos_empresa(hora_cierre='22:00'))
+        self.empresa.refresh_from_db()
+        self.assertEqual(self.empresa.hora_cierre, time(22, 0))
+
+    def test_avisa_reservas_que_quedan_fuera_del_nuevo_horario(self):
+        reserva = self._reserva(time(17, 0), 2, estado_aceptada=True)
+        self.client.force_login(self.superadmin)
+        respuesta = self.client.post(
+            reverse('base:editar_bienvenida'), self._datos_empresa(hora_cierre='18:00'), follow=True
+        )
+        self.assertContains(respuesta, f'#{reserva.pk}')
+        self.assertContains(respuesta, 'fuera del nuevo horario')
+
+    def test_horario_invertido_no_se_guarda(self):
+        self.client.force_login(self.superadmin)
+        self.client.post(
+            reverse('base:editar_bienvenida'),
+            self._datos_empresa(hora_apertura='20:00', hora_cierre='08:00'),
+        )
+        self.empresa.refresh_from_db()
+        self.assertEqual(self.empresa.hora_apertura, time(8, 0))
+
+    def test_administrador_no_edita_la_configuracion(self):
+        self.client.force_login(self.admin_nivel2)
+        self.client.post(reverse('base:editar_bienvenida'), self._datos_empresa(hora_cierre='22:00'))
+        self.empresa.refresh_from_db()
+        self.assertEqual(self.empresa.hora_cierre, time(20, 0))
+
+    def test_deshabilitar_espacio_avisa_reservas_futuras(self):
+        self._reserva(time(10, 0), 2, estado_aceptada=True)
+        self._reserva(time(15, 0), 1)
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.post(
+            reverse('espacios:alternar_disponibilidad', args=[self.espacio.pk]), follow=True
+        )
+        self.assertContains(respuesta, '1 reserva(s) aceptada(s) y 1 pendiente(s)')
+
+    def test_deshabilitar_espacio_sin_reservas_no_avisa(self):
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.post(
+            reverse('espacios:alternar_disponibilidad', args=[self.espacio.pk]), follow=True
+        )
+        self.assertNotContains(respuesta, 'reserva(s) aceptada(s)')
+
+
+class LimpiezaTestCase(TestCase):
+    """Puntos 15 a 19: vocabulario, script unificado y configuración segura."""
+
+    def setUp(self):
+        JerarquiaYPeticionesTestCase.setUp(self)
+
+    def test_etiquetas_de_rol_sin_niveles_ni_comun(self):
+        etiquetas = dict(CustomUser.NivelJerarquia.choices).values()
+        self.assertEqual(list(etiquetas), ['Usuario', 'Administrador', 'Superadministrador'])
+
+    def test_script_de_contrasena_se_carga_una_sola_vez(self):
+        respuesta = self.client.get(reverse('usuarios:registro_usuario'))
+        html = respuesta.content.decode()
+        self.assertEqual(html.count('js/contrasena.js'), 1)
+        self.assertNotIn('<style>', html)
+        self.assertEqual(html.count('data-toggle-password'), 2)
+
+    def test_pagina_no_se_puede_mostrar_en_iframe(self):
+        respuesta = self.client.get(reverse('base:landing'))
+        self.assertEqual(respuesta.headers.get('X-Frame-Options'), 'DENY')
+
+    def test_errores_de_alta_usan_la_etiqueta_del_campo(self):
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.post(reverse('usuarios:crear_usuario'), {
+            'username': 'nuevo', 'first_name': 'Ana', 'last_name': 'Pérez',
+            'email': 'nuevo@correo.com', 'dni': '123', 'nivel_jerarquia': 1,
+            'password1': 'ClaveSegura!2026', 'password2': 'ClaveSegura!2026',
+        }, follow=True)
+        textos = [str(m) for m in respuesta.context['messages']]
+        self.assertTrue(any(t.startswith('DNI:') for t in textos), textos)
+        self.assertFalse(any('(dni)' in t for t in textos))

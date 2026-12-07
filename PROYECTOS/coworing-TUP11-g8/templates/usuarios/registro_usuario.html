@@ -130,9 +130,9 @@
                             </label>
                             <div class="input-group">
                                 {{ form.password2 }}
-                                <button class="btn btn-outline-secondary" type="button" data-toggle-password
-                                    aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
-                                    &#128065;
+                                <button class="btn btn-outline-secondary password-toggle-btn" type="button" data-toggle-password
+                                    aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+                                    <span class="eye-icon-wrap" aria-hidden="true">&#128065;</span>
                                 </button>
                             </div>
                             {% for error in form.password2.errors %}
@@ -160,50 +160,4 @@
         </section>
     </div>
 </div>
-<style>
-    .password-toggle-btn .eye-icon-wrap {
-        position: relative;
-        display: inline-block;
-        line-height: 1;
-    }
-
-    .password-toggle-btn:not(.is-visible) .eye-icon-wrap::after {
-        content: "";
-        position: absolute;
-        left: -10%;
-        right: -10%;
-        top: 50%;
-        height: 2px;
-        background-color: currentColor;
-        transform: rotate(-32deg);
-        border-radius: 2px;
-    }
-
-    .password-toggle-btn.is-visible {
-        color: #041019;
-        background-color: #38e8ff;
-        border-color: #38e8ff;
-        box-shadow: 0 0 12px rgba(56, 232, 255, 0.65);
-    }
-</style>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll("[data-toggle-password]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                const group = btn.closest(".input-group");
-                const input = group ? group.querySelector("input") : null;
-                if (!input) return;
-
-                const mostrarAhora = input.getAttribute("type") === "password";
-                input.setAttribute("type", mostrarAhora ? "text" : "password");
-                btn.classList.toggle("is-visible", mostrarAhora);
-                btn.setAttribute("aria-pressed", mostrarAhora ? "true" : "false");
-                const etiqueta = mostrarAhora ? "Ocultar contraseña" : "Mostrar contraseña";
-                btn.setAttribute("aria-label", etiqueta);
-                btn.setAttribute("title", etiqueta);
-            });
-        });
-    });
-</script>
 {% endblock %}

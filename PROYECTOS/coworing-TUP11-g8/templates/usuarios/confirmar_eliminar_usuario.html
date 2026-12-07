@@ -20,7 +20,12 @@
 
                 {% if accion == 'desactivar' %}
                 <div class="neu-alert alert alert-warning small mb-4">
-                    Se bloqueará el acceso de esta cuenta administrativa y se conservará íntegramente su historial de reservas y dictámenes.
+                    Se bloqueará el acceso de esta cuenta y se conservará su historial de reservas, consultas y
+                    dictámenes. Las solicitudes que tenga pendientes se cancelarán. La cuenta se puede reactivar
+                    después desde el gestor de usuarios.
+                {% else %}
+                <div class="neu-alert alert alert-danger small mb-4">
+                    La cuenta no tiene reservas ni consultas registradas y se eliminará definitivamente.
                 </div>
                 {% endif %}
 

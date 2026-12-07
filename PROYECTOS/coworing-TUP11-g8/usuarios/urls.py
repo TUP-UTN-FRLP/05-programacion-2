@@ -16,5 +16,10 @@ urlpatterns = [
         views.eliminar_usuario_jerarquico,
         name='eliminar_usuario',
     ),
+    path(
+        'gestion/reactivar/<int:usuario_id>/',
+        views.reactivar_usuario,
+        name='reactivar_usuario',
+    ),
     path('salir/', views.cerrar_sesion, name='cerrar_sesion'),
 ]

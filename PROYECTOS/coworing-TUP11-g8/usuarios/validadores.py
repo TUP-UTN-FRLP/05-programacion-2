@@ -44,12 +44,11 @@ def validar_jerarquia_creacion(usuario_operador, nivel_objetivo):
 
     if usuario_operador.nivel_jerarquia == 1:
         raise ValidationError(
-            'Un Usuario Común (Nivel 1) no posee permisos de administración de usuarios.'
+            'Un Usuario no posee permisos de administración de usuarios.'
         )
 
     if usuario_operador.nivel_jerarquia == 2 and nivel_objetivo >= 2:
         raise ValidationError(
-            'Restricción de Jerarquía: Un Administrador (Nivel 2) solo tiene permitido '
-            'crear o gestionar Usuarios Comunes (Nivel 1). No puede crear ni modificar '
-            'Administradores ni Superadministradores (Nivel 3).'
+            'Restricción de jerarquía: un Administrador solo puede crear o gestionar '
+            'Usuarios. No puede crear ni modificar Administradores ni Superadministradores.'
         )

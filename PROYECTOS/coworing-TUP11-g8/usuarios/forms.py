@@ -58,11 +58,16 @@ class LoginUsuarioComunForm(forms.Form):
                 password=password,
             )
             if self.user_cache is None:
+                # authenticate() rechaza las cuentas inactivas igual que una clave mala;
+                # si la clave es correcta se informa que la cuenta fue dada de baja.
+                if not usuario.is_active and usuario.check_password(password):
+                    raise ValidationError(
+                        'Esta cuenta fue dada de baja. Comuníquese con la administración '
+                        'del coworking para reactivarla.'
+                    )
                 raise ValidationError(
                     'Correo electrónico o contraseña incorrectos. Verifique sus datos.'
                 )
-            if not self.user_cache.is_active:
-                raise ValidationError('Esta cuenta de usuario se encuentra inactiva.')
 
         return cleaned_data
 

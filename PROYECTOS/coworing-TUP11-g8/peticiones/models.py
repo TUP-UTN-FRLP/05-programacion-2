@@ -207,6 +207,28 @@ class Peticion(models.Model):
         return [otra for otra in candidatas if self.se_superpone_con(otra)]
 
     @classmethod
+    def reservas_futuras_activas(cls, **filtros):
+        """Reservas con horario, aceptadas o pendientes, de hoy en adelante."""
+        return cls.objects.filter(
+            tipo=cls.TipoPeticion.RESERVA_ESPACIO,
+            estado__in=(cls.EstadoPeticion.ACEPTADA, cls.EstadoPeticion.PENDIENTE),
+            fecha_solicitada__gte=timezone.localdate(),
+            hora_inicio__isnull=False,
+            horas__isnull=False,
+            **filtros,
+        ).select_related('espacio')
+
+    @classmethod
+    def reservas_fuera_de_horario(cls, apertura, cierre):
+        """Reservas futuras activas que no entran en el horario de atención indicado."""
+        return [
+            reserva for reserva in cls.reservas_futuras_activas()
+            if reserva.hora_inicio < apertura
+            or reserva.hora_fin is None
+            or reserva.hora_fin > cierre
+        ]
+
+    @classmethod
     def buscar_espacios_libres(cls, fecha, hora_inicio, horas, cantidad_personas):
         """
         Regla 6 de cátedra: a partir de la fecha, el horario y la cantidad de

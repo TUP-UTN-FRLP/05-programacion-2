@@ -6,7 +6,6 @@ from . import views
 app_name = 'espacios'
 
 urlpatterns = [
-    path('', views.catalogo_espacios, name='catalogo'),
     path('disponibilidad/', views.disponibilidad, name='disponibilidad'),
     path('gestion/', views.gestion_espacios, name='gestion'),
     path('gestion/nuevo/', views.crear_espacio, name='crear'),

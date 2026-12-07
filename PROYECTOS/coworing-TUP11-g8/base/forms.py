@@ -4,15 +4,16 @@ from django import forms
 from .models import ConfiguracionEmpresa
 
 
-class ConfiguracionEmpresaForm(forms.ModelForm):
-    """Formulario de administración para los datos institucionales del coworking."""
+class ConfiguracionInstitucionalForm(forms.ModelForm):
+    """
+    Formulario exclusivo del Superadministrador para editar los textos de
+    bienvenida de la portada, los datos de contacto y el horario de atención.
+    """
 
     class Meta:
         model = ConfiguracionEmpresa
         fields = [
             'nombre_comercial',
-            'razon_social',
-            'cuit',
             'eslogan_bienvenida',
             'descripcion_institucional',
             'direccion_sede',
@@ -20,32 +21,6 @@ class ConfiguracionEmpresaForm(forms.ModelForm):
             'email_institucional',
             'hora_apertura',
             'hora_cierre',
-            'activa',
-        ]
-        widgets = {
-            'nombre_comercial': forms.TextInput(attrs={'class': 'form-control'}),
-            'razon_social': forms.TextInput(attrs={'class': 'form-control'}),
-            'cuit': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '30-71234567-9'}),
-            'eslogan_bienvenida': forms.TextInput(attrs={'class': 'form-control'}),
-            'descripcion_institucional': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
-            'direccion_sede': forms.TextInput(attrs={'class': 'form-control'}),
-            'telefono_contacto': forms.TextInput(attrs={'class': 'form-control'}),
-            'email_institucional': forms.EmailInput(attrs={'class': 'form-control'}),
-            'hora_apertura': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),
-            'hora_cierre': forms.TimeInput(attrs={'class': 'form-control', 'type': 'time'}),
-            'activa': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-        }
-
-
-class MensajeBienvenidaForm(forms.ModelForm):
-    """Formulario exclusivo para que el Superadministrador edite los textos de bienvenida."""
-
-    class Meta:
-        model = ConfiguracionEmpresa
-        fields = [
-            'nombre_comercial',
-            'eslogan_bienvenida',
-            'descripcion_institucional',
         ]
         widgets = {
             'nombre_comercial': forms.TextInput(attrs={
@@ -61,4 +36,9 @@ class MensajeBienvenidaForm(forms.ModelForm):
                 'rows': 5,
                 'placeholder': 'Descripción institucional detallada de la empresa y sus espacios',
             }),
+            'direccion_sede': forms.TextInput(attrs={'class': 'form-control'}),
+            'telefono_contacto': forms.TextInput(attrs={'class': 'form-control'}),
+            'email_institucional': forms.EmailInput(attrs={'class': 'form-control'}),
+            'hora_apertura': forms.TimeInput(format='%H:%M', attrs={'class': 'form-control', 'type': 'time'}),
+            'hora_cierre': forms.TimeInput(format='%H:%M', attrs={'class': 'form-control', 'type': 'time'}),
         }

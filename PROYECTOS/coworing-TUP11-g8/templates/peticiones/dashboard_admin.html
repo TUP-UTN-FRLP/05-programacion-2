@@ -44,7 +44,7 @@
             </a>
             {% if user.es_superadministrador %}
             <a href="{% url 'base:editar_bienvenida' %}" class="neu-btn neu-btn-sm neu-btn-amber">
-                Editar Mensaje de Bienvenida
+                Configuración institucional
             </a>
             {% endif %}
         </div>
@@ -350,9 +350,9 @@
                                 <label class="form-label">Confirmar Contraseña *</label>
                                 <div class="input-group">
                                     {{ form_creacion_usuario.password2 }}
-                                    <button class="btn btn-outline-secondary" type="button" data-toggle-password
-                                        aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña">
-                                        &#128065;
+                                    <button class="btn btn-outline-secondary password-toggle-btn" type="button" data-toggle-password
+                                        aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+                                        <span class="eye-icon-wrap" aria-hidden="true">&#128065;</span>
                                     </button>
                                 </div>
                                 {% for error in form_creacion_usuario.password2.errors %}
@@ -424,11 +424,17 @@
                                         {% if item.instancia.id == user.id %}
                                         <span class="neu-inset-pill">Sesión Actual</span>
                                         {% elif not item.instancia.is_active %}
-                                        <span class="neu-badge neu-badge-muted">Cuenta desactivada</span>
+                                        <span class="neu-badge neu-badge-muted d-inline-block mb-1">Dada de baja</span>
+                                        {% if item.puede_eliminar %}
+                                        <form method="post" action="{% url 'usuarios:reactivar_usuario' item.instancia.id %}" class="m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="neu-btn neu-btn-sm neu-btn-blue">Reactivar</button>
+                                        </form>
+                                        {% endif %}
                                         {% elif item.puede_eliminar %}
                                         <a href="{% url 'usuarios:eliminar_usuario' item.instancia.id %}"
                                             class="neu-btn neu-btn-sm neu-btn-soft-danger">
-                                            {% if item.instancia.es_administrador %}Dar de baja{% else %}Eliminar Usuario{% endif %}
+                                            Dar de baja
                                         </a>
                                         {% else %}
                                         <span class="neu-badge neu-badge-muted"
@@ -539,50 +545,4 @@
         {% endif %}
     </div>
 </section>
-<style>
-    .password-toggle-btn .eye-icon-wrap {
-        position: relative;
-        display: inline-block;
-        line-height: 1;
-    }
-
-    .password-toggle-btn:not(.is-visible) .eye-icon-wrap::after {
-        content: "";
-        position: absolute;
-        left: -10%;
-        right: -10%;
-        top: 50%;
-        height: 2px;
-        background-color: currentColor;
-        transform: rotate(-32deg);
-        border-radius: 2px;
-    }
-
-    .password-toggle-btn.is-visible {
-        color: #041019;
-        background-color: #38e8ff;
-        border-color: #38e8ff;
-        box-shadow: 0 0 12px rgba(56, 232, 255, 0.65);
-    }
-</style>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll("[data-toggle-password]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-                const group = btn.closest(".input-group");
-                const input = group ? group.querySelector("input") : null;
-                if (!input) return;
-
-                const mostrarAhora = input.getAttribute("type") === "password";
-                input.setAttribute("type", mostrarAhora ? "text" : "password");
-                btn.classList.toggle("is-visible", mostrarAhora);
-                btn.setAttribute("aria-pressed", mostrarAhora ? "true" : "false");
-                const etiqueta = mostrarAhora ? "Ocultar contraseña" : "Mostrar contraseña";
-                btn.setAttribute("aria-label", etiqueta);
-                btn.setAttribute("title", etiqueta);
-            });
-        });
-    });
-</script>
 {% endblock %}

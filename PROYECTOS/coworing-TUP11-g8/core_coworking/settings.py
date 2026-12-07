@@ -17,7 +17,13 @@ SECRET_KEY = os.environ.get(
 
 DEBUG = os.environ.get('DEBUG', 'True').lower() in {'true', '1', 'yes'}
 
-ALLOWED_HOSTS = ['*']
+# En desarrollo alcanza con localhost; en producción se definen por entorno
+# (ej: ALLOWED_HOSTS="nexowork.com.ar,www.nexowork.com.ar").
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]').split(',')
+    if host.strip()
+]
 
 # Definición de aplicaciones del proyecto segmentadas por dominio de negocio
 INSTALLED_APPS = [
@@ -41,20 +47,21 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    # XFrameOptionsMiddleware omitido o configurado para permitir vista previa en contenedor
+    # Impide que otro sitio muestre el sistema dentro de un iframe (clickjacking)
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# Permitir renderizado en iframe de previsualización y orígenes HTTPS del entorno
+# Orígenes extra aceptados por la protección CSRF (separados por coma), solo si
+# el sistema se publica detrás de otro dominio. En desarrollo no hace falta.
 CSRF_TRUSTED_ORIGINS = [
-    'https://*.run.app',
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'http://localhost:8000',
-    'http://127.0.0.1:8000',
+    origen.strip()
+    for origen in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origen.strip()
 ]
-SESSION_COOKIE_SAMESITE = 'Lax' if DEBUG else 'None'
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+# Fuera de desarrollo las cookies de sesión y CSRF viajan solo por HTTPS
 SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SAMESITE = 'Lax' if DEBUG else 'None'
 CSRF_COOKIE_SECURE = not DEBUG
 
 ROOT_URLCONF = 'core_coworking.urls'
