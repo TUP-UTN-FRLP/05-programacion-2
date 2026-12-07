@@ -1,0 +1,257 @@
+/* Ajustes propios sobre Bootstrap. */
+
+:root {
+    --color-menu: #46b3c9;          /* turquesa del menú */
+    --color-menu-oscuro: #2f97ad;
+    --degradado-inicio: linear-gradient(135deg, #e0457b, #8e44ad);
+    --color-avatar: #f57c1f;
+    --fondo-pagina: #e9edf0;
+    --alto-portada: 220px;
+    --solape-menu: 34px;            /* cuánto se monta el menú sobre la portada */
+}
+
+body { background-color: var(--fondo-pagina); }
+
+/* ================================================================
+   PORTADA con fondos que se funden (carousel-fade de Bootstrap)
+   ================================================================ */
+.portada {
+    position: relative;
+    height: var(--alto-portada);
+    overflow: hidden;
+    color: #fff;
+}
+/* z-index: 0 encierra las capas del carousel para que no tapen el título. */
+.portada-fondos { position: absolute; inset: 0; z-index: 0; }
+
+/* Transición más lenta para que el fundido sea suave. */
+.portada .carousel-fade .carousel-item { transition: opacity 1.6s ease-in-out; }
+.portada .carousel-fade .active.carousel-item-start,
+.portada .carousel-fade .active.carousel-item-end { transition: opacity 0s 1.6s; }
+
+.portada-imagen {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+}
+/* Acercamiento lento sobre la imagen visible (efecto "Ken Burns"). */
+.portada .carousel-item.active .portada-imagen { animation: acercar 9s ease-out forwards; }
+@keyframes acercar {
+    from { transform: scale(1); }
+    to   { transform: scale(1.08); }
+}
+
+/* Velo oscuro para que el título se lea sobre cualquier imagen. */
+.portada-velo {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .15) 55%, rgba(0, 0, 0, .05) 100%);
+}
+
+.portada-contenido {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--solape-menu);
+}
+.portada-titulo {
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 400;
+    margin: 0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+.portada-subtitulo {
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    margin: 0 0 0 .2rem;
+    opacity: .95;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+}
+.portada-logo {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    color: var(--color-menu-oscuro);
+    align-items: center;
+    justify-content: center;
+    font-size: 3.2rem;
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, .3), 0 6px 18px rgba(0, 0, 0, .25);
+}
+
+/* ================================================================
+   MENÚ tipo píldora, montado sobre la portada y fijo al hacer scroll
+   ================================================================ */
+.menu-contenedor {
+    margin-top: calc(-1 * var(--solape-menu));
+    padding-top: .5rem;      /* aire arriba cuando queda fijo */
+    pointer-events: none;    /* el contenedor transparente no tapa clics... */
+}
+.menu-contenedor .menu-pildora { pointer-events: auto; }  /* ...pero el menú sí recibe clics */
+
+/* .navbar.menu-pildora le gana al tema oscuro de Bootstrap (más específico). */
+.navbar.menu-pildora {
+    background-color: var(--color-menu);
+    border-radius: 50rem;
+    padding: .55rem 1rem .55rem 1.6rem;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+    --bs-navbar-color: rgba(255, 255, 255, .92);
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+}
+.menu-marca {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .72rem;
+    line-height: 1.05;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-right: 1.25rem;
+}
+.menu-marca .bi { font-size: 1.9rem; }
+
+.menu-pildora .nav-link { border-radius: 50rem; padding-inline: .8rem !important; }
+.menu-pildora .nav-link.active:not(.menu-inicio) { background-color: rgba(255, 255, 255, .18); }
+
+/* Botón de inicio con degradado, como en el modelo. */
+.menu-inicio {
+    background: var(--degradado-inicio);
+    color: #fff !important;
+    padding-inline: 1.1rem !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+}
+.menu-inicio:not(.active) { opacity: .85; }
+.menu-inicio:hover { opacity: 1; }
+
+.menu-circulo {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    text-decoration: none;
+}
+.menu-circulo:hover { background: rgba(255, 255, 255, .35); color: #fff; }
+.menu-saludo { color: #fff; white-space: nowrap; }
+.menu-avatar {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--color-avatar);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .7);
+}
+.menu-avatar.soporte { background: #6f42c1; }
+
+.dropdown-menu { border-radius: .75rem; }
+
+/* En pantallas chicas la píldora pasa a ser un rectángulo redondeado. */
+@media (max-width: 991.98px) {
+    .navbar.menu-pildora { border-radius: 1.25rem; padding-left: 1rem; }
+    .menu-inicio { display: inline-flex; align-items: center; margin-bottom: .25rem; }
+}
+@media (max-width: 575.98px) {
+    :root { --alto-portada: 170px; }
+    .acceso .acceso-icono { width: 60px; height: 60px; font-size: 1.8rem; }
+    .acceso .card-body { padding-block: 1rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .portada .carousel-item.active .portada-imagen { animation: none; }
+}
+
+/* ================================================================
+   INICIO: tarjetas de acceso con ícono grande
+   ================================================================ */
+.acceso {
+    text-decoration: none;
+    border: 0;
+    border-radius: 1rem;
+    background-color: #f7fbfc;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    transition: transform .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.acceso:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .1);
+}
+.acceso-icono {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+}
+.acceso-numero { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+
+/* ================================================================
+   Tickets
+   ================================================================ */
+/* Etiquetas de estado de los tickets: fondo suave y texto de color. */
+.estado-abierto  { background-color: #e8f0fb; color: #1f5fa8; }
+.estado-en_curso { background-color: #fdf5e6; color: #b7791f; }
+.estado-cerrado  { background-color: #e6f4ea; color: #2f855a; }
+
+/* Línea de seguimiento del ticket (abierto → asignado → resuelto). */
+.seguimiento li {
+    position: relative;
+    padding: 0 0 .9rem 1.4rem;
+    border-left: 2px solid var(--bs-border-color);
+    margin-left: .4rem;
+}
+.seguimiento li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.seguimiento li::before {
+    content: "";
+    position: absolute;
+    left: -.45rem;
+    top: .2rem;
+    width: .8rem;
+    height: .8rem;
+    border-radius: 50%;
+    background: var(--bs-body-bg);
+    border: 2px solid var(--bs-border-color);
+}
+.seguimiento li.hecho::before { background: #2f855a; border-color: #2f855a; }
+
+/* Comentarios del personal de soporte con un borde a la izquierda. */
+.comentario-soporte { border-left: 3px solid var(--color-menu); }
+
+/* Las tarjetas y tablas se apoyan sobre el fondo gris de la página. */
+.card { border-color: rgba(0, 0, 0, .06); }
+
+/* Etiqueta del área (Soporte, Área Administrativa, ...) en el seguimiento y los comentarios. */
+.area-etiqueta { background-color: #e3f4f8; color: #1d6f80; font-weight: 600; }
+
+/* Botón "Volver": píldora turquesa, igual que el menú. */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 1.3rem;
+    border-radius: 50rem;
+    background-color: var(--color-menu);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .15);
+    transition: background-color .15s ease-in-out, transform .15s ease-in-out;
+}
+.btn-volver:hover {
+    background-color: var(--color-menu-oscuro);
+    color: #fff;
+    transform: translateX(-2px);
+}
