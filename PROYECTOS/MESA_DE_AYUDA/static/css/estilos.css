@@ -282,3 +282,33 @@ main a:not([class]):focus-visible {
     outline-offset: 2px;
     border-radius: .2rem;
 }
+
+/* ================================================================
+   Filtros en pestañas (nav-pills): cada grupo es una píldora blanca
+   y la opción elegida se pinta del turquesa del menú.
+   ================================================================ */
+main .nav-pills {
+    gap: .25rem;
+    padding: .3rem;
+    background-color: #fff;
+    border-radius: 50rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    --bs-nav-pills-border-radius: 50rem;
+    --bs-nav-pills-link-active-bg: var(--color-menu);
+    --bs-nav-pills-link-active-color: #fff;
+    --bs-nav-link-color: #1d6f80;
+    --bs-nav-link-hover-color: var(--color-menu-oscuro);
+    --bs-nav-link-padding-x: 1.1rem;
+    --bs-nav-link-padding-y: .4rem;
+}
+main .nav-pills .nav-link {
+    font-weight: 600;
+    transition: background-color .15s ease-in-out, color .15s ease-in-out;
+}
+main .nav-pills .nav-link:not(.active):hover { background-color: #e3f4f8; }
+main .nav-pills .nav-link.active { box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+
+/* En pantallas chicas el grupo pasa a ser un rectángulo redondeado. */
+@media (max-width: 575.98px) {
+    main .nav-pills { border-radius: 1.25rem; }
+}
