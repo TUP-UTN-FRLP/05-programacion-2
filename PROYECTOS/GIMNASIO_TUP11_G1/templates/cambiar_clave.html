@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Cambiar contraseña{% endblock %}
+
+{% block contenido %}
+{% if user.socio and not user.socio.clave_cambiada %}
+<h1 class="h3">¡Bienvenido/a, {{ user.socio.nombre }}!</h1>
+<p>Para empezar, elegí tu contraseña.</p>
+{% else %}
+<h1 class="h3">Cambiar contraseña</h1>
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>
+{% endblock %}
