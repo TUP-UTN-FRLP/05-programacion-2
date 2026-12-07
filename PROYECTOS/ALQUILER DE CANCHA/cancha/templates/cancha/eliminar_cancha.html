@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Eliminar Cancha</title>
+</head>
+<body>
+    <header>
+        <h1>Eliminar cancha</h1>
+    </header>
+
+    <main>
+        <form method="post">
+            {% csrf_token %}
+            <p>¿Está seguro de que desea eliminar la cancha "{{ cancha }}" ?</p>
+            <button type="submit">Eliminar</button>
+        </form>
+    </main>
+
+    <footer>
+        <p>Alquiler de Canchas</p>
+    </footer>
+</body>
+</html>
