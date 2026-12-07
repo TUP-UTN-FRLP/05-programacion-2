@@ -40,8 +40,6 @@ class ClienteForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Un solo query para listar las ciudades con su provincia y país
-        # (el __str__ de Ciudad los usa) y un texto claro en la opción vacía.
         ciudades = Ciudad.objects.select_related('provincia__pais')
         for campo in ('ciudad', 'ciudad_actual'):
             self.fields[campo].queryset = ciudades
