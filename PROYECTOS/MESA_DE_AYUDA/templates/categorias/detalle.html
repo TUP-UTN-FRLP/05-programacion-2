@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}{{ categoria.nombre }}{% endblock %}
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">{{ categoria.nombre }}</h1>
+    <div>
+        <a class="btn btn-primary" href="{% url 'categorias:editar' categoria.pk %}">Editar</a>
+        <a class="btn btn-outline-danger" href="{% url 'categorias:baja' categoria.pk %}">Eliminar</a>
+    </div>
+</div>
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Prioridad</dt>
+            <dd class="col-sm-9"><span class="badge text-bg-{{ categoria.color }}">{{ categoria.get_prioridad_display }}</span></dd>
+            <dt class="col-sm-3">Descripción</dt>
+            <dd class="col-sm-9 mb-0">{{ categoria.descripcion|default:"—"|linebreaksbr }}</dd>
+        </dl>
+    </div>
+</div>
+<h2 class="h5 mb-3">Tickets de la categoría</h2>
+{% include "tickets/_tabla.html" with tickets=categoria.tickets.all %}
+<div class="mt-4"><a class="btn-volver" href="{% url 'categorias:listado' %}"><i class="bi bi-arrow-left"></i> Volver al listado</a></div>
+{% endblock %}
