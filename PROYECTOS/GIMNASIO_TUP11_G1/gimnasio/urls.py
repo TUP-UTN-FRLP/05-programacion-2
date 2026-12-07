@@ -21,7 +21,8 @@ from . import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.inicio, name='inicio'),
-    path('socios/', include('socios.urls')),
-    path('clases/', include('clases.urls')),
-    path('inscripciones/', include('inscripciones.urls')),
+    path('gestion/', views.gestion, name='gestion'),
+    path('gestion/socios/', include('socios.urls')),
+    path('gestion/clases/', include('clases.urls')),
+    path('gestion/inscripciones/', include('inscripciones.urls')),
 ]
