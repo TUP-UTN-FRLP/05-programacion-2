@@ -8,15 +8,15 @@ class Cliente(models.Model):
     nombre = models.CharField(max_length=100, validators=[validar_nombre])
     apellido = models.CharField(max_length=100, validators=[validar_nombre])
     telefono = models.CharField(max_length=20, validators=[validar_telefono])
-    dni = models.CharField(max_length=8, validators=[validar_dni])
+    dni = models.CharField(max_length=8, validators=[validar_dni], unique=True)
 
     ciudad = models.ForeignKey(
-        Ciudad, on_delete=models.SET_NULL, null=True, blank=True,
+        Ciudad, on_delete=models.PROTECT, null=True, blank=True,
         related_name='clientes_residentes', verbose_name='ciudad de residencia',
         help_text='Ciudad donde vive el cliente.',
     )
     ciudad_actual = models.ForeignKey(
-        Ciudad, on_delete=models.SET_NULL, null=True, blank=True,
+        Ciudad, on_delete=models.PROTECT, null=True, blank=True,
         related_name='clientes_presentes', verbose_name='ciudad donde está ahora',
         help_text='Dónde está ahora (si es distinta de donde vive).',
     )
