@@ -12,12 +12,21 @@
     <nav class="navbar navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand" href="{% url 'inicio' %}">Gimnasio</a>
-            <div class="d-flex gap-3">
+            <div class="d-flex gap-3 align-items-center">
                 {% if user.is_staff %}
                 <a class="link-light" href="{% url 'socios:lista' %}">Socios</a>
                 <a class="link-light" href="{% url 'clases:lista' %}">Clases</a>
                 <a class="link-light" href="{% url 'inscripciones:lista' %}">Inscripciones</a>
                 <a class="link-light" href="{% url 'admin:index' %}">Admin</a>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <span class="text-light">Hola, {{ user.username }}</span>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
+                </form>
+                {% else %}
+                <a class="btn btn-sm btn-outline-light" href="{% url 'login' %}">Ingresar</a>
                 {% endif %}
             </div>
         </div>
