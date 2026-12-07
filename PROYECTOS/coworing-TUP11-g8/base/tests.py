@@ -34,3 +34,22 @@ class ConfiguracionEmpresaTestCase(TestCase):
         respuesta = self.client.get('/')
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, 'Acceso')
+
+
+class CargarDemoTestCase(TestCase):
+    """El comando de carga demo debe correr completo sobre una base vacía."""
+
+    def test_cargar_demo_crea_datos_validos(self):
+        from django.core.management import call_command
+        from io import StringIO
+        from peticiones.models import Peticion
+
+        call_command('cargar_demo', stdout=StringIO())
+        self.assertTrue(ConfiguracionEmpresa.objects.exists())
+        tipos = set(Peticion.objects.values_list('tipo', flat=True))
+        self.assertEqual(tipos, {'RESERVA_ESPACIO', 'CONSULTA_GENERAL'})
+        self.assertTrue(Peticion.objects.filter(estado='RESPONDIDA').exists())
+        # Correrlo dos veces no debe fallar ni duplicar peticiones
+        cantidad = Peticion.objects.count()
+        call_command('cargar_demo', stdout=StringIO())
+        self.assertEqual(Peticion.objects.count(), cantidad)

@@ -94,21 +94,14 @@ class JerarquiaYPeticionesTestCase(TestCase):
         )
         self.assertEqual(peticion.estado, Peticion.EstadoPeticion.PENDIENTE)
 
-        # Un usuario común NO puede resolver peticiones
+        # Un usuario común NO puede responder consultas
         with self.assertRaises(ValidationError):
-            peticion.resolver(
-                operador_staff=self.usuario_comun,
-                nuevo_estado=Peticion.EstadoPeticion.ACEPTADA,
-            )
+            peticion.responder(self.usuario_comun, 'Respuesta no autorizada.')
 
-        # El Administrador Nivel 2 sí puede aceptarla
-        peticion.resolver(
-            operador_staff=self.admin_nivel2,
-            nuevo_estado=Peticion.EstadoPeticion.ACEPTADA,
-            observacion='Le enviamos los planes por correo.',
-        )
+        # El Administrador Nivel 2 sí puede responderla
+        peticion.responder(self.admin_nivel2, 'Le enviamos los planes por correo.')
         peticion.refresh_from_db()
-        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.ACEPTADA)
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.RESPONDIDA)
         self.assertEqual(peticion.evaluado_por, self.admin_nivel2)
 
     def test_acceso_unificado_no_muestra_enlace_de_administrador(self):
@@ -924,3 +917,107 @@ class BusquedaDeEspaciosTestCase(TestCase):
         respuesta = self._buscar(cantidad_personas=50)
         self.assertEqual(respuesta.context['resultados'], [])
         self.assertContains(respuesta, 'No hay espacios libres')
+
+
+class BandejaDeConsultasTestCase(TestCase):
+    """Las consultas se responden con texto y el usuario ve la respuesta."""
+
+    def setUp(self):
+        ReservasYHorariosTestCase.setUp(self)
+        self.consulta = Peticion.objects.create(
+            solicitante=self.usuario_comun,
+            tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
+            asunto='Planes mensuales',
+            descripcion='Quisiera conocer los planes mensuales para dos personas.',
+        )
+
+    _reserva = ReservasYHorariosTestCase._reserva
+
+    def _responder(self, texto='Tenemos planes desde $50.000 por mes.'):
+        return self.client.post(
+            reverse('peticiones:responder_consulta', args=[self.consulta.pk]),
+            {'respuesta': texto},
+        )
+
+    # --- Modelo ---------------------------------------------------------------
+
+    def test_responder_guarda_respuesta_y_evaluador(self):
+        self.consulta.responder(self.admin_nivel2, 'Tenemos planes desde $50.000 por mes.')
+        self.consulta.refresh_from_db()
+        self.assertEqual(self.consulta.estado, Peticion.EstadoPeticion.RESPONDIDA)
+        self.assertEqual(self.consulta.respuesta, 'Tenemos planes desde $50.000 por mes.')
+        self.assertEqual(self.consulta.evaluado_por, self.admin_nivel2)
+        self.assertIsNotNone(self.consulta.fecha_resolucion)
+
+    def test_no_se_responde_dos_veces(self):
+        self.consulta.responder(self.admin_nivel2, 'Primera respuesta enviada.')
+        with self.assertRaises(ValidationError):
+            self.consulta.responder(self.superadmin, 'Segunda respuesta.')
+
+    def test_respuesta_vacia_es_invalida(self):
+        with self.assertRaises(ValidationError):
+            self.consulta.responder(self.admin_nivel2, '   ')
+        self.consulta.refresh_from_db()
+        self.assertEqual(self.consulta.estado, Peticion.EstadoPeticion.PENDIENTE)
+
+    def test_consulta_no_se_acepta_ni_deniega(self):
+        with self.assertRaises(ValidationError):
+            self.consulta.resolver(self.admin_nivel2, Peticion.EstadoPeticion.ACEPTADA)
+
+    def test_reserva_no_se_responde(self):
+        reserva = self._reserva(time(10, 0), 2)
+        with self.assertRaises(ValidationError):
+            reserva.responder(self.admin_nivel2, 'Las reservas no se responden.')
+
+    # --- Vistas ---------------------------------------------------------------
+
+    def test_dashboard_separa_reservas_y_consultas(self):
+        reserva = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.get(reverse('peticiones:dashboard_admin'))
+        self.assertEqual(list(respuesta.context['peticiones_pendientes']), [reserva])
+        self.assertEqual(list(respuesta.context['consultas_pendientes']), [self.consulta])
+        self.assertContains(respuesta, 'Bandeja de Consultas')
+        self.assertContains(
+            respuesta, reverse('peticiones:responder_consulta', args=[self.consulta.pk])
+        )
+
+    def test_admin_responde_y_se_envia_correo(self):
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self._responder()
+        self.assertRedirects(
+            respuesta,
+            reverse('usuarios:redireccion_post_login') + '#bandeja-consultas',
+            fetch_redirect_response=False,
+        )
+        self.consulta.refresh_from_db()
+        self.assertEqual(self.consulta.estado, Peticion.EstadoPeticion.RESPONDIDA)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.usuario_comun.email])
+        self.assertIn('Tenemos planes desde $50.000', mail.outbox[0].body)
+
+    def test_superadmin_tambien_responde(self):
+        self.client.force_login(self.superadmin)
+        self._responder()
+        self.consulta.refresh_from_db()
+        self.assertEqual(self.consulta.evaluado_por, self.superadmin)
+
+    def test_usuario_no_puede_responder(self):
+        self.client.force_login(self.usuario_comun)
+        self._responder()
+        self.consulta.refresh_from_db()
+        self.assertEqual(self.consulta.estado, Peticion.EstadoPeticion.PENDIENTE)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_respuesta_muy_corta_no_se_guarda(self):
+        self.client.force_login(self.admin_nivel2)
+        self._responder('ok')
+        self.consulta.refresh_from_db()
+        self.assertEqual(self.consulta.estado, Peticion.EstadoPeticion.PENDIENTE)
+
+    def test_usuario_ve_la_respuesta_en_su_panel(self):
+        self.consulta.responder(self.admin_nivel2, 'Tenemos planes desde $50.000 por mes.')
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.get(reverse('usuarios:panel_usuario'))
+        self.assertContains(respuesta, 'Respondida')
+        self.assertContains(respuesta, 'Tenemos planes desde $50.000 por mes.')

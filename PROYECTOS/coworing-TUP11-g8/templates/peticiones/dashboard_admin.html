@@ -55,8 +55,8 @@
 <section class="row g-3 mb-5" aria-label="Resumen operativo">
     <div class="col-6 col-lg-3">
         <div class="neu-kpi-card">
-            <div class="neu-kpi-label">Solicitudes Pendientes</div>
-            <div class="neu-kpi-value text-warning-emphasis">{{ metricas.total_pendientes }}</div>
+            <div class="neu-kpi-label">Reservas / Consultas Pendientes</div>
+            <div class="neu-kpi-value text-warning-emphasis">{{ metricas.total_pendientes }} / {{ metricas.total_consultas_pendientes }}</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
@@ -116,10 +116,10 @@
     </div>
 </section>
 
-<!-- SECCIÓN 1: BANDEJA DE PETICIONES PENDIENTES -->
+<!-- SECCIÓN 1: BANDEJA DE RESERVAS PENDIENTES -->
 <section class="neu-card mb-5 overflow-hidden">
     <div class="neu-section-header">
-        <h2 class="neu-section-title">1. Bandeja de Peticiones y Consultas Pendientes de Evaluación</h2>
+        <h2 class="neu-section-title">1. Bandeja de Reservas Pendientes de Evaluación</h2>
         <span class="neu-badge neu-badge-warning">{{ peticiones_pendientes|length }} Pendiente(s)</span>
     </div>
     <div class="p-4">
@@ -215,7 +215,56 @@
         </div>
         {% else %}
         <div class="neu-inset p-4 text-center text-muted">
-            No existen peticiones pendientes de evaluación en este momento. Todas las solicitudes han sido procesadas.
+            No hay reservas pendientes de evaluación en este momento.
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- SECCIÓN 1B: BANDEJA DE CONSULTAS -->
+<section class="neu-card mb-5 overflow-hidden" id="bandeja-consultas">
+    <div class="neu-section-header">
+        <h2 class="neu-section-title">1B. Bandeja de Consultas</h2>
+        <span class="neu-badge neu-badge-warning">{{ consultas_pendientes|length }} sin responder</span>
+    </div>
+    <div class="p-4">
+        {% if consultas_pendientes %}
+        <div class="d-flex flex-column gap-3">
+            {% for consulta in consultas_pendientes %}
+            <article class="neu-inset p-3">
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <span class="fw-bold">#{{ consulta.id }}</span>
+                            <span class="fw-bold">{{ consulta.asunto }}</span>
+                        </div>
+                        <p class="small mb-2" style="white-space: pre-line;">{{ consulta.descripcion }}</p>
+                        <div class="small text-muted">
+                            {{ consulta.solicitante.get_full_name }} (<code>{{ consulta.solicitante.username }}</code>)
+                            &middot; {{ consulta.solicitante.email }}
+                            &middot; Enviada el {{ consulta.fecha_creacion|date:"d/m/Y H:i" }}
+                            {% if consulta.espacio %}&middot; Espacio: <code>{{ consulta.espacio.codigo }}</code>{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <form method="post" action="{% url 'peticiones:responder_consulta' consulta.id %}">
+                            {% csrf_token %}
+                            <label for="respuesta-{{ consulta.id }}" class="form-label small mb-1">Respuesta</label>
+                            <textarea name="respuesta" id="respuesta-{{ consulta.id }}" rows="3"
+                                class="form-control form-control-sm mb-2" minlength="5" maxlength="1500" required
+                                placeholder="Escriba la respuesta para el usuario..."></textarea>
+                            <button type="submit" class="neu-btn neu-btn-sm neu-btn-blue w-100">
+                                Responder y avisar por correo
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="neu-inset p-4 text-center text-muted">
+            No hay consultas sin responder.
         </div>
         {% endif %}
     </div>
@@ -465,6 +514,8 @@
                             <span class="neu-badge neu-badge-danger">Denegada</span>
                             {% elif peticion.estado == 'CANCELADA' %}
                             <span class="neu-badge neu-badge-muted">Cancelada</span>
+                            {% elif peticion.estado == 'RESPONDIDA' %}
+                            <span class="neu-badge neu-badge-success">Respondida</span>
                             {% else %}
                             <span class="neu-badge neu-badge-warning">Pendiente</span>
                             {% endif %}
@@ -474,7 +525,7 @@
                             {{ peticion.evaluado_por.get_full_name }}
                             {% endif %}
                         </td>
-                        <td class="small text-muted">{{ peticion.observacion_resolucion }}</td>
+                        <td class="small text-muted">{% if peticion.estado == 'RESPONDIDA' %}{{ peticion.respuesta|truncatechars:120 }}{% else %}{{ peticion.observacion_resolucion }}{% endif %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

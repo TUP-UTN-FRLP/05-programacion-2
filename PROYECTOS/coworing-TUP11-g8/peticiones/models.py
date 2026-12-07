@@ -50,6 +50,7 @@ class Peticion(models.Model):
         ACEPTADA = 'ACEPTADA', 'Aceptada'
         DENEGADA = 'DENEGADA', 'Denegada'
         CANCELADA = 'CANCELADA', 'Cancelada por el usuario'
+        RESPONDIDA = 'RESPONDIDA', 'Respondida'
 
     solicitante = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -125,6 +126,11 @@ class Peticion(models.Model):
         blank=True,
         validators=[MaxLengthValidator(300)],
         verbose_name='observación o motivo de resolución'
+    )
+    respuesta = models.TextField(
+        blank=True,
+        validators=[MaxLengthValidator(1500)],
+        verbose_name='respuesta de la administración a la consulta'
     )
     fecha_creacion = models.DateTimeField(
         auto_now_add=True,
@@ -317,7 +323,16 @@ class Peticion(models.Model):
         validar_cupo_espacio(self.espacio, self.cantidad_personas)
         self._validar_reserva()
 
-        if self.estado in (self.EstadoPeticion.ACEPTADA, self.EstadoPeticion.DENEGADA):
+        es_consulta = self.tipo == self.TipoPeticion.CONSULTA_GENERAL
+        if self.estado == self.EstadoPeticion.RESPONDIDA:
+            if not es_consulta:
+                raise ValidationError('Solo las consultas pueden quedar en estado Respondida.')
+            if not self.respuesta.strip():
+                raise ValidationError({'respuesta': 'Una consulta respondida debe tener la respuesta.'})
+            validar_evaluador_autorizado(self.evaluado_por)
+            if not self.fecha_resolucion:
+                self.fecha_resolucion = timezone.now()
+        elif self.estado in (self.EstadoPeticion.ACEPTADA, self.EstadoPeticion.DENEGADA):
             validar_evaluador_autorizado(self.evaluado_por)
             if not self.fecha_resolucion:
                 self.fecha_resolucion = timezone.now()
@@ -339,6 +354,10 @@ class Peticion(models.Model):
             )
         if nuevo_estado not in (self.EstadoPeticion.ACEPTADA, self.EstadoPeticion.DENEGADA):
             raise ValidationError('El estado de resolución debe ser ACEPTADA o DENEGADA.')
+        if self.tipo == self.TipoPeticion.CONSULTA_GENERAL:
+            raise ValidationError(
+                'Las consultas no se aceptan ni se deniegan: respóndalas desde la bandeja de consultas.'
+            )
         if nuevo_estado == self.EstadoPeticion.ACEPTADA and self.esta_vencida:
             raise ValidationError(
                 'La reserva no puede aceptarse porque su horario de inicio ya pasó. '
@@ -359,6 +378,35 @@ class Peticion(models.Model):
             self.estado = self.EstadoPeticion.PENDIENTE
             self.evaluado_por = None
             self.observacion_resolucion = ''
+            self.fecha_resolucion = None
+            raise
+
+    def responder(self, operador_staff, texto):
+        """
+        Método de dominio para que un Administrador (Nivel 2) o Superadministrador
+        (Nivel 3) responda una consulta PENDIENTE. La respuesta queda visible en
+        el panel del usuario.
+        """
+        if self.tipo != self.TipoPeticion.CONSULTA_GENERAL:
+            raise ValidationError('Solo las consultas se responden; las reservas se aceptan o deniegan.')
+        if self.estado != self.EstadoPeticion.PENDIENTE:
+            raise ValidationError(
+                f'La consulta ya fue cerrada ({self.get_estado_display()}) y no puede volver a responderse.'
+            )
+        texto = (texto or '').strip()
+        if len(texto) < 5:
+            raise ValidationError({'respuesta': 'Escriba una respuesta de al menos 5 caracteres.'})
+
+        self.evaluado_por = operador_staff
+        self.estado = self.EstadoPeticion.RESPONDIDA
+        self.respuesta = texto
+        self.fecha_resolucion = timezone.now()
+        try:
+            self.save()
+        except ValidationError:
+            self.estado = self.EstadoPeticion.PENDIENTE
+            self.evaluado_por = None
+            self.respuesta = ''
             self.fecha_resolucion = None
             raise
 

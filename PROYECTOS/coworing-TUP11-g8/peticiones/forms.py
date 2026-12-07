@@ -275,6 +275,21 @@ class ResolucionPeticionForm(forms.Form):
     )
 
 
+class RespuestaConsultaForm(forms.Form):
+    """Respuesta de un Administrador o Superadministrador a una consulta de un usuario."""
+
+    respuesta = forms.CharField(
+        label='Respuesta',
+        min_length=5,
+        max_length=1500,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control form-control-sm',
+            'rows': 3,
+            'placeholder': 'Escriba la respuesta para el usuario...',
+        }),
+    )
+
+
 class FiltroPeticionesForm(forms.Form):
     """Filtros del registro de peticiones del Dashboard Administrativo."""
 

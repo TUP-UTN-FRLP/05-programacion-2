@@ -209,10 +209,9 @@ class Command(BaseCommand):
                 ),
                 cantidad_personas=1,
             )
-            peticion_aprobada.resolver(
-                operador_staff=admin_sede,
-                nuevo_estado=Peticion.EstadoPeticion.ACEPTADA,
-                observacion='Monitor 27 pulgadas asignado en recepción para el puesto A01.',
+            peticion_aprobada.responder(
+                admin_sede,
+                'Monitor 27 pulgadas asignado en recepción para el puesto A01.',
             )
 
         self.stdout.write(self.style.SUCCESS(

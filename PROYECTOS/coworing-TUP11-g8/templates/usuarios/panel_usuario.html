@@ -148,6 +148,8 @@
                                     <span class="neu-badge neu-badge-success">Aceptada</span>
                                     {% elif peticion.estado == 'CANCELADA' %}
                                     <span class="neu-badge neu-badge-muted">Cancelada</span>
+                                    {% elif peticion.estado == 'RESPONDIDA' %}
+                                    <span class="neu-badge neu-badge-success">Respondida</span>
                                     {% else %}
                                     <span class="neu-badge neu-badge-danger">Denegada</span>
                                     {% endif %}
@@ -166,6 +168,13 @@
                                 <td class="small">
                                     {% if peticion.estado == 'CANCELADA' %}
                                     <span class="text-muted fst-italic">{{ peticion.observacion_resolucion }}</span>
+                                    {% elif peticion.estado == 'RESPONDIDA' %}
+                                    <div class="fw-semibold mb-1">Respuesta:</div>
+                                    <div style="white-space: pre-line;">{{ peticion.respuesta }}</div>
+                                    <div class="text-muted mt-1">
+                                        Respondida por <strong>{{ peticion.evaluado_por.get_full_name }}</strong>
+                                        el {{ peticion.fecha_resolucion|date:"d/m/Y H:i" }}
+                                    </div>
                                     {% elif peticion.evaluado_por %}
                                     <div>{{ peticion.observacion_resolucion }}</div>
                                     <div class="text-muted mt-1">

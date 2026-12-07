@@ -63,3 +63,43 @@ def enviar_confirmacion_reserva(peticion):
         logger.exception('No se pudo enviar el correo de la reserva #%s', peticion.pk)
         return False
     return True
+
+
+def enviar_respuesta_consulta(consulta):
+    """
+    Avisa por correo al usuario que su consulta fue respondida.
+
+    Retorna True si el correo se entregó al backend de correo. Un fallo no
+    revierte la respuesta, que queda visible en el panel del usuario.
+    """
+    if consulta.estado != consulta.EstadoPeticion.RESPONDIDA:
+        return False
+    destinatario = consulta.solicitante.email
+    if not destinatario:
+        return False
+
+    empresa = ConfiguracionEmpresa.vigente()
+    nombre_empresa = empresa.nombre_comercial if empresa else 'NexoWork Coworking'
+    remitente = empresa.email_institucional if empresa else settings.DEFAULT_FROM_EMAIL
+    lineas = [
+        f'Hola {consulta.solicitante.get_full_name()}:',
+        '',
+        f'La administración de {nombre_empresa} respondió su consulta "{consulta.asunto}".',
+        '',
+        'Respuesta:',
+        consulta.respuesta,
+        '',
+        'También puede verla en su Espacio de trabajo.',
+        nombre_empresa,
+    ]
+    try:
+        send_mail(
+            subject=f'Respuesta a su consulta: {consulta.asunto}',
+            message='\n'.join(lineas),
+            from_email=remitente,
+            recipient_list=[destinatario],
+        )
+    except Exception:
+        logger.exception('No se pudo enviar el correo de la consulta #%s', consulta.pk)
+        return False
+    return True

@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from espacios.models import EspacioTrabajo
 from usuarios.decorators import (
@@ -27,9 +28,10 @@ from .forms import (
     ReservaAdministrativaForm,
     ReservaEspacioForm,
     ResolucionPeticionForm,
+    RespuestaConsultaForm,
 )
 from .models import Peticion
-from .notificaciones import enviar_confirmacion_reserva
+from .notificaciones import enviar_confirmacion_reserva, enviar_respuesta_consulta
 
 
 PETICIONES_POR_PAGINA = 10
@@ -52,9 +54,13 @@ def _avisar_correo(request, peticion):
 
 
 def _contexto_dashboard(request):
-    peticiones_pendientes = Peticion.objects.filter(
+    pendientes = Peticion.objects.filter(
         estado=Peticion.EstadoPeticion.PENDIENTE
     ).select_related('solicitante', 'espacio')
+    peticiones_pendientes = pendientes.filter(tipo=Peticion.TipoPeticion.RESERVA_ESPACIO)
+    consultas_pendientes = pendientes.filter(
+        tipo=Peticion.TipoPeticion.CONSULTA_GENERAL
+    ).order_by('fecha_creacion')
 
     # Registro completo de peticiones con filtros y paginación
     form_filtros = FiltroPeticionesForm(request.GET or None)
@@ -91,6 +97,7 @@ def _contexto_dashboard(request):
 
     metricas = {
         'total_pendientes': peticiones_pendientes.count(),
+        'total_consultas_pendientes': consultas_pendientes.count(),
         'total_aceptadas': Peticion.objects.filter(estado=Peticion.EstadoPeticion.ACEPTADA).count(),
         'total_denegadas': Peticion.objects.filter(estado=Peticion.EstadoPeticion.DENEGADA).count(),
         'total_usuarios_comunes': CustomUser.objects.filter(
@@ -106,6 +113,7 @@ def _contexto_dashboard(request):
 
     contexto = {
         'peticiones_pendientes': peticiones_pendientes,
+        'consultas_pendientes': consultas_pendientes,
         'form_filtros': form_filtros,
         'pagina_registro': pagina_registro,
         'busqueda_usuario': busqueda_usuario,
@@ -332,6 +340,38 @@ def procesar_peticion(request, peticion_id):
         messages.error(request, 'Los datos enviados para evaluar la petición no son válidos.')
 
     return redirect('usuarios:redireccion_post_login')
+
+
+@requiere_nivel_administrador
+@require_http_methods(['POST'])
+def responder_consulta(request, peticion_id):
+    """Registra la respuesta del Staff a una consulta pendiente y avisa al usuario."""
+    consulta = get_object_or_404(
+        Peticion.objects.select_related('solicitante'),
+        pk=peticion_id,
+        tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
+    )
+    form = RespuestaConsultaForm(request.POST)
+    if form.is_valid():
+        try:
+            consulta.responder(request.user, form.cleaned_data['respuesta'])
+        except ValidationError as exc:
+            messages.error(request, f'No se pudo responder la consulta: {_texto_error(exc)}')
+        else:
+            messages.success(
+                request,
+                f'La consulta #{consulta.pk} de {consulta.solicitante.get_full_name()} fue respondida.',
+            )
+            if not enviar_respuesta_consulta(consulta):
+                messages.warning(
+                    request,
+                    'La respuesta quedó guardada, pero no se pudo enviar el aviso por correo.',
+                )
+    else:
+        for error in form.errors.get('respuesta', []):
+            messages.error(request, f'Respuesta: {error}')
+
+    return redirect(f"{reverse('usuarios:redireccion_post_login')}#bandeja-consultas")
 
 
 @login_required(login_url='usuarios:acceso_usuario')
