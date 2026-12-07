@@ -11,12 +11,12 @@ class Cliente(models.Model):
     dni = models.CharField(max_length=8, validators=[validar_dni], unique=True)
 
     ciudad = models.ForeignKey(
-        Ciudad, on_delete=models.PROTECT, null=True, blank=True,
+        Ciudad, on_delete=models.PROTECT, blank=True,
         related_name='clientes_residentes', verbose_name='ciudad de residencia',
         help_text='Ciudad donde vive el cliente.',
     )
     ciudad_actual = models.ForeignKey(
-        Ciudad, on_delete=models.PROTECT, null=True, blank=True,
+        Ciudad, on_delete=models.PROTECT, blank=True,
         related_name='clientes_presentes', verbose_name='ciudad donde está ahora',
         help_text='Dónde está ahora (si es distinta de donde vive).',
     )
@@ -30,7 +30,7 @@ class Cliente(models.Model):
         validar_cliente(self)
 
     def save(self, *args, **kwargs):
-        self.full_clean()  # Llama al método clean() antes de guardar
+        self.full_clean()
         super().save(*args, **kwargs)
 
     @property
