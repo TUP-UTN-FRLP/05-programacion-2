@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">{{ titulo }}</h1>
+<div class="alert alert-warning">{{ advertencia }}</div>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">{{ boton }}</button>
+    <a href="{{ cancelar_url }}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}
