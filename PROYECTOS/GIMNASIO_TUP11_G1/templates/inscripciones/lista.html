@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Inscripciones{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Inscripciones</h1>
+    <a href="{% url 'inscripciones:crear' %}" class="btn btn-primary">Nueva inscripción</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Socio</th>
+            <th>Clase</th>
+            <th>Fecha</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inscripcion in inscripciones %}
+        <tr>
+            <td>{{ inscripcion.socio }}</td>
+            <td>
+                {{ inscripcion.clase.actividad }} -
+                {{ inscripcion.clase.get_dia_display }}
+                {{ inscripcion.clase.horario|time:"H:i" }}
+            </td>
+            <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</td>
+            <td><a href="{% url 'inscripciones:detalle' inscripcion.pk %}"
+                    class="btn btn-sm btn-outline-secondary">Ver</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">Todavía no hay inscripciones.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

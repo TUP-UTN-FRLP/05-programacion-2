@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
 
@@ -19,11 +20,20 @@ class Socio(models.Model):
     )
     fecha_alta = models.DateField(auto_now_add=True)
     activo = models.BooleanField(default=True)
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
 
     def save(self, *args, **kwargs):
         self.nombre = self.nombre.strip().title()
         self.apellido = self.apellido.strip().title()
         super().save(*args, **kwargs)
+        if self.usuario and self.usuario.is_active != self.activo:
+            self.usuario.is_active = self.activo
+            self.usuario.save()
 
     def __str__(self):
         return f"{self.apellido}, {self.nombre}"

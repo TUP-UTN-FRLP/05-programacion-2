@@ -30,7 +30,7 @@ def crear(request):
     else:
         form = ClaseForm()
     return render(request, "crud/formulario.html", {
-        'titulo': "Reguistrar nueva clase",
+        'titulo': "Registrar nueva clase",
         "form": form,
         'cancelar_url': reverse('clases:lista'),
     })

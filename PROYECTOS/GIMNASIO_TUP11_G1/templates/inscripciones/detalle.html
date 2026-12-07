@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Inscripción{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Inscripción</h1>
+<p><strong>Socio:</strong> {{ inscripcion.socio }}</p>
+<p>
+    <strong>Clase:</strong>
+    {{ inscripcion.clase.actividad }} -
+    {{ inscripcion.clase.get_dia_display }}
+    {{ inscripcion.clase.horario|time:"H:i" }}
+</p>
+<p><strong>Fecha:</strong> {{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</p>
+<a href="{% url 'inscripciones:lista' %}" class="btn btn-outline-secondary">Volver</a>
+{% endblock %}

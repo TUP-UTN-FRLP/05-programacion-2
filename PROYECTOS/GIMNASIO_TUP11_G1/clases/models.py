@@ -38,7 +38,7 @@ class Clase(models.Model):
         verbose_name = 'Clase'
         verbose_name_plural = 'Clases'
         ordering = ['actividad', 'dia', 'horario']
-        constrains = [
+        constraints = [
             models.UniqueConstraint(
                 fields=['actividad', 'dia', 'horario'],
                 name='unica_clase'
