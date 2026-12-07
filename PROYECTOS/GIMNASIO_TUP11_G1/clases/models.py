@@ -1,7 +1,11 @@
+from datetime import time
+
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
 
+HORA_MIN = time(6, 0)
+HORA_MAX = time(22, 0)
 
 class DiaSemana(models.IntegerChoices):
     LUNES = 1, 'Lunes'
@@ -13,7 +17,7 @@ class DiaSemana(models.IntegerChoices):
     DOMINGO = 7, 'Domingo'
 
 
-class actividad(models.TextChoices):
+class Actividad(models.TextChoices):
     BOXEO = 'Boxeo', 'Boxeo'
     CROSSFIT = 'Crossfit', 'Crossfit'
     PILATES = 'Pilates', 'Pilates'
@@ -23,7 +27,7 @@ class actividad(models.TextChoices):
 
 
 class Clase(models.Model):
-    actividad = models.CharField('actividad', max_length=20, choices=actividad.choices)
+    actividad = models.CharField('actividad', max_length=20, choices=Actividad.choices)
     dia = models.IntegerField('dia', choices=DiaSemana.choices)
     horario = models.TimeField()
     cupo_maximo = models.PositiveIntegerField(
@@ -34,3 +38,34 @@ class Clase(models.Model):
         verbose_name = 'Clase'
         verbose_name_plural = 'Clases'
         ordering = ['actividad', 'dia', 'horario']
+        constrains = [
+            models.UniqueConstraint(
+                fields=['actividad', 'dia', 'horario'],
+                name='unica_clase'
+            )
+        ]
+
+    @property
+    def inscriptos(self):
+        """Devuelve la cantidad de inscriptos a la clase."""
+        return self.inscripciones.count()
+
+    def cupos_disponibles(self):
+        """Devuelve la cantidad de cupos disponibles para la clase."""
+        return self.cupo_maximo - self.inscriptos
+
+    def clean(self):
+        super().clean()
+
+        if self.horario and not(HORA_MIN <= self.horario <= HORA_MAX):
+            raise ValidationError({
+                'horario': f'El horario debe estar entre {HORA_MIN:%H:%M} y {HORA_MAX:%H:%M}.'
+            })
+        if self.pk and self.cupo_maximo is not None and self.cupo_maximo < self.inscriptos:
+            raise ValidationError({
+                'cupo_maximo': f'Ya hay {self.inscriptos} inscriptos a la clase,'
+                f'no se puede reducir el cupo máximo a {self.cupo_maximo}.'
+            })
+
+    def __str__(self):
+        return f"{self.actividad} - {self.get_dia_display()} {self.horario:%H:%M} - Cupos disponibles: {self.cupos_disponibles()}"
