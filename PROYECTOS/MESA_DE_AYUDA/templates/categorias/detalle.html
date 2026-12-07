@@ -12,7 +12,7 @@
     <div class="card-body">
         <dl class="row mb-0">
             <dt class="col-sm-3">Prioridad</dt>
-            <dd class="col-sm-9"><span class="badge text-bg-{{ categoria.color }}">{{ categoria.get_prioridad_display }}</span></dd>
+            <dd class="col-sm-9"><span class="badge rounded-pill prioridad-{{ categoria.prioridad }}">{{ categoria.get_prioridad_display }}</span></dd>
             <dt class="col-sm-3">Descripción</dt>
             <dd class="col-sm-9 mb-0">{{ categoria.descripcion|default:"—"|linebreaksbr }}</dd>
         </dl>

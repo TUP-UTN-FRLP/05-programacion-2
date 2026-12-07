@@ -349,3 +349,15 @@ main .table-hover > tbody > tr:hover > :first-child { box-shadow: inset 3px 0 0 
 
 /* La última fila no necesita línea de cierre: ya la cierra la tarjeta. */
 main .table > tbody > tr:last-child > * { border-bottom: 0; }
+
+/* ================================================================
+   Etiquetas de los listados: mismo estilo suave que los estados de ticket
+   ================================================================ */
+.etiqueta-externo { background-color: #eef1f3; color: #5b6b73; font-weight: 600; }
+/* Prioridad de las categorías: 1 Alta, 2 Media, 3 Baja. */
+.prioridad-1 { background-color: #fbe9ee; color: #c0335f; }
+.prioridad-2 { background-color: #fdf5e6; color: #b7791f; }
+.prioridad-3 { background-color: #e6f4ea; color: #2f855a; }
+
+/* Píldoras de las tablas un poco más altas (mismo tamaño de texto). */
+main .table .badge { padding: .5em .9em; }

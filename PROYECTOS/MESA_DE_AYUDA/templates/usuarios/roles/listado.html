@@ -16,7 +16,7 @@
             {% for rol in roles %}
                 <tr>
                     <td><a href="{{ rol.get_absolute_url }}">{{ rol.nombre }}</a></td>
-                    <td>{% if rol.interno %}<span class="badge rounded-pill text-bg-primary">Interno</span>{% else %}<span class="badge rounded-pill text-bg-light border">Externo</span>{% endif %}</td>
+                    <td>{% if rol.interno %}<span class="badge rounded-pill area-etiqueta">Interno</span>{% else %}<span class="badge rounded-pill etiqueta-externo">Externo</span>{% endif %}</td>
                     <td>{{ rol.cantidad }}</td>
                     <td class="text-end text-nowrap">
                         <a class="btn btn-sm btn-outline-primary" href="{% url 'usuarios:rol_editar' rol.pk %}">Editar</a>

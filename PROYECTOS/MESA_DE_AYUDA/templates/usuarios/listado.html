@@ -15,7 +15,7 @@
                     <td><a href="{{ usuario.get_absolute_url }}">{{ usuario.nombre }}</a></td>
                     <td>{{ usuario.legajo }}</td>
                     <td>{{ usuario.email }}</td>
-                    <td>{% if usuario.es_interno %}<span class="badge rounded-pill text-bg-primary">{{ usuario.rol }}</span>{% else %}<span class="badge rounded-pill text-bg-light border">{{ usuario.rol }}</span>{% endif %}</td>
+                    <td>{% if usuario.es_interno %}<span class="badge rounded-pill area-etiqueta">{{ usuario.rol }}</span>{% else %}<span class="badge rounded-pill etiqueta-externo">{{ usuario.rol }}</span>{% endif %}</td>
                     <td class="text-end text-nowrap">
                         <a class="btn btn-sm btn-outline-primary" href="{% url 'usuarios:editar' usuario.pk %}">Editar</a>
                         <a class="btn btn-sm btn-outline-danger" href="{% url 'usuarios:baja' usuario.pk %}">Eliminar</a>

@@ -13,7 +13,7 @@
             {% for categoria in categorias %}
                 <tr>
                     <td><a href="{{ categoria.get_absolute_url }}">{{ categoria.nombre }}</a></td>
-                    <td><span class="badge text-bg-{{ categoria.color }}">{{ categoria.get_prioridad_display }}</span></td>
+                    <td><span class="badge rounded-pill prioridad-{{ categoria.prioridad }}">{{ categoria.get_prioridad_display }}</span></td>
                     <td>{{ categoria.tickets.count }}</td>
                     <td class="text-end text-nowrap">
                         <a class="btn btn-sm btn-outline-primary" href="{% url 'categorias:editar' categoria.pk %}">Editar</a>
