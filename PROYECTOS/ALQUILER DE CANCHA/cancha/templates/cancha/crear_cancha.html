@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Crear Cancha</title>
+</head>
+<body>
+    <header>
+        <h1>Cargar nueva cancha</h1>
+    </header>
+
+    <main>
+        <form method="post">
+            {% csrf_token %}
+            {{ form }}
+            <button type="submit">Guardar</button>
+        </form>
+    </main>
+
+    <footer>
+        <p>Alquiler de Canchas</p>
+    </footer>
+</body>
+</html>

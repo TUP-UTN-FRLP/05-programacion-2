@@ -3,4 +3,6 @@ from . import views
 
 urlpatterns = [
     path('', views.listar_canchas, name='listar_canchas'),
+    path('crear/', views.crear_cancha, name='crear_cancha'),
+    path('editar/<int:pk>/', views.editar_cancha, name='editar_cancha'),
 ]

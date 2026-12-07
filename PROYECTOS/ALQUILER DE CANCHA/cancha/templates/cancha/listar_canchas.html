@@ -13,7 +13,7 @@
         <div>
             {% for cancha in canchas %}
                 <div>
-                    <p>{{ cancha }}</p>
+                    <p>{{ cancha }} - <a href="{% url 'editar_cancha' pk=cancha.pk %}">Editar</a></p>
                 </div>
             {% endfor %}
         </div>
