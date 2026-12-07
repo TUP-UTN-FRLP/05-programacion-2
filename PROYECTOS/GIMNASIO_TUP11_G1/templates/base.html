@@ -20,7 +20,7 @@
                 <a class="link-light" href="{% url 'admin:index' %}">Admin</a>
                 {% endif %}
                 {% if user.is_authenticated %}
-                <span class="text-light">Hola, {{ user.username }}</span>
+                <span class="text-light">Hola, {{ user.socio.nombre|default:user.username }}</span>
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
