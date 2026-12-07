@@ -200,6 +200,51 @@ class Peticion(models.Model):
         ).exclude(pk=self.pk).select_related('espacio')
         return [otra for otra in candidatas if self.se_superpone_con(otra)]
 
+    @classmethod
+    def buscar_espacios_libres(cls, fecha, hora_inicio, horas, cantidad_personas):
+        """
+        Regla 6 de cátedra: a partir de la fecha, el horario y la cantidad de
+        personas, devuelve los espacios habilitados con capacidad suficiente que
+        no tienen una reserva ACEPTADA superpuesta en esa franja.
+
+        Retorna una lista de diccionarios con el espacio, el precio estimado y
+        cuántas solicitudes pendientes compiten por la misma franja.
+        """
+        espacios = list(EspacioTrabajo.objects.filter(
+            disponible=True,
+            capacidad__gte=cantidad_personas,
+        ).order_by('capacidad', 'tarifa_hora', 'codigo'))
+
+        # Una sola consulta con todas las reservas activas del día (evita N+1)
+        reservas_del_dia = cls.objects.filter(
+            espacio__in=espacios,
+            fecha_solicitada=fecha,
+            estado__in=(cls.EstadoPeticion.ACEPTADA, cls.EstadoPeticion.PENDIENTE),
+            hora_inicio__isnull=False,
+            horas__isnull=False,
+        )
+        por_espacio = {}
+        for reserva in reservas_del_dia:
+            por_espacio.setdefault(reserva.espacio_id, []).append(reserva)
+
+        resultados = []
+        for espacio in espacios:
+            buscada = cls(
+                espacio=espacio,
+                fecha_solicitada=fecha,
+                hora_inicio=hora_inicio,
+                horas=horas,
+            )
+            superpuestas = [r for r in por_espacio.get(espacio.pk, []) if buscada.se_superpone_con(r)]
+            if any(r.estado == cls.EstadoPeticion.ACEPTADA for r in superpuestas):
+                continue
+            resultados.append({
+                'espacio': espacio,
+                'precio_estimado': espacio.tarifa_hora * Decimal(horas),
+                'pendientes': len(superpuestas),
+            })
+        return resultados
+
     def _validar_reserva(self):
         """Reglas de negocio propias de las reservas de espacios con horario."""
         errores = {}

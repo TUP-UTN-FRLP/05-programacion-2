@@ -6,7 +6,9 @@ from django.db.models import Q
 from django.utils import timezone
 from espacios.models import EspacioTrabajo
 from usuarios.models import CustomUser
+from base.models import ConfiguracionEmpresa
 from .models import Peticion
+from .validadores import validar_horario_dentro_de_atencion
 
 # <input type="date"> solo acepta AAAA-MM-DD; sin esto Django usa el formato
 # local (dd/mm/aaaa) y el navegador muestra el campo vacío al precargarlo.
@@ -70,6 +72,72 @@ class ReservaEspacioForm(forms.Form):
                 f'Este espacio admite hasta {self.espacio.capacidad} personas.'
             )
         return cantidad
+
+
+class BusquedaEspaciosForm(forms.Form):
+    """
+    Primer paso de la reserva (regla 6 de cátedra): fecha, horario y cantidad
+    de personas. Con estos datos se listan solo los espacios que sirven.
+    """
+
+    fecha_solicitada = forms.DateField(
+        label='Fecha de uso',
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control', 'type': 'date'}),
+    )
+    hora_inicio = forms.TimeField(
+        label='Hora de inicio',
+        widget=forms.TimeInput(format='%H:%M', attrs={'class': 'form-control', 'type': 'time', 'step': 1800}),
+    )
+    horas = forms.IntegerField(
+        label='Duración (horas)',
+        min_value=1,
+        max_value=24,
+        initial=1,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 24}),
+    )
+    cantidad_personas = forms.IntegerField(
+        label='Cantidad de personas',
+        min_value=1,
+        max_value=150,
+        initial=1,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 150}),
+    )
+
+    def clean_fecha_solicitada(self):
+        fecha = self.cleaned_data['fecha_solicitada']
+        if fecha < timezone.localdate():
+            raise ValidationError('La fecha de uso no puede ser anterior a hoy.')
+        return fecha
+
+    def clean(self):
+        cleaned_data = super().clean()
+        fecha = cleaned_data.get('fecha_solicitada')
+        hora_inicio = cleaned_data.get('hora_inicio')
+        horas = cleaned_data.get('horas')
+        if not (fecha and hora_inicio and horas):
+            return cleaned_data
+
+        franja = Peticion(fecha_solicitada=fecha, hora_inicio=hora_inicio, horas=horas)
+        if franja.esta_vencida:
+            self.add_error('hora_inicio', 'La hora de inicio ya pasó para el día de hoy.')
+            return cleaned_data
+        try:
+            validar_horario_dentro_de_atencion(
+                hora_inicio, franja.hora_fin, ConfiguracionEmpresa.vigente()
+            )
+        except ValidationError as exc:
+            self.add_error(None, exc)
+        return cleaned_data
+
+    def buscar(self):
+        """Espacios libres para los datos validados del formulario."""
+        datos = self.cleaned_data
+        return Peticion.buscar_espacios_libres(
+            datos['fecha_solicitada'],
+            datos['hora_inicio'],
+            datos['horas'],
+            datos['cantidad_personas'],
+        )
 
 
 class ReservaAdministrativaForm(forms.Form):

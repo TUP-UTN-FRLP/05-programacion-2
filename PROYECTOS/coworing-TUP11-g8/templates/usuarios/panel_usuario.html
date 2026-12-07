@@ -44,15 +44,15 @@
             </div>
             <div class="p-4">
                 <p class="small text-muted mb-3">
-                    Elija el espacio y el horario desde la grilla de disponibilidad o el catálogo.
-                    Su reserva quedará pendiente hasta que la administración la apruebe.
+                    Indique la fecha, el horario y cuántas personas asisten, y le mostraremos los
+                    espacios libres. Su reserva quedará pendiente hasta que la administración la apruebe.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{% url 'espacios:disponibilidad' %}" class="neu-btn neu-btn-blue flex-fill">
-                        Ver disponibilidad
+                    <a href="{% url 'peticiones:buscar_espacios' %}" class="neu-btn neu-btn-blue flex-fill">
+                        Buscar espacio disponible
                     </a>
-                    <a href="{% url 'base:landing' %}#catalogo" class="neu-btn flex-fill">
-                        Catálogo de espacios
+                    <a href="{% url 'espacios:disponibilidad' %}" class="neu-btn flex-fill">
+                        Ver grilla de disponibilidad
                     </a>
                 </div>
             </div>

@@ -11,6 +11,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from base.models import ConfiguracionEmpresa
 from espacios.models import EspacioTrabajo
 from usuarios.models import CustomUser
 from .models import Peticion
@@ -230,12 +231,12 @@ class JerarquiaYPeticionesTestCase(TestCase):
         administrador.refresh_from_db()
         self.assertFalse(administrador.is_active)
 
-    def test_catalogo_muestra_accion_para_solicitar_alquiler(self):
-        """Cada espacio disponible ofrece acceso al flujo de alquiler protegido."""
+    def test_catalogo_lleva_a_la_busqueda_por_fecha_y_personas(self):
+        """Regla 6: el catálogo no salta directo al espacio; primero se piden fecha y personas."""
         respuesta = self.client.get(reverse('base:landing'))
         self.assertEqual(respuesta.status_code, 200)
-        self.assertContains(respuesta, 'Solicitar alquiler')
-        self.assertContains(
+        self.assertContains(respuesta, reverse('peticiones:buscar_espacios'))
+        self.assertNotContains(
             respuesta,
             reverse('peticiones:solicitar_reserva', args=[self.espacio.pk]),
         )
@@ -809,3 +810,117 @@ class ReservasYConsultasTestCase(TestCase):
             descripcion='Detalle suficiente de la consulta enviada.',
         )
         self.assertFalse(consulta.puede_editarse)
+
+
+class BusquedaDeEspaciosTestCase(TestCase):
+    """Regla 6: primero fecha, horario y personas; después solo los espacios que sirven."""
+
+    def setUp(self):
+        ReservasYHorariosTestCase.setUp(self)
+        # self.espacio: SALA-C01, capacidad 12
+        self.puesto = EspacioTrabajo.objects.create(
+            codigo='BOX-A01', nombre='Puesto flex', tipo=EspacioTrabajo.TipoEspacio.PUESTO_FLEX,
+            capacidad=2, tarifa_hora=Decimal('1000.00'), equipamiento='Escritorio y enchufe',
+        )
+        self.deshabilitado = EspacioTrabajo.objects.create(
+            codigo='OFI-B01', nombre='Oficina cerrada', tipo=EspacioTrabajo.TipoEspacio.OFICINA_PRIVADA,
+            capacidad=20, equipamiento='Mobiliario completo', disponible=False,
+        )
+
+    _reserva = ReservasYHorariosTestCase._reserva
+
+    def _codigos(self, resultados):
+        return [r['espacio'].codigo for r in resultados]
+
+    def _buscar(self, **cambios):
+        datos = {
+            'fecha_solicitada': self.manana.isoformat(),
+            'hora_inicio': '10:00',
+            'horas': 2,
+            'cantidad_personas': 2,
+        }
+        datos.update(cambios)
+        return self.client.get(reverse('peticiones:buscar_espacios'), datos)
+
+    # --- Lógica del modelo ----------------------------------------------------
+
+    def test_filtra_por_capacidad_y_espacios_habilitados(self):
+        resultados = Peticion.buscar_espacios_libres(self.manana, time(10, 0), 2, 2)
+        self.assertEqual(self._codigos(resultados), ['BOX-A01', 'SALA-C01'])
+        resultados = Peticion.buscar_espacios_libres(self.manana, time(10, 0), 2, 5)
+        self.assertEqual(self._codigos(resultados), ['SALA-C01'])
+
+    def test_excluye_espacios_con_reserva_aceptada_superpuesta(self):
+        self._reserva(time(11, 0), 1, estado_aceptada=True)
+        resultados = Peticion.buscar_espacios_libres(self.manana, time(10, 0), 2, 2)
+        self.assertEqual(self._codigos(resultados), ['BOX-A01'])
+
+    def test_franja_contigua_sigue_disponible(self):
+        self._reserva(time(12, 0), 2, estado_aceptada=True)
+        resultados = Peticion.buscar_espacios_libres(self.manana, time(10, 0), 2, 2)
+        self.assertIn('SALA-C01', self._codigos(resultados))
+
+    def test_pendientes_no_bloquean_pero_se_informan(self):
+        self._reserva(time(10, 0), 1)
+        resultados = {r['espacio'].codigo: r for r in Peticion.buscar_espacios_libres(self.manana, time(10, 0), 2, 2)}
+        self.assertEqual(resultados['SALA-C01']['pendientes'], 1)
+        self.assertEqual(resultados['BOX-A01']['pendientes'], 0)
+
+    def test_calcula_precio_estimado(self):
+        resultados = {r['espacio'].codigo: r for r in Peticion.buscar_espacios_libres(self.manana, time(10, 0), 3, 1)}
+        self.assertEqual(resultados['SALA-C01']['precio_estimado'], Decimal('15000.00'))
+        self.assertEqual(resultados['BOX-A01']['precio_estimado'], Decimal('3000.00'))
+
+    # --- Vista ----------------------------------------------------------------
+
+    def test_sin_datos_muestra_solo_el_formulario(self):
+        respuesta = self.client.get(reverse('peticiones:buscar_espacios'))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIsNone(respuesta.context['resultados'])
+        self.assertNotContains(respuesta, 'Espacios disponibles')
+
+    def test_visitante_puede_buscar(self):
+        respuesta = self._buscar(cantidad_personas=5)
+        self.assertEqual(self._codigos(respuesta.context['resultados']), ['SALA-C01'])
+        self.assertContains(respuesta, 'Reservar este espacio')
+
+    def test_boton_reservar_precarga_la_solicitud(self):
+        self.client.force_login(self.usuario_comun)
+        respuesta = self._buscar(hora_inicio='15:00', horas=3, cantidad_personas=4)
+        url = reverse('peticiones:solicitar_reserva', args=[self.espacio.pk])
+        self.assertContains(respuesta, url)
+        enlace = f'{url}?{respuesta.context["parametros_reserva"]}'
+        inicial = self.client.get(enlace).context['form'].initial
+        self.assertEqual(inicial['fecha_solicitada'], self.manana.isoformat())
+        self.assertEqual(inicial['hora_inicio'], '15:00')
+        self.assertEqual(inicial['horas'], '3')
+        self.assertEqual(inicial['cantidad_personas'], '4')
+
+    def test_administrador_ve_resultados_sin_boton_reservar(self):
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self._buscar()
+        self.assertTrue(respuesta.context['resultados'])
+        self.assertNotContains(respuesta, 'Reservar este espacio')
+
+    def test_rechaza_fecha_pasada(self):
+        respuesta = self._buscar(fecha_solicitada=(timezone.localdate() - timedelta(days=1)).isoformat())
+        self.assertIsNone(respuesta.context['resultados'])
+        self.assertContains(respuesta, 'no puede ser anterior a hoy')
+
+    def test_rechaza_horario_fuera_de_atencion(self):
+        ConfiguracionEmpresa.objects.create(
+            nombre_comercial='NexoWork La Plata', razon_social='NexoWork Espacios S.A.',
+            cuit='30-71234567-9', eslogan_bienvenida='Bienvenido a tu espacio profesional',
+            descripcion_institucional='Empresa de gestión de espacios de trabajo colaborativo en La Plata.',
+            direccion_sede='Av. 7 N° 842, La Plata', telefono_contacto='+54 221 425-8900',
+            email_institucional='contacto@nexowork.com.ar',
+            hora_apertura=time(8, 0), hora_cierre=time(20, 0),
+        )
+        respuesta = self._buscar(hora_inicio='19:00', horas=2)
+        self.assertIsNone(respuesta.context['resultados'])
+        self.assertContains(respuesta, 'horario de atención')
+
+    def test_sin_resultados_muestra_mensaje(self):
+        respuesta = self._buscar(cantidad_personas=50)
+        self.assertEqual(respuesta.context['resultados'], [])
+        self.assertContains(respuesta, 'No hay espacios libres')

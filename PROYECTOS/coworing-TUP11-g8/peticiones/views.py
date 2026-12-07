@@ -6,6 +6,7 @@ las peticiones pendientes con opciones para "Aceptar" o "Denegar", el historial
 de resoluciones y el gestor de usuarios adaptado al nivel de permisos.
 """
 
+from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -21,6 +22,7 @@ from usuarios.decorators import (
 from usuarios.forms import CreacionUsuarioJerarquicoForm
 from usuarios.models import CustomUser
 from .forms import (
+    BusquedaEspaciosForm,
     FiltroPeticionesForm,
     ReservaAdministrativaForm,
     ReservaEspacioForm,
@@ -131,6 +133,35 @@ def dashboard_superadministrativo(request):
     return render(request, 'peticiones/dashboard_superadmin.html', contexto)
 
 
+@require_http_methods(['GET'])
+def buscar_espacios(request):
+    """
+    Primer paso de la reserva (regla 6 de cátedra): se ingresan fecha, horario y
+    cantidad de personas, y se listan solo los espacios disponibles que cumplen
+    capacidad y no están reservados en esa franja.
+    """
+    form = BusquedaEspaciosForm(request.GET or None)
+    resultados = None
+    parametros_reserva = ''
+    if form.is_bound and form.is_valid():
+        resultados = form.buscar()
+        datos = form.cleaned_data
+        parametros_reserva = urlencode({
+            'fecha_solicitada': datos['fecha_solicitada'].isoformat(),
+            'hora_inicio': datos['hora_inicio'].strftime('%H:%M'),
+            'horas': datos['horas'],
+            'cantidad_personas': datos['cantidad_personas'],
+        })
+
+    usuario = request.user
+    return render(request, 'peticiones/buscar_espacios.html', {
+        'form': form,
+        'resultados': resultados,
+        'parametros_reserva': parametros_reserva,
+        'puede_reservar': not usuario.is_authenticated or usuario.es_usuario_comun,
+    })
+
+
 @login_required(login_url='usuarios:acceso_usuario')
 @require_http_methods(['GET', 'POST'])
 def solicitar_reserva(request, espacio_id):
@@ -145,7 +176,7 @@ def solicitar_reserva(request, espacio_id):
 
     inicial = {
         campo: request.GET[campo]
-        for campo in ('fecha_solicitada', 'hora_inicio')
+        for campo in ('fecha_solicitada', 'hora_inicio', 'horas', 'cantidad_personas')
         if request.GET.get(campo)
     }
     form = ReservaEspacioForm(request.POST or None, espacio=espacio, initial=inicial)

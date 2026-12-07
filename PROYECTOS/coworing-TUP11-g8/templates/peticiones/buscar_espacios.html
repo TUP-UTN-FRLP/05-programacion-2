@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Reservar un espacio | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <span class="neu-kicker mb-2">Reserva de espacio</span>
+        <h1 class="h3 mb-0">Reservar un espacio</h1>
+    </div>
+    <a href="{% url 'espacios:disponibilidad' %}" class="neu-btn neu-btn-sm">
+        Ver grilla de disponibilidad
+    </a>
+</div>
+
+<!-- Paso 1: fecha, horario y cantidad de personas -->
+<section class="neu-card overflow-hidden mb-4">
+    <div class="neu-section-header">
+        <h2 class="neu-section-title">1. ¿Cuándo y para cuántas personas?</h2>
+    </div>
+    <div class="p-4">
+        {% if form.non_field_errors %}
+        <div class="neu-alert alert alert-danger mb-3">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+        <form method="get" action="{% url 'peticiones:buscar_espacios' %}#resultados" class="row g-3 align-items-end" novalidate>
+            {% for field in form %}
+            <div class="col-6 col-md-3">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }} *</label>
+                {{ field }}
+                {% for error in field.errors %}
+                <div class="text-danger small fw-semibold mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            <div class="col-12">
+                <button type="submit" class="neu-btn neu-btn-blue w-100">Buscar espacios disponibles</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Paso 2: espacios que cumplen capacidad y disponibilidad -->
+{% if resultados is not None %}
+<section class="neu-card overflow-hidden" id="resultados">
+    <div class="neu-section-header">
+        <h2 class="neu-section-title">2. Espacios disponibles</h2>
+        <span class="neu-inset-pill">
+            {{ form.cleaned_data.fecha_solicitada|date:"d/m/Y" }} &middot;
+            {{ form.cleaned_data.hora_inicio|time:"H:i" }} hs &middot;
+            {{ form.cleaned_data.horas }} h &middot;
+            {{ form.cleaned_data.cantidad_personas }} pers.
+        </span>
+    </div>
+    <div class="p-4">
+        {% if resultados %}
+        <div class="row g-4">
+            {% for resultado in resultados %}
+            {% with espacio=resultado.espacio %}
+            <div class="col-md-6 col-lg-4">
+                <article class="neu-inset p-3 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="neu-badge neu-badge-code">{{ espacio.codigo }}</span>
+                        <span class="neu-badge neu-badge-slate">Piso {{ espacio.piso }}</span>
+                    </div>
+                    <h3 class="h6 mb-1">{{ espacio.nombre }}</h3>
+                    <div class="small text-muted mb-2">{{ espacio.get_tipo_display }} &middot; hasta {{ espacio.capacidad }} pers.</div>
+                    <p class="small text-muted flex-grow-1 mb-3">{{ espacio.equipamiento }}</p>
+                    {% if resultado.pendientes %}
+                    <div class="small text-muted mb-2">
+                        <span class="neu-badge neu-badge-warning">
+                            {{ resultado.pendientes }} solicitud{{ resultado.pendientes|pluralize:"es" }} pendiente{{ resultado.pendientes|pluralize }} en esta franja
+                        </span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                        <span class="small text-muted">${{ espacio.tarifa_hora|floatformat:2 }}/h</span>
+                        <span class="fw-bold">Total estimado: ${{ resultado.precio_estimado|floatformat:2 }}</span>
+                    </div>
+                    {% if puede_reservar %}
+                    <a href="{% url 'peticiones:solicitar_reserva' espacio.id %}?{{ parametros_reserva }}"
+                        class="neu-btn neu-btn-blue w-100 mt-3">
+                        Reservar este espacio
+                    </a>
+                    {% endif %}
+                </article>
+            </div>
+            {% endwith %}
+            {% endfor %}
+        </div>
+        {% if not puede_reservar %}
+        <p class="small text-muted mt-3 mb-0">
+            Las reservas se solicitan desde una cuenta de Usuario. Para cargar una reserva a nombre
+            de un usuario, use el Espacio de trabajo administrativo.
+        </p>
+        {% elif not user.is_authenticated %}
+        <p class="small text-muted mt-3 mb-0">
+            Para reservar se le pedirá iniciar sesión o crear una cuenta.
+        </p>
+        {% endif %}
+        {% else %}
+        <div class="neu-inset p-4 text-center text-muted">
+            No hay espacios libres con capacidad para {{ form.cleaned_data.cantidad_personas }}
+            persona{{ form.cleaned_data.cantidad_personas|pluralize }} en ese horario.
+            Pruebe con otro día, otro horario o menos horas.
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

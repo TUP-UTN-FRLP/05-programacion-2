@@ -21,6 +21,11 @@
                     <a href="{% url 'espacios:disponibilidad' %}" class="neu-btn neu-btn-sm">
                         Disponibilidad
                     </a>
+                    {% if not user.is_authenticated or user.es_usuario_comun %}
+                    <a href="{% url 'peticiones:buscar_espacios' %}" class="neu-btn neu-btn-sm">
+                        Reservar
+                    </a>
+                    {% endif %}
 
                     {% if user.is_authenticated %}
                     <span class="neu-user-pill">
