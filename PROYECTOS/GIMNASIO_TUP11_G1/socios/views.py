@@ -1,13 +1,16 @@
 from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.admin.views.decorators import staff_member_required
 from .forms import SocioForm
 from .models import Socio
 
 
+@staff_member_required
 def lista_socios(request):
     socios = Socio.objects.filter(activo=True).order_by('apellido', 'nombre')
     return render(request, 'socios/lista.html', {'socios': socios})
 
 
+@staff_member_required
 def crear_socio(request):
     if request.method == 'POST':
         form = SocioForm(request.POST)
@@ -21,6 +24,7 @@ def crear_socio(request):
     )
 
 
+@staff_member_required
 def editar_socio(request, pk):
     socio = get_object_or_404(Socio, pk=pk, activo=True)
     if request.method == 'POST':
@@ -35,6 +39,7 @@ def editar_socio(request, pk):
     )
 
 
+@staff_member_required
 def baja_socio(request, pk):
     socio = get_object_or_404(Socio, pk=pk, activo=True)
     if request.method == 'POST':
