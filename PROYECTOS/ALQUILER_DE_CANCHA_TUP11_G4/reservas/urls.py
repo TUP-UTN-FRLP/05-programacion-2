@@ -10,4 +10,5 @@ urlpatterns = [
     path("<int:pk>/", views.reserva_detalle, name="detalle"),
     path("<int:pk>/editar/", views.reserva_editar, name="editar"),
     path("<int:pk>/eliminar/", views.reserva_eliminar, name="eliminar"),
+    path("reservar/", views.reserva_publica, name="publica"),
 ]

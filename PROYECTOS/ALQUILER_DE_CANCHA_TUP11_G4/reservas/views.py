@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
-from reservas.forms import ReservaForm
+from canchas.models import Cancha
+from reservas.forms import ReservaForm, ReservaPublicaForm
 from reservas.models import Reserva
 
 from django.contrib.auth.decorators import login_required
@@ -118,4 +119,40 @@ def reserva_eliminar(request, pk):
         request,
         "reservas/confirmar_eliminar.html",
         {"reserva": reserva},
+    )
+
+
+def reserva_publica(request):
+    canchas_disponibles = Cancha.objects.select_related(
+        "canchabasquet",
+        "canchafutbol",
+    ).filter(estado=True)
+
+    reserva_confirmada = None
+
+    if request.method == "POST":
+        form = ReservaPublicaForm(request.POST)
+        if form.is_valid():
+            reserva_confirmada = form.guardar_reserva()
+            messages.success(
+                request,
+                "¡Tu reserva fue registrada correctamente!",
+            )
+            form = ReservaPublicaForm()
+        else:
+            messages.error(
+                request,
+                "No pudimos confirmar la reserva. Revisá los datos ingresados",
+            )
+    else:
+        form = ReservaPublicaForm()
+
+    return render(
+        request,
+        "reservas/publica.html",
+        {
+            "form": form,
+            "canchas_disponibles": canchas_disponibles,
+            "reserva_confirmada": reserva_confirmada,
+        },
     )

@@ -134,4 +134,4 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = "iniciar_sesion"
 LOGIN_REDIRECT_URL = "reservas:lista"
-LOGOUT_REDIRECT_URL = "iniciar_sesion"
+LOGOUT_REDIRECT_URL = "reservas:publica"

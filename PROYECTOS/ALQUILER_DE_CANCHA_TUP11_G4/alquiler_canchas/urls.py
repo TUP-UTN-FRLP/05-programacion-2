@@ -23,7 +23,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path(
         "",
-        RedirectView.as_view(pattern_name="reservas:lista", permanent=False),
+        RedirectView.as_view(pattern_name="reservas:publica", permanent=False),
     ),
     path(
         "iniciar-sesion/",
