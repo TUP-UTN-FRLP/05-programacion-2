@@ -13,13 +13,18 @@
     <a href="{% url 'socios:lista' %}?ver=bajas"
         class="btn btn-outline-dark {% if ver_bajas %}active{% endif %}">Inactivos</a>
 </div>
-
+<form method="get" class="d-flex gap-2 mb-3">
+    {% if ver_bajas %}<input type="hidden" name="ver" value="bajas">{% endif %}
+    <input type="search" name="buscar" value="{{ buscar }}" class="form-control" placeholder="DNI, apellido o teléfono">
+    <button type="submit" class="btn btn-dark">Buscar</button>
+</form>
 <table class="table table-striped">
     <thead>
         <tr>
             <th>Apellido</th>
             <th>Nombre</th>
             <th>DNI</th>
+            <th>Teléfono</th>
             <th>Fecha de alta</th>
             <th>Acciones</th>
         </tr>
@@ -30,6 +35,7 @@
             <td>{{ socio.apellido }}</td>
             <td>{{ socio.nombre }}</td>
             <td>{{ socio.dni }}</td>
+            <td>{{ socio.telefono }}</td>
             <td>{{ socio.fecha_alta|date:"d/m/Y" }}</td>
             <td>
                 {% if ver_bajas %}
@@ -45,7 +51,7 @@
         </tr>
         {% empty %}
         <tr>
-            <td colspan="5">No hay socios para mostrar.</td>
+            <td colspan="6">No hay socios para mostrar.</td>
         </tr>
         {% endfor %}
     </tbody>

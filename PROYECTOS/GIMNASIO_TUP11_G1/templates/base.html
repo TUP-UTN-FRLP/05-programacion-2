@@ -23,7 +23,7 @@
                 <span class="text-light">Hola, {{ user.socio.nombre|default:user.username }}</span>
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
+                    <button type="submit" class="btn btn-sm btn-outline-light">Cerrar sesión</button>
                 </form>
                 {% else %}
                 <a class="btn btn-sm btn-outline-light" href="{% url 'login' %}">Ingresar</a>

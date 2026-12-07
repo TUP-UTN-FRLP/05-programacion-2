@@ -11,6 +11,15 @@ validar_dni = RegexValidator(
     r'^\d{7,8}$',
     'El DNI debe tener 7 u 8 numeros.',
 )
+validar_telefono = RegexValidator(
+    r'^\d{8,15}$',
+    'El telefono debe tener entre 8 y 15 numeros, sin espacios.',
+)
+
+
+class Sexo(models.TextChoices):
+    FEMENINO = 'F', 'Femenino'
+    MASCULINO = 'M', 'Masculino'
 
 
 class Socio(models.Model):
@@ -19,6 +28,11 @@ class Socio(models.Model):
     dni = models.CharField(
         max_length=10, unique=True, validators=[validar_dni]
     )
+    sexo = models.CharField(max_length=1, choices=Sexo.choices, blank=True)
+    telefono = models.CharField(
+        max_length=15, validators=[validar_telefono]
+    )
+    mail = models.EmailField()
     fecha_alta = models.DateField(auto_now_add=True)
     activo = models.BooleanField(default=True)
     usuario = models.OneToOneField(
