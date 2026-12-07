@@ -6,9 +6,10 @@ from socios.models import Socio
 from .models import Inscripcion
 from gimnasio.formularios import EstiloBootstrapMixin
 
+
 class InscripcionForm(EstiloBootstrapMixin, forms.Form):
     socio = forms.ModelChoiceField(
-        queryset=Socio.objects.all(),
+        queryset=Socio.objects.filter(activo=True),
         empty_label='Seleccione un socio',
         label='Socio',
     )
@@ -20,6 +21,8 @@ class InscripcionForm(EstiloBootstrapMixin, forms.Form):
     fecha_inscripcion = forms.DateField(
         label='Fecha de inscripción',
         initial=timezone.localdate,
-        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'})
+        widget=forms.DateInput(
+            format='%Y-%m-%d',
+            attrs={'type': 'date', 'class': 'form-control'},
+        ),
     )
-

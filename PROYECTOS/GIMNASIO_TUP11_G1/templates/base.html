@@ -16,6 +16,7 @@
                 {% if user.is_staff %}
                 <a class="link-light" href="{% url 'socios:lista' %}">Socios</a>
                 <a class="link-light" href="{% url 'clases:lista' %}">Clases</a>
+                <a class="link-light" href="{% url 'inscripciones:lista' %}">Inscripciones</a>
                 <a class="link-light" href="{% url 'admin:index' %}">Admin</a>
                 {% endif %}
             </div>
