@@ -17,6 +17,8 @@ from reservas.servicios import (
     validar_duracion_horas,
 )
 
+from django.contrib.auth import get_user_model
+
 
 class ReservaModelTest(TestCase):
     """Pruebas del modelo Reserva y sus propiedades calculadas."""
@@ -68,6 +70,13 @@ class ReservaCrudViewsTest(TestCase):
     """Pruebas de integración del CRUD de reservas."""
 
     def setUp(self):
+        User = get_user_model()
+        self.usuario = User.objects.create_user(
+                username="admin_test",
+                password="Password123!",
+            )
+        self.client.force_login(self.usuario)
+
         self.cliente = Cliente.objects.create(
             nombre="Lucía Fernández",
             dni="36777888",
@@ -160,11 +169,24 @@ class ReservaCrudViewsTest(TestCase):
         self.assertEqual(Reserva.objects.count(), 0)
         self.assertRedirects(response_post, reverse("reservas:lista"))
 
+    def test_acceso_sin_login_redirige_a_iniciar_sesion(self):
+        self.client.logout()
+        response = self.client.get(reverse("reservas:lista"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("iniciar_sesion"), response["Location"])
+
 
 class ReservaServiciosTest(TestCase):
     """Pruebas de las reglas de negocio en reservas.servicios."""
 
     def setUp(self):
+        User = get_user_model()
+        self.usuario = User.objects.create_user(
+            username="admin_test",
+            password="Password123!",
+        )
+        self.client.force_login(self.usuario)
+
         self.cliente = Cliente.objects.create(
             nombre="Sofía Giménez",
             dni="38999111",

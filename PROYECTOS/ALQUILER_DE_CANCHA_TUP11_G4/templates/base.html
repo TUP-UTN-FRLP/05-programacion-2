@@ -11,12 +11,21 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand" href="/">Canchas UTN</a>
-            <div class="navbar-nav">
-                <a class="nav-link" href="/admin/">Admin</a>
-                <a class="nav-link" href="{% url 'clientes:lista' %}">Clientes</a>
-                <a class="nav-link" href="{% url 'canchas:lista' %}">Canchas</a>
-                <a class="nav-link" href="{% url 'reservas:lista' %}">Reservas</a>
-                {% block nav_links %}{% endblock %}
+            <div class="navbar-nav align-items-lg-center gap-lg-2">
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="/admin/">Admin</a>
+                    <a class="nav-link" href="{% url 'clientes:lista' %}">Clientes</a>
+                    <a class="nav-link" href="{% url 'canchas:lista' %}">Canchas</a>
+                    <a class="nav-link" href="{% url 'reservas:lista' %}">Reservas</a>
+                    {% block nav_links %}{% endblock %}
+                    <form method="post" action="{% url 'cerrar_sesion' %}" class="d-inline ms-lg-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+                    </form>
+                {% else %}
+                    {% block nav_links_public %}{% endblock %}
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'iniciar_sesion' %}">Iniciar sesión</a>
+                {% endif %}
             </div>
         </div>
     </nav>

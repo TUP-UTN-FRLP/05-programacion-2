@@ -4,7 +4,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from reservas.forms import ReservaForm
 from reservas.models import Reserva
 
+from django.contrib.auth.decorators import login_required
 
+
+@login_required
 def reserva_lista(request):
     reservas = Reserva.objects.select_related(
         "cliente",
@@ -15,6 +18,7 @@ def reserva_lista(request):
     return render(request, "reservas/lista.html", {"reservas": reservas})
 
 
+@login_required
 def reserva_detalle(request, pk):
     reserva = get_object_or_404(
         Reserva.objects.select_related(
@@ -28,6 +32,7 @@ def reserva_detalle(request, pk):
     return render(request, "reservas/detalle.html", {"reserva": reserva})
 
 
+@login_required
 def reserva_crear(request):
     if request.method == "POST":
         form = ReservaForm(request.POST)
@@ -57,6 +62,7 @@ def reserva_crear(request):
     )
 
 
+@login_required
 def reserva_editar(request, pk):
     reserva = get_object_or_404(
         Reserva.objects.select_related("cliente", "cancha"),
@@ -92,6 +98,7 @@ def reserva_editar(request, pk):
     )
 
 
+@login_required
 def reserva_eliminar(request, pk):
     reserva = get_object_or_404(
         Reserva.objects.select_related("cliente", "cancha"),

@@ -13,6 +13,8 @@ from canchas.validaciones import (
     validar_precio_hora,
 )
 
+from django.contrib.auth import get_user_model
+
 
 class ValidacionesCanchaTest(TestCase):
     """Pruebas de las funciones de validación en canchas.validaciones."""
@@ -94,6 +96,13 @@ class CanchaCrudViewsTest(TestCase):
     """Pruebas de integración del CRUD de canchas."""
 
     def setUp(self):
+        User = get_user_model()
+        self.usuario = User.objects.create_user(
+            username="admin_test",
+            password="Password123!",
+        )
+        self.client.force_login(self.usuario)
+
         self.cancha_basquet = CanchaBasquet.objects.create(
             nombre="Arena Básquet",
             precio_hora=Decimal("16000.00"),

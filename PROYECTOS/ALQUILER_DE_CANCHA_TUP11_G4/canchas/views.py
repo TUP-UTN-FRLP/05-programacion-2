@@ -4,13 +4,17 @@ from django.shortcuts import get_object_or_404, redirect, render
 from canchas.forms import CanchaForm
 from canchas.models import Cancha
 
+from django.contrib.auth.decorators import login_required
 
+
+@login_required
 def cancha_lista(request):
     canchas = Cancha.objects.select_related("canchabasquet",
                                             "canchafutbol").all()
     return render(request, "canchas/lista.html", {"canchas": canchas})
 
 
+@login_required
 def cancha_detalle(request, pk):
     cancha = get_object_or_404(
         Cancha.objects.select_related("canchabasquet", "canchafutbol"),
@@ -19,6 +23,7 @@ def cancha_detalle(request, pk):
     return render(request, "canchas/detalle.html", {"cancha": cancha})
 
 
+@login_required
 def cancha_crear(request):
     if request.method == "POST":
         form = CanchaForm(request.POST)
@@ -47,6 +52,7 @@ def cancha_crear(request):
     )
 
 
+@login_required
 def cancha_editar(request, pk):
     cancha = get_object_or_404(
         Cancha.objects.select_related("canchabasquet", "canchafutbol"),
@@ -82,6 +88,7 @@ def cancha_editar(request, pk):
     )
 
 
+@login_required
 def cancha_eliminar(request, pk):
     cancha = get_object_or_404(Cancha, pk=pk)
 

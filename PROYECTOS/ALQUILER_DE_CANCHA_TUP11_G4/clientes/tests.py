@@ -7,6 +7,8 @@ from django.urls import reverse
 from clientes.models import Cliente
 from clientes.validaciones import validar_dni, validar_nombre, validar_telefono
 
+from django.contrib.auth import get_user_model
+
 
 class ValidacionesClienteTest(TestCase):
     """Pruebas de las funciones de validación en clientes.validaciones."""
@@ -75,6 +77,12 @@ class ClienteCrudViewsTest(TestCase):
     """Pruebas de integración del CRUD de clientes."""
 
     def setUp(self):
+        User = get_user_model()
+        self.usuario = User.objects.create_user(
+            username="admin_test",
+            password="Password123!",
+        )
+        self.client.force_login(self.usuario)
         self.cliente = Cliente.objects.create(
             nombre="Lucas Gómez",
             dni="30111222",

@@ -4,17 +4,22 @@ from django.shortcuts import get_object_or_404, redirect, render
 from clientes.forms import ClienteForm
 from clientes.models import Cliente
 
+from django.contrib.auth.decorators import login_required
 
+
+@login_required
 def cliente_lista(request):
     clientes = Cliente.objects.all()
     return render(request, "clientes/lista.html", {"clientes": clientes})
 
 
+@login_required
 def cliente_detalle(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
     return render(request, "clientes/detalle.html", {"cliente": cliente})
 
 
+@login_required
 def cliente_crear(request):
     if request.method == "POST":
         form = ClienteForm(request.POST)
@@ -41,6 +46,7 @@ def cliente_crear(request):
     )
 
 
+@login_required
 def cliente_editar(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
 
@@ -72,6 +78,7 @@ def cliente_editar(request, pk):
     )
 
 
+@login_required
 def cliente_eliminar(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
 
