@@ -1,19 +1,13 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>Dar de baja</title>
-</head>
+{% block titulo %}Dar de baja{% endblock %}
 
-<body>
-    <h1>Dar de baja</h1>
-    <p>¿Seguro que querés dar de baja a {{ socio }}?</p>
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit">Sí, dar de baja</button>
-        <a href="{% url 'socios:lista' %}">Cancelar</a>
-    </form>
-</body>
-
-</html>
+{% block contenido %}
+<h1 class="h3">Dar de baja</h1>
+<p>¿Seguro que querés dar de baja a {{ socio }}?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, dar de baja</button>
+    <a href="{% url 'socios:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}

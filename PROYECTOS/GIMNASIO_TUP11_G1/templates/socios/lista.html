@@ -1,15 +1,15 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>Socios</title>
-</head>
+{% block titulo %}Socios{% endblock %}
 
-<body>
-    <h1>Socios</h1>
-    <a href="{% url 'socios:crear' %}">Nuevo socio</a>
-    <table>
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3">Socios</h1>
+    <a href="{% url 'socios:crear' %}" class="btn btn-primary">Nuevo socio</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
         <tr>
             <th>Apellido</th>
             <th>Nombre</th>
@@ -17,15 +17,17 @@
             <th>Fecha de alta</th>
             <th>Acciones</th>
         </tr>
+    </thead>
+    <tbody>
         {% for socio in socios %}
         <tr>
             <td>{{ socio.apellido }}</td>
             <td>{{ socio.nombre }}</td>
             <td>{{ socio.dni }}</td>
-            <td>{{ socio.fecha_alta }}</td>
+            <td>{{ socio.fecha_alta|date:"d/m/Y" }}</td>
             <td>
-                <a href="{% url 'socios:editar' socio.pk %}">Editar</a>
-                <a href="{% url 'socios:baja' socio.pk %}">Dar de baja</a>
+                <a href="{% url 'socios:editar' socio.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                <a href="{% url 'socios:baja' socio.pk %}" class="btn btn-sm btn-outline-danger">Dar de baja</a>
             </td>
         </tr>
         {% empty %}
@@ -33,7 +35,6 @@
             <td colspan="5">Todavía no hay socios.</td>
         </tr>
         {% endfor %}
-    </table>
-</body>
-
-</html>
+    </tbody>
+</table>
+{% endblock %}
