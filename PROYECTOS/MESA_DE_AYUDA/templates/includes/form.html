@@ -1,0 +1,20 @@
+{# Dibuja un formulario de Django con las clases de Bootstrap. Uso: {% include "includes/form.html" %} #}
+{% for e in form.non_field_errors %}
+<div class="alert alert-danger">{{ e }}</div>
+{% endfor %}
+{% for campo in form %}
+{% if campo.field.widget.input_type == "checkbox" %}
+<div class="form-check mb-3">
+    {{ campo }}
+    <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {% for e in campo.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+</div>
+{% else %}
+<div class="mb-3">
+    <label class="form-label fw-semibold" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+    {% for e in campo.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+    {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+</div>
+{% endif %}
+{% endfor %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Eliminar{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-3">Eliminar</h1>
+<div class="card border-danger" style="max-width: 640px;">
+    <div class="card-body">
+        <p class="card-text">¿Seguro que querés eliminar <strong>{{ objeto }}</strong>? Esta acción no se puede deshacer.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{{ volver }}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
