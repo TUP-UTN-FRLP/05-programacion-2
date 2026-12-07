@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+{% url 'tickets:listado' as url_tickets %}
+
+{# Tarjetas de acceso rápido con ícono grande, distintas según el rol. #}
+<div class="row row-cols-2 row-cols-lg-4 g-3 g-md-4 mb-5">
+    {% if perfil.es_interno %}
+    <div class="col">
+        <a class="card acceso h-100 text-center" href="{{ url_tickets }}?asignacion=sin_asignar">
+            <div class="card-body py-4">
+                <span class="acceso-icono bg-danger-subtle text-danger mb-3"><i class="bi bi-inbox"></i></span>
+                <div class="acceso-numero text-danger">{{ sin_asignar }}</div>
+                <div class="fw-semibold text-body">Sin asignar</div>
+                <div class="small text-body-secondary">Tickets que esperan un técnico</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card acceso h-100 text-center" href="{{ url_tickets }}?asignacion=mios&estado=en_curso">
+            <div class="card-body py-4">
+                <span class="acceso-icono bg-primary-subtle text-primary mb-3"><i class="bi bi-person-check"></i></span>
+                <div class="acceso-numero text-primary">{{ mis_asignados }}</div>
+                <div class="fw-semibold text-body">Asignados a mí</div>
+                <div class="small text-body-secondary">En curso, a tu cargo</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card acceso h-100 text-center" href="{{ url_tickets }}">
+            <div class="card-body py-4">
+                <span class="acceso-icono bg-info-subtle text-info-emphasis mb-3"><i class="bi bi-ticket-detailed"></i></span>
+                <div class="acceso-numero text-body">{{ abiertos|add:en_curso }}</div>
+                <div class="fw-semibold text-body">Todos los tickets</div>
+                <div class="small text-body-secondary">{{ abiertos }} abiertos · {{ en_curso }} en curso · {{ cerrados }} cerrados</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card acceso h-100 text-center" href="{% url 'usuarios:listado' %}">
+            <div class="card-body py-4">
+                <span class="acceso-icono bg-warning-subtle text-warning-emphasis mb-3"><i class="bi bi-people"></i></span>
+                <div class="acceso-numero text-body"><i class="bi bi-gear fs-4"></i></div>
+                <div class="fw-semibold text-body">Gestión</div>
+                <div class="small text-body-secondary">Usuarios, roles y categorías</div>
+            </div>
+        </a>
+    </div>
+    {% else %}
+    <div class="col">
+        <a class="card acceso h-100 text-center" href="{% url 'tickets:alta' %}">
+            <div class="card-body py-4">
+                <span class="acceso-icono bg-success-subtle text-success mb-3"><i class="bi bi-plus-lg"></i></span>
+                <div class="acceso-numero text-success"><i class="bi bi-pencil-square fs-4"></i></div>
+                <div class="fw-semibold text-body">Generar ticket</div>
+                <div class="small text-body-secondary">Contanos qué problema tenés</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card acceso h-100 text-center" href="{{ url_tickets }}?estado=abierto">
+            <div class="card-body py-4">
+                <span class="acceso-icono bg-primary-subtle text-primary mb-3"><i class="bi bi-envelope-open"></i></span>
+                <div class="acceso-numero text-primary">{{ abiertos }}</div>
+                <div class="fw-semibold text-body">Abiertos</div>
+                <div class="small text-body-secondary">Esperando que los tome soporte</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card acceso h-100 text-center" href="{{ url_tickets }}?estado=en_curso">
+            <div class="card-body py-4">
+                <span class="acceso-icono bg-warning-subtle text-warning-emphasis mb-3"><i class="bi bi-tools"></i></span>
+                <div class="acceso-numero text-warning-emphasis">{{ en_curso }}</div>
+                <div class="fw-semibold text-body">En curso</div>
+                <div class="small text-body-secondary">Ya tienen un técnico asignado</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card acceso h-100 text-center" href="{{ url_tickets }}?estado=cerrado">
+            <div class="card-body py-4">
+                <span class="acceso-icono bg-success-subtle text-success mb-3"><i class="bi bi-check2-circle"></i></span>
+                <div class="acceso-numero text-success">{{ cerrados }}</div>
+                <div class="fw-semibold text-body">Resueltos</div>
+                <div class="small text-body-secondary">Con la solución informada</div>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h5 mb-0">{% if perfil.es_interno %}Últimos tickets{% else %}Mis últimos tickets{% endif %}</h2>
+    {% if not perfil.es_interno %}<a class="btn btn-primary" href="{% url 'tickets:alta' %}"><i class="bi bi-plus-circle me-1"></i> Generar ticket</a>{% endif %}
+</div>
+{% include "tickets/_tabla.html" with tickets=ultimos %}
+{% endblock %}
