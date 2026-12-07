@@ -253,9 +253,14 @@ def eliminar_usuario_jerarquico(request, usuario_id):
     return render(request, 'usuarios/confirmar_eliminar_usuario.html', contexto)
 
 
-@require_http_methods(['POST', 'GET'])
+@require_http_methods(['POST'])
 def cerrar_sesion(request):
-    """Cierra la sesión activa del usuario y redirige a la Landing Page pública."""
+    """
+    Cierra la sesión activa del usuario y redirige a la Landing Page pública.
+
+    Solo acepta POST (con token CSRF) para que un enlace externo no pueda
+    cerrar la sesión del usuario sin su intención.
+    """
     if request.user.is_authenticated:
         logout(request)
         messages.info(request, 'Ha cerrado su sesión en el sistema de coworking.')

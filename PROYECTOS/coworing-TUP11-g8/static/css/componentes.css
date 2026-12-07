@@ -102,6 +102,16 @@
     outline-offset: 3px;
 }
 
+/* Botón deshabilitado: plano y atenuado, sin efecto de pulsación */
+.neu-btn:disabled,
+.btn:disabled {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+}
+
 .btn-sm,
 .neu-btn-sm {
     padding: 0.42rem 0.95rem;

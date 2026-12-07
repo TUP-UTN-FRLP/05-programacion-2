@@ -1,0 +1,65 @@
+"""
+Notificaciones por correo electrónico de la aplicación peticiones.
+
+Regla 6 de cátedra: al aceptar una reserva, el sistema envía automáticamente un
+correo de confirmación al usuario solicitante (`django.core.mail`).
+"""
+
+import logging
+from django.conf import settings
+from django.core.mail import send_mail
+from base.models import ConfiguracionEmpresa
+
+logger = logging.getLogger(__name__)
+
+
+def enviar_confirmacion_reserva(peticion):
+    """
+    Envía al solicitante el correo de confirmación de una reserva ACEPTADA.
+
+    Retorna True si el correo se entregó al backend de correo y False si no
+    correspondía enviarlo o si falló el envío. Un fallo del correo no revierte
+    la aceptación: la reserva ya quedó registrada.
+    """
+    if peticion.estado != peticion.EstadoPeticion.ACEPTADA or not peticion.es_reserva_con_horario:
+        return False
+
+    destinatario = peticion.solicitante.email
+    if not destinatario:
+        return False
+
+    empresa = ConfiguracionEmpresa.vigente()
+    nombre_empresa = empresa.nombre_comercial if empresa else 'NexoWork Coworking'
+    remitente = empresa.email_institucional if empresa else settings.DEFAULT_FROM_EMAIL
+
+    espacio = peticion.espacio
+    hora_fin = f'{peticion.hora_fin:%H:%M}' if peticion.hora_fin else 'fin del día'
+    lineas = [
+        f'Hola {peticion.solicitante.get_full_name()}:',
+        '',
+        f'Su reserva en {nombre_empresa} fue ACEPTADA.',
+        '',
+        f'Espacio: {espacio.codigo} - {espacio.nombre} (piso {espacio.piso})',
+        f'Fecha: {peticion.fecha_solicitada:%d/%m/%Y}',
+        f'Horario: {peticion.hora_inicio:%H:%M} a {hora_fin} hs ({peticion.horas} h)',
+        f'Personas: {peticion.cantidad_personas}',
+    ]
+    if peticion.precio_estimado is not None:
+        lineas.append(f'Precio estimado: ${peticion.precio_estimado:.2f}')
+    if peticion.observacion_resolucion:
+        lineas += ['', f'Observación de la administración: {peticion.observacion_resolucion}']
+    if empresa:
+        lineas += ['', f'Dirección: {empresa.direccion_sede}', f'Teléfono: {empresa.telefono_contacto}']
+    lineas += ['', 'Lo esperamos.', nombre_empresa]
+
+    try:
+        send_mail(
+            subject=f'Reserva confirmada: {espacio.nombre} el {peticion.fecha_solicitada:%d/%m/%Y}',
+            message='\n'.join(lineas),
+            from_email=remitente,
+            recipient_list=[destinatario],
+        )
+    except Exception:
+        logger.exception('No se pudo enviar el correo de la reserva #%s', peticion.pk)
+        return False
+    return True

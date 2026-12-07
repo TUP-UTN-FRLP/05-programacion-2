@@ -161,6 +161,16 @@ class Peticion(models.Model):
         return fin.time()
 
     @property
+    def esta_vencida(self):
+        """True si es una reserva con horario cuyo inicio ya pasó."""
+        if not self.es_reserva_con_horario:
+            return False
+        ahora = timezone.localtime()
+        if self.fecha_solicitada != ahora.date():
+            return self.fecha_solicitada < ahora.date()
+        return self.hora_inicio <= ahora.time()
+
+    @property
     def precio_estimado(self):
         """Tarifa por hora del espacio multiplicada por la duración reservada."""
         if self.espacio_id and self.horas:
@@ -277,6 +287,11 @@ class Peticion(models.Model):
             )
         if nuevo_estado not in (self.EstadoPeticion.ACEPTADA, self.EstadoPeticion.DENEGADA):
             raise ValidationError('El estado de resolución debe ser ACEPTADA o DENEGADA.')
+        if nuevo_estado == self.EstadoPeticion.ACEPTADA and self.esta_vencida:
+            raise ValidationError(
+                'La reserva no puede aceptarse porque su horario de inicio ya pasó. '
+                'Puede denegarla para cerrarla.'
+            )
 
         self.evaluado_por = operador_staff
         self.estado = nuevo_estado

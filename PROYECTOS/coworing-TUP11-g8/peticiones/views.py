@@ -27,6 +27,7 @@ from .forms import (
     ResolucionPeticionForm,
 )
 from .models import Peticion
+from .notificaciones import enviar_confirmacion_reserva
 
 
 PETICIONES_POR_PAGINA = 10
@@ -36,6 +37,16 @@ USUARIOS_POR_PAGINA = 10
 def _texto_error(exc):
     """Convierte una ValidationError en un texto legible para mensajes."""
     return ' '.join(exc.messages)
+
+
+def _avisar_correo(request, peticion):
+    """Envía la confirmación de una reserva aceptada e informa si el correo falló."""
+    if peticion.es_reserva_con_horario and not enviar_confirmacion_reserva(peticion):
+        messages.warning(
+            request,
+            f'La reserva #{peticion.pk} quedó aceptada, pero no se pudo enviar el correo '
+            f'de confirmación a {peticion.solicitante.email}.',
+        )
 
 
 def _contexto_dashboard(request):
@@ -202,6 +213,7 @@ def crear_reserva_administrativa(request):
                 f'Reserva confirmada para {datos["solicitante"].get_full_name()} '
                 f'en {espacio.nombre}.',
             )
+            _avisar_correo(request, peticion)
     else:
         for campo, errores in form.errors.items():
             etiqueta = form.fields[campo].label if campo in form.fields else 'Formulario'
@@ -238,6 +250,8 @@ def procesar_peticion(request, peticion_id):
                 f'La petición #{peticion.pk} ("{peticion.asunto}") de '
                 f'{peticion.solicitante.get_full_name()} fue {etiqueta} correctamente.'
             )
+            if decision == Peticion.EstadoPeticion.ACEPTADA:
+                _avisar_correo(request, peticion)
         except ValidationError as exc:
             messages.error(request, f'No se pudo resolver la petición: {_texto_error(exc)}')
     else:

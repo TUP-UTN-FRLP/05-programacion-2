@@ -10,6 +10,7 @@ Extiende AbstractUser e implementa una jerarquía estricta en 3 niveles:
 """
 
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.core.validators import MinLengthValidator, MaxLengthValidator
 from django.db import models
 from .validadores import (
@@ -147,6 +148,15 @@ class CustomUser(AbstractUser):
         """
         super().clean()
 
+        # El correo es la credencial de acceso: se guarda en minúsculas y no puede
+        # repetirse aunque difiera solo en mayúsculas (el login no las distingue).
+        if self.email:
+            self.email = self.email.strip().lower()
+            if CustomUser.objects.filter(email__iexact=self.email).exclude(pk=self.pk).exists():
+                raise ValidationError({
+                    'email': 'Ya existe una cuenta registrada con este correo electrónico.'
+                })
+
         # Validar jerarquía del creador si fue asignado
         if self.creado_por_id:
             validar_jerarquia_creacion(self.creado_por, self.nivel_jerarquia)
@@ -162,6 +172,18 @@ class CustomUser(AbstractUser):
             self.is_staff = True
             self.is_superuser = True
 
+    @classmethod
+    def _dni_libre_para_consola(cls):
+        """
+        DNI provisorio para superusuarios creados con `createsuperuser`, que no
+        pide el DNI. Busca el primero libre desde 10000000 para no chocar con
+        el campo único cuando se crea más de un superusuario.
+        """
+        dni = 10000000
+        while cls.objects.filter(dni=str(dni)).exists():
+            dni += 1
+        return str(dni)
+
     def save(self, *args, **kwargs):
         """
         Sobrescribe save() invocando self.full_clean() para abortar la transacción
@@ -176,7 +198,7 @@ class CustomUser(AbstractUser):
             if not self.last_name:
                 self.last_name = 'Administrador'
             if not self.dni:
-                self.dni = '10000000'
+                self.dni = self._dni_libre_para_consola()
 
         self.full_clean()
         super().save(*args, **kwargs)

@@ -3,8 +3,10 @@ Pruebas unitarias integrales de jerarquía de usuarios, permisos y resolución d
 """
 
 from datetime import time, timedelta
+from unittest import mock
 from decimal import Decimal
 from urllib.parse import parse_qs, urlsplit
+from django.core import mail
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -510,3 +512,93 @@ class ReservasYHorariosTestCase(TestCase):
         respuesta = self.client.get(reverse('peticiones:dashboard_admin'), {'q_usuario': 'Suárez'})
         usuarios = [item['instancia'] for item in respuesta.context['usuarios_con_permiso']]
         self.assertEqual(usuarios, [self.otro_usuario])
+
+
+class ReservasVencidasYCorreoTestCase(TestCase):
+    """Reservas cuyo horario ya pasó y correo de confirmación al aceptar."""
+
+    def setUp(self):
+        ReservasYHorariosTestCase.setUp(self)
+
+    _reserva = ReservasYHorariosTestCase._reserva
+
+    def _vencer(self, peticion, dias=3):
+        # Simula una solicitud que quedó pendiente hasta después de su fecha
+        Peticion.objects.filter(pk=peticion.pk).update(
+            fecha_solicitada=timezone.localdate() - timedelta(days=dias)
+        )
+        peticion.refresh_from_db()
+        return peticion
+
+    def test_reserva_vencida_no_puede_aceptarse(self):
+        peticion = self._vencer(self._reserva(time(10, 0), 2))
+        self.assertTrue(peticion.esta_vencida)
+        with self.assertRaises(ValidationError):
+            peticion.resolver(self.admin_nivel2, Peticion.EstadoPeticion.ACEPTADA)
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.PENDIENTE)
+
+    def test_reserva_vencida_si_puede_denegarse(self):
+        peticion = self._vencer(self._reserva(time(10, 0), 2))
+        peticion.resolver(self.admin_nivel2, Peticion.EstadoPeticion.DENEGADA)
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.DENEGADA)
+
+    def test_reserva_futura_no_esta_vencida(self):
+        self.assertFalse(self._reserva(time(10, 0), 2).esta_vencida)
+
+    def test_dashboard_marca_la_reserva_vencida(self):
+        self._vencer(self._reserva(time(10, 0), 2))
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.get(reverse('peticiones:dashboard_admin'))
+        self.assertContains(respuesta, 'Vencida: el horario ya pasó')
+
+    def test_aceptar_reserva_envia_correo_al_solicitante(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.admin_nivel2)
+        self.client.post(
+            reverse('peticiones:procesar_peticion', args=[peticion.pk]),
+            {'decision': 'ACEPTADA', 'observacion_resolucion': 'Traer DNI.'},
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        correo = mail.outbox[0]
+        self.assertEqual(correo.to, [self.usuario_comun.email])
+        self.assertIn('Reserva confirmada', correo.subject)
+        self.assertIn(self.espacio.codigo, correo.body)
+        self.assertIn('10:00 a 12:00', correo.body)
+        self.assertIn('Traer DNI.', correo.body)
+
+    def test_denegar_reserva_no_envia_correo(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.admin_nivel2)
+        self.client.post(
+            reverse('peticiones:procesar_peticion', args=[peticion.pk]),
+            {'decision': 'DENEGADA'},
+        )
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_reserva_administrativa_envia_correo(self):
+        self.client.force_login(self.admin_nivel2)
+        self.client.post(reverse('peticiones:crear_reserva_administrativa'), {
+            'solicitante': self.usuario_comun.pk,
+            'espacio': self.espacio.pk,
+            'fecha_solicitada': self.manana.isoformat(),
+            'hora_inicio': '15:00',
+            'horas': 1,
+            'cantidad_personas': 2,
+            'descripcion': 'Reserva cargada desde administración.',
+        })
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.usuario_comun.email])
+
+    def test_falla_del_correo_no_revierte_la_aceptacion(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.admin_nivel2)
+        with mock.patch('peticiones.notificaciones.send_mail', side_effect=OSError('SMTP caído')):
+            respuesta = self.client.post(
+                reverse('peticiones:procesar_peticion', args=[peticion.pk]),
+                {'decision': 'ACEPTADA'},
+                follow=True,
+            )
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.ACEPTADA)
+        self.assertContains(respuesta, 'no se pudo enviar el correo')

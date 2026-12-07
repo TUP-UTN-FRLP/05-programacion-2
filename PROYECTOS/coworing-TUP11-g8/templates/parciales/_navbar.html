@@ -41,9 +41,12 @@
                     </a>
                     {% endif %}
 
-                    <a href="{% url 'usuarios:cerrar_sesion' %}" class="neu-btn neu-btn-sm">
-                        Cerrar Sesión
-                    </a>
+                    <form method="post" action="{% url 'usuarios:cerrar_sesion' %}" class="d-inline m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="neu-btn neu-btn-sm">
+                            Cerrar Sesión
+                        </button>
+                    </form>
                     {% else %}
                     <a href="{% url 'usuarios:acceso_usuario' %}" class="neu-btn neu-btn-sm neu-btn-blue">
                         Acceso

@@ -170,7 +170,11 @@
                             </div>
                             {% endif %}
                             {% with conflictos=peticion.reservas_superpuestas %}
-                            {% if conflictos %}
+                            {% if peticion.esta_vencida %}
+                            <div class="neu-alert alert alert-warning py-2 px-3 mt-2 mb-0 small">
+                                Vencida: el horario ya pasó. Solo puede denegarse.
+                            </div>
+                            {% elif conflictos %}
                             <div class="neu-alert alert alert-danger py-2 px-3 mt-2 mb-0 small">
                                 Se superpone con la reserva aceptada #{{ conflictos.0.id }}
                                 ({{ conflictos.0.hora_inicio|time:"H:i" }} hs). No podrá aceptarse.
@@ -193,7 +197,8 @@
                                 </div>
                                 <div class="d-flex gap-2">
                                     <button type="submit" name="decision" value="ACEPTADA"
-                                        class="neu-btn neu-btn-sm neu-btn-success flex-fill">
+                                        class="neu-btn neu-btn-sm neu-btn-success flex-fill"
+                                        {% if peticion.esta_vencida %}disabled title="La reserva está vencida"{% endif %}>
                                         Aceptar
                                     </button>
                                     <button type="submit" name="decision" value="DENEGADA"

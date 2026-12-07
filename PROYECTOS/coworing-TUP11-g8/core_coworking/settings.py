@@ -116,6 +116,21 @@ TIME_ZONE = 'America/Argentina/Buenos_Aires'
 USE_I18N = True
 USE_TZ = True
 
+# Correo electrónico (confirmación de reservas aceptadas, Regla 6 de cátedra).
+# Por defecto los correos se imprimen en la consola de `runserver`, sin necesitar
+# un servidor SMTP. Para enviarlos de verdad, definir EMAIL_BACKEND como
+# 'django.core.mail.backends.smtp.EmailBackend' y las variables EMAIL_HOST,
+# EMAIL_PORT, EMAIL_HOST_USER y EMAIL_HOST_PASSWORD en el entorno.
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend'
+)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in {'true', '1', 'yes'}
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'NexoWork Coworking <no-responder@nexowork.com.ar>')
+
 # Archivos estáticos
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
