@@ -36,6 +36,17 @@ def lista(request):
 
 
 @staff_member_required
+def inscriptos(request, pk):
+    clase = get_object_or_404(Clase, pk=pk)
+    return render(request, "clases/inscriptos.html", {
+        "clase": clase,
+        "inscripciones": clase.inscripciones.select_related('socio').order_by(
+            'socio__apellido', 'socio__nombre'
+        ),
+    })
+
+
+@staff_member_required
 def crear(request):
     if request.method == "POST":
         form = ClaseForm(request.POST)

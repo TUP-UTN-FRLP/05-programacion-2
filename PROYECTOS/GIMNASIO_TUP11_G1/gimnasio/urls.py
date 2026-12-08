@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path
+from avisos.views import marcar_leidas
 from inscripciones import vistas_socio
 from . import views
 
@@ -49,8 +50,10 @@ urlpatterns = [
         vistas_socio.cancelar,
         name='cancelar',
     ),
+    path('avisos/leidas/', marcar_leidas, name='marcar_leidas'),
     path('gestion/', views.gestion, name='gestion'),
     path('gestion/socios/', include('socios.urls')),
     path('gestion/clases/', include('clases.urls')),
     path('gestion/inscripciones/', include('inscripciones.urls')),
+    path('gestion/avisos/', include('avisos.urls')),
 ]

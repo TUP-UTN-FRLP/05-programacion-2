@@ -116,7 +116,8 @@ def baja_clase(request, clase_pk):
 
     if request.method == 'POST':
         try:
-            cantidad = dar_baja_todos_clase(clase)
+            motivo = request.POST.get('motivo', '').strip()[:200]
+            cantidad = dar_baja_todos_clase(clase, motivo)
         except ValidationError as error:
             for mensaje in error.messages:
                 messages.error(request, mensaje)
@@ -124,7 +125,7 @@ def baja_clase(request, clase_pk):
             messages.success(
                 request,
                 f'Se dieron de baja {cantidad} inscripción(es) '
-                f'de {clase.actividad}.'
+                f'de {clase.actividad} y se avisó a los socios.'
             )
         return redirect('clases:lista')
 
@@ -132,11 +133,12 @@ def baja_clase(request, clase_pk):
         f'{clase.actividad} - {clase.get_dias_display()} '
         f'{clase.horario:%H:%M} ({clase.inscriptos} inscripto/s)'
     )
-    return render(request, 'crud/confirmar_eliminacion.html', {
+    return render(request, 'inscripciones/baja_clase.html', {
         'titulo': f'Dar de baja todos los inscriptos: {clase.actividad}',
         'objeto': resumen_clase,
         'advertencia': 'Se eliminarán todas las inscripciones de esta clase '
-                       'y esta acción no se puede deshacer.',
+                       'y se les va a avisar a los socios. '
+                       'Esta acción no se puede deshacer.',
         'boton': 'Dar de baja a todos',
         'cancelar_url': reverse('clases:lista'),
     })

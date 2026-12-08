@@ -1,0 +1,19 @@
+<div class="dropdown">
+    <button type="button" id="campanita" class="btn btn-sm btn-dark position-relative" data-bs-toggle="dropdown" data-url="{% url 'marcar_leidas' %}" data-token="{{ csrf_token }}" aria-label="Notificaciones">
+        🔔
+        {% if sin_leer %}
+        <span class="badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle">{{ sin_leer }}</span>
+        {% endif %}
+    </button>
+    <div class="dropdown-menu dropdown-menu-end p-0 overflow-auto" style="width: 20rem; max-height: 25rem">
+        {% for notificacion in notificaciones %}
+        <div class="p-3 border-bottom {% if not notificacion.leida %}bg-primary-subtle{% endif %}">
+            <small class="text-muted">{{ notificacion.aviso.get_tipo_display }} · {{ notificacion.aviso.fecha|date:"d/m H:i" }}</small>
+            <div class="fw-bold">{{ notificacion.aviso.titulo }}</div>
+            <div>{{ notificacion.aviso.mensaje|linebreaksbr }}</div>
+        </div>
+        {% empty %}
+        <p class="p-3 m-0">No hay notificaciones.</p>
+        {% endfor %}
+    </div>
+</div>

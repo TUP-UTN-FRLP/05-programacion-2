@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Inscriptos{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3">Inscriptos en {{ clase.actividad }}</h1>
+        <p class="m-0">{{ clase.get_dias_display }} {{ clase.horario|time:"H:i" }} · {{ clase.inscriptos }} de {{ clase.cupo_maximo }} lugares</p>
+    </div>
+    <a href="{% url 'clases:lista' %}" class="btn btn-outline-secondary">Volver</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Socio</th>
+            <th>DNI</th>
+            <th>Teléfono</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inscripcion in inscripciones %}
+        <tr>
+            <td>{{ inscripcion.socio }}</td>
+            <td>{{ inscripcion.socio.dni }}</td>
+            <td>{{ inscripcion.socio.telefono }}</td>
+            <td><a href="{% url 'inscripciones:baja' inscripcion.pk %}" class="btn btn-sm btn-outline-danger">Dar de baja</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No hay socios inscriptos.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% if inscripciones %}
+<a href="{% url 'avisos:crear' %}?clase={{ clase.pk }}" class="btn btn-primary">Enviarles un aviso</a>
+{% endif %}
+{% endblock %}

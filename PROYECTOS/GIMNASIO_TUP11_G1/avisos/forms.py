@@ -1,0 +1,31 @@
+from django import forms
+
+from clases.models import Clase
+from gimnasio.formularios import EstiloBootstrapMixin
+from socios.models import Socio
+from .models import Aviso
+
+
+class AvisoForm(EstiloBootstrapMixin, forms.ModelForm):
+    clase = forms.ModelChoiceField(
+        queryset=Clase.objects.prefetch_related('dias'),
+        required=False,
+        empty_label='Todos los socios activos',
+        label='Enviar a los inscriptos de',
+    )
+
+    class Meta:
+        model = Aviso
+        fields = ['tipo', 'titulo', 'mensaje']
+        widgets = {'mensaje': forms.Textarea(attrs={'rows': 4})}
+
+    def clean(self):
+        datos = super().clean()
+        self.socios = Socio.objects.filter(activo=True)
+        if datos.get('clase'):
+            self.socios = self.socios.filter(
+                inscripciones__clase=datos['clase']
+            )
+        if not self.socios.exists():
+            raise forms.ValidationError('No hay socios para avisar.')
+        return datos
