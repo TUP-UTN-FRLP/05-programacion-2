@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.admin.views.decorators import staff_member_required
 from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.core.exceptions import ValidationError
+from django.db.models import ProtectedError
 
 from .forms import ClaseForm
 from .models import Clase, Actividad, DiaSemana
@@ -95,9 +96,15 @@ def editar(request, pk):
 def eliminar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
     if request.method == "POST":
-        clase.delete()
-        messages.success(request, "Clase eliminada correctamente.")
+        try:
+            clase.delete()
+            messages.success(request, "Clase eliminada correctamente.")
+        except (ValidationError, ProtectedError):
+            messages.error(request, f'No se puede eliminar la clase, '
+                           f'tiene {clase.inscriptos} inscripto(s). '
+                           f'Primero debés dar de baja sus inscripciones.')
         return redirect("clases:lista")
+
     return render(request, "crud/confirmar_eliminacion.html", {
         'titulo': f"Eliminar clase: {clase}",
         'objeto': clase,
