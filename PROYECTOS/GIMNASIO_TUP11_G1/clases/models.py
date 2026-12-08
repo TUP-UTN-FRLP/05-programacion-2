@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 HORA_MIN = time(6, 0)
 HORA_MAX = time(22, 0)
 
+
 class DiaSemana(models.IntegerChoices):
     LUNES = 1, 'Lunes'
     MARTES = 2, 'Martes'
@@ -57,9 +58,10 @@ class Clase(models.Model):
     def clean(self):
         super().clean()
 
-        if self.horario and not(HORA_MIN <= self.horario <= HORA_MAX):
+        if self.horario and not (HORA_MIN <= self.horario <= HORA_MAX):
             raise ValidationError({
-                'horario': f'El horario debe estar entre {HORA_MIN:%H:%M} y {HORA_MAX:%H:%M}.'
+                'horario': f'El horario debe estar entre {HORA_MIN:%H:%M}'
+                           f' y {HORA_MAX:%H:%M}.'
             })
         if self.pk and self.cupo_maximo is not None and self.cupo_maximo < self.inscriptos:
             raise ValidationError({
@@ -67,5 +69,17 @@ class Clase(models.Model):
                 f'no se puede reducir el cupo máximo a {self.cupo_maximo}.'
             })
 
+    def delete(self, *args, **kwargs):
+        if self.pk and self.inscriptos > 0:
+            raise ValidationError(
+                f'No se puede eliminar la clase ya que tiene {self.inscriptos}'
+                f' inscripto(s). Primero debés dar de baja sus inscripciones.'
+            )
+        return super().delete(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.actividad} - {self.get_dia_display()} {self.horario:%H:%M} - Cupos disponibles: {self.cupos_disponibles()}"
+        return (
+            f'{self.actividad} - {self.get_dia_display()} '
+            f'{self.horario:%H:%M} - Cupos disponibles: '
+            f'{self.cupos_disponibles()}'
+        )
