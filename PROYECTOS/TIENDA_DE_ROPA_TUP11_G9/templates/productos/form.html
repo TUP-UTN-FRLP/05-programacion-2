@@ -5,10 +5,13 @@
 {% block contenido %}
    <h2>Datos del producto</h2>
 
-   <form method="post">
-     {% csrf_token %}
-     {{ form.as_p }}
-     <button type="submit">Guardar</button>
-   </form>
-   <p><a href="{% url 'productos:listar' %}">Volver al listado</a></p>
+   <div class=""caja>
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Guardar</button>
+    </form>
+     <p><a href="{% url 'productos:listar' %}">Volver al listado</a></p>
+   </div>
 {% endblock %}

@@ -1,16 +1,19 @@
-{% extends 'base.html %'}
+{% extends 'base.html' %}
 
 {% block titulo %}Borrar producto | Tienda de ropa{% endblock %}
 
 {% block contenido %}
-  <h2>¿Borrar este producto?</h2>
-  <p>{{ producto }}</p>
+    <h2>Confirmar baja</h2>
 
- <form method="post">
-    {% csrf_token %}
-    <button type="submit">Si, borrar</button>
- </form>
+    <div class="caja">
+        <p class="titulo-grande">¿Borrar {{ producto.nombre }}?</p>
+        <p class="stock">Esta acción no se puede deshacer.</p>
 
- <p><a href="{% url 'productos:detalle' producto.pk}">No, volver</a></p>
+        <form method="post" style="margin-top:28px">
+            {% csrf_token %}
+            <button type="submit" class="peligro">Sí, borrar</button>
+        </form>
 
- {% endblock %}
+        <p class="acciones"><a href="{% url 'productos:detalle' producto.pk %}">No, volver</a></p>
+    </div>
+{% endblock %}
