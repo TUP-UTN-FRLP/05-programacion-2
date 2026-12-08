@@ -1,6 +1,8 @@
 '''Reglas de negocio que siguen las inscripciones'''
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.db import transaction
+
 from .models import Inscripcion
 
 
@@ -27,3 +29,20 @@ def inscribir_socio(socio, clase, fecha_inscripcion=None):
     inscripcion.full_clean()
     inscripcion.save()
     return inscripcion
+
+
+def dar_baja_inscripcion(inscripcion):
+    '''Elimina la inscripción de un socio a una clase.'''
+    inscripcion.delete()
+
+
+@transaction.atomic
+def dar_baja_todos_clase(clase):
+    '''Elimina todas las inscripciones de una clase y devuelve la cantidad dada de baja.'''
+    cantidad = clase.inscripciones.count()
+    if cantidad == 0:
+        raise ValidationError(
+            f'La clase {clase.actividad} no tiene socios inscriptos.'
+        )
+    clase.inscripciones.all().delete()
+    return cantidad
