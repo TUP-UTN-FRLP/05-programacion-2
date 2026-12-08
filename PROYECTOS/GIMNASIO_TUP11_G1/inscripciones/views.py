@@ -2,6 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.urls import reverse
 
 from .forms import InscripcionForm
@@ -9,14 +10,42 @@ from .models import Inscripcion
 from .servicios import (
     inscribir_socio, dar_baja_inscripcion, dar_baja_todos_clase
 )
-from clases.models import Clase
+from clases.models import Clase, DiaSemana
 
 
 @staff_member_required
 def lista(request):
-    inscripciones = Inscripcion.objects.all()
+    inscripciones = Inscripcion.objects.select_related(
+        'socio', 'clase'
+    ).prefetch_related('clase__dias')
+
+    clase_sel = request.GET.get('clase', '')
+    dia_sel = request.GET.get('dias', '')
+    busqueda = request.GET.get('busqueda', '').strip()
+
+    if clase_sel:
+        inscripciones = inscripciones.filter(clase_id=clase_sel)
+
+    if dia_sel:
+        inscripciones = inscripciones.filter(clase__dias__numero=dia_sel).distinct()
+
+    if busqueda:
+        inscripciones = inscripciones.filter(
+            Q(socio__nombre__icontains=busqueda)
+            | Q(socio__apellido__icontains=busqueda)
+            | Q(socio__dni__icontains=busqueda)
+        )
+
+    clases = Clase.objects.prefetch_related('dias').all()
+
     return render(request, 'inscripciones/lista.html', {
-        'inscripciones': inscripciones})
+        'inscripciones': inscripciones,
+        'clases': clases,
+        'dias': DiaSemana.choices,
+        'clase_sel': clase_sel,
+        'dia_sel': dia_sel,
+        'busqueda': busqueda,
+    })
 
 
 @staff_member_required
