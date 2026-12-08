@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -22,6 +23,7 @@ from usuarios.decorators import (
 )
 from usuarios.forms import CreacionUsuarioJerarquicoForm
 from usuarios.models import CustomUser
+from .emails import enviar_correo_cancelacion_peticion
 from .forms import (
     BusquedaEspaciosForm,
     FiltroPeticionesForm,
@@ -51,6 +53,17 @@ def _avisar_correo(request, peticion):
             f'La reserva #{peticion.pk} quedó aceptada, pero no se pudo enviar el correo '
             f'de confirmación a {peticion.solicitante.email}.',
         )
+
+
+def _programar_correo_peticion(peticion_id, funcion_envio):
+    """Programa el envío del correo una vez confirmada la transacción en BD."""
+    transaction.on_commit(
+        lambda: funcion_envio(
+            Peticion.objects.select_related('solicitante', 'espacio', 'evaluado_por').get(
+                pk=peticion_id
+            )
+        )
+    )
 
 
 def _contexto_dashboard(request):
@@ -384,5 +397,6 @@ def cancelar_peticion(request, peticion_id):
     except ValidationError as exc:
         messages.error(request, _texto_error(exc))
     else:
+        _programar_correo_peticion(peticion.pk, enviar_correo_cancelacion_peticion)
         messages.success(request, f'La petición #{peticion.pk} fue cancelada.')
-    return redirect('usuarios:panel_usuario')
+    return redirect('usuarios:panel_usuario') 

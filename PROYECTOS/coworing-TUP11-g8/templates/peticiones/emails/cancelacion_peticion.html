@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5; max-width: 620px; margin: 0 auto; padding: 20px;">
+  <h2 style="color: #b91c1c; margin-top: 0;">Cancelación de Reserva / Petición — NexoWork</h2>
+
+  <p>Hola <strong>{{ nombre_usuario }}</strong>,</p>
+  <p>
+    Te informamos que tu reserva / petición <strong>#{{ peticion.pk }}</strong> fue cancelada.
+    A continuación tenés los datos del registro:
+  </p>
+
+  <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Referencia</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">#{{ peticion.pk }}</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Estado</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.get_estado_display }}</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Categoría</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.get_tipo_display }}</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Espacio</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ espacio_texto }}</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Asunto</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.asunto }}</td>
+    </tr>
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Fecha solicitada</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.fecha_solicitada|date:"d/m/Y" }}</td>
+    </tr>
+    {% if peticion.hora_inicio %}
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Horario</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">
+        {{ peticion.hora_inicio|time:"H:i" }}{% if peticion.hora_fin %} a {{ peticion.hora_fin|time:"H:i" }}{% endif %} hs
+        {% if peticion.horas %}({{ peticion.horas }} h){% endif %}
+      </td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Cantidad de personas</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.cantidad_personas }}</td>
+    </tr>
+    {% if peticion.precio_estimado %}
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Precio estimado</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">${{ peticion.precio_estimado|floatformat:2 }}</td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Descripción</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.descripcion }}</td>
+    </tr>
+    {% if peticion.observacion_resolucion %}
+    <tr>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Motivo / Observación</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.observacion_resolucion }}</td>
+    </tr>
+    {% endif %}
+  </table>
+
+  <p style="font-size: 12px; color: #6b7280; margin-top: 24px;">
+    Si tenés consultas, comunicate con la administración de NexoWork Coworking.
+  </p>
+</body>
+</html>

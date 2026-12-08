@@ -8,7 +8,9 @@ correo de confirmación al usuario solicitante (`django.core.mail`).
 import logging
 from django.conf import settings
 from django.core.mail import send_mail
+from django.template.loader import render_to_string
 from base.models import ConfiguracionEmpresa
+from .emails import _datos_peticion
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +60,9 @@ def enviar_confirmacion_reserva(peticion):
             message='\n'.join(lineas),
             from_email=remitente,
             recipient_list=[destinatario],
+            html_message=render_to_string(
+                'peticiones/emails/confirmacion_peticion.html', _datos_peticion(peticion)
+            ),
         )
     except Exception:
         logger.exception('No se pudo enviar el correo de la reserva #%s', peticion.pk)
