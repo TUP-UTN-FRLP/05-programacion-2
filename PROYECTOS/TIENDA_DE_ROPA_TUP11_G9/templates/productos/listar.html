@@ -1,17 +1,28 @@
 {% extends 'base.html' %}
 
-{% block titulo %}Productos | Tienda de ropa {% endblock %}
+{% block titulo %}Productos | Tienda de ropa{% endblock %}
 
 {% block contenido %}
-   <p><a href="{% url 'productos:crear' %}">Nuevo producto</a></p>
-   <ul>
+    <h2>Catálogo</h2>
+
+    <div class="grilla">
     {% for producto in productos %}
-      <li>
-         <a href="{% url 'productos:detalle' producto.pk %}">{{ producto }}</a>
-         - $ {{ producto.precio }} - stock: {{ producto.stock }}
-      </li>
-      {% empty %}
-      <li>Todavia no hay productos cargados.</li>
-      {% endfor %}
-   </ul>
+        <article class="card">
+            <a href="{% url 'productos:detalle' producto.pk %}" class="card-img">
+                <span class="card-talle">{{ producto.talle }}</span>
+            </a>
+            <h3><a href="{% url 'productos:detalle' producto.pk %}">{{ producto.nombre }}</a></h3>
+            <p class="precio">$ {{ producto.precio }}</p>
+            {% if producto.stock %}
+                <p class="stock">{{ producto.stock }} disponibles</p>
+            {% else %}
+                <p class="stock agotado">Sin stock</p>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p class="vacio">Todavía no hay productos cargados.</p>
+    {% endfor %}
+    </div>
+
+    <p class="acciones"><a href="{% url 'productos:crear' %}">+ Cargar producto</a></p>
 {% endblock %}

@@ -2,23 +2,164 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block titulo %}Tienda de ropa{% endblock %}</title>
+<style>
+  :root{
+    --negro:#111111; --gris:#6B6B6B; --linea:#E6E4E0;
+    --fondo:#FFFFFF; --suave:#F6F5F2; --alerta:#C0392B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--fondo); color:var(--negro);
+    font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+
+  /* barra de anuncio */
+  .anuncio{
+    background:var(--negro); color:#fff; text-align:center;
+    font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+    padding:10px 16px;
+  }
+
+  /* encabezado */
+  header{border-bottom:1px solid var(--linea); padding:26px 32px; text-align:center}
+  header h1{
+    font-size:22px; font-weight:700;
+    letter-spacing:.3em; text-transform:uppercase;
+  }
+
+  /* navegación */
+  nav{
+    border-bottom:1px solid var(--linea); padding:14px 32px;
+    text-align:center;
+  }
+  nav a{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    margin:0 18px; color:var(--gris); padding-bottom:3px;
+  }
+  nav a:hover{color:var(--negro); border-bottom:1px solid var(--negro)}
+
+  /* contenido */
+  main{max-width:1120px; margin:0 auto; padding:56px 32px 80px}
+  h2{
+    font-size:13px; letter-spacing:.2em; text-transform:uppercase;
+    font-weight:600; margin-bottom:32px; color:var(--gris);
+  }
+  .titulo-grande{
+    font-size:34px; letter-spacing:-.5px; text-transform:none;
+    color:var(--negro); font-weight:700; margin-bottom:8px;
+  }
+  .acciones{margin-top:28px}
+  .acciones a{
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--gris); margin-right:20px; border-bottom:1px solid var(--linea);
+  }
+  .acciones a:hover{color:var(--negro); border-bottom-color:var(--negro)}
+
+  /* grilla de productos */
+  .grilla{display:grid; grid-template-columns:repeat(3,1fr); gap:40px 28px}
+  .card-img{
+    display:flex; align-items:center; justify-content:center;
+    background:var(--suave); height:260px; margin-bottom:16px;
+  }
+  .card-talle{
+    font-size:46px; font-weight:700; color:#D5D2CC; letter-spacing:.05em;
+  }
+  .card h3{font-size:15px; font-weight:500; margin-bottom:4px}
+  .card h3 a:hover{text-decoration:underline}
+  .precio{font-size:17px; font-weight:700; margin-bottom:2px}
+  .stock{font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gris)}
+  .agotado{color:var(--alerta)}
+  .vacio{color:var(--gris); grid-column:1 / -1}
+
+  /* ficha de producto */
+  .ficha{display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:start}
+  .ficha-img{
+    display:flex; align-items:center; justify-content:center;
+    background:var(--suave); height:420px;
+  }
+  .ficha-img span{font-size:84px; font-weight:700; color:#D5D2CC}
+  .ficha-precio{font-size:28px; font-weight:700; margin:16px 0 6px}
+  .dato{
+    display:flex; justify-content:space-between;
+    border-bottom:1px solid var(--linea); padding:12px 0; font-size:14px;
+  }
+  .dato span:first-child{color:var(--gris); letter-spacing:.08em; text-transform:uppercase; font-size:12px}
+
+  /* formularios */
+  .caja{max-width:520px}
+  form p{margin-bottom:20px}
+  label{
+    display:block; font-size:12px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--gris); margin-bottom:6px;
+  }
+  input,select{
+    width:100%; padding:13px 14px; font-size:16px; background:#fff;
+    border:1px solid var(--linea); border-radius:0; font-family:inherit;
+  }
+  input:focus,select:focus{outline:none; border-color:var(--negro)}
+  button{
+    background:var(--negro); color:#fff; border:none; cursor:pointer;
+    padding:15px 40px; font-size:12px; letter-spacing:.16em;
+    text-transform:uppercase; font-weight:600; font-family:inherit;
+  }
+  button:hover{background:#333}
+  .peligro{background:var(--alerta)}
+  .peligro:hover{background:#962d21}
+
+  /* errores de validación */
+  ul.errorlist{list-style:none; margin-bottom:8px}
+  ul.errorlist li{
+    background:#FDECEA; border-left:3px solid var(--alerta);
+    color:#8E2B20; padding:10px 14px; font-size:14px; margin-bottom:6px;
+  }
+
+  /* mensajes del sistema */
+  .mensajes{list-style:none; max-width:1120px; margin:24px auto 0; padding:0 32px}
+  .mensajes li{
+    background:var(--suave); border-left:3px solid var(--negro);
+    padding:12px 16px; font-size:14px; margin-bottom:8px;
+  }
+
+  footer{
+    border-top:1px solid var(--linea); margin-top:80px;
+    padding:36px 32px; text-align:center;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gris);
+  }
+</style>
 </head>
 <body>
+    <p class="anuncio">Envíos a todo el país · Cambios sin cargo dentro de los 30 días</p>
+
     <header>
         <h1>Tienda de ropa</h1>
     </header>
 
     <nav>
-        
+        <a href="{% url 'productos:listar' %}">Productos</a>
+        {% comment %}
+        MAGUI: cuando existan las rutas de clientes y ventas, borrá esta línea
+        y la del cierre de abajo, y los dos links quedan activos.
+        <a href="{% url 'clientes:listar' %}">Clientes</a>
+        <a href="{% url 'ventas:listar' %}">Ventas</a>
+        {% endcomment %}
     </nav>
+
+    {% if messages %}
+    <ul class="mensajes">
+        {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+    </ul>
+    {% endif %}
 
     <main>
         {% block contenido %}{% endblock %}
     </main>
 
     <footer>
-        <p>TUP11 - Grupo 9</p>
+        TUP11 · Grupo 9 · UTN FRLP
     </footer>
 </body>
 </html>

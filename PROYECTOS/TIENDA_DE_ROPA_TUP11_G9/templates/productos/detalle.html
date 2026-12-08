@@ -2,14 +2,21 @@
 
 {% block titulo %}{{ producto.nombre}} | Tienda de ropa{% endblock %}
 {% block contenido %}
-  <h2>{{ producto.nombre }}</h2>
-  <p>Talle: {{ producto.talle}}</p>
-  <p>Precio: $ {{ producto.precio }}</p>
-  <p>Stock: {{ producto.stock }}</p>
-  
-   <p>
-     <a href="{% url 'productos:editar' producto.pk %}">Editar</a>
-     <a href="{% url 'productos:borrar' producto.pk %}">Borrar</a>
-   </p>
-  <p><a href="{% url 'productos:listar' %}">Volver al listado</a></p>
+ <div class="ficha">
+    <div class="ficha-img"><span>{{ producto.talle }}</span></div>
+
+   <div>
+      <p class="titulo-grande">{{ producto.nombre }}</p>
+      <p class="ficha-precio">$ {{ producto.precio }}</p>
+
+      <div class="dato"><span>Talle</span><span>{{ producto.talle }}</span></div>
+      <div class="dato"><span>Stock</span><span>{{ producto.stock }} unidades</span></div>
+
+      <p class="acciones">
+        <a href="{% url 'productos:editar' producto.pk %}">Editar</a>
+        <a href="{% url 'productos:borrar' producto.pk %}">Borrar</a>
+        <a href="{% url 'productos:listar' %}">Volver</a>
+      </p>
+    </div>
+ </div>
 {% endblock %}
