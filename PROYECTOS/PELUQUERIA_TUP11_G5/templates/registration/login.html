@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Ingresar{% endblock %}
+
+{% block contenido %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+      <div class="tarjeta p-4">
+        <div class="text-center mb-3">
+          <i class="bi bi-person-circle display-5 color-marca"></i>
+          <h1 class="h4 mt-2">Ingresar</h1>
+          <p class="text-muted small m-0">Acceso para el personal de la peluquería.</p>
+        </div>
+
+        {% if form.errors %}
+          <div class="alert alert-danger small">Usuario o contraseña incorrectos.</div>
+        {% endif %}
+        {% if next and not user.is_authenticated %}
+          <div class="alert alert-info small">Iniciá sesión para ver esa página.</div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="{{ form.username.id_for_label }}" class="form-label">Usuario</label>
+            <input type="text" name="username" id="{{ form.username.id_for_label }}" class="form-control"
+                   value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
+            <input type="password" name="password" id="{{ form.password.id_for_label }}" class="form-control"
+                   autocomplete="current-password" required>
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit" class="btn btn-primario w-100"><i class="bi bi-box-arrow-in-right"></i> Ingresar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
