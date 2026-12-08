@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Turno {{ turno.fecha_hora|date:'d/m H:i' }}{% endblock %}
+
+{% block contenido %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <div class="tarjeta p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <h1 class="h4 m-0"><i class="bi bi-calendar-event"></i> Turno del {{ turno.fecha_hora|date:'l d/m/Y' }}</h1>
+            <span class="text-muted">de {{ turno.fecha_hora|date:'H:i' }} a {{ turno.fin|date:'H:i' }} hs</span>
+          </div>
+          <span class="badge fs-6 text-bg-{{ turno.color_estado }}">{{ turno.get_estado_display }}</span>
+        </div>
+
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Cliente</dt>
+          <dd class="col-sm-8"><a href="{% url 'clientes:detalle' turno.cliente.pk %}">{{ turno.cliente.nombre_completo }}</a> &middot; {{ turno.cliente.telefono }}</dd>
+          <dt class="col-sm-4">Servicio</dt>
+          <dd class="col-sm-8">{{ turno.servicio.nombre }} ({{ turno.servicio.duracion }} min)</dd>
+          <dt class="col-sm-4">Precio</dt>
+          <dd class="col-sm-8">${{ turno.servicio.precio|floatformat:2 }}</dd>
+          <dt class="col-sm-4">Estilista</dt>
+          <dd class="col-sm-8"><a href="{% url 'servicios:estilista_detalle' turno.estilista.pk %}">{{ turno.estilista }}</a></dd>
+          <dt class="col-sm-4">Observaciones</dt>
+          <dd class="col-sm-8">{{ turno.observaciones|default:'—'|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Registrado</dt>
+          <dd class="col-sm-8">{{ turno.creado|date:'d/m/Y H:i' }}</dd>
+        </dl>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% include 'turnos/_botones_estado.html' %}
+          {% if turno.es_activo %}
+            <a href="{% url 'turnos:editar' turno.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Reprogramar</a>
+          {% endif %}
+          <a href="{% url 'turnos:eliminar' turno.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</a>
+          <a href="{% url 'turnos:lista' %}" class="btn btn-sm btn-outline-secondary">Volver</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

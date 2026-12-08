@@ -1,0 +1,22 @@
+{% comment %}
+  Botones para avanzar el estado de un turno. Cambiar el estado modifica
+  datos, por eso se envía por POST con su token CSRF.
+  Variables: turno, chico (opcional: botones solo con ícono).
+{% endcomment %}
+{% if turno.estado == 'pendiente' %}
+  <form method="post" action="{% url 'turnos:cambiar_estado' turno.pk 'confirmado' %}" class="d-inline">
+    {% csrf_token %}<input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+    <button type="submit" class="btn btn-sm btn-outline-primary" title="Confirmar"><i class="bi bi-check2"></i>{% if not chico %} Confirmar{% endif %}</button>
+  </form>
+{% elif turno.estado == 'confirmado' %}
+  <form method="post" action="{% url 'turnos:cambiar_estado' turno.pk 'completado' %}" class="d-inline">
+    {% csrf_token %}<input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+    <button type="submit" class="btn btn-sm btn-outline-success" title="Marcar como atendido"><i class="bi bi-check2-all"></i>{% if not chico %} Atendido{% endif %}</button>
+  </form>
+{% endif %}
+{% if turno.es_activo %}
+  <form method="post" action="{% url 'turnos:cambiar_estado' turno.pk 'cancelado' %}" class="d-inline">
+    {% csrf_token %}<input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+    <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancelar turno"><i class="bi bi-x-lg"></i>{% if not chico %} Cancelar turno{% endif %}</button>
+  </form>
+{% endif %}
