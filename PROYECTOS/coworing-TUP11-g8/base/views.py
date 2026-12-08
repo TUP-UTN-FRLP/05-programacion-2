@@ -29,22 +29,22 @@ def _obtener_o_inicializar_empresa():
         return empresa_existente
 
     return ConfiguracionEmpresa(
-        nombre_comercial='NexoWork Hub Coworking',
-        razon_social='NexoWork Espacios Profesionales S.A.',
+        nombre_comercial='MiOfi Coworking',
+        razon_social='MiOfi Espacios Profesionales S.A.',
         cuit='30-71549821-9',
         eslogan_bienvenida=(
             'Impulsamos el trabajo colaborativo, la innovación profesional '
             'y el crecimiento empresarial.'
         ),
         descripcion_institucional=(
-            'NexoWork Espacios Profesionales S.A. es la empresa propietaria y operadora '
+            'MiOfi Espacios Profesionales S.A. es la empresa propietaria y operadora '
             'de este ecosistema de trabajo colaborativo. Ofrecemos oficinas privadas '
             'equipadas, puestos flexibles, salas de directorio y auditorios corporativos '
             'con gestión centralizada de peticiones y reservas.'
         ),
         direccion_sede='Av. 7 N° 842 entre 48 y 49, La Plata',
         telefono_contacto='+54 221 425-8900',
-        email_institucional='administracion@nexowork.com.ar',
+        email_institucional='administracion@miofi.com.ar',
         activa=True,
     )
 

@@ -1,4 +1,4 @@
-# Reglas del Proyecto y Contexto Técnico — NexoWork Coworking
+# Reglas del Proyecto y Contexto Técnico — MiOfi Coworking
 **Materia:** Programación 2 (UTN FRLP)  
 **Stack Estricto:** Python 3 + Django (Arquitectura Monolítica MVT)  
 **Propósito:** Este archivo define las reglas absolutas que debe respetar cualquier asistente de código al leer o modificar este proyecto.

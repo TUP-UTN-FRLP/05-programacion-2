@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block titulo %}Bienvenido a NexoWork Hub | Espacio de Coworking{% endblock %}
+{% block titulo %}Bienvenido a MiOfi | Espacio de Coworking{% endblock %}
 
 {% block estilos %}
 <link href="{% static 'css/paginas/landing.css' %}" rel="stylesheet">
@@ -11,7 +11,7 @@
 <!-- ===================== HERO NEUMÓRFICO DE BIENVENIDA ===================== -->
 <div class="neu-card neu-hero-shell mb-5">
     <section id="carruselBienvenida" class="carousel slide carrusel-hero" data-bs-ride="carousel"
-        data-bs-interval="6000" aria-label="Presentación de NexoWork">
+        data-bs-interval="6000" aria-label="Presentación de MiOfi">
 
         <div class="carousel-indicators">
             <button type="button" data-bs-target="#carruselBienvenida" data-bs-slide-to="0" class="active"
@@ -25,11 +25,11 @@
         <div class="carousel-inner">
             <!-- Diapositiva 1: bienvenida institucional -->
             <div class="carousel-item active">
-                <img src="{% static 'img/carrusel/slide-1.jpg' %}" class="carrusel-imagen" alt="Sala de reuniones de NexoWork">
+                <img src="{% static 'img/carrusel/slide-1.jpg' %}" class="carrusel-imagen" alt="Sala de reuniones de MiOfi">
                 <div class="carrusel-contenido">
                     <span class="neu-kicker">Sede corporativa central</span>
                     <h1 class="carrusel-titulo">
-                        Bienvenidos a {% if empresa %}{{ empresa.nombre_comercial }}{% else %}NexoWork Hub{% endif %}
+                        Bienvenidos a {% if empresa %}{{ empresa.nombre_comercial }}{% else %}MiOfi{% endif %}
                     </h1>
                     <p class="carrusel-lead">
                         {% if empresa %}
@@ -42,7 +42,7 @@
                         {% if empresa %}
                         {{ empresa.descripcion_institucional }}
                         {% else %}
-                        NexoWork Espacios Profesionales S.A. es la empresa propietaria y operadora de este ecosistema
+                        MiOfi Espacios Profesionales S.A. es la empresa propietaria y operadora de este ecosistema
                         de trabajo colaborativo, con gestión centralizada de peticiones y reservas.
                         {% endif %}
                     </p>

@@ -12,8 +12,8 @@ class ConfiguracionEmpresaTestCase(TestCase):
     def test_horario_invalido_lanza_error(self):
         """Comprueba que un horario de cierre anterior al de apertura sea rechazado por clean()."""
         empresa = ConfiguracionEmpresa(
-            nombre_comercial='NexoWork La Plata',
-            razon_social='NexoWork Espacios Colaborativos S.A.',
+            nombre_comercial='MiOfi La Plata',
+            razon_social='MiOfi Espacios Colaborativos S.A.',
             cuit='30-71234567-9',
             eslogan_bienvenida='Bienvenido a tu espacio profesional en La Plata',
             descripcion_institucional=(
@@ -22,7 +22,7 @@ class ConfiguracionEmpresaTestCase(TestCase):
             ),
             direccion_sede='Av. 7 N° 842 entre 48 y 49, La Plata',
             telefono_contacto='+54 221 425-8900',
-            email_institucional='contacto@nexowork.com.ar',
+            email_institucional='contacto@miofi.com.ar',
             hora_apertura=time(18, 0),
             hora_cierre=time(9, 0),
         )

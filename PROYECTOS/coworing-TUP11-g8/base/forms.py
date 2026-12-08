@@ -25,7 +25,7 @@ class ConfiguracionInstitucionalForm(forms.ModelForm):
         widgets = {
             'nombre_comercial': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: NexoWork Hub La Plata',
+                'placeholder': 'Ej: MiOfi La Plata',
             }),
             'eslogan_bienvenida': forms.TextInput(attrs={
                 'class': 'form-control',

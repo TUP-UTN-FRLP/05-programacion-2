@@ -26,7 +26,7 @@ class JerarquiaYPeticionesTestCase(TestCase):
             password='PasswordSegura123!',
             first_name='Martín',
             last_name='Echeverría',
-            email='super@nexowork.com.ar',
+            email='super@miofi.com.ar',
             dni='25111222',
             nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN,
         )
@@ -35,7 +35,7 @@ class JerarquiaYPeticionesTestCase(TestCase):
             password='PasswordSegura123!',
             first_name='Lucía',
             last_name='Fernández',
-            email='admin@nexowork.com.ar',
+            email='admin@miofi.com.ar',
             dni='32333444',
             nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
             creado_por=self.superadmin,
@@ -70,7 +70,7 @@ class JerarquiaYPeticionesTestCase(TestCase):
                 username='intento_ilegal',
                 first_name='Pedro',
                 last_name='Gómez',
-                email='ilegal@nexowork.com.ar',
+                email='ilegal@miofi.com.ar',
                 dni='38999888',
                 nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN,
                 creado_por=self.admin_nivel2,
@@ -196,7 +196,7 @@ class JerarquiaYPeticionesTestCase(TestCase):
                 'username': 'admin_nuevo',
                 'first_name': 'Elena',
                 'last_name': 'Demo',
-                'email': 'elena.admin@nexowork.com.ar',
+                'email': 'elena.admin@miofi.com.ar',
                 'dni': '36888777',
                 'empresa_o_profesion': 'Operaciones',
                 'nivel_jerarquia': CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
@@ -397,14 +397,14 @@ class ReservasYHorariosTestCase(TestCase):
     def test_reserva_fuera_del_horario_de_atencion_es_rechazada(self):
         from base.models import ConfiguracionEmpresa
         ConfiguracionEmpresa.objects.create(
-            nombre_comercial='NexoWork Hub',
-            razon_social='NexoWork Espacios S.A.',
+            nombre_comercial='MiOfi',
+            razon_social='MiOfi Espacios S.A.',
             cuit='30-71549821-9',
             eslogan_bienvenida='Bienvenidos al coworking de prueba.',
             descripcion_institucional='Descripción institucional de prueba con más de cuarenta caracteres.',
             direccion_sede='Av. 7 N° 842, La Plata',
             telefono_contacto='+54 221 425-8900',
-            email_institucional='admin@nexowork.com.ar',
+            email_institucional='admin@miofi.com.ar',
             hora_apertura=time(8, 0),
             hora_cierre=time(20, 0),
         )
@@ -902,11 +902,11 @@ class BusquedaDeEspaciosTestCase(TestCase):
 
     def test_rechaza_horario_fuera_de_atencion(self):
         ConfiguracionEmpresa.objects.create(
-            nombre_comercial='NexoWork La Plata', razon_social='NexoWork Espacios S.A.',
+            nombre_comercial='MiOfi La Plata', razon_social='MiOfi Espacios S.A.',
             cuit='30-71234567-9', eslogan_bienvenida='Bienvenido a tu espacio profesional',
             descripcion_institucional='Empresa de gestión de espacios de trabajo colaborativo en La Plata.',
             direccion_sede='Av. 7 N° 842, La Plata', telefono_contacto='+54 221 425-8900',
-            email_institucional='contacto@nexowork.com.ar',
+            email_institucional='contacto@miofi.com.ar',
             hora_apertura=time(8, 0), hora_cierre=time(20, 0),
         )
         respuesta = self._buscar(hora_inicio='19:00', horas=2)
@@ -1113,11 +1113,11 @@ class ConfiguracionYEspaciosTestCase(TestCase):
     def setUp(self):
         ReservasYHorariosTestCase.setUp(self)
         self.empresa = ConfiguracionEmpresa.objects.create(
-            nombre_comercial='NexoWork La Plata', razon_social='NexoWork Espacios S.A.',
+            nombre_comercial='MiOfi La Plata', razon_social='MiOfi Espacios S.A.',
             cuit='30-71234567-9', eslogan_bienvenida='Bienvenido a tu espacio profesional',
             descripcion_institucional='Empresa de gestión de espacios de trabajo colaborativo en La Plata.',
             direccion_sede='Av. 7 N° 842, La Plata', telefono_contacto='+54 221 425-8900',
-            email_institucional='contacto@nexowork.com.ar',
+            email_institucional='contacto@miofi.com.ar',
             hora_apertura=time(8, 0), hora_cierre=time(20, 0),
         )
 

@@ -53,7 +53,7 @@ def enviar_correo_cancelacion_peticion(peticion):
         )
         return False
 
-    asunto = f"[NexoWork] Cancelación de reserva/petición #{peticion.pk} — {peticion.asunto}"
+    asunto = f"[MiOfi] Cancelación de reserva/petición #{peticion.pk} — {peticion.asunto}"
     html_mensaje = render_to_string("peticiones/emails/cancelacion_peticion.html", contexto)
     texto_plano = strip_tags(html_mensaje)
 

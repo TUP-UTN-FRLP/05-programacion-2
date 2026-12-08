@@ -65,7 +65,7 @@ class GestionYDisponibilidadTestCase(TestCase):
             password='PasswordSegura123!',
             first_name='Lucía',
             last_name='Fernández',
-            email='admin@nexowork.com.ar',
+            email='admin@miofi.com.ar',
             dni='32333444',
             nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
         )

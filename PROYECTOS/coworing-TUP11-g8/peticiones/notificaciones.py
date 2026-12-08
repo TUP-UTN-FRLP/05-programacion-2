@@ -31,7 +31,7 @@ def enviar_confirmacion_reserva(peticion):
         return False
 
     empresa = ConfiguracionEmpresa.vigente()
-    nombre_empresa = empresa.nombre_comercial if empresa else 'NexoWork Coworking'
+    nombre_empresa = empresa.nombre_comercial if empresa else 'MiOfi Coworking'
     remitente = empresa.email_institucional if empresa else settings.DEFAULT_FROM_EMAIL
 
     espacio = peticion.espacio
@@ -84,7 +84,7 @@ def enviar_respuesta_consulta(consulta):
         return False
 
     empresa = ConfiguracionEmpresa.vigente()
-    nombre_empresa = empresa.nombre_comercial if empresa else 'NexoWork Coworking'
+    nombre_empresa = empresa.nombre_comercial if empresa else 'MiOfi Coworking'
     remitente = empresa.email_institucional if empresa else settings.DEFAULT_FROM_EMAIL
     lineas = [
         f'Hola {consulta.solicitante.get_full_name()}:',

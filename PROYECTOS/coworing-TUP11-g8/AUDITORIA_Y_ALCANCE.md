@@ -1,7 +1,7 @@
-# Informe de Auditoría de Software, Seguridad y Alcance Arquitectónico — NexoWork Coworking
+# Informe de Auditoría de Software, Seguridad y Alcance Arquitectónico — MiOfi Coworking
 
-- **Proyecto auditado:** `coworing-TUP11-g8` (NexoWork Hub — Sistema de Gestión de Coworking)
-- **Marco normativo obligatorio:** `reglas_del_proyecto_nexowork.md` (Programación 2 — UTN FRLP)
+- **Proyecto auditado:** `coworing-TUP11-g8` (MiOfi — Sistema de Gestión de Coworking)
+- **Marco normativo obligatorio:** `reglas_del_proyecto_miofi.md` (Programación 2 — UTN FRLP)
 - **Stack tecnológico:** Python 3 + Django (Arquitectura Monolítica MVT) + SQLite3 + Bootstrap 5
 - **Alcance auditado:** `core_coworking/`, `base/`, `usuarios/`, `espacios/`, `peticiones/` y `templates/` *(excluyendo `migrations/` y archivos estáticos, conforme a las directrices de auditoría)*.
 - **Modalidad:** Auditoría estática de arquitectura, reglas de negocio y seguridad (*cero modificaciones sobre archivos `.py` o `.html` existentes*).
@@ -10,8 +10,8 @@
 
 ## 1. Alcance y Funcionamiento Actual del Sistema
 
-### 1.1 Propósito del Sistema NexoWork
-**NexoWork** es una plataforma web monolítica diseñada para centralizar la operación diaria, comercial e institucional de una sede de espacios de trabajo colaborativo (*NexoWork Espacios Profesionales S.A.*). Su objetivo funcional actual abarca cuatro ejes operativos:
+### 1.1 Propósito del Sistema MiOfi
+**MiOfi** es una plataforma web monolítica diseñada para centralizar la operación diaria, comercial e institucional de una sede de espacios de trabajo colaborativo (*MiOfi Espacios Profesionales S.A.*). Su objetivo funcional actual abarca cuatro ejes operativos:
 
 1. **Presencia institucional y catálogo público:** Exposición de la identidad corporativa de la sede (nombre comercial, eslogan, propuesta de valor y horarios de atención) junto con la oferta física de puestos flexibles (*hot desks*), oficinas privadas, salas de reuniones y auditorios.
 2. **Consulta de disponibilidad horaria:** Visualización pública en grilla por día y franjas de 1 hora del estado de ocupación de cada espacio habilitado (*Libre*, *Solicitud pendiente* o *Reservado*).
@@ -156,7 +156,7 @@ En el estado actual del código, los tres roles ingresan a través del mismo for
 
 ## 2. Auditoría de Seguridad y Cumplimiento de Reglas
 
-### 2.1 Verificación Punto por Punto frente a `reglas_del_proyecto_nexowork.md`
+### 2.1 Verificación Punto por Punto frente a `reglas_del_proyecto_miofi.md`
 
 | Regla / Criterio Obligatorio | Estado | Evidencia Técnica (Archivo y Línea Exacta) |
 | :--- | :---: | :--- |
@@ -199,7 +199,7 @@ En el estado actual del código, los tres roles ingresan a través del mismo for
 #### [ALTO-03] Supresión de `XFrameOptionsMiddleware` combinada con cookies `SameSite='None'` en producción (Clickjacking + CSRF Cross-Site)
 - **Ubicación:** `core_coworking/settings.py:37-45` y `core_coworking/settings.py:55-58`
 - **Detalle:** En la línea `44` se omitió `django.middleware.clickjacking.XFrameOptionsMiddleware`, y en las líneas `55-58` se configuró que cuando `DEBUG` es `False` (entorno productivo), tanto `SESSION_COOKIE_SAMESITE` como `CSRF_COOKIE_SAMESITE` pasen a `'None'`.
-- **Impacto:** En producción, cualquier sitio atacante externo puede embeber las vistas administrativas de NexoWork dentro de un `<iframe>` invisible (*Clickjacking*) mientras el navegador del operador envía automáticamente sus cookies de sesión autenticada en contextos de terceros.
+- **Impacto:** En producción, cualquier sitio atacante externo puede embeber las vistas administrativas de MiOfi dentro de un `<iframe>` invisible (*Clickjacking*) mientras el navegador del operador envía automáticamente sus cookies de sesión autenticada en contextos de terceros.
 
 #### [ALTO-04] Almacenamiento, renderizado y hardcodeo en texto plano de `codigo_seguridad_staff` y contraseñas de demostración
 - **Ubicación:**
@@ -229,7 +229,7 @@ En el estado actual del código, los tres roles ingresan a través del mismo for
 
 #### [CRÍTICO-07] Posible escalada de privilegios y evasión de reglas jerárquicas a través de `/django-admin/`
 - **Ubicación:** `usuarios/models.py:194`, `usuarios/admin.py:8-40`, `base/admin.py:7-13`, `espacios/admin.py:7-13` y `peticiones/admin.py:7-23`
-- **Detalle:** Al guardar cualquier Administrador (Nivel 2), `CustomUser.clean()` establece automáticamente `self.is_staff = True` (`usuarios/models.py:194`), habilitándole el inicio de sesión en `/django-admin/`. Ninguna de las clases `ModelAdmin` registradas sobrescribe `has_module_permission`, `has_change_permission`, `has_add_permission`, `has_delete_permission` ni `get_queryset` para imponer la jerarquía de NexoWork.
+- **Detalle:** Al guardar cualquier Administrador (Nivel 2), `CustomUser.clean()` establece automáticamente `self.is_staff = True` (`usuarios/models.py:194`), habilitándole el inicio de sesión en `/django-admin/`. Ninguna de las clases `ModelAdmin` registradas sobrescribe `has_module_permission`, `has_change_permission`, `has_add_permission`, `has_delete_permission` ni `get_queryset` para imponer la jerarquía de MiOfi.
 - **Impacto:** Si un Administrador (Nivel 2) recibe permisos de modelo o pertenencia a un grupo estándar en Django, desde `/django-admin/` puede:
   - Editar `nivel_jerarquia` e `is_superuser` en `CustomUserAdmin` (`usuarios/admin.py:25-40`) para **auto-promoverse a Superadministrador (Nivel 3)** o modificar cuentas de Nivel 3.
   - Leer `codigo_seguridad_staff` de Superadministradores.
@@ -249,7 +249,7 @@ En el estado actual del código, los tres roles ingresan a través del mismo for
 
 #### [MEDIO-10] Permisos excesivos del Administrador (Nivel 2) sobre el catálogo físico de espacios
 - **Ubicación:** `espacios/views.py:36, 45, 57, 70, 82`
-- **Detalle:** Todas las vistas de alta, edición de precios/capacidades, deshabilitación y **eliminación definitiva** (`eliminar_espacio`, líneas `82-109`) utilizan `@requiere_nivel_administrador`, equiparando al Nivel 2 con el Superadministrador sobre activos estructurales de la sede que no figuran dentro de las facultades del Nivel 2 en `reglas_del_proyecto_nexowork.md:45`.
+- **Detalle:** Todas las vistas de alta, edición de precios/capacidades, deshabilitación y **eliminación definitiva** (`eliminar_espacio`, líneas `82-109`) utilizan `@requiere_nivel_administrador`, equiparando al Nivel 2 con el Superadministrador sobre activos estructurales de la sede que no figuran dentro de las facultades del Nivel 2 en `reglas_del_proyecto_miofi.md:45`.
 
 #### [MEDIO-11] Condición de carrera (*Race Condition* / Overbooking) al confirmar reservas concurrentes
 - **Ubicación:** `peticiones/models.py:180-191` y `peticiones/models.py:268-296`

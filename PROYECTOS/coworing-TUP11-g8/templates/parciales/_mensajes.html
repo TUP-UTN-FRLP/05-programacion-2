@@ -3,7 +3,7 @@
     {% for message in messages %}
     <div class="neu-alert alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show mb-3"
         role="alert">
-        <strong>Sistema NexoWork:</strong> {{ message }}
+        <strong>Sistema MiOfi:</strong> {{ message }}
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
     {% endfor %}
