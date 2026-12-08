@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Clientes | Tienda de ropa{% endblock %}
+
+{% block contenido %}
+{% if messages %}
+    {% for message in message %}
+        <div class="alert">
+            {{ message}}
+        </div>
+    {% endfor %}
+{% endif %}
+            
+<h2>Listado de clientes</h2>
+<p><a href="{% url 'clientes:crear' %}">Nuevo cliente</a></p>
+<ul>
+  {% for cliente in clientes %}
+  <li>
+    <a href="{% url 'clientes:detalle' cliente.pk %}">{{ cliente }}</a>
+    - {{ cliente.email }}
+  </li>
+  {% empty %}
+  <li>Todavia no hay clientes cargados.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
