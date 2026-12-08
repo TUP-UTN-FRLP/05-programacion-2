@@ -29,14 +29,14 @@ def socio_requerido(vista):
 
 @socio_requerido
 def clases_disponibles(request):
-    clases = Clase.objects.order_by('dia', 'horario')
+    clases = Clase.objects.prefetch_related('dias')
     disponibles = clases.exclude(inscripciones__socio=request.socio)
     actividad = request.GET.get('actividad', '')
     dia = request.GET.get('dia', '')
     if actividad:
         disponibles = disponibles.filter(actividad=actividad)
     if dia.isdigit():
-        disponibles = disponibles.filter(dia=dia)
+        disponibles = disponibles.filter(dias__numero=dia)
     return render(request, 'inscripciones/clases_disponibles.html', {
         'mis_clases': clases.filter(inscripciones__socio=request.socio),
         'disponibles': disponibles,

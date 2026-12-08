@@ -8,7 +8,7 @@
     <a href="{% url 'inscripciones:crear' %}" class="btn btn-primary">Nueva inscripción</a>
 </div>
 
-<form method="get" class="row g-2 align-items-center mb-3">
+<form method="get" data-dinamico class="row g-2 align-items-center mb-3">
     <div class="col-auto">
         <select name="clase" class="form-select" onchange="this.form.submit()">
             <option value="">Todas las clases</option>
@@ -50,7 +50,7 @@
     {% endif %}
 </form>
 
-<table class="table table-striped">
+<table class="table table-striped" id="resultados">
     <thead>
         <tr>
             <th>Socio</th>
@@ -67,7 +67,7 @@
             </td>
             <td>
                 {{ inscripcion.clase.actividad }} -
-                {{ inscripcion.clase.get_dia_display }}
+                {{ inscripcion.clase.get_dias_display }}
                 {{ inscripcion.clase.horario|time:"H:i" }}
             </td>
             <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</td>
