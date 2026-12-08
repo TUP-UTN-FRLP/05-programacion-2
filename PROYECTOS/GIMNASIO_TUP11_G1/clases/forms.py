@@ -1,10 +1,13 @@
 from django import forms
 from datetime import time
+from django.core.exceptions import ValidationError
 
 from gimnasio.formularios import EstiloBootstrapMixin
-from .models import Clase, HORA_MIN, HORA_MAX
+from .models import Clase, HORA_MIN, HORA_MAX, DiaSemana
 
 INTERVALO_MINUTOS = 30
+
+
 def _opciones_horarios(paso_minutos=INTERVALO_MINUTOS):
     '''Genera horarios predefinidos con un intervalo de tempo preestablecido.'''
     inicio_min = HORA_MIN.hour * 60 + HORA_MIN.minute
@@ -17,27 +20,64 @@ def _opciones_horarios(paso_minutos=INTERVALO_MINUTOS):
         horarios.append((valor, valor))
     return horarios
 
+
 class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
     horario = forms.ChoiceField(
         choices=[],
         label='Horario',
         )
+    dias = forms.TypedMultipleChoiceField(
+        choices=DiaSemana.choices,
+        coerce=int,
+        widget=forms.CheckboxSelectMultiple,
+        label='Días de la semana',
+        error_messages={'required': 'Seleccioná al menos un día.'},
+    )
+
+    fields_order = ['actividad', 'dias', 'horario', 'cupo_maximo']
+
     class Meta:
         model = Clase
-        fields = ['actividad', 'dia', 'horario', 'cupo_maximo']
+        fields = ['actividad', 'dias','horario', 'cupo_maximo']
         labels = {
             'actividad': 'Actividad',
-            'dia': 'Día de la semana',
             'cupo_maximo': 'Cupo máximo',
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['dias'].widget.attrs['class'] = 'd-flex flex-wrap gap-3 border rounded p-2 bg-white'
         self.fields['horario'].choices = _opciones_horarios(INTERVALO_MINUTOS)
-        if self.instance.pk and self.instance.horario:
-            self.initial['horario'] = f'{self.instance.horario:%H:%M}'
+
+        if self.instance.pk:
+            self.initial['dias'] = [self.instance.dia]
+            if self.instance.horario:
+                self.initial['horario'] = f'{self.instance.horario:%H:%M}'
 
     def clean_horario(self):
         valor = self.cleaned_data['horario']
         h, m = map(int, valor.split(':'))
         return time(h, m)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        actividad = cleaned_data.get('actividad')
+        dias = cleaned_data.get('dias')
+        horario = cleaned_data.get('horario')
+
+        if actividad and dias and horario:
+            qs = Clase.objects.filter(
+                actividad=actividad,
+                dia__in=dias,
+                horario=horario,
+            )
+            if self.instance.pk:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                duplicados = ', '.join(c.get_dia_display() for c in qs)
+                raise ValidationError(
+                    f'Ya existe {actividad} a las {horario:%H:%M}'
+                    f' los días: {duplicados}.'
+                )
+
+        return cleaned_data
