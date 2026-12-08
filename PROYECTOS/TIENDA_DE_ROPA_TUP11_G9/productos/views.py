@@ -29,7 +29,7 @@ def editar_producto(request, pk):
                return redirect("productos:detalle", pk=producto.pk)
      else:
           form = ProductoForm(instance=producto)
-     return render(request, "productos/form.html", {"form: form"})
+     return render(request, "productos/form.html", {"form": form})
 
 def borrar_producto(request, pk):
      producto = get_object_or_404(Producto , pk=pk)
