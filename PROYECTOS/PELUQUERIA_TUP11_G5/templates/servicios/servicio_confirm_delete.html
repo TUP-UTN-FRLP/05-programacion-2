@@ -1,0 +1,6 @@
+{% extends 'confirmar_borrado.html' %}
+
+{% block titulo %}Eliminar servicio{% endblock %}
+{% block encabezado %}Eliminar servicio{% endblock %}
+{% block aviso %}<p class="small text-muted">Si el servicio tiene turnos no se podrá eliminar; en ese caso marcalo como inactivo.</p>{% endblock %}
+{% block url_cancelar %}{% url 'servicios:detalle' object.pk %}{% endblock %}

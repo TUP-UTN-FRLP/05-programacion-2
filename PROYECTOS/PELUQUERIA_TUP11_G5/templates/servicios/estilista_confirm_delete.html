@@ -1,0 +1,6 @@
+{% extends 'confirmar_borrado.html' %}
+
+{% block titulo %}Eliminar estilista{% endblock %}
+{% block encabezado %}Eliminar estilista{% endblock %}
+{% block aviso %}<p class="small text-muted">Si el estilista tiene turnos no se podrá eliminar; en ese caso marcalo como inactivo.</p>{% endblock %}
+{% block url_cancelar %}{% url 'servicios:estilista_detalle' object.pk %}{% endblock %}
