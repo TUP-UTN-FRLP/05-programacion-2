@@ -31,6 +31,8 @@ urlpatterns = [
     path('primera-vez/', views.primera_vez, name='primera_vez'),
     path('al-ingresar/', views.al_ingresar, name='al_ingresar'),
     path('clave/', views.CambiarClave.as_view(), name='cambiar_clave'),
+    path('usuario/', views.cambiar_usuario, name='cambiar_usuario'),
+    path('mi-cuenta/', views.mi_cuenta, name='mi_cuenta'),
     path('gestion/', views.gestion, name='gestion'),
     path('gestion/socios/', include('socios.urls')),
     path('gestion/clases/', include('clases.urls')),

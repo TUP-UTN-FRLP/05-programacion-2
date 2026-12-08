@@ -1,10 +1,12 @@
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import PasswordChangeView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 
+from socios.forms import UsuarioForm
 from socios.models import Socio
 
 
@@ -39,7 +41,24 @@ class CambiarClave(SuccessMessageMixin, PasswordChangeView):
     success_message = 'Tu contraseña se cambió correctamente.'
 
     def form_valid(self, form):
-        Socio.objects.filter(usuario=self.request.user).update(
-            clave_cambiada=True
-        )
+        primera_vez = Socio.objects.filter(
+            usuario=self.request.user, clave_cambiada=False
+        ).update(clave_cambiada=True)
+        if primera_vez:
+            self.success_url = reverse('cambiar_usuario')
         return super().form_valid(form)
+
+
+@login_required
+def cambiar_usuario(request):
+    form = UsuarioForm(request.POST or None, instance=request.user)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Tu usuario se guardó correctamente.')
+        return redirect('al_ingresar')
+    return render(request, 'cambiar_usuario.html', {'form': form})
+
+
+@login_required
+def mi_cuenta(request):
+    return render(request, 'mi_cuenta.html')
