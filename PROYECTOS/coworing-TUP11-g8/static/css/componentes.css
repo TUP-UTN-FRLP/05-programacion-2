@@ -271,6 +271,11 @@
     padding: 0.35rem 0;
 }
 
+/* Los botones de la barra no se parten en dos líneas */
+.navbar-cowork .neu-btn {
+    white-space: nowrap;
+}
+
 .navbar-brand-cowork {
     color: var(--neu-text);
     font-weight: 800;
@@ -309,6 +314,7 @@
     text-transform: uppercase;
     padding: 0.28rem 0.7rem;
     border-radius: var(--neu-radius-pill);
+    white-space: nowrap;
 }
 
 .neu-user-pill {
@@ -317,6 +323,7 @@
     box-shadow: var(--neu-shadow-inset-sm);
     border-radius: var(--neu-radius-pill);
     padding: 0.45rem 1rem;
+    white-space: nowrap;
     font-size: 0.83rem;
     font-weight: 700;
     display: inline-flex;
@@ -424,6 +431,7 @@ textarea:focus {
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.02em;
+    white-space: nowrap;
 }
 
 .neu-badge-code {

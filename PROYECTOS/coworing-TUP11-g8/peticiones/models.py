@@ -70,7 +70,7 @@ class Peticion(models.Model):
         max_length=25,
         choices=TipoPeticion.choices,
         default=TipoPeticion.RESERVA_ESPACIO,
-        verbose_name='categoría de petición'
+        verbose_name='tipo de petición'
     )
     asunto = models.CharField(
         max_length=120,

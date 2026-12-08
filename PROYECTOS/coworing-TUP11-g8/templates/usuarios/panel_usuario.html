@@ -137,7 +137,7 @@
                                     {% endif %}
                                     <div class="text-muted">{{ peticion.cantidad_personas }} pers.</div>
                                     {% if peticion.precio_estimado %}
-                                    <div class="fw-bold mt-1">${{ peticion.precio_estimado|floatformat:2 }}</div>
+                                    <div class="fw-bold mt-1">${{ peticion.precio_estimado|floatformat:"2g" }}</div>
                                     <div class="text-muted">estimado ({{ peticion.horas }} h)</div>
                                     {% endif %}
                                 </td>

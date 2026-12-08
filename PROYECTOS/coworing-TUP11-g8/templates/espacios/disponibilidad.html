@@ -50,7 +50,7 @@
                     <th class="text-start small">
                         <code>{{ fila.espacio.codigo }}</code>
                         <div class="fw-bold mt-1">{{ fila.espacio.nombre }}</div>
-                        <div class="fw-normal text-muted">{{ fila.espacio.capacidad }} pers. &middot; ${{ fila.espacio.tarifa_hora }}/h</div>
+                        <div class="fw-normal text-muted">{{ fila.espacio.capacidad }} pers. &middot; ${{ fila.espacio.tarifa_hora|floatformat:"2g" }}/h</div>
                     </th>
                     {% for celda in fila.celdas %}
                     <td class="celda-{{ celda.estado }}{% if celda.pasado %} celda-pasada{% endif %}"

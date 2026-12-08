@@ -130,7 +130,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Usuario Solicitante</th>
-                        <th>Categoría y Espacio</th>
+                        <th>Espacio y horario</th>
                         <th>Asunto y Descripción de la Petición</th>
                         <th class="col-accion">Acción Administrativa (Aceptar / Denegar)</th>
                     </tr>
@@ -166,7 +166,7 @@
                             {% endif %}
                             {% if peticion.precio_estimado %}
                             <div class="text-muted">
-                                Precio estimado: <strong>${{ peticion.precio_estimado|floatformat:2 }}</strong>
+                                Precio estimado: <strong>${{ peticion.precio_estimado|floatformat:"2g" }}</strong>
                             </div>
                             {% endif %}
                             {% with conflictos=peticion.reservas_superpuestas %}
@@ -511,7 +511,7 @@
                             </div>
                         </td>
                         <td class="small fw-bold">
-                            {% if peticion.precio_estimado %}${{ peticion.precio_estimado|floatformat:2 }}{% else %}&mdash;{% endif %}
+                            {% if peticion.precio_estimado %}${{ peticion.precio_estimado|floatformat:"2g" }}{% else %}&mdash;{% endif %}
                         </td>
                         <td>
                             {% if peticion.estado == 'ACEPTADA' %}

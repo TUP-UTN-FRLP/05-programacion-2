@@ -14,6 +14,16 @@ from .validadores import validar_horario_dentro_de_atencion
 # local (dd/mm/aaaa) y el navegador muestra el campo vacío al precargarlo.
 FORMATO_FECHA_HTML = '%Y-%m-%d'
 
+MENSAJE_HORA_PASADA = 'La hora de inicio ya pasó para el día de hoy.'
+
+
+def horario_ya_paso(fecha, hora_inicio):
+    """True si la fecha es hoy y la hora de inicio ya pasó (o es anterior a hoy)."""
+    ahora = timezone.localtime()
+    if fecha != ahora.date():
+        return fecha < ahora.date()
+    return hora_inicio <= ahora.time().replace(second=0, microsecond=0)
+
 
 class ReservaEspacioForm(forms.Form):
     """Datos necesarios para pedir el alquiler de un espacio disponible."""
@@ -73,6 +83,14 @@ class ReservaEspacioForm(forms.Form):
             )
         return cantidad
 
+    def clean(self):
+        cleaned_data = super().clean()
+        fecha = cleaned_data.get('fecha_solicitada')
+        hora_inicio = cleaned_data.get('hora_inicio')
+        if fecha and hora_inicio and horario_ya_paso(fecha, hora_inicio):
+            self.add_error('hora_inicio', MENSAJE_HORA_PASADA)
+        return cleaned_data
+
 
 class BusquedaEspaciosForm(forms.Form):
     """
@@ -117,10 +135,10 @@ class BusquedaEspaciosForm(forms.Form):
         if not (fecha and hora_inicio and horas):
             return cleaned_data
 
-        franja = Peticion(fecha_solicitada=fecha, hora_inicio=hora_inicio, horas=horas)
-        if franja.esta_vencida:
-            self.add_error('hora_inicio', 'La hora de inicio ya pasó para el día de hoy.')
+        if horario_ya_paso(fecha, hora_inicio):
+            self.add_error('hora_inicio', MENSAJE_HORA_PASADA)
             return cleaned_data
+        franja = Peticion(fecha_solicitada=fecha, hora_inicio=hora_inicio, horas=horas)
         try:
             validar_horario_dentro_de_atencion(
                 hora_inicio, franja.hora_fin, ConfiguracionEmpresa.vigente()
@@ -146,11 +164,13 @@ class ReservaAdministrativaForm(forms.Form):
     solicitante = forms.ModelChoiceField(
         queryset=CustomUser.objects.none(),
         label='Usuario',
+        empty_label='Seleccione un usuario',
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
     espacio = forms.ModelChoiceField(
         queryset=EspacioTrabajo.objects.none(),
         label='Espacio',
+        empty_label='Seleccione un espacio',
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
     fecha_solicitada = forms.DateField(
@@ -212,6 +232,10 @@ class ReservaAdministrativaForm(forms.Form):
                 'cantidad_personas',
                 f'Este espacio admite hasta {espacio.capacidad} personas.',
             )
+        fecha = cleaned_data.get('fecha_solicitada')
+        hora_inicio = cleaned_data.get('hora_inicio')
+        if fecha and hora_inicio and horario_ya_paso(fecha, hora_inicio):
+            self.add_error('hora_inicio', MENSAJE_HORA_PASADA)
         return cleaned_data
 
 

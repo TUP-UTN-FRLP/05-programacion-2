@@ -75,8 +75,8 @@
                     </div>
                     {% endif %}
                     <div class="d-flex justify-content-between align-items-center border-top pt-3">
-                        <span class="small text-muted">${{ espacio.tarifa_hora|floatformat:2 }}/h</span>
-                        <span class="fw-bold">Total estimado: ${{ resultado.precio_estimado|floatformat:2 }}</span>
+                        <span class="small text-muted">${{ espacio.tarifa_hora|floatformat:"2g" }}/h</span>
+                        <span class="fw-bold">Total estimado: ${{ resultado.precio_estimado|floatformat:"2g" }}</span>
                     </div>
                     {% if puede_reservar %}
                     <a href="{% url 'peticiones:solicitar_reserva' espacio.id %}?{{ parametros_reserva }}"

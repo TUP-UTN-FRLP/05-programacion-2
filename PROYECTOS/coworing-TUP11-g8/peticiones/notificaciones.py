@@ -15,6 +15,11 @@ from .emails import _datos_peticion
 logger = logging.getLogger(__name__)
 
 
+def formatear_precio(valor):
+    """Formato argentino: punto para miles y coma para decimales (ej. 28.000,00)."""
+    return f'{valor:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
+
+
 def enviar_confirmacion_reserva(peticion):
     """
     Envía al solicitante el correo de confirmación de una reserva ACEPTADA.
@@ -47,7 +52,7 @@ def enviar_confirmacion_reserva(peticion):
         f'Personas: {peticion.cantidad_personas}',
     ]
     if peticion.precio_estimado is not None:
-        lineas.append(f'Precio estimado: ${peticion.precio_estimado:.2f}')
+        lineas.append(f'Precio estimado: ${formatear_precio(peticion.precio_estimado)}')
     if peticion.observacion_resolucion:
         lineas += ['', f'Observación de la administración: {peticion.observacion_resolucion}']
     if empresa:

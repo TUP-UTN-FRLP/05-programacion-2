@@ -46,7 +46,7 @@
                         </td>
                         <td><span class="neu-badge neu-badge-slate">Piso {{ espacio.piso }}</span></td>
                         <td>{{ espacio.capacidad }} pers.</td>
-                        <td class="fw-bold">${{ espacio.tarifa_hora|floatformat:2 }}</td>
+                        <td class="fw-bold">${{ espacio.tarifa_hora|floatformat:"2g" }}</td>
                         <td>
                             {% if espacio.disponible %}
                             <span class="neu-badge neu-badge-success">Habilitado</span>

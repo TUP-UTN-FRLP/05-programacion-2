@@ -19,7 +19,7 @@
       <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.get_estado_display }}</td>
     </tr>
     <tr>
-      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Categoría</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Tipo</td>
       <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">{{ peticion.get_tipo_display }}</td>
     </tr>
     <tr>
@@ -50,7 +50,7 @@
     {% if peticion.precio_estimado %}
     <tr>
       <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold;">Precio estimado</td>
-      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">${{ peticion.precio_estimado|floatformat:2 }}</td>
+      <td style="padding: 6px 8px; border-bottom: 1px solid #e5e7eb;">${{ peticion.precio_estimado|floatformat:"2g" }}</td>
     </tr>
     {% endif %}
     <tr>

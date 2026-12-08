@@ -2,7 +2,7 @@
 Pruebas unitarias integrales de jerarquía de usuarios, permisos y resolución de peticiones.
 """
 
-from datetime import time, timedelta
+from datetime import datetime, time, timedelta
 from unittest import mock
 from decimal import Decimal
 from urllib.parse import parse_qs, urlsplit
@@ -899,6 +899,43 @@ class BusquedaDeEspaciosTestCase(TestCase):
         respuesta = self._buscar(fecha_solicitada=(timezone.localdate() - timedelta(days=1)).isoformat())
         self.assertIsNone(respuesta.context['resultados'])
         self.assertContains(respuesta, 'no puede ser anterior a hoy')
+
+    def _a_las_15_de_hoy(self):
+        """Simula que son las 15:00 de hoy (sin afectar otras conversiones de hora)."""
+        real = timezone.localtime
+        ahora = timezone.make_aware(datetime.combine(timezone.localdate(), time(15, 0)))
+        return mock.patch(
+            'django.utils.timezone.localtime',
+            side_effect=lambda valor=None, *a, **k: ahora if valor is None else real(valor, *a, **k),
+        )
+
+    def test_rechaza_hora_que_ya_paso_hoy(self):
+        with self._a_las_15_de_hoy():
+            respuesta = self._buscar(fecha_solicitada=timezone.localdate().isoformat(), hora_inicio='09:00')
+        self.assertIsNone(respuesta.context['resultados'])
+        self.assertContains(respuesta, 'ya pasó para el día de hoy')
+
+    def test_acepta_hora_futura_de_hoy(self):
+        with self._a_las_15_de_hoy():
+            respuesta = self._buscar(fecha_solicitada=timezone.localdate().isoformat(), hora_inicio='16:00')
+        self.assertTrue(respuesta.context['resultados'])
+
+    def test_formulario_de_reserva_rechaza_hora_que_ya_paso_hoy(self):
+        from .forms import ReservaEspacioForm
+        datos = {
+            'fecha_solicitada': timezone.localdate().isoformat(), 'hora_inicio': '09:00',
+            'horas': 1, 'cantidad_personas': 1, 'descripcion': 'Reunión breve de equipo contable',
+        }
+        with self._a_las_15_de_hoy():
+            form = ReservaEspacioForm(datos, espacio=self.espacio)
+            self.assertFalse(form.is_valid())
+        self.assertIn('hora_inicio', form.errors)
+
+    def test_precios_con_separador_de_miles(self):
+        from .notificaciones import formatear_precio
+        self.assertEqual(formatear_precio(Decimal('28000')), '28.000,00')
+        respuesta = self._buscar(horas=3, cantidad_personas=1)
+        self.assertContains(respuesta, '$15.000,00')
 
     def test_rechaza_horario_fuera_de_atencion(self):
         ConfiguracionEmpresa.objects.create(
