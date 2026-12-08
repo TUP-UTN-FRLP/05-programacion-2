@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="cabecera">
+    <h1>Clientes</h1>
+    <a class="btn" href="{% url 'cliente:crear' %}">Nuevo cliente</a>
+</div>
+<div class="tabla-wrap">
+<table>
+    <tr><th>Apellido y nombre</th><th>DNI</th><th>Teléfono</th><th>Ciudad</th><th>Acciones</th></tr>
+    {% for o in object_list %}
+    <tr>
+        <td>{{ o.apellido }}, {{ o.nombre }}</td>
+        <td>{{ o.dni }}</td>
+        <td>{{ o.telefono }}</td>
+        <td>{{ o.ciudad|default:"-" }}</td>
+        <td>
+            <a href="{% url 'cliente:detalle' o.pk %}">Ver</a> |
+            <a href="{% url 'cliente:editar' o.pk %}">Editar</a> |
+            <a href="{% url 'cliente:eliminar' o.pk %}">Eliminar</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No hay clientes todavía.</td></tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}
