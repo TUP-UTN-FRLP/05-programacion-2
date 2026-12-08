@@ -8,6 +8,48 @@
     <a href="{% url 'inscripciones:crear' %}" class="btn btn-primary">Nueva inscripción</a>
 </div>
 
+<form method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <select name="clase" class="form-select" onchange="this.form.submit()">
+            <option value="">Todas las clases</option>
+            {% for clase in clases %}
+                <option value="{{ clase.pk }}" {% if clase_sel == clase.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ clase.actividad }} - {{ clase.get_dias_display }} {{ clase.horario|time:"H:i" }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <select name="dias" class="form-select" onchange="this.form.submit()">
+            <option value="">Todos los días</option>
+            {% for valor, etiqueta in dias %}
+                <option value="{{ valor }}" {% if dia_sel == valor|stringformat:"s" %}selected{% endif %}>
+                    {{ etiqueta }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <input type="text"
+               name="busqueda"
+               value="{{ busqueda }}"
+               class="form-control"
+               placeholder="Buscar por socio...">
+    </div>
+
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    </div>
+
+    {% if clase_sel or dia_sel or busqueda %}
+        <div class="col-auto">
+            <a href="{% url 'inscripciones:lista' %}" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+    {% endif %}
+</form>
+
 <table class="table table-striped">
     <thead>
         <tr>
@@ -20,7 +62,9 @@
     <tbody>
         {% for inscripcion in inscripciones %}
         <tr>
-            <td>{{ inscripcion.socio }}</td>
+            <td>{{ inscripcion.socio }}
+                <small class="text-muted">(DNI {{ inscripcion.socio.dni }})</small>
+            </td>
             <td>
                 {{ inscripcion.clase.actividad }} -
                 {{ inscripcion.clase.get_dia_display }}
@@ -28,7 +72,10 @@
             </td>
             <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</td>
             <td><a href="{% url 'inscripciones:detalle' inscripcion.pk %}"
-                    class="btn btn-sm btn-outline-secondary">Ver</a></td>
+                    class="btn btn-sm btn-outline-secondary">Ver</a>
+                <a href="{% url 'inscripciones:baja' inscripcion.pk %}"
+                   class="btn btn-sm btn-outline-danger">Dar de baja</a></td>
+                
         </tr>
         {% empty %}
         <tr>

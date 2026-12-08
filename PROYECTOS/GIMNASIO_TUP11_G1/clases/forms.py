@@ -3,7 +3,7 @@ from datetime import time
 from django.core.exceptions import ValidationError
 
 from gimnasio.formularios import EstiloBootstrapMixin
-from .models import Clase, HORA_MIN, HORA_MAX, DiaSemana
+from .models import Clase, HORA_MIN, HORA_MAX, Dia, DiaSemana
 
 INTERVALO_MINUTOS = 30
 
@@ -26,9 +26,8 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
         choices=[],
         label='Horario',
         )
-    dias = forms.TypedMultipleChoiceField(
-        choices=DiaSemana.choices,
-        coerce=int,
+    dias = forms.ModelMultipleChoiceField(
+        queryset=Dia.objects.all(),
         widget=forms.CheckboxSelectMultiple,
         label='Días de la semana',
         error_messages={'required': 'Seleccioná al menos un día.'},
@@ -49,10 +48,8 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
         self.fields['dias'].widget.attrs['class'] = 'd-flex flex-wrap gap-3 border rounded p-2 bg-white'
         self.fields['horario'].choices = _opciones_horarios(INTERVALO_MINUTOS)
 
-        if self.instance.pk:
-            self.initial['dias'] = [self.instance.dia]
-            if self.instance.horario:
-                self.initial['horario'] = f'{self.instance.horario:%H:%M}'
+        if self.instance.pk and self.instance.horario:
+            self.initial['horario'] = f'{self.instance.horario:%H:%M}'
 
     def clean_horario(self):
         valor = self.cleaned_data['horario']
@@ -68,13 +65,14 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
         if actividad and dias and horario:
             qs = Clase.objects.filter(
                 actividad=actividad,
-                dia__in=dias,
+                dias__in=dias,
                 horario=horario,
-            )
+            ).distinct()
             if self.instance.pk:
                 qs = qs.exclude(pk=self.instance.pk)
             if qs.exists():
-                duplicados = ', '.join(c.get_dia_display() for c in qs)
+                dias_superpuestos = Dia.objects.filter(clases__in=qs, pk__in=dias).distinct()
+                duplicados = ', '.join(str(d) for d in dias_superpuestos)
                 raise ValidationError(
                     f'Ya existe {actividad} a las {horario:%H:%M}'
                     f' los días: {duplicados}.'

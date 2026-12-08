@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 HORA_MIN = time(6, 0)
 HORA_MAX = time(22, 0)
 
+
 class DiaSemana(models.IntegerChoices):
     LUNES = 1, 'Lunes'
     MARTES = 2, 'Martes'
@@ -26,9 +27,21 @@ class Actividad(models.TextChoices):
     ZUMBA = 'Zumba', 'Zumba'
 
 
+class Dia(models.Model):
+    numero = models.IntegerField('día', choices=DiaSemana.choices, unique=True)
+
+    class Meta:
+        verbose_name = 'Día'
+        verbose_name_plural = 'Días'
+        ordering = ['numero']
+
+    def __str__(self):
+        return self.get_numero_display()
+
+
 class Clase(models.Model):
     actividad = models.CharField('actividad', max_length=20, choices=Actividad.choices)
-    dia = models.IntegerField('dia', choices=DiaSemana.choices)
+    dias = models.ManyToManyField(Dia, related_name='clases', verbose_name='días')
     horario = models.TimeField()
     cupo_maximo = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(20)],
@@ -37,13 +50,13 @@ class Clase(models.Model):
     class Meta:
         verbose_name = 'Clase'
         verbose_name_plural = 'Clases'
-        ordering = ['actividad', 'dia', 'horario']
-        constraints = [
-            models.UniqueConstraint(
-                fields=['actividad', 'dia', 'horario'],
-                name='unica_clase'
-            )
-        ]
+        ordering = ['actividad', 'horario']
+
+    def get_dias_display(self):
+        """Devuelve los días ordenados de lunes a domingo."""
+        if not self.pk:
+            return ''
+        return ', '.join(str(dia) for dia in self.dias.all())
 
     @property
     def inscriptos(self):
@@ -57,9 +70,10 @@ class Clase(models.Model):
     def clean(self):
         super().clean()
 
-        if self.horario and not(HORA_MIN <= self.horario <= HORA_MAX):
+        if self.horario and not (HORA_MIN <= self.horario <= HORA_MAX):
             raise ValidationError({
-                'horario': f'El horario debe estar entre {HORA_MIN:%H:%M} y {HORA_MAX:%H:%M}.'
+                'horario': f'El horario debe estar entre {HORA_MIN:%H:%M}'
+                           f' y {HORA_MAX:%H:%M}.'
             })
         if self.pk and self.cupo_maximo is not None and self.cupo_maximo < self.inscriptos:
             raise ValidationError({
@@ -67,5 +81,17 @@ class Clase(models.Model):
                 f'no se puede reducir el cupo máximo a {self.cupo_maximo}.'
             })
 
+    def delete(self, *args, **kwargs):
+        if self.pk and self.inscriptos > 0:
+            raise ValidationError(
+                f'No se puede eliminar la clase ya que tiene {self.inscriptos}'
+                f' inscripto(s). Primero debés dar de baja sus inscripciones.'
+            )
+        return super().delete(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.actividad} - {self.get_dia_display()} {self.horario:%H:%M} - Cupos disponibles: {self.cupos_disponibles()}"
+        return (
+            f'{self.actividad} - {self.get_dias_display()} '
+            f'{self.horario:%H:%M} - Cupos disponibles: '
+            f'{self.cupos_disponibles()}'
+        )

@@ -21,7 +21,7 @@
   </div>
 
   <div class="col-auto">
-    <select name="dia" class="form-select" onchange="this.form.submit()">
+    <select name="dias" class="form-select" onchange="this.form.submit()">
       <option value="">Todos los días</option>
       {% for valor, etiqueta in dias %}
         <option value="{{ valor }}" {% if dia_sel == valor|stringformat:"s" %}selected{% endif %}>
@@ -52,11 +52,16 @@
         {% for clase in clases %}
         <tr>
             <td>{{ clase.actividad }}</td>
-            <td>{{ clase.get_dia_display }}</td>
+            <td>{{ clase.get_dias_display }}</td>
             <td>{{ clase.horario|time:"H:i" }}</td>
             <td>{{ clase.cupos_disponibles }} de {{ clase.cupo_maximo }}</td>
             <td>
                 <a href="{% url 'clases:editar' clase.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                {% if clase.inscriptos > 0 %}
+                    <a href="{% url 'inscripciones:baja_clase' clase.pk %}" class="btn btn-sm btn-outline-warning text-dark">
+                        Dar de baja inscriptos
+                    </a>
+                {% endif %}
                 <a href="{% url 'clases:eliminar' clase.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </td>
         </tr>

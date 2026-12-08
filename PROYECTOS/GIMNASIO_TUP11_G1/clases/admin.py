@@ -1,10 +1,13 @@
 from django.contrib import admin
 
+from .forms import ClaseForm
+
 from .models import Clase
 
 
 @admin.register(Clase)
 class ClaseAdmin(admin.ModelAdmin):
-    list_display = ['actividad', 'dia', 'horario', 'cupo_maximo']
-    list_filter = ['dia']
-    search_fields = ['actividad',]
+    form = ClaseForm
+    list_display = ['actividad', 'get_dias_display', 'horario', 'cupo_maximo']
+    list_filter = ['dias']
+    search_fields = ['actividad']
