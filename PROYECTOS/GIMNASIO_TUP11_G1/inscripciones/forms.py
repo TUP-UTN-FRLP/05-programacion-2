@@ -21,6 +21,8 @@ class InscripcionForm(EstiloBootstrapMixin, forms.Form):
     fecha_inscripcion = forms.DateField(
         label='Fecha de inscripción',
         initial=timezone.localdate,
+        disabled=True,
+        required=False,
         widget=forms.DateInput(
             format='%Y-%m-%d',
             attrs={'type': 'date', 'class': 'form-control'},
