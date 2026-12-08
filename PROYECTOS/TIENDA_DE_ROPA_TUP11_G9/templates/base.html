@@ -13,9 +13,16 @@
         
     </nav>
 
-    <main>
-        {% block contenido %}{% endblock %}
-    </main>
+    {% if messages %}
+
+        <ul>
+            {% for message in message %}
+                <li class="="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}    
+        </ul>
+    {% endif %}
+
+    <main>{% block contenido %}{% endblock %}</main>
 
     <footer>
         <p>TUP11 - Grupo 9</p>
