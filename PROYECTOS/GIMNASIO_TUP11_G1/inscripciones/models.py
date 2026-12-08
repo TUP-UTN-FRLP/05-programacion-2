@@ -7,10 +7,19 @@ from socios.models import Socio
 
 
 class Inscripcion(models.Model):
-    socio = models.ForeignKey(Socio, on_delete=models.PROTECT, related_name='inscripciones') 
-# El socio no se puede eliminar si tiene inscripciones
-    clase = models.ForeignKey(Clase, on_delete=models.CASCADE, related_name='inscripciones')
-    fecha_inscripcion = models.DateField('Fecha de inscripcion', default=timezone.localdate)
+    # El socio no se puede eliminar si tiene inscripciones
+    socio = models.ForeignKey(
+        Socio, on_delete=models.PROTECT,
+        related_name='inscripciones'
+        )
+    # La clase no se puede eliminar si tiene inscripciones
+    clase = models.ForeignKey(
+        Clase, on_delete=models.PROTECT,
+        related_name='inscripciones'
+        )
+    fecha_inscripcion = models.DateField(
+        'Fecha de inscripcion',
+        default=timezone.localdate, editable=False,)
 
     class Meta:
         verbose_name = 'Inscripción'
