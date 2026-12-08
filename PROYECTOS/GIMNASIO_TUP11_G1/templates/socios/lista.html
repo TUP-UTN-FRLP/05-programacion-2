@@ -13,11 +13,12 @@
     <a href="{% url 'socios:lista' %}?ver=bajas"
         class="btn btn-outline-dark {% if ver_bajas %}active{% endif %}">Inactivos</a>
 </div>
-<form method="get" class="d-flex gap-2 mb-3">
+<form method="get" data-dinamico class="d-flex gap-2 mb-3">
     {% if ver_bajas %}<input type="hidden" name="ver" value="bajas">{% endif %}
     <input type="search" name="buscar" value="{{ buscar }}" class="form-control" placeholder="DNI, apellido o teléfono">
     <button type="submit" class="btn btn-dark">Buscar</button>
 </form>
+<div id="resultados">
 <table class="table table-striped">
     <thead>
         <tr>
@@ -56,4 +57,6 @@
         {% endfor %}
     </tbody>
 </table>
+{% include 'paginacion.html' with pagina=socios %}
+</div>
 {% endblock %}

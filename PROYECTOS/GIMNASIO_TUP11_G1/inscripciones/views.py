@@ -1,10 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.urls import reverse
 
+from gimnasio.paginacion import paginar
+from gimnasio.permisos import staff_requerido
 from .forms import InscripcionForm
 from .models import Inscripcion
 from .servicios import (
@@ -13,7 +14,7 @@ from .servicios import (
 from clases.models import Clase, DiaSemana
 
 
-@staff_member_required
+@staff_requerido
 def lista(request):
     inscripciones = Inscripcion.objects.select_related(
         'socio', 'clase'
@@ -23,10 +24,10 @@ def lista(request):
     dia_sel = request.GET.get('dias', '')
     busqueda = request.GET.get('busqueda', '').strip()
 
-    if clase_sel:
+    if clase_sel.isdecimal():
         inscripciones = inscripciones.filter(clase_id=clase_sel)
 
-    if dia_sel:
+    if dia_sel.isdecimal():
         inscripciones = inscripciones.filter(clase__dias__numero=dia_sel).distinct()
 
     if busqueda:
@@ -39,7 +40,7 @@ def lista(request):
     clases = Clase.objects.prefetch_related('dias').all()
 
     return render(request, 'inscripciones/lista.html', {
-        'inscripciones': inscripciones,
+        'inscripciones': paginar(request, inscripciones),
         'clases': clases,
         'dias': DiaSemana.choices,
         'clase_sel': clase_sel,
@@ -48,7 +49,7 @@ def lista(request):
     })
 
 
-@staff_member_required
+@staff_requerido
 def detalle(request, pk):
     inscripcion = get_object_or_404(
         Inscripcion.objects.select_related('socio', 'clase'), pk=pk)
@@ -56,7 +57,7 @@ def detalle(request, pk):
         'inscripcion': inscripcion})
 
 
-@staff_member_required
+@staff_requerido
 def crear(request):
     form = InscripcionForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
@@ -82,7 +83,7 @@ def crear(request):
     })
 
 
-@staff_member_required
+@staff_requerido
 def baja(request, pk):
     inscripcion = get_object_or_404(
         Inscripcion.objects.select_related('socio', 'clase'), pk=pk
@@ -107,7 +108,7 @@ def baja(request, pk):
     })
 
 
-@staff_member_required
+@staff_requerido
 def baja_clase(request, clase_pk):
     clase = get_object_or_404(Clase, pk=clase_pk)
     if clase.inscriptos == 0:
@@ -116,7 +117,8 @@ def baja_clase(request, clase_pk):
 
     if request.method == 'POST':
         try:
-            cantidad = dar_baja_todos_clase(clase)
+            motivo = request.POST.get('motivo', '').strip()[:200]
+            cantidad = dar_baja_todos_clase(clase, motivo)
         except ValidationError as error:
             for mensaje in error.messages:
                 messages.error(request, mensaje)
@@ -124,7 +126,7 @@ def baja_clase(request, clase_pk):
             messages.success(
                 request,
                 f'Se dieron de baja {cantidad} inscripción(es) '
-                f'de {clase.actividad}.'
+                f'de {clase.actividad} y se avisó a los socios.'
             )
         return redirect('clases:lista')
 
@@ -132,11 +134,12 @@ def baja_clase(request, clase_pk):
         f'{clase.actividad} - {clase.get_dias_display()} '
         f'{clase.horario:%H:%M} ({clase.inscriptos} inscripto/s)'
     )
-    return render(request, 'crud/confirmar_eliminacion.html', {
+    return render(request, 'inscripciones/baja_clase.html', {
         'titulo': f'Dar de baja todos los inscriptos: {clase.actividad}',
         'objeto': resumen_clase,
         'advertencia': 'Se eliminarán todas las inscripciones de esta clase '
-                       'y esta acción no se puede deshacer.',
+                       'y se les va a avisar a los socios. '
+                       'Esta acción no se puede deshacer.',
         'boton': 'Dar de baja a todos',
         'cancelar_url': reverse('clases:lista'),
     })

@@ -3,6 +3,9 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.db import transaction
 
+from avisos.models import Aviso, Tipo
+from avisos.servicios import enviar_aviso
+from socios.models import Socio
 from .models import Inscripcion
 
 
@@ -37,12 +40,24 @@ def dar_baja_inscripcion(inscripcion):
 
 
 @transaction.atomic
-def dar_baja_todos_clase(clase):
-    '''Elimina todas las inscripciones de una clase y devuelve la cantidad dada de baja.'''
+def dar_baja_todos_clase(clase, motivo=''):
+    '''Elimina todas las inscripciones de una clase y avisa a los socios.
+
+    Devuelve la cantidad de inscripciones dadas de baja.'''
     cantidad = clase.inscripciones.count()
     if cantidad == 0:
         raise ValidationError(
             f'La clase {clase.actividad} no tiene socios inscriptos.'
         )
+    cuando = f'{clase.get_dias_display()} {clase.horario:%H:%M}'.strip()
+    mensaje = f'Se canceló tu clase de {clase.actividad} ({cuando}).'
+    if motivo:
+        mensaje += f' Motivo: {motivo}'
+    aviso = Aviso(
+        tipo=Tipo.CANCELACION,
+        titulo=f'Clase cancelada: {clase.actividad}',
+        mensaje=mensaje,
+    )
+    enviar_aviso(aviso, Socio.objects.filter(inscripciones__clase=clase))
     clase.inscripciones.all().delete()
     return cantidad

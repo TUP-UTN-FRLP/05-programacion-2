@@ -7,7 +7,7 @@
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Guardar</button>
+    <button type="submit" class="btn btn-primary">{{ boton|default:'Guardar' }}</button>
     <a href="{{ cancelar_url }}" class="btn btn-outline-secondary">Cancelar</a>
 </form>
 {% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">{{ titulo }}</h1>
+<p>{{ objeto }}</p>
+<div class="alert alert-warning">{{ advertencia }}</div>
+<form method="post">
+    {% csrf_token %}
+    <label for="motivo" class="form-label">Motivo (opcional, lo van a ver los socios)</label>
+    <input type="text" name="motivo" id="motivo" maxlength="200" class="form-control mb-3" placeholder="Ej.: el profesor no puede asistir">
+    <button type="submit" class="btn btn-danger">{{ boton }}</button>
+    <a href="{{ cancelar_url }}" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}

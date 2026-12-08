@@ -17,7 +17,11 @@
                 <a class="link-light" href="{% url 'socios:lista' %}">Socios</a>
                 <a class="link-light" href="{% url 'clases:lista' %}">Clases</a>
                 <a class="link-light" href="{% url 'inscripciones:lista' %}">Inscripciones</a>
-                <a class="link-light" href="{% url 'admin:index' %}">Admin</a>
+                <a class="link-light" href="{% url 'avisos:lista' %}">Avisos</a>
+                {% endif %}
+                {% if user.socio %}
+                {% include 'avisos/campanita.html' %}
+                <a class="link-light" href="{% url 'clases_disponibles' %}">Clases</a>
                 {% endif %}
                 {% if user.is_authenticated %}
                 <span class="text-light">Hola, {{ user.socio.nombre|default:user.username }}</span>
@@ -42,6 +46,11 @@
 
         {% block contenido %}{% endblock %}
     </main>
+    {% load static %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/buscar.js' %}"></script>
+    <script src="{% static 'js/campanita.js' %}"></script>
+    <script src="{% static 'js/atras.js' %}"></script>
 </body>
 
 </html>

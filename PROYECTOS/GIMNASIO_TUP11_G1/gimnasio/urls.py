@@ -15,26 +15,41 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LogoutView
 from django.urls import include, path
+from avisos.views import marcar_leidas
+from inscripciones import vistas_socio
 from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.inicio, name='inicio'),
-    path(
-        'ingresar/',
-        LoginView.as_view(template_name='login.html'),
-        name='login',
-    ),
+    path('ingresar/', views.Ingresar.as_view(), name='login'),
     path('salir/', LogoutView.as_view(), name='logout'),
     path('primera-vez/', views.primera_vez, name='primera_vez'),
     path('al-ingresar/', views.al_ingresar, name='al_ingresar'),
     path('clave/', views.CambiarClave.as_view(), name='cambiar_clave'),
     path('usuario/', views.cambiar_usuario, name='cambiar_usuario'),
     path('mi-cuenta/', views.mi_cuenta, name='mi_cuenta'),
+    path(
+        'clases/',
+        vistas_socio.clases_disponibles,
+        name='clases_disponibles',
+    ),
+    path(
+        'clases/<int:pk>/anotarme/',
+        vistas_socio.anotarme,
+        name='anotarme',
+    ),
+    path(
+        'clases/<int:pk>/cancelar/',
+        vistas_socio.cancelar,
+        name='cancelar',
+    ),
+    path('avisos/leidas/', marcar_leidas, name='marcar_leidas'),
     path('gestion/', views.gestion, name='gestion'),
     path('gestion/socios/', include('socios.urls')),
     path('gestion/clases/', include('clases.urls')),
     path('gestion/inscripciones/', include('inscripciones.urls')),
+    path('gestion/avisos/', include('avisos.urls')),
 ]

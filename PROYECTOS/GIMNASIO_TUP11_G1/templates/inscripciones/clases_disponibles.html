@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Clases{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Mis clases</h1>
+{% if mis_clases %}
+<table class="table table-striped">
+    <tbody>
+        {% for clase in mis_clases %}
+        <tr>
+            <td>{{ clase.get_dias_display }} {{ clase.horario|time:"H:i" }}</td>
+            <td>{{ clase.actividad }}</td>
+            <td class="text-end">
+                <form method="post" action="{% url 'cancelar' clase.pk %}"
+                    onsubmit="return confirm('¿Cancelar esta clase?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Todavía no te inscribiste a ninguna clase. Elegí una acá abajo.</p>
+{% endif %}
+
+<h2 class="h3 mt-5 mb-3">Clases disponibles</h2>
+<form method="get" data-dinamico class="d-flex gap-2 mb-3">
+    <select name="actividad" class="form-select">
+        <option value="">Todas las actividades</option>
+        {% for valor, nombre in actividades %}
+        <option value="{{ valor }}" {% if valor == actividad_sel %}selected{% endif %}>{{ nombre }}</option>
+        {% endfor %}
+    </select>
+    <select name="dia" class="form-select">
+        <option value="">Todos los días</option>
+        {% for valor, nombre in dias %}
+        <option value="{{ valor }}" {% if valor|stringformat:"s" == dia_sel %}selected{% endif %}>{{ nombre }}</option>
+        {% endfor %}
+    </select>
+</form>
+<div id="resultados">
+<table class="table table-striped">
+    <tbody>
+        {% for clase in disponibles %}
+        <tr>
+            <td>{{ clase.get_dias_display }} {{ clase.horario|time:"H:i" }}</td>
+            <td>{{ clase.actividad }}</td>
+            <td>Cupos libres: {{ clase.cupos_disponibles }}</td>
+            <td class="text-end">
+                {% if clase.cupos_disponibles > 0 %}
+                <form method="post" action="{% url 'anotarme' clase.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-primary">Inscribirme</button>
+                </form>
+                {% else %}
+                <span class="badge text-bg-secondary">Está llena</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td>No hay clases para mostrar.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% include 'paginacion.html' with pagina=disponibles %}
+</div>
+{% endblock %}

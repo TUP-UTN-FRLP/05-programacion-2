@@ -38,6 +38,7 @@
   {% endif %}
 </form>
 
+<div id="resultados">
 <table class="table table-striped">
     <thead>
         <tr>
@@ -58,6 +59,9 @@
             <td>
                 <a href="{% url 'clases:editar' clase.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
                 {% if clase.inscriptos > 0 %}
+                    <a href="{% url 'clases:inscriptos' clase.pk %}" class="btn btn-sm btn-outline-primary">
+                        Ver inscriptos ({{ clase.inscriptos }})
+                    </a>
                     <a href="{% url 'inscripciones:baja_clase' clase.pk %}" class="btn btn-sm btn-outline-warning text-dark">
                         Dar de baja inscriptos
                     </a>
@@ -72,4 +76,6 @@
         {% endfor %}
     </tbody>
 </table>
+{% include 'paginacion.html' with pagina=clases %}
+</div>
 {% endblock %}

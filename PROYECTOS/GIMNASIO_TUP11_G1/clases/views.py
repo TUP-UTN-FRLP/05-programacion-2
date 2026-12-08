@@ -1,10 +1,11 @@
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.admin.views.decorators import staff_member_required
 from django.urls import reverse
 from django.core.exceptions import ValidationError
 from django.db.models import ProtectedError
 
+from gimnasio.paginacion import paginar
+from gimnasio.permisos import staff_requerido
 from .forms import ClaseForm
 from .models import Clase, Actividad, DiaSemana
 
@@ -14,20 +15,22 @@ Todas las vistas requieren que el usuario sea un miembro del
 personal (staff) para acceder a ellas.'''
 
 
-@staff_member_required
+@staff_requerido
 def lista(request):
-    clases = Clase.objects.prefetch_related('dias')
+    clases = Clase.objects.prefetch_related('dias').order_by(
+        'actividad', 'horario', 'pk'
+    )
 
     actividad_sel = request.GET.get('actividad', '')
     dia_sel = request.GET.get('dias', '')
 
     if actividad_sel:
         clases = clases.filter(actividad=actividad_sel)
-    if dia_sel:
+    if dia_sel.isdecimal():
         clases = clases.filter(dias__numero=dia_sel)
 
     return render(request, "clases/lista.html", {
-        "clases": clases,
+        "clases": paginar(request, clases),
         "actividades": Actividad.choices,
         "dias": DiaSemana.choices,
         "actividad_sel": actividad_sel,
@@ -35,7 +38,21 @@ def lista(request):
     })
 
 
-@staff_member_required
+@staff_requerido
+def inscriptos(request, pk):
+    clase = get_object_or_404(Clase, pk=pk)
+    return render(request, "clases/inscriptos.html", {
+        "clase": clase,
+        "inscripciones": paginar(
+            request,
+            clase.inscripciones.select_related('socio').order_by(
+                'socio__apellido', 'socio__nombre', 'pk'
+            ),
+        ),
+    })
+
+
+@staff_requerido
 def crear(request):
     if request.method == "POST":
         form = ClaseForm(request.POST)
@@ -52,7 +69,7 @@ def crear(request):
     })
 
 
-@staff_member_required
+@staff_requerido
 def editar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
     if request.method == "POST":
@@ -70,7 +87,7 @@ def editar(request, pk):
     })
 
 
-@staff_member_required
+@staff_requerido
 def eliminar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
     if request.method == "POST":
