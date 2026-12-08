@@ -22,4 +22,5 @@ urlpatterns = [
     path("", ventas_views.inicio, name="inicio"),
     path("admin/", admin.site.urls),
     path("productos/", include("productos.urls")),
+    path("clientes/", include("clientes.urls")),
 ]

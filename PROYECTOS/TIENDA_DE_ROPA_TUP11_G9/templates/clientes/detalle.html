@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ cliente.nombre }} | Tienda de ropa{% endblock %}
+
+{% block contenido %}
+<h2>{{ cliente.nombre }}</h2>
+<p>DNI: {{ cliente.dni }}</p>
+<p>Email: {{ cliente.email }}</p>
+<p>
+    <a href="{% url 'clientes:editar' cliente.pk %}">Editar</a> |
+    <a href="{% url 'clientes:borrar' cliente.pk %}">Borrar</a> |
+    <a href="{% url 'clientes:listar' %}">Volver al listado</a>
+</p>
+{% endblock %}
