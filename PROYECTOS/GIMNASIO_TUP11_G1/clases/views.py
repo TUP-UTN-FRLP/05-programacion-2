@@ -16,15 +16,15 @@ personal (staff) para acceder a ellas.'''
 
 @staff_member_required
 def lista(request):
-    clases = Clase.objects.all()
+    clases = Clase.objects.prefetch_related('dias')
 
     actividad_sel = request.GET.get('actividad', '')
-    dia_sel = request.GET.get('dia', '')
+    dia_sel = request.GET.get('dias', '')
 
     if actividad_sel:
         clases = clases.filter(actividad=actividad_sel)
     if dia_sel:
-        clases = clases.filter(dia=dia_sel)
+        clases = clases.filter(dias__numero=dia_sel)
 
     return render(request, "clases/lista.html", {
         "clases": clases,
@@ -40,19 +40,8 @@ def crear(request):
     if request.method == "POST":
         form = ClaseForm(request.POST)
         if form.is_valid():
-            dias = form.cleaned_data['dias']
-            for dia in dias:
-                Clase.objects.create(
-                    actividad=form.cleaned_data['actividad'],
-                    dia=dia,
-                    horario=form.cleaned_data['horario'],
-                    cupo_maximo=form.cleaned_data['cupo_maximo'],
-                )
-            if len(dias) > 1:
-                messages.success(request, f'Se crearon {len(dias)}'
-                                 f' clases correctamente.')
-            else:
-                messages.success(request, "La clase se creo correctamente.")
+            form.save()
+            messages.success(request, "La clase se creó correctamente.")
             return redirect("clases:lista")
     else:
         form = ClaseForm()
@@ -69,18 +58,7 @@ def editar(request, pk):
     if request.method == "POST":
         form = ClaseForm(request.POST, instance=clase)
         if form.is_valid():
-            dias = form.cleaned_data['dias']
-            clase = form.save(commit=False)
-            clase.dia = dias[0]
-            clase.save()
-
-            for dia in dias[1:]:
-                Clase.objects.create(
-                    actividad=clase.actividad,
-                    dia=dia,
-                    horario=clase.horario,
-                    cupo_maximo=clase.cupo_maximo,
-                )
+            form.save()
             messages.success(request, "Clase actualizada correctamente.")
             return redirect("clases:lista")
     else:
