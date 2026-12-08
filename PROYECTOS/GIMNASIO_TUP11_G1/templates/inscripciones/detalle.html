@@ -8,9 +8,13 @@
 <p>
     <strong>Clase:</strong>
     {{ inscripcion.clase.actividad }} -
-    {{ inscripcion.clase.get_dia_display }}
+    {{ inscripcion.clase.get_dias_display }}
     {{ inscripcion.clase.horario|time:"H:i" }}
 </p>
 <p><strong>Fecha:</strong> {{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</p>
-<a href="{% url 'inscripciones:lista' %}" class="btn btn-outline-secondary">Volver</a>
+
+<div class="d-flex gap-2">
+    <a href="{% url 'inscripciones:lista' %}" class="btn btn-outline-secondary">Volver</a>
+    <a href="{% url 'inscripciones:baja' inscripcion.pk %}" class="btn btn-outline-danger">Dar de baja</a>
+</div>
 {% endblock %}

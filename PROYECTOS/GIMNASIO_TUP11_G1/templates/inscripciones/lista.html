@@ -28,7 +28,10 @@
             </td>
             <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</td>
             <td><a href="{% url 'inscripciones:detalle' inscripcion.pk %}"
-                    class="btn btn-sm btn-outline-secondary">Ver</a></td>
+                    class="btn btn-sm btn-outline-secondary">Ver</a>
+                <a href="{% url 'inscripciones:baja' inscripcion.pk %}"
+                   class="btn btn-sm btn-outline-danger">Dar de baja</a></td>
+                
         </tr>
         {% empty %}
         <tr>
