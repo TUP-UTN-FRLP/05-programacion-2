@@ -1,0 +1,43 @@
+{% extends "base_panel.html" %}
+{% comment %}
+  DIRECTORIO PÚBLICO DEL PORTAL DE COMPRADORES (Iteración 1)
+  Muestra los edificios y sus unidades publicadas. En la Iteración 4 cada tarjeta enlazará
+  al portal individual del comprador mediante su token UUID.
+{% endcomment %}
+{% block title %}Portal de Compradores · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div>
+    <span class="label">Transparencia de obra y finanzas</span>
+    <h1>Portal de Compradores</h1>
+  </div>
+</div>
+
+{% for ed in edificios %}
+  <section class="card">
+    <span class="chip chip-obra">{{ ed.estado }}</span>
+    <h2 style="margin-top:6px">{{ ed.nombre }}</h2>
+    <p style="color:var(--muted);margin:4px 0 14px">
+      {{ ed.ubicacion|default:"Sin ubicación" }} · Entrega estimada: <b>{{ ed.entrega_estimada }}</b>
+    </p>
+
+    <!-- Grilla de tarjetas públicas de unidades (vista cliente, sin datos internos de administración) -->
+    <div class="grid-3">
+      {% for u in ed.unidades.all %}
+        <div class="card" style="margin:0;background:var(--surface-alt)">
+          <span class="label">{{ u.codigo }}</span>
+          <h3 style="margin:4px 0">{{ u.identificador }}</h3>
+          <p style="font-size:13px;color:var(--muted);margin:6px 0 0">
+            {{ u.tipologia|default:"Unidad funcional" }} · <span class="mono">{{ u.superficie_texto }}</span>
+          </p>
+        </div>
+      {% empty %}
+        <p style="color:var(--muted)">Sin unidades publicadas aún.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% empty %}
+  <div class="card">Aún no hay edificios publicados. Ingresá a <a href="{% url 'obras:panel' %}">Edificios y Unidades</a> para cargar el primero.</div>
+{% endfor %}
+{% endblock %}

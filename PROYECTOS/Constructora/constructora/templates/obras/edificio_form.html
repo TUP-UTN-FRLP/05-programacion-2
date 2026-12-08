@@ -1,0 +1,22 @@
+{% extends "base_panel.html" %}
+{% comment %}
+  FORMULARIO DE ALTA / EDICIÓN DE EDIFICIO
+  Reutilizado por las vistas crear_edificio y editar_edificio (recibe `form` y `titulo`).
+{% endcomment %}
+{% block title %}{{ titulo }} · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <h1>{{ titulo }}</h1>
+  <a href="{% url 'obras:panel' %}" class="btn">← Volver</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  <p class="form-hint">Los campos marcados con <span>*</span> son obligatorios.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-obra">Guardar edificio</button>
+  </form>
+</div>
+{% endblock %}

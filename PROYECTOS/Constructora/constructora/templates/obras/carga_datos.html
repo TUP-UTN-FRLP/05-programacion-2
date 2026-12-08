@@ -1,0 +1,64 @@
+{% extends "base_panel.html" %}
+{% comment %}
+  PANTALLA OPERATIVA DE CONTRATOS (Iteración 2)
+  Permite elegir una unidad funcional, adjudicar un comprador y cerrar el contrato
+  definitivo en USD. Si ya posee contrato, muestra el resumen en modo solo lectura.
+{% endcomment %}
+{% block title %}Contratos · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div>
+    <span class="label">Operación comercial</span>
+    <h1>Adjudicación y Contratos</h1>
+  </div>
+</div>
+
+<!-- Selector de unidad activa por GET -->
+<form method="get" class="card" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+  <div style="flex:1;min-width:260px">
+    <label class="label">Seleccionar unidad</label>
+    <select name="unidad" onchange="this.form.submit()">
+      {% for u in unidades %}
+        <option value="{{ u.id }}" {% if unidad and u.id == unidad.id %}selected{% endif %}>
+          {{ u.edificio.nombre }} · {{ u.identificador }} ({{ u.comprador.nombre|default:"Disponible" }})
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+{% if unidad %}
+  <section class="card" style="max-width:640px">
+    {% if not unidad.tiene_contrato %}
+      <h2>Adjudicar comprador y cerrar contrato</h2>
+      <p style="color:var(--muted);font-size:14px">
+        Unidad: <b>{{ unidad.edificio.nombre }} · {{ unidad.identificador }}</b>. Una vez cerrado, el titular y el plan quedan inmutables.
+      </p>
+      <p class="form-hint">Los campos marcados con <span>*</span> son obligatorios.</p>
+      <form method="post"
+            data-confirm-title="¿Confirmar cierre de contrato?"
+            data-confirm-msg="Al confirmar, la unidad quedará adjudicada de forma permanente al comprador elegido. Su Nombre y DNI, así como el precio, anticipo, cuotas y fecha de inicio de pagos de la unidad, pasarán a ser inmutables y el comprador ya no podrá eliminarse del padrón.">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="cerrar_contrato">
+        {{ contrato_form.as_p }}
+        <button type="submit" class="btn btn-primary">Cerrar contrato definitivo</button>
+      </form>
+    {% else %}
+      <span class="chip chip-pago" style="margin-bottom:10px">Contrato cerrado (Inmutable)</span>
+      <h2>{{ unidad.identificador }} · {{ unidad.edificio.nombre }}</h2>
+      <table>
+        <tbody>
+          <tr><th>Comprador titular</th><td><b>{{ unidad.comprador.nombre }}</b> (DNI {{ unidad.comprador.dni }})</td></tr>
+          <tr><th>Precio total pactado</th><td class="mono">USD {{ unidad.precio_usd }}</td></tr>
+          <tr><th>Anticipo inicial</th><td class="mono">{{ unidad.anticipo_pct }}% (USD {{ unidad.monto_anticipo_usd|floatformat:2 }})</td></tr>
+          <tr><th>Plan de cuotas</th><td class="mono">{{ unidad.cuotas_totales }} cuotas de USD {{ unidad.valor_cuota_usd|floatformat:2 }}</td></tr>
+          <tr><th>Inicio de pagos</th><td class="mono">{{ unidad.fecha_inicio_pagos|date:"d/m/Y"|default:"No informado" }}</td></tr>
+        </tbody>
+      </table>
+    {% endif %}
+  </section>
+{% else %}
+  <div class="card">No hay unidades cargadas todavía. Creá primero un edificio y una unidad en <a href="{% url 'obras:panel' %}">Edificios y Unidades</a>.</div>
+{% endif %}
+{% endblock %}

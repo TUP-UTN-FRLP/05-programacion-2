@@ -1,0 +1,98 @@
+{% extends "base_panel.html" %}
+{% comment %}
+  PADRÓN DE COMPRADORES (Iteración 2)
+  Lista los compradores con filtros por texto, edificio y estado, y bloquea la baja
+  si el comprador ya posee unidades adjudicadas.
+{% endcomment %}
+{% block title %}Padrón de Compradores · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div>
+    <span class="label">Administración de clientes</span>
+    <h1>Padrón de Compradores</h1>
+  </div>
+  <a href="{% url 'usuarios:crear' %}" class="btn btn-primary">+ Nuevo comprador</a>
+</div>
+
+<!-- Barra de búsqueda y filtros por GET -->
+<form method="get" class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+  <div style="flex:1;min-width:200px">
+    <label class="label">Buscar</label>
+    <input type="text" name="q" value="{{ q }}" placeholder="Nombre, DNI o email...">
+  </div>
+  <div>
+    <label class="label">Edificio</label>
+    <select name="edificio">
+      <option value="">Todos</option>
+      {% for ed in edificios %}
+        <option value="{{ ed.id }}" {% if edificio_id == ed.id|stringformat:"s" %}selected{% endif %}>{{ ed.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="label">Estado</label>
+    <select name="estado">
+      <option value="">Todos</option>
+      <option value="con_unidades" {% if estado == 'con_unidades' %}selected{% endif %}>Con unidades</option>
+      <option value="sin_unidades" {% if estado == 'sin_unidades' %}selected{% endif %}>Sin unidades</option>
+    </select>
+  </div>
+  <button type="submit" class="btn">Filtrar</button>
+  {% if q or edificio_id or estado %}
+    <a href="{% url 'usuarios:lista' %}" class="btn">Limpiar</a>
+  {% endif %}
+</form>
+
+<!-- Tabla del padrón -->
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Titular / DNI</th>
+        <th>Contacto</th>
+        <th>Unidades adjudicadas</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in compradores %}
+        <tr>
+          <td>
+            <b>{{ c.nombre }}</b><br>
+            <small class="mono" style="color:var(--muted)">DNI/CUIT: {{ c.dni }}</small>
+          </td>
+          <td>
+            {{ c.email }}<br>
+            <small style="color:var(--muted)">{{ c.telefono|default:"—" }}</small>
+          </td>
+          <td>
+            {% for u in c.unidades.all %}
+              <div style="margin-bottom:4px">
+                <span class="chip chip-pago">{{ u.edificio.nombre }} · {{ u.identificador }}</span>
+              </div>
+            {% empty %}
+              <span class="chip chip-muted">Sin unidades</span>
+            {% endfor %}
+          </td>
+          <td>
+            <a href="{% url 'usuarios:editar' c.pk %}" class="btn btn-sm">Editar</a>
+            {% if c.puede_eliminarse %}
+              <form method="post" action="{% url 'usuarios:eliminar' c.pk %}" style="display:inline"
+                    data-confirm-title="¿Eliminar comprador del padrón?"
+                    data-confirm-msg="Al confirmar, {{ c.nombre }} será eliminado definitivamente de la base de datos. Esta acción no se puede deshacer.">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+              </form>
+            {% else %}
+              <span class="chip chip-muted" title="No se puede eliminar un comprador con unidades adjudicadas">Bloqueado</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No se encontraron compradores registrados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
