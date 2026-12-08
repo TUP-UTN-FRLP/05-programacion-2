@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import HttpResponse
@@ -7,21 +6,25 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from gimnasio.paginacion import paginar
+from gimnasio.permisos import staff_requerido
 from .forms import AvisoForm
 from .models import Aviso, Notificacion
 from .servicios import enviar_aviso
 
 
-@staff_member_required
+@staff_requerido
 def lista(request):
     avisos = Aviso.objects.annotate(
         enviados=Count('notificaciones'),
         leidos=Count('notificaciones', filter=Q(notificaciones__leida=True)),
-    ).order_by('-fecha')
-    return render(request, 'avisos/lista.html', {'avisos': avisos})
+    ).order_by('-fecha', '-pk')
+    return render(request, 'avisos/lista.html', {
+        'avisos': paginar(request, avisos)
+    })
 
 
-@staff_member_required
+@staff_requerido
 def crear(request):
     form = AvisoForm(
         request.POST or None, initial={'clase': request.GET.get('clase')}

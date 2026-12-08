@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'gimnasio.middleware.SinCacheMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -132,5 +133,6 @@ MAILERS = {
 }
 
 LOGIN_URL = 'login'
+CSRF_FAILURE_VIEW = 'gimnasio.views.formulario_vencido'
 LOGIN_REDIRECT_URL = 'al_ingresar'
 LOGOUT_REDIRECT_URL = 'inicio'

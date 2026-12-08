@@ -38,6 +38,7 @@
   {% endif %}
 </form>
 
+<div id="resultados">
 <table class="table table-striped">
     <thead>
         <tr>
@@ -75,4 +76,6 @@
         {% endfor %}
     </tbody>
 </table>
+{% include 'paginacion.html' with pagina=clases %}
+</div>
 {% endblock %}

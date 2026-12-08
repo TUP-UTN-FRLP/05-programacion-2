@@ -5,6 +5,9 @@
 {% block contenido %}
 <h1 class="h3">Mi cuenta</h1>
 <p><strong>Usuario:</strong> {{ user.username }}</p>
+{% if request.session.navegador %}
+<p><strong>Sesión iniciada desde:</strong> {{ request.session.navegador }}</p>
+{% endif %}
 {% if user.socio %}
 <p><strong>Socio:</strong> {{ user.socio }}</p>
 <p><strong>Teléfono:</strong> {{ user.socio.telefono }}</p>

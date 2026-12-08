@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Sin permiso{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">No tenés permiso para ver esta página</h1>
+<p>Es solo para el personal del gimnasio.</p>
+<a href="{% url 'al_ingresar' %}" class="btn btn-primary">Volver</a>
+{% endblock %}

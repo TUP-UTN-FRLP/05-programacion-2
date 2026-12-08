@@ -1,13 +1,14 @@
 from django.shortcuts import get_object_or_404, redirect, render
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db.models import Q
+from gimnasio.paginacion import paginar
+from gimnasio.permisos import staff_requerido
 from .forms import SocioForm
 from .models import Socio
 
 
-@staff_member_required
+@staff_requerido
 def lista_socios(request):
     ver_bajas = request.GET.get('ver') == 'bajas'
     buscar = request.GET.get('buscar', '').strip()
@@ -19,13 +20,15 @@ def lista_socios(request):
             | Q(telefono__icontains=buscar)
         )
     return render(request, 'socios/lista.html', {
-        'socios': socios.order_by('apellido', 'nombre'),
+        'socios': paginar(
+            request, socios.order_by('apellido', 'nombre', 'pk')
+        ),
         'ver_bajas': ver_bajas,
         'buscar': buscar,
     })
 
 
-@staff_member_required
+@staff_requerido
 def crear_socio(request):
     if request.method == 'POST':
         form = SocioForm(request.POST)
@@ -39,7 +42,7 @@ def crear_socio(request):
     )
 
 
-@staff_member_required
+@staff_requerido
 def editar_socio(request, pk):
     socio = get_object_or_404(Socio, pk=pk, activo=True)
     if request.method == 'POST':
@@ -54,7 +57,7 @@ def editar_socio(request, pk):
     )
 
 
-@staff_member_required
+@staff_requerido
 def baja_socio(request, pk):
     socio = get_object_or_404(Socio, pk=pk, activo=True)
     if request.method == 'POST':
@@ -64,7 +67,7 @@ def baja_socio(request, pk):
     return render(request, 'socios/confirmar_baja.html', {'socio': socio})
 
 
-@staff_member_required
+@staff_requerido
 @require_POST
 def alta_socio(request, pk):
     socio = get_object_or_404(Socio, pk=pk, activo=False)

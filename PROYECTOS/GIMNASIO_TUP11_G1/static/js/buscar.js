@@ -10,9 +10,16 @@ document.querySelectorAll('form[data-dinamico]').forEach((form) => {
         const texto = await respuesta.text();
         const pagina = new DOMParser().parseFromString(texto, 'text/html');
         const nuevos = pagina.querySelector('#resultados');
-        if (numero === ultima && nuevos) {
-            document.querySelector('#resultados').replaceWith(nuevos);
+        if (numero !== ultima) {
+            return;
         }
+        if (!nuevos) {
+            // La sesion se cerro: recargar lleva a la pagina de ingreso
+            location.reload();
+            return;
+        }
+        document.querySelector('#resultados').replaceWith(nuevos);
+        history.replaceState(null, '', url);
     }
 
     form.addEventListener('input', () => {

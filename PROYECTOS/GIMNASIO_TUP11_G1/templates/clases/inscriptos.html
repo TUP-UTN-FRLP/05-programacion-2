@@ -11,6 +11,7 @@
     <a href="{% url 'clases:lista' %}" class="btn btn-outline-secondary">Volver</a>
 </div>
 
+<div id="resultados">
 <table class="table table-striped">
     <thead>
         <tr>
@@ -35,6 +36,8 @@
         {% endfor %}
     </tbody>
 </table>
+{% include 'paginacion.html' with pagina=inscripciones %}
+</div>
 {% if inscripciones %}
 <a href="{% url 'avisos:crear' %}?clase={{ clase.pk }}" class="btn btn-primary">Enviarles un aviso</a>
 {% endif %}

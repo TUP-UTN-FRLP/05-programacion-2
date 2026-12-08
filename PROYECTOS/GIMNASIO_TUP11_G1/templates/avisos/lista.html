@@ -8,6 +8,7 @@
     <a href="{% url 'avisos:crear' %}" class="btn btn-primary">Nuevo aviso</a>
 </div>
 
+<div id="resultados">
 <table class="table table-striped">
     <thead>
         <tr>
@@ -32,4 +33,6 @@
         {% endfor %}
     </tbody>
 </table>
+{% include 'paginacion.html' with pagina=avisos %}
+</div>
 {% endblock %}

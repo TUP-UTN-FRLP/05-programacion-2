@@ -46,7 +46,7 @@ class AvisosTests(TestCase):
     def test_socio_no_puede_enviar_avisos(self):
         self.client.force_login(self.ana.usuario)
         respuesta = self.client.get(reverse('avisos:crear'))
-        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta.status_code, 403)
 
     def test_campanita_muestra_y_marca_solo_las_propias(self):
         self.enviar()
