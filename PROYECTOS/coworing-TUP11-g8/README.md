@@ -1,62 +1,83 @@
-# Coworing TUP11 G8
+# MiOfi — Coworking TUP11 G8
 
-Sistema local de gestión de espacios de coworking con Django.
+Sistema de gestión de espacios de coworking hecho con Django (arquitectura
+monolítica MVT, plantillas de Django y Bootstrap 5.3). Las reglas del proyecto
+están en `reglas_del_proyecto_miofi.md`.
 
 ## Inicio local
 
 La aplicación usa SQLite local (`db.sqlite3`), sin una base de datos remota.
 
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py cargar_demo
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
 Ejecute `cargar_demo` solo para la carga inicial de espacios y cuentas de prueba.
+Después de bajar cambios del repositorio, vuelva a correr `migrate`.
 
-La portada muestra los espacios disponibles y permite solicitar un alquiler.
-Las fotos del catálogo están en `static/img/espacios/`; se pueden reemplazar
-manteniendo los nombres `puesto-flex.jpg`, `oficina-privada.jpg` y
-`sala-reuniones.jpg`.
-La solicitud requiere iniciar sesión y queda pendiente hasta su aprobación
-por Administración. El panel administrativo también permite crear reservas
-confirmadas a nombre de usuarios comunes. El Superadministrador puede crear
-Administradores y darles de baja conservando el historial de actividad.
+Para correr las pruebas:
 
-Las reservas guardan fecha, hora de inicio y duración. El sistema rechaza
-reservas en el pasado, fuera del horario de atención de la sede o superpuestas
-con otra reserva aceptada del mismo espacio, y una petición ya resuelta no
-puede volver a evaluarse. El Usuario puede cancelar sus peticiones pendientes
-y ve el precio estimado (tarifa × horas). La página `/espacios/disponibilidad/`
-muestra la ocupación por espacio y hora de cada día. Administración gestiona
-los espacios (alta, edición, habilitación y baja) desde `/espacios/gestion/`
-y filtra y pagina el registro de peticiones y el padrón de usuarios.
+```powershell
+.\.venv\Scripts\python.exe manage.py test
+```
 
-El acceso se realiza con correo electrónico y contraseña. Después de iniciar
-sesión, cada cuenta se dirige al panel correspondiente a su rol: Usuario,
-Administrador o Superadministrador.
+## Funcionalidades
 
-## Organización del frontend (Bootstrap 5.3)
+- **Portada:** bienvenida institucional (editable por el Superadministrador),
+  catálogo de espacios y acceso a la plataforma.
+- **Acceso:** inicio de sesión con correo electrónico y contraseña para los tres
+  roles (Usuario, Administrador y Superadministrador). Cada cuenta se dirige a
+  su Espacio de trabajo. El registro de Usuario está en una página aparte.
+- **Reservas:** primero se indican fecha, hora de inicio, duración y cantidad de
+  personas, y se muestran solo los espacios libres que cumplen la capacidad.
+  El sistema rechaza reservas en el pasado, fuera del horario de atención o
+  superpuestas con otra reserva aceptada del mismo espacio. El Usuario ve el
+  precio estimado (tarifa × horas) y puede modificar o cancelar sus reservas
+  pendientes.
+- **Administración:** los Administradores aceptan o deniegan reservas, crean
+  reservas confirmadas a nombre de un Usuario, responden consultas y crean o
+  dan de baja Usuarios. El Superadministrador además crea y da de baja
+  Administradores; las bajas conservan el historial de actividad.
+- **Correos:** al aceptar una reserva se envía un correo de confirmación; al
+  cancelarla, uno de cancelación; al responder una consulta, un aviso. Por
+  defecto los correos se muestran en la consola de `runserver`; para enviarlos
+  de verdad se configuran las variables de entorno `EMAIL_BACKEND`,
+  `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER` y `EMAIL_HOST_PASSWORD`.
+- **Espacios:** `/espacios/disponibilidad/` muestra la ocupación por espacio y
+  hora de cada día. Administración gestiona los espacios (alta, edición,
+  habilitación y baja) desde `/espacios/gestion/`.
+
+## Organización del proyecto
 
 ```
+core_coworking/   # settings.py, urls.py, wsgi.py, asgi.py
+base/             # Portada, configuración de la empresa y comando cargar_demo
+usuarios/         # Usuario personalizado, acceso, registro y permisos por rol
+espacios/         # Catálogo de espacios y grilla de disponibilidad
+peticiones/       # Reservas, consultas, Espacio de trabajo y correos
+
 static/
 ├── css/
-│   ├── tema.css            # Variables del tema futurista y ajustes globales de Bootstrap
-│   ├── componentes.css     # Navbar, botones interactivos, tarjetas, formularios, tablas, alertas
+│   ├── tema.css            # Variables del tema neumórfico y ajustes globales de Bootstrap
+│   ├── componentes.css     # Barra, botones, tarjetas, formularios, tablas y alertas
 │   └── paginas/
 │       └── landing.css     # Carrusel de bienvenida y catálogo de la portada
 ├── js/
-│   └── interacciones.js    # Efectos visuales: halo que sigue al cursor, onda al clic, tarjetas 3D
+│   └── contrasena.js       # Botón para mostrar u ocultar la contraseña
 └── img/
-    ├── carrusel/           # slide-1.jpg, slide-2.jpg, slide-3.jpg (imágenes del carrusel)
-    └── espacios/           # Fotos del catálogo de espacios
+    ├── carrusel/           # slide-1.jpg, slide-2.jpg, slide-3.jpg
+    └── espacios/           # puesto-flex.jpg, oficina-privada.jpg, sala-reuniones.jpg
 
 templates/
-├── base.html               # Layout general (carga Bootstrap CSS/JS y los estilos propios)
-├── parciales/              # _navbar.html, _mensajes.html, _footer.html
-├── base/  usuarios/  peticiones/
+├── base.html               # Layout general (carga Bootstrap y los estilos propios)
+├── parciales/              # _navbar.html, _mensajes.html, _footer.html, _paginacion.html
+├── base/  usuarios/  espacios/  peticiones/
+└── peticiones/emails/      # Plantillas HTML de los correos
 ```
 
-Para cambiar las imágenes del carrusel, reemplace los archivos de
-`static/img/carrusel/` manteniendo los nombres (se recomiendan imágenes
-horizontales de al menos 1600 px de ancho).
+Para cambiar las imágenes del carrusel o del catálogo, reemplace los archivos
+de `static/img/` manteniendo los nombres (para el carrusel se recomiendan
+imágenes horizontales de al menos 1600 px de ancho).

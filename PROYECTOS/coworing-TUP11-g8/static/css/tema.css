@@ -102,18 +102,12 @@ code {
 
 hr,
 .border-top,
-.border-bottom,
-.border {
+.border-bottom {
     border-color: var(--neu-divider) !important;
 }
 
-.text-muted,
-.text-secondary {
+.text-muted {
     color: var(--neu-muted) !important;
-}
-
-.text-primary {
-    color: #3B5FA3 !important;
 }
 
 .text-success {

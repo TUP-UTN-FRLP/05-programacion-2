@@ -13,14 +13,6 @@
     color: var(--neu-text);
 }
 
-.neu-card-sm {
-    background: var(--neu-bg);
-    border: none;
-    border-radius: 16px;
-    box-shadow: var(--neu-shadow-sm);
-    color: var(--neu-text);
-}
-
 .neu-inset {
     background: var(--neu-bg);
     border: none;
@@ -112,149 +104,125 @@
     cursor: not-allowed;
 }
 
-.btn-sm,
 .neu-btn-sm {
     padding: 0.42rem 0.95rem;
     font-size: 0.82rem;
     box-shadow: var(--neu-shadow-xs);
 }
 
-.btn-lg,
 .neu-btn-lg {
     padding: 0.72rem 1.55rem;
     font-size: 0.96rem;
 }
 
 /* Botón primario azul suave ("Ingresar a la Plataforma", acciones principales) */
-.neu-btn-blue,
-.btn-primary {
+.neu-btn-blue {
     background: linear-gradient(145deg, #98B6EC, var(--neu-accent-blue));
     color: #152238;
     box-shadow: 6px 6px 12px var(--neu-dark), -6px -6px 12px var(--neu-light);
 }
 
-.neu-btn-blue:hover,
-.btn-primary:hover {
+.neu-btn-blue:hover {
     background: var(--neu-accent-blue);
     color: #0F172A;
     box-shadow: inset 4px 4px 8px #6E8EC6, inset -4px -4px 8px #A8C5F8;
 }
 
-.neu-btn-blue:active,
-.btn-primary:active {
+.neu-btn-blue:active {
     background: var(--neu-accent-blue) !important;
     color: #0F172A !important;
     box-shadow: inset 5px 5px 10px #6584BC, inset -5px -5px 10px #ADC9FA !important;
 }
 
 /* Botón administrativo ámbar cálido ("Espacio de trabajo") */
-.neu-btn-amber,
-.btn-warning {
+.neu-btn-amber {
     background: linear-gradient(145deg, #FAD682, var(--neu-accent-amber));
     color: #1E293B;
     box-shadow: 6px 6px 12px var(--neu-dark), -6px -6px 12px var(--neu-light);
 }
 
-.neu-btn-amber:hover,
-.btn-warning:hover {
+.neu-btn-amber:hover {
     background: var(--neu-accent-amber);
     color: #0F172A;
     box-shadow: inset 4px 4px 8px #CFA246, inset -4px -4px 8px #FFE596;
 }
 
-.neu-btn-amber:active,
-.btn-warning:active {
+.neu-btn-amber:active {
     background: var(--neu-accent-amber) !important;
     color: #0F172A !important;
     box-shadow: inset 5px 5px 10px #C5983D, inset -5px -5px 10px #FFE8A1 !important;
 }
 
 /* Botón positivo / confirmar */
-.neu-btn-success,
-.btn-success {
+.neu-btn-success {
     background: linear-gradient(145deg, #9CDAC0, #82C9AC);
     color: #103828;
     box-shadow: var(--neu-shadow-sm);
 }
 
-.neu-btn-success:hover,
-.btn-success:hover {
+.neu-btn-success:hover {
     background: #82C9AC;
     color: #0B291D;
     box-shadow: inset 4px 4px 8px #67AF92, inset -4px -4px 8px #A7E6CC;
 }
 
 /* Botón destructivo / denegar / eliminar */
-.neu-btn-danger,
-.btn-danger {
+.neu-btn-danger {
     background: linear-gradient(145deg, #ECA4B0, #E08D9B);
     color: #4A101B;
     box-shadow: var(--neu-shadow-sm);
 }
 
-.neu-btn-danger:hover,
-.btn-danger:hover {
+.neu-btn-danger:hover {
     background: #E08D9B;
     color: #380A13;
     box-shadow: inset 4px 4px 8px #BE6F7D, inset -4px -4px 8px #FFBAC6;
 }
 
 /* Variantes suaves de texto coloreado sobre superficie #E0E5EC */
-.neu-btn-soft-danger,
-.btn-outline-danger {
+.neu-btn-soft-danger {
     background: var(--neu-bg);
     color: #9F1239;
     box-shadow: var(--neu-shadow-xs);
 }
 
-.neu-btn-soft-danger:hover,
-.btn-outline-danger:hover {
+.neu-btn-soft-danger:hover {
     background: var(--neu-danger-bg);
     color: #7F1D2D;
     box-shadow: var(--neu-shadow-inset-sm);
 }
 
-.neu-btn-soft-success,
-.btn-outline-success {
+.neu-btn-soft-success {
     background: var(--neu-bg);
     color: var(--neu-success-text);
     box-shadow: var(--neu-shadow-xs);
 }
 
-.neu-btn-soft-success:hover,
-.btn-outline-success:hover {
+.neu-btn-soft-success:hover {
     background: var(--neu-success-bg);
     color: var(--neu-success-text);
     box-shadow: var(--neu-shadow-inset-sm);
 }
 
-.neu-btn-soft-warning,
-.btn-outline-warning {
+.neu-btn-soft-warning {
     background: var(--neu-bg);
     color: var(--neu-warning-text);
     box-shadow: var(--neu-shadow-xs);
 }
 
-.neu-btn-soft-warning:hover,
-.btn-outline-warning:hover {
+.neu-btn-soft-warning:hover {
     background: var(--neu-warning-bg);
     color: var(--neu-warning-text);
     box-shadow: var(--neu-shadow-inset-sm);
 }
 
-.btn-outline-primary,
-.btn-outline-secondary,
-.btn-outline-info,
-.btn-info {
+.btn-outline-secondary {
     background: var(--neu-bg);
     color: var(--neu-text);
     box-shadow: var(--neu-shadow-sm);
 }
 
-.btn-outline-primary:hover,
-.btn-outline-secondary:hover,
-.btn-outline-info:hover,
-.btn-info:hover {
+.btn-outline-secondary:hover {
     background: var(--neu-bg);
     color: #284B8C;
     box-shadow: var(--neu-shadow-inset-sm);
@@ -424,8 +392,7 @@ textarea:focus {
 }
 
 /* ===================== BADGES Y PÍLDORAS DE ESTADO ===================== */
-.neu-badge,
-.badge {
+.neu-badge {
     border-radius: var(--neu-radius-pill);
     padding: 0.35rem 0.78rem;
     font-size: 0.75rem;
@@ -606,9 +573,7 @@ textarea:focus {
     color: var(--neu-warning-text);
 }
 
-.alert-info,
-.alert-primary,
-.alert-secondary {
+.alert-info {
     border-left: 5px solid var(--neu-blue-deep);
     color: var(--neu-text);
 }
