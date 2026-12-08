@@ -5,7 +5,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import ClaseForm
-from .models import Clase
+from .models import Clase, Actividad, DiaSemana
 
 '''Contiene las vistas para la aplicación de clases.
 Permiten listar, crear, editar y eliminar clases.
@@ -16,7 +16,22 @@ personal (staff) para acceder a ellas.'''
 @staff_member_required
 def lista(request):
     clases = Clase.objects.all()
-    return render(request, "clases/lista.html", {"clases": clases})
+
+    actividad_sel = request.GET.get('actividad', '')
+    dia_sel = request.GET.get('dia', '')
+
+    if actividad_sel:
+        clases = clases.filter(actividad=actividad_sel)
+    if dia_sel:
+        clases = clases.filter(dia=dia_sel)
+
+    return render(request, "clases/lista.html", {
+        "clases": clases,
+        "actividades": Actividad.choices,
+        "dias": DiaSemana.choices,
+        "actividad_sel": actividad_sel,
+        "dia_sel": dia_sel,
+    })
 
 
 @staff_member_required
@@ -24,8 +39,19 @@ def crear(request):
     if request.method == "POST":
         form = ClaseForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, "La clase se ha creado correctamente.")
+            dias = form.cleaned_data['dias']
+            for dia in dias:
+                Clase.objects.create(
+                    actividad=form.cleaned_data['actividad'],
+                    dia=dia,
+                    horario=form.cleaned_data['horario'],
+                    cupo_maximo=form.cleaned_data['cupo_maximo'],
+                )
+            if len(dias) > 1:
+                messages.success(request, f'Se crearon {len(dias)}'
+                                 f' clases correctamente.')
+            else:
+                messages.success(request, "La clase se creo correctamente.")
             return redirect("clases:lista")
     else:
         form = ClaseForm()
@@ -42,7 +68,18 @@ def editar(request, pk):
     if request.method == "POST":
         form = ClaseForm(request.POST, instance=clase)
         if form.is_valid():
-            form.save()
+            dias = form.cleaned_data['dias']
+            clase = form.save(commit=False)
+            clase.dia = dias[0]
+            clase.save()
+
+            for dia in dias[1:]:
+                Clase.objects.create(
+                    actividad=clase.actividad,
+                    dia=dia,
+                    horario=clase.horario,
+                    cupo_maximo=clase.cupo_maximo,
+                )
             messages.success(request, "Clase actualizada correctamente.")
             return redirect("clases:lista")
     else:

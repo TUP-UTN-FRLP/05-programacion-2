@@ -8,6 +8,36 @@
     <a href="{% url 'clases:crear' %}" class="btn btn-primary">Nueva clase</a>
 </div>
 
+<form method="get" class="row g-2 align-items-center mb-3">
+  <div class="col-auto">
+    <select name="actividad" class="form-select" onchange="this.form.submit()">
+      <option value="">Todas las actividades</option>
+      {% for valor, etiqueta in actividades %}
+        <option value="{{ valor }}" {% if actividad_sel == valor %}selected{% endif %}>
+          {{ etiqueta }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <select name="dia" class="form-select" onchange="this.form.submit()">
+      <option value="">Todos los días</option>
+      {% for valor, etiqueta in dias %}
+        <option value="{{ valor }}" {% if dia_sel == valor|stringformat:"s" %}selected{% endif %}>
+          {{ etiqueta }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  {% if actividad_sel or dia_sel %}
+    <div class="col-auto">
+      <a href="{% url 'clases:lista' %}" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+  {% endif %}
+</form>
+
 <table class="table table-striped">
     <thead>
         <tr>
