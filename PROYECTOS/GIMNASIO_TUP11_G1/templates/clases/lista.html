@@ -57,6 +57,11 @@
             <td>{{ clase.cupos_disponibles }} de {{ clase.cupo_maximo }}</td>
             <td>
                 <a href="{% url 'clases:editar' clase.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                {% if clase.inscriptos > 0 %}
+                    <a href="{% url 'inscripciones:baja_clase' clase.pk %}" class="btn btn-sm btn-outline-warning text-dark">
+                        Dar de baja inscriptos
+                    </a>
+                {% endif %}
                 <a href="{% url 'clases:eliminar' clase.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </td>
         </tr>
