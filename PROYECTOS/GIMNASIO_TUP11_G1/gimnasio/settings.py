@@ -130,5 +130,5 @@ MAILERS = {
 }
 
 LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'inicio'
+LOGIN_REDIRECT_URL = 'al_ingresar'
 LOGOUT_REDIRECT_URL = 'inicio'

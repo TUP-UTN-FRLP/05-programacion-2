@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Cambiar usuario{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">¿Querés cambiar tu usuario?</h1>
+<p>Es el que usás para ingresar.</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="{% url 'al_ingresar' %}" class="btn btn-outline-secondary">Continuar sin cambiarlo</a>
+</form>
+{% endblock %}

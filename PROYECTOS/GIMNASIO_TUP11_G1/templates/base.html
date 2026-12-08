@@ -20,10 +20,11 @@
                 <a class="link-light" href="{% url 'admin:index' %}">Admin</a>
                 {% endif %}
                 {% if user.is_authenticated %}
-                <span class="text-light">Hola, {{ user.username }}</span>
+                <span class="text-light">Hola, {{ user.socio.nombre|default:user.username }}</span>
+                <a class="link-light" href="{% url 'mi_cuenta' %}">Mi cuenta</a>
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
+                    <button type="submit" class="btn btn-sm btn-outline-light">Cerrar sesión</button>
                 </form>
                 {% else %}
                 <a class="btn btn-sm btn-outline-light" href="{% url 'login' %}">Ingresar</a>

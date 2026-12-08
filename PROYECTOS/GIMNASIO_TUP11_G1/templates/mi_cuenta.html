@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi cuenta{% endblock %}
+
+{% block contenido %}
+<h1 class="h3">Mi cuenta</h1>
+<p><strong>Usuario:</strong> {{ user.username }}</p>
+{% if user.socio %}
+<p><strong>Socio:</strong> {{ user.socio }}</p>
+<p><strong>Teléfono:</strong> {{ user.socio.telefono }}</p>
+<p><strong>Mail:</strong> {{ user.socio.mail }}</p>
+{% endif %}
+<a href="{% url 'cambiar_usuario' %}" class="btn btn-outline-primary">Cambiar usuario</a>
+<a href="{% url 'cambiar_clave' %}" class="btn btn-outline-primary">Cambiar contraseña</a>
+{% endblock %}
