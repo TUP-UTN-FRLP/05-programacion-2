@@ -27,9 +27,21 @@ class Actividad(models.TextChoices):
     ZUMBA = 'Zumba', 'Zumba'
 
 
+class Dia(models.Model):
+    numero = models.IntegerField('día', choices=DiaSemana.choices, unique=True)
+
+    class Meta:
+        verbose_name = 'Día'
+        verbose_name_plural = 'Días'
+        ordering = ['numero']
+
+    def __str__(self):
+        return self.get_numero_display()
+
+
 class Clase(models.Model):
     actividad = models.CharField('actividad', max_length=20, choices=Actividad.choices)
-    dia = models.IntegerField('dia', choices=DiaSemana.choices)
+    dias = models.ManyToManyField(Dia, related_name='clases', verbose_name='días')
     horario = models.TimeField()
     cupo_maximo = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(20)],
@@ -38,13 +50,13 @@ class Clase(models.Model):
     class Meta:
         verbose_name = 'Clase'
         verbose_name_plural = 'Clases'
-        ordering = ['actividad', 'dia', 'horario']
-        constraints = [
-            models.UniqueConstraint(
-                fields=['actividad', 'dia', 'horario'],
-                name='unica_clase'
-            )
-        ]
+        ordering = ['actividad', 'horario']
+
+    def get_dias_display(self):
+        """Devuelve los días ordenados de lunes a domingo."""
+        if not self.pk:
+            return ''
+        return ', '.join(str(dia) for dia in self.dias.all())
 
     @property
     def inscriptos(self):
@@ -79,7 +91,7 @@ class Clase(models.Model):
 
     def __str__(self):
         return (
-            f'{self.actividad} - {self.get_dia_display()} '
+            f'{self.actividad} - {self.get_dias_display()} '
             f'{self.horario:%H:%M} - Cupos disponibles: '
             f'{self.cupos_disponibles()}'
         )
