@@ -11,6 +11,7 @@ from .servicios import (
 )
 from clases.models import Clase
 
+
 @staff_member_required
 def lista(request):
     inscripciones = Inscripcion.objects.all()
@@ -34,7 +35,6 @@ def crear(request):
             inscripcion = inscribir_socio(
                 socio=form.cleaned_data['socio'],
                 clase=form.cleaned_data['clase'],
-                fecha_inscripcion=form.cleaned_data['fecha_inscripcion']
             )
         except ValidationError as error:
             for mensaje in error.messages:
