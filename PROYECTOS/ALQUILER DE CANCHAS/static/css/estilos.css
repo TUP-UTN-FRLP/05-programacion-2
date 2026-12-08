@@ -146,7 +146,9 @@ section li {
 .boton-peligro { background: #b42318; }
 .formulario-acciones { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .formulario input:not([type="checkbox"]),
-.formulario select {
+.formulario select,
+.formulario-filtros input,
+.formulario-filtros select {
     width: 100%;
     min-height: 2.65rem;
     padding: 0.55rem 0.65rem;
@@ -168,6 +170,11 @@ th { color: var(--verde-oscuro); font-size: 0.9rem; }
 .estado-vacio { color: var(--gris); }
 .mensaje { padding: 0.75rem 1rem; border-radius: 6px; background: var(--verde-claro); color: var(--verde-oscuro); }
 .formulario { max-width: 620px; }
+.formulario-filtros {
+    max-width: 620px;
+    margin-bottom: 1.5rem;
+}
+.formulario-filtros .boton { min-height: 2.65rem; }
 .campo { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
 .campo label { font-weight: 600; }
 .campo-checkbox { flex-direction: row; align-items: center; }

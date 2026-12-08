@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Canchas | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="pagina-cabecera">
+    <div>
+        <h1>Canchas 🏟️</h1>
+        <p>Administrá las canchas disponibles para reservar.</p>
+    </div>
+    <a class="boton" href="{% url 'canchas:create' %}">+ Nueva cancha</a>
+</div>
+
+<section>
+    <form method="get" class="formulario formulario-filtros">
+        <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" value="{{ filtros.nombre }}" placeholder="Buscar cancha">
+        </div>
+        <div class="campo">
+            <label for="deporte">Deporte</label>
+            <select id="deporte" name="deporte">
+                <option value="">Todos</option>
+                {% for deporte in deportes %}
+                    <option value="{{ deporte.pk }}" {% if filtros.deporte == deporte.pk|stringformat:'s' %}selected{% endif %}>{{ deporte.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="campo">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                {% for valor, etiqueta in estados %}
+                    <option value="{{ valor }}" {% if filtros.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="boton" type="submit">Filtrar</button>
+    </form>
+
+    {% if canchas %}
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cancha</th>
+                        <th>Deporte</th>
+                        <th>Tipo</th>
+                        <th>Precio por hora</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cancha in canchas %}
+                    <tr>
+                        <td data-etiqueta="Cancha"><a href="{% url 'canchas:detail' cancha.pk %}">{{ cancha.nombre }}</a></td>
+                        <td data-etiqueta="Deporte">{{ cancha.deporte.nombre }}</td>
+                        <td data-etiqueta="Tipo">{{ cancha.tipo }}</td>
+                        <td data-etiqueta="Precio por hora">${{ cancha.precio_hora }}</td>
+                        <td data-etiqueta="Estado"><span class="estado {% if cancha.estado == 'Habilitada' %}activo{% else %}inactivo{% endif %}">{{ cancha.get_estado_display }}</span></td>
+                        <td class="acciones" data-etiqueta="Acciones">
+                            <a href="{% url 'canchas:update' cancha.pk %}">Editar</a>
+                            <a class="peligro" href="{% url 'canchas:delete' cancha.pk %}">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="estado-vacio">Todavía no hay canchas registradas.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ cancha.nombre }} | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<section class="contenedor">
+    <h1>{{ cancha.nombre }}</h1>
+    <dl>
+        <dt>Deporte</dt><dd>{{ cancha.deporte }}</dd>
+        <dt>Tipo</dt><dd>{{ cancha.tipo }}</dd>
+        <dt>Precio por hora</dt><dd>${{ cancha.precio_hora }}</dd>
+        <dt>Estado</dt><dd>{{ cancha.get_estado_display }}</dd>
+    </dl>
+    <a href="{% url 'canchas:update' cancha.pk %}">Editar</a>
+    <a href="{% url 'canchas:delete' cancha.pk %}">Eliminar</a>
+    <a href="{% url 'canchas:list' %}">Volver a canchas</a>
+</section>
+{% endblock %}
