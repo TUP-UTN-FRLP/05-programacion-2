@@ -32,12 +32,12 @@ def al_ingresar(request):
     )
     if sin_cambiar.exists():
         return redirect('cambiar_clave')
-    return redirect('inicio')
+    return redirect('clases_disponibles')
 
 
 class CambiarClave(SuccessMessageMixin, PasswordChangeView):
     template_name = 'cambiar_clave.html'
-    success_url = reverse_lazy('inicio')
+    success_url = reverse_lazy('al_ingresar')
     success_message = 'Tu contraseña se cambió correctamente.'
 
     def form_valid(self, form):

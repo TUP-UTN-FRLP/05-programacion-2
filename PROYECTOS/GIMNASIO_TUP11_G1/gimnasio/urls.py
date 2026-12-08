@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path
+from inscripciones import vistas_socio
 from . import views
 
 urlpatterns = [
@@ -33,6 +34,21 @@ urlpatterns = [
     path('clave/', views.CambiarClave.as_view(), name='cambiar_clave'),
     path('usuario/', views.cambiar_usuario, name='cambiar_usuario'),
     path('mi-cuenta/', views.mi_cuenta, name='mi_cuenta'),
+    path(
+        'clases/',
+        vistas_socio.clases_disponibles,
+        name='clases_disponibles',
+    ),
+    path(
+        'clases/<int:pk>/anotarme/',
+        vistas_socio.anotarme,
+        name='anotarme',
+    ),
+    path(
+        'clases/<int:pk>/cancelar/',
+        vistas_socio.cancelar,
+        name='cancelar',
+    ),
     path('gestion/', views.gestion, name='gestion'),
     path('gestion/socios/', include('socios.urls')),
     path('gestion/clases/', include('clases.urls')),

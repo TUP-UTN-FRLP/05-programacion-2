@@ -19,6 +19,9 @@
                 <a class="link-light" href="{% url 'inscripciones:lista' %}">Inscripciones</a>
                 <a class="link-light" href="{% url 'admin:index' %}">Admin</a>
                 {% endif %}
+                {% if user.socio %}
+                <a class="link-light" href="{% url 'clases_disponibles' %}">Clases</a>
+                {% endif %}
                 {% if user.is_authenticated %}
                 <span class="text-light">Hola, {{ user.socio.nombre|default:user.username }}</span>
                 <a class="link-light" href="{% url 'mi_cuenta' %}">Mi cuenta</a>
