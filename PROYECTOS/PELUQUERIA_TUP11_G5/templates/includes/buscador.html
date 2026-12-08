@@ -1,0 +1,5 @@
+<form method="get" class="d-flex gap-2 mb-3" role="search">
+  <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="{{ placeholder|default:'Buscar...' }}">
+  <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+  {% if q %}<a href="?" class="btn btn-outline-secondary" title="Limpiar"><i class="bi bi-x-lg"></i></a>{% endif %}
+</form>

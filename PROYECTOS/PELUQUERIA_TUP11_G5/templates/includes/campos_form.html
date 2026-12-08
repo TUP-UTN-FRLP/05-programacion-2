@@ -1,0 +1,33 @@
+{% for error in form.non_field_errors %}
+  <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> {{ error }}</div>
+{% endfor %}
+
+{% for campo in form %}
+  <div class="mb-3">
+    {% if campo.field.widget.input_type == 'checkbox' and not campo.field.widget.allow_multiple_selected %}
+      <div class="form-check">
+        {{ campo }}
+        <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      </div>
+    {% elif campo.field.widget.allow_multiple_selected %}
+      <label class="form-label">{{ campo.label }}</label>
+      <div class="lista-checks">
+        {% for opcion in campo %}
+          <div class="form-check">
+            {{ opcion.tag }}
+            <label class="form-check-label" for="{{ opcion.id_for_label }}">{{ opcion.choice_label }}</label>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+      {{ campo }}
+    {% endif %}
+    {% if campo.help_text %}
+      <div class="form-text">{{ campo.help_text }}</div>
+    {% endif %}
+    {% for error in campo.errors %}
+      <div class="text-danger small"><i class="bi bi-x-circle"></i> {{ error }}</div>
+    {% endfor %}
+  </div>
+{% endfor %}
