@@ -26,7 +26,7 @@
                     <td>{{ inscripcion.socio.dni }}</td>
                     <td>{{ inscripcion.socio.telefono }}</td>
                     <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</td>
-                    <td><div class="fila-acciones"><a href="{% url 'inscripciones:baja' inscripcion.pk %}" class="peligro" data-modal>Dar de baja</a></div></td>
+                    <td><div class="fila-acciones">{% if perms.inscripciones.delete_inscripcion %}<a href="{% url 'inscripciones:baja' inscripcion.pk %}" class="peligro" data-modal>Dar de baja</a>{% endif %}</div></td>
                 </tr>
                 {% empty %}
                 <tr><td colspan="5">No hay socios inscriptos.</td></tr>
@@ -38,8 +38,8 @@
 </div>
 <div class="fila-guia" data-tour="Podés mandarles un aviso, o dar de baja a todos si la clase se cancela. En ese caso se les avisa solo.">
     {% if clase.inscriptos %}
-    <a href="{% url 'avisos:crear' %}?clase={{ clase.pk }}" class="btn btn-primary" data-modal>Enviarles un aviso</a>
-    <a href="{% url 'inscripciones:baja_clase' clase.pk %}" class="btn" data-modal>Dar de baja a todos</a>
+    {% if perms.avisos.add_aviso %}<a href="{% url 'avisos:crear' %}?clase={{ clase.pk }}" class="btn btn-primary" data-modal>Enviarles un aviso</a>{% endif %}
+    {% if perms.inscripciones.delete_inscripcion %}<a href="{% url 'inscripciones:baja_clase' clase.pk %}" class="btn" data-modal>Dar de baja a todos</a>{% endif %}
     {% endif %}
     <a href="{% url 'clases:lista' %}" class="btn" data-cerrar>Volver</a>
 </div>
