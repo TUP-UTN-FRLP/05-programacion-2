@@ -74,3 +74,32 @@ class AvisosTests(TestCase):
         )
         self.assertContains(respuesta, '30111222')
         self.assertNotContains(respuesta, '30111333')
+
+    def test_novedades_informa_el_aviso_recien_enviado(self):
+        self.enviar()
+        self.client.force_login(self.ana.usuario)
+        datos = self.client.get(reverse('novedades')).json()
+        self.assertEqual(datos['sin_leer'], 1)
+        self.assertEqual(datos['titulo'], '2x1')
+
+    def test_limpiar_vacia_la_campanita_y_conserva_la_estadistica(self):
+        self.enviar()
+        self.client.force_login(self.ana.usuario)
+        self.client.post(reverse('limpiar_notificaciones'))
+        datos = self.client.get(reverse('novedades')).json()
+        self.assertEqual(datos['sin_leer'], 0)
+        self.assertIn('No hay notificaciones', datos['html'])
+        self.assertTrue(self.ana.notificaciones.get().leida)
+        self.assertFalse(self.leo.notificaciones.get().oculta)
+
+    def test_socio_cancela_solo_su_inscripcion(self):
+        self.leo.clave_cambiada = True
+        self.leo.save()
+        ruta = reverse('cancelar', args=[self.clase.pk])
+        self.client.force_login(self.leo.usuario)
+        self.assertEqual(self.client.post(ruta).status_code, 404)
+        self.client.force_login(self.ana.usuario)
+        self.assertContains(self.client.get(ruta), 'Conservar mi lugar')
+        self.assertEqual(self.clase.inscripciones.count(), 1)
+        self.client.post(ruta)
+        self.assertEqual(self.clase.inscripciones.count(), 0)

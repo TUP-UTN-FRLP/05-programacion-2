@@ -65,12 +65,16 @@ class PaginacionTests(BaseTests):
             with self.subTest(ruta):
                 respuesta = self.client.get(ruta)
                 self.assertEqual(len(respuesta.context[nombre]), 10)
-                self.assertContains(respuesta, 'Siguiente')
+                self.assertContains(respuesta, 'aria-label="Página 2"')
 
-    def test_clases_del_socio_de_a_10(self):
+    def test_por_defecto_muestra_primero_lo_mas_nuevo(self):
+        respuesta = self.client.get(reverse('socios:lista'))
+        self.assertEqual(respuesta.context['socios'][0], self.socios[24])
+
+    def test_clases_para_inscribirse_de_a_5(self):
         self.client.force_login(self.socio.usuario)
-        respuesta = self.client.get(reverse('clases_disponibles'))
-        self.assertEqual(len(respuesta.context['disponibles']), 10)
+        respuesta = self.client.get(reverse('clases_disponibles'), {'dia': 1})
+        self.assertEqual(len(respuesta.context['clases']), 5)
 
     def test_paginas_recorren_todos_los_socios_sin_repetir(self):
         vistos = []
@@ -93,12 +97,30 @@ class PaginacionTests(BaseTests):
         respuesta = self.client.get(reverse('socios:lista'), {'buscar': 'paz'})
         self.assertContains(respuesta, '?buscar=paz&amp;page=2')
 
+    def test_ordena_por_columna_en_los_dos_sentidos(self):
+        for orden, esperado in (('dni', 0), ('-dni', 24)):
+            with self.subTest(orden):
+                respuesta = self.client.get(
+                    reverse('socios:lista'), {'orden': orden}
+                )
+                self.assertEqual(
+                    respuesta.context['socios'][0], self.socios[esperado]
+                )
+
+    def test_ordena_bien_los_apellidos_con_tilde(self):
+        Socio.objects.filter(pk=self.socios[5].pk).update(apellido='Álvarez')
+        respuesta = self.client.get(
+            reverse('socios:lista'), {'orden': 'apellido'}
+        )
+        self.assertEqual(respuesta.context['socios'][0], self.socios[5])
+
     def test_valores_invalidos_no_rompen_las_listas(self):
         for ruta in ('socios:lista', 'clases:lista', 'inscripciones:lista'):
             for valor in ('abc', '-1', '9999', '²'):
                 with self.subTest(ruta=ruta, valor=valor):
                     respuesta = self.client.get(reverse(ruta), {
-                        'page': valor, 'dias': valor, 'clase': valor
+                        'page': valor, 'dias': valor, 'clase': valor,
+                        'orden': valor,
                     })
                     self.assertEqual(respuesta.status_code, 200)
 
@@ -141,14 +163,14 @@ class PermisosTests(BaseTests):
 
     def test_menu_muestra_solo_lo_autorizado(self):
         self.client.force_login(self.socio.usuario)
-        respuesta = self.client.get(reverse('inicio'))
+        respuesta = self.client.get(reverse('mi_cuenta'))
         self.assertNotContains(respuesta, '/gestion/')
         self.client.force_login(self.staff)
-        self.assertContains(self.client.get(reverse('inicio')), '/gestion/')
+        self.assertContains(self.client.get(reverse('mi_cuenta')), '/gestion/')
 
     def test_sin_cambiar_la_clave_no_usa_su_cuenta(self):
         self.client.force_login(self.socios[1].usuario)
-        for nombre in ('clases_disponibles', 'mi_cuenta', 'cambiar_usuario'):
+        for nombre in ('mi_semana', 'clases_disponibles', 'mi_cuenta', 'cambiar_usuario'):
             with self.subTest(nombre):
                 self.assertRedirects(
                     self.client.get(reverse(nombre)), reverse('cambiar_clave')
