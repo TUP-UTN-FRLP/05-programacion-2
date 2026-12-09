@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+<!--
+   Plantilla compartida para crear y editar canchas con CanchaForm y
+   Bootstrap 5; muestra errores de validación, oculta o muestra la cantidad
+   de jugadores según el deporte elegido y adapta título y botón según la acción.
+-->
+
+{% block titulo %}{{ titulo_pagina }} - Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">{{ titulo_pagina }}</h1>
+            <a href="{% url 'canchas:lista' %}" class="btn btn-outline-secondary btn-sm">Volver</a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        {% if field.name == "estado" %}
+                            <div class="form-check mb-3">
+                                {{ field }}
+                                <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in field.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="mb-3" {% if field.name == "cantidad_jugadores" %}id="grupo-cantidad-jugadores"{% endif %}>
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {% for error in field.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                {% if field.help_text %}
+                                    <div class="form-text">{{ field.help_text }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'canchas:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">{{ texto_boton }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const selectDeporte = document.getElementById("id_tipo_deporte");
+        const grupoJugadores = document.getElementById("grupo-cantidad-jugadores");
+        const inputJugadores = document.getElementById("id_cantidad_jugadores");
+        const selectTechada = document.getElementById("id_es_techada");
+
+        if (!selectDeporte || !grupoJugadores) return;
+
+        function actualizarCamposPorDeporte(esCambioManual) {
+            const esFutbol = selectDeporte.value === "futbol";
+            grupoJugadores.classList.toggle("d-none", !esFutbol);
+
+            if (!esFutbol && inputJugadores && !selectDeporte.disabled) {
+                inputJugadores.value = "";
+            }
+
+            if (selectTechada && !selectDeporte.disabled && esCambioManual) {
+                if (esFutbol && selectTechada.value === "true") {
+                    selectTechada.value = "";
+                } else if (!esFutbol && selectTechada.value === "") {
+                    selectTechada.value = "true";
+                }
+            }
+        }
+
+        actualizarCamposPorDeporte(false);
+        selectDeporte.addEventListener("change", function () {
+            actualizarCamposPorDeporte(true);
+        });
+    });
+</script>
+{% endblock %}

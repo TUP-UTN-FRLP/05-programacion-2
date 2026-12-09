@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titulo %}Eliminar reserva - Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h1 class="h5 mb-0">Confirmar eliminación</h1>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    ¿Estás seguro de que querés eliminar la reserva de <strong>{{ reserva.cancha.nombre }}</strong> para <strong>{{ reserva.cliente.nombre }}</strong> el <strong>{{ reserva.fecha|date:"d/m/Y" }}</strong> a las <strong>{{ reserva.hora_inicio|time:"H:i" }}</strong>?
+                </p>
+                <p class="text-muted small mb-4">
+                    Esta acción no se puede deshacer.
+                </p>
+
+                <form method="post" class="d-flex justify-content-end gap-2">
+                    {% csrf_token %}
+                    <a href="{% url 'reservas:detalle' reserva.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

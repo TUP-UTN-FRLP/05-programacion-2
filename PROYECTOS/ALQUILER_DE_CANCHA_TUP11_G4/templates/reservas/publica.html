@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reservar Cancha - Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <h1 class="h3 mb-3">Nuestras canchas</h1>
+        <p class="text-muted small">
+            Horario de atención: todos los días de 08:00 a 00:00 hs (turnos de 1 a 3 horas).
+        </p>
+
+        {% if canchas_disponibles %}
+            <div class="d-flex flex-column gap-3">
+                {% for cancha in canchas_disponibles %}
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h2 class="h6 mb-1">{{ cancha.nombre }}</h2>
+                                <span class="badge bg-success">${{ cancha.precio_hora }}/h</span>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                {{ cancha.tipo_deporte }} · {{ cancha.capacidad_jugadores }} jugadores ·
+                                {% if cancha.es_techada %}Techada{% else %}Descubierta{% endif %}
+                            </p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-warning">
+                Por el momento no hay canchas disponibles para reservar.
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-7">
+        {% if reserva_confirmada %}
+            <div class="card border-success shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h2 class="h5 mb-0">Comprobante de reserva #{{ reserva_confirmada.pk }}</h2>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Cliente:</strong> {{ reserva_confirmada.cliente.nombre }} (DNI: {{ reserva_confirmada.cliente.dni }})</p>
+                    <p class="mb-2"><strong>Cancha:</strong> {{ reserva_confirmada.cancha.nombre }} ({{ reserva_confirmada.cancha.tipo_deporte }})</p>
+                    <p class="mb-2"><strong>Fecha y horario:</strong> {{ reserva_confirmada.fecha|date:"d/m/Y" }} de {{ reserva_confirmada.hora_inicio|time:"H:i" }} a {{ reserva_confirmada.hora_fin|time:"H:i" }} ({{ reserva_confirmada.horas }}h)</p>
+                    <p class="mb-0"><strong>Total a abonar en el predio:</strong> ${{ reserva_confirmada.monto_total }}</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h2 class="h5 mb-0">Solicitar una reserva</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <h3 class="h6 text-muted border-bottom pb-2 mb-3">Tus datos</h3>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-12">
+                            <label for="{{ form.nombre.id_for_label }}" class="form-label">{{ form.nombre.label }}</label>
+                            {{ form.nombre }}
+                            {% for error in form.nombre.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.dni.id_for_label }}" class="form-label">{{ form.dni.label }}</label>
+                            {{ form.dni }}
+                            {% for error in form.dni.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.telefono.id_for_label }}" class="form-label">{{ form.telefono.label }}</label>
+                            {{ form.telefono }}
+                            {% for error in form.telefono.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <h3 class="h6 text-muted border-bottom pb-2 mb-3">Datos del turno</h3>
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label for="{{ form.cancha.id_for_label }}" class="form-label">{{ form.cancha.label }}</label>
+                            {{ form.cancha }}
+                            {% for error in form.cancha.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.fecha.id_for_label }}" class="form-label">{{ form.fecha.label }}</label>
+                            {{ form.fecha }}
+                            {% for error in form.fecha.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.hora_inicio.id_for_label }}" class="form-label">{{ form.hora_inicio.label }}</label>
+                            {{ form.hora_inicio }}
+                            {% for error in form.hora_inicio.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ form.horas.id_for_label }}" class="form-label">{{ form.horas.label }}</label>
+                            {{ form.horas }}
+                            {% for error in form.horas.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary">Confirmar reserva</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
