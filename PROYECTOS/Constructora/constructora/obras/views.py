@@ -1,17 +1,29 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import ContratoForm, EdificioForm, UnidadForm
+from .forms import AvanceUnidadForm, ContratoForm, EdificioForm, UnidadForm
 from .models import Edificio, Unidad
 
 
 def panel_obras(request):
     """
     Pantalla principal del panel de la constructora.
-    Usa prefetch_related('unidades__comprador') para traer edificios, departamentos
-    y titulares en pocas consultas SQL.
+    Permite filtrar entre edificios activos, archivados o todos.
     """
-    edificios = Edificio.objects.prefetch_related('unidades__comprador').all()
-    return render(request, 'obras/panel_obras.html', {'edificios': edificios})
+    filtro = request.GET.get('estado', 'activos')
+    edificios_qs = Edificio.objects.prefetch_related('unidades__comprador')
+
+    if filtro == 'activos':
+        edificios = edificios_qs.exclude(estado=Edificio.ESTADO_ARCHIVADO)
+    elif filtro == 'archivados':
+        edificios = edificios_qs.filter(estado=Edificio.ESTADO_ARCHIVADO)
+    else:
+        edificios = edificios_qs.all()
+
+    return render(request, 'obras/panel_obras.html', {
+        'edificios': edificios,
+        'filtro': filtro,
+    })
 
 
 def crear_edificio(request):
@@ -25,8 +37,12 @@ def crear_edificio(request):
 
 
 def editar_edificio(request, pk):
-    """Carga un edificio existente por su PK y permite actualizar sus datos."""
+    """Carga un edificio existente por su PK y permite actualizar sus datos si no está archivado."""
     edificio = get_object_or_404(Edificio, pk=pk)
+    if edificio.es_archivado:
+        messages.error(request, f'El edificio "{edificio.nombre}" está archivado en modo solo lectura.')
+        return redirect('obras:panel')
+
     form = EdificioForm(request.POST or None, instance=edificio)
     if request.method == 'POST' and form.is_valid():
         form.save()
@@ -36,6 +52,30 @@ def editar_edificio(request, pk):
         'form': form,
         'titulo': f'Editar: {edificio.nombre}',
     })
+
+
+def archivar_edificio(request, pk):
+    """Pasa un edificio Finalizado a estado Archivado (solo lectura)."""
+    edificio = get_object_or_404(Edificio, pk=pk)
+    if request.method == 'POST':
+        try:
+            edificio.archivar()
+            messages.success(request, f'Edificio "{edificio.nombre}" archivado en modo solo lectura.')
+        except ValidationError as err:
+            messages.error(request, err.messages[0])
+    return redirect('obras:panel')
+
+
+def restaurar_edificio(request, pk):
+    """Restaura un edificio Archivado al estado Finalizado."""
+    edificio = get_object_or_404(Edificio, pk=pk)
+    if request.method == 'POST':
+        try:
+            edificio.restaurar()
+            messages.success(request, f'Edificio "{edificio.nombre}" restaurado a Finalizado.')
+        except ValidationError as err:
+            messages.error(request, err.messages[0])
+    return redirect('obras:panel')
 
 
 def crear_unidad(request):
@@ -58,8 +98,12 @@ def crear_unidad(request):
 
 
 def editar_unidad(request, pk):
-    """Edita una unidad existente (bloquea datos financieros/estructurales si ya tiene contrato)."""
+    """Edita una unidad existente si su edificio no está archivado."""
     unidad = get_object_or_404(Unidad, pk=pk)
+    if unidad.edificio.es_archivado:
+        messages.error(request, f'El edificio "{unidad.edificio.nombre}" está archivado en modo solo lectura.')
+        return redirect('obras:panel')
+
     form = UnidadForm(request.POST or None, request.FILES or None, instance=unidad)
     if request.method == 'POST' and form.is_valid():
         form.save()
@@ -74,19 +118,25 @@ def editar_unidad(request, pk):
 
 def cargar_datos(request, unidad_id=None):
     """
-    Pantalla operativa para adjudicar compradores y cerrar contratos (Iteración 2).
-    Permite seleccionar cualquier unidad por ruta (/obras/cargar/<id>/) o por query (?unidad=<id>).
+    Pantalla operativa para cerrar contratos (Iteración 2) y certificar avances de obra (Iteración 3).
+    Excluye unidades de edificios archivados.
     """
-    unidades = Unidad.objects.select_related('edificio', 'comprador').all()
+    unidades = Unidad.objects.select_related('edificio', 'comprador').exclude(
+        edificio__estado=Edificio.ESTADO_ARCHIVADO
+    )
 
     if unidad_id:
         unidad = get_object_or_404(Unidad.objects.select_related('edificio', 'comprador'), pk=unidad_id)
+        if unidad.edificio.es_archivado:
+            messages.error(request, f'El edificio "{unidad.edificio.nombre}" está archivado en modo solo lectura.')
+            return redirect('obras:panel')
     elif request.GET.get('unidad', '').isdigit():
         unidad = unidades.filter(pk=int(request.GET['unidad'])).first()
     else:
         unidad = unidades.first()
 
     contrato_form = ContratoForm(instance=unidad) if unidad else None
+    avance_form = AvanceUnidadForm(instance=unidad) if unidad else None
 
     if request.method == 'POST' and unidad:
         accion = request.POST.get('accion')
@@ -99,9 +149,22 @@ def cargar_datos(request, unidad_id=None):
                     f'Contrato cerrado: "{unidad.identificador}" adjudicada a {unidad.comprador.nombre}.',
                 )
                 return redirect('obras:cargar_unidad', unidad_id=unidad.id)
+        elif accion == 'certificar_avance':
+            avance_form = AvanceUnidadForm(request.POST, instance=unidad)
+            if avance_form.is_valid():
+                unidad_guardada = avance_form.save(commit=False)
+                unidad_guardada.ultimo_certificado = avance_form.cleaned_data['fecha_certificado']
+                unidad_guardada.save()
+                unidad_guardada.edificio.actualizar_estado_automatico()
+                messages.success(
+                    request,
+                    f'Avance de "{unidad_guardada.identificador}" certificado ({unidad_guardada.avance_obra}%).',
+                )
+                return redirect('obras:cargar_unidad', unidad_id=unidad_guardada.id)
 
     return render(request, 'obras/carga_datos.html', {
         'unidades': unidades,
         'unidad': unidad,
         'contrato_form': contrato_form,
+        'avance_form': avance_form,
     })

@@ -1,3 +1,4 @@
+from datetime import date
 from django import forms
 from django.core.exceptions import ValidationError
 from usuarios.models import Comprador
@@ -20,12 +21,17 @@ class EdificioForm(forms.ModelForm):
             'entrega_estimada': forms.TextInput(attrs={'placeholder': 'Ej. Diciembre 2027'}),
         }
 
+    def clean(self):
+        cleaned = super().clean()
+        if self.instance.pk and self.instance.es_archivado:
+            raise ValidationError('No se puede editar un edificio Archivado.')
+        return cleaned
+
 
 class UnidadForm(forms.ModelForm):
     """
     Formulario para dar de alta o editar una Unidad funcional.
-    - Sin valores precargados: solo placeholders orientativos.
-    - `fecha_inicio_pagos` usa el selector de calendario nativo (type="date").
+    - Excluye edificios archivados del selector.
     - Si la unidad ya tiene contrato cerrado, bloquea sus datos estructurales y financieros.
     """
     required_css_class = 'required'
@@ -51,7 +57,7 @@ class UnidadForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Regla de negocio: si la unidad ya tiene contrato cerrado, no se alteran sus condiciones
+        self.fields['edificio'].queryset = Edificio.objects.exclude(estado=Edificio.ESTADO_ARCHIVADO)
         if self.instance.pk and self.instance.tiene_contrato:
             campos_bloqueados = (
                 'edificio', 'piso', 'depto', 'superficie_cubierta', 'superficie_balcon',
@@ -61,7 +67,6 @@ class UnidadForm(forms.ModelForm):
                 self.fields[campo].disabled = True
 
     def clean_depto(self):
-        """Normaliza la letra/número de departamento a mayúsculas sin espacios extra."""
         return self.cleaned_data['depto'].strip().upper()
 
 
@@ -91,11 +96,44 @@ class ContratoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._ya_tiene_contrato = bool(self.instance.pk and self.instance.tiene_contrato)
-        # Al cerrar contrato la fecha de inicio de pagos es obligatoria (no viene precargada)
         self.fields['fecha_inicio_pagos'].required = True
 
     def clean(self):
         cleaned = super().clean()
+        if self.instance.edificio.es_archivado:
+            raise ValidationError('No se puede cerrar contrato en un edificio Archivado.')
         if self._ya_tiene_contrato:
             raise ValidationError('Esta unidad ya posee un contrato cerrado e inmutable.')
+        return cleaned
+
+
+class AvanceUnidadForm(forms.ModelForm):
+    """
+    Formulario para certificar el avance físico de una unidad en sus 4 rubros.
+    Impide bajar porcentajes ya certificados y exige fecha de certificado.
+    """
+    required_css_class = 'required'
+    fecha_certificado = forms.DateField(
+        label='Fecha del certificado',
+        initial=date.today,
+        widget=forms.DateInput(attrs={'type': 'date'}),
+    )
+
+    class Meta:
+        model = Unidad
+        fields = ['av_obra_gris', 'av_instalaciones', 'av_interior', 'av_terminaciones']
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.instance.edificio.es_archivado:
+            raise ValidationError('No se puede certificar avance en un edificio Archivado.')
+        for campo, etiqueta in [
+            ('av_obra_gris', 'Obra gris'),
+            ('av_instalaciones', 'Instalaciones'),
+            ('av_interior', 'Interior'),
+            ('av_terminaciones', 'Terminaciones'),
+        ]:
+            nuevo, actual = cleaned.get(campo), getattr(self.instance, campo)
+            if nuevo is not None and nuevo < actual:
+                self.add_error(campo, f'{etiqueta} no puede bajar del {actual}% ya certificado.')
         return cleaned

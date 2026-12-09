@@ -1,4 +1,5 @@
 import uuid
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -38,6 +39,41 @@ class Edificio(models.Model):
         fechas = [u.ultimo_certificado for u in self.unidades.all() if u.ultimo_certificado]
         return max(fechas) if fechas else None
 
+    @property
+    def es_archivado(self):
+        return self.estado == self.ESTADO_ARCHIVADO
+
+    @property
+    def avance_total(self):
+        """Calcula el avance global del edificio como promedio del avance de sus unidades."""
+        unidades = list(self.unidades.all())
+        if not unidades:
+            return 0.0
+        return round(sum(u.avance_obra for u in unidades) / len(unidades), 1)
+
+    @property
+    def todas_unidades_terminadas(self):
+        unidades = list(self.unidades.all())
+        return bool(unidades) and all(u.avance_obra >= 100.0 for u in unidades)
+
+    def actualizar_estado_automatico(self):
+        """Pasa el edificio a Finalizado automáticamente cuando todas sus unidades llegan al 100%."""
+        if self.estado == self.ESTADO_EN_CONSTRUCCION and self.todas_unidades_terminadas:
+            self.estado = self.ESTADO_FINALIZADO
+            self.save(update_fields=['estado'])
+
+    def archivar(self):
+        if self.estado != self.ESTADO_FINALIZADO:
+            raise ValidationError('Solo un edificio Finalizado puede pasar a estado Archivado.')
+        self.estado = self.ESTADO_ARCHIVADO
+        self.save(update_fields=['estado'])
+
+    def restaurar(self):
+        if self.estado != self.ESTADO_ARCHIVADO:
+            raise ValidationError('Solo un edificio Archivado puede ser restaurado.')
+        self.estado = self.ESTADO_FINALIZADO
+        self.save(update_fields=['estado'])
+
 
 class Unidad(models.Model):
     """
@@ -45,14 +81,13 @@ class Unidad(models.Model):
     Para evitar redundancia, solo almacena `piso` y `depto`; el identificador
     comercial y el código UF se calculan dinámicamente con @property.
     """
-    # Token único no predecible (UUID) para el enlace del comprador en el portal (Iteración 4).
+    PESO_OBRA_GRIS = 40
+    PESO_INSTALACIONES = 25
+    PESO_INTERIOR = 20
+    PESO_TERMINACIONES = 15
+
     token_acceso = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-
-    # Relación 1:N -> Un edificio tiene muchas unidades.
     edificio = models.ForeignKey(Edificio, on_delete=models.CASCADE, related_name='unidades')
-
-    # Relación 1:N -> Comprador adjudicado (null=True porque una unidad en pozo puede estar disponible)
-    # SET_NULL asegura que si se borra un comprador sin movimientos no se pierda el departamento.
     comprador = models.ForeignKey(
         'usuarios.Comprador',
         on_delete=models.SET_NULL,
@@ -61,24 +96,23 @@ class Unidad(models.Model):
         related_name='unidades',
     )
 
-    # Ubicación dentro del edificio (única por edificio: no puede haber dos 4°B en la misma torre)
     piso = models.PositiveIntegerField('Piso')
     depto = models.CharField('Depto', max_length=20)
     tipologia = models.CharField('Tipología', max_length=180, blank=True, default='')
     superficie_cubierta = models.PositiveIntegerField('Sup. cubierta (m²)')
     superficie_balcon = models.PositiveIntegerField('Sup. balcón (m²)', blank=True, null=True)
-
-    # Imagen real del plano del departamento (usa Pillow y se guarda en media/planos/YYYY/MM/)
     plano_imagen = models.ImageField('Plano del departamento', upload_to='planos/%Y/%m/', blank=True, null=True)
 
-    # Condiciones financieras base del plan de cuotas en USD (sin valores precargados)
     precio_usd = models.PositiveIntegerField('Precio (USD)', validators=[MinValueValidator(1000)])
     anticipo_pct = models.PositiveIntegerField('Anticipo (%)', validators=[MinValueValidator(0), MaxValueValidator(90)])
     cuotas_totales = models.PositiveIntegerField('Cuotas totales', validators=[MinValueValidator(1)])
     fecha_inicio_pagos = models.DateField('Fecha de inicio de pagos', blank=True, null=True)
-
-    # Fecha de última medición física de esta unidad (se completa al certificar avances en Iteración 3)
     ultimo_certificado = models.DateField('Último certificado', blank=True, null=True)
+
+    av_obra_gris = models.PositiveIntegerField('Obra gris (%)', default=0, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    av_instalaciones = models.PositiveIntegerField('Instalaciones (%)', default=0, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    av_interior = models.PositiveIntegerField('Interior (%)', default=0, validators=[MinValueValidator(0), MaxValueValidator(100)])
+    av_terminaciones = models.PositiveIntegerField('Terminaciones (%)', default=0, validators=[MinValueValidator(0), MaxValueValidator(100)])
 
     class Meta:
         ordering = ['edificio__nombre', 'piso', 'depto']
@@ -89,36 +123,47 @@ class Unidad(models.Model):
     def __str__(self):
         return f'{self.edificio.nombre} · {self.identificador}'
 
+    def clean(self):
+        if self.edificio_id and self.edificio.es_archivado:
+            raise ValidationError('No se pueden crear ni modificar unidades de un edificio Archivado.')
+
     @property
     def identificador(self):
-        """Genera el rótulo legible sin duplicar columnas en la base de datos."""
         return f'Piso {self.piso} · Depto {self.depto.upper()}'
 
     @property
     def codigo(self):
-        """Genera el código corto UF automáticamente a partir del piso y departamento."""
         return f'UF-{self.piso}{self.depto.upper()}'
 
     @property
     def superficie_texto(self):
-        """Devuelve la superficie formateada lista para mostrar en plantillas."""
         if self.superficie_balcon:
             return f'{self.superficie_cubierta} m² + {self.superficie_balcon} m² balcón'
         return f'{self.superficie_cubierta} m²'
 
     @property
     def tiene_contrato(self):
-        """Indica si la unidad ya fue adjudicada a un comprador."""
         return self.comprador_id is not None
 
     @property
     def monto_anticipo_usd(self):
-        """Calcula el monto en USD correspondiente al anticipo inicial."""
         return round(self.precio_usd * (self.anticipo_pct / 100.0), 2)
 
     @property
     def valor_cuota_usd(self):
-        """Calcula el valor fijo en USD de cada cuota del saldo financiado."""
         if self.cuotas_totales <= 0:
             return 0.0
         return round((self.precio_usd - self.monto_anticipo_usd) / self.cuotas_totales, 2)
+
+    @property
+    def avance_obra(self):
+        """Calcula el avance ponderado de la unidad según los 4 rubros."""
+        return round(
+            (
+                self.PESO_OBRA_GRIS * self.av_obra_gris
+                + self.PESO_INSTALACIONES * self.av_instalaciones
+                + self.PESO_INTERIOR * self.av_interior
+                + self.PESO_TERMINACIONES * self.av_terminaciones
+            ) / 100.0,
+            1,
+        )

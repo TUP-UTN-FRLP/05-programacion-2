@@ -1,13 +1,12 @@
 {% extends "base_panel.html" %}
 {% comment %}
-  PANEL DE EDIFICIOS Y UNIDADES (Backoffice - Iteración 2)
-  Recibe `edificios` desde obras.views.panel_obras y lista cada edificio con sus unidades,
-  mostrando el titular asignado y acceso directo a la gestión de contrato.
+  PANEL DE EDIFICIOS Y UNIDADES (Backoffice - Iteración 3)
+  Incluye filtros Activos/Archivados/Todos, avance global del edificio,
+  porcentaje por unidad y botones de Archivar/Restaurar con confirmación modal.
 {% endcomment %}
 {% block title %}Edificios y Unidades · Limay Desarrollos{% endblock %}
 
 {% block content %}
-<!-- Encabezado con acciones rápidas de alta -->
 <div class="page-hero">
   <div>
     <span class="label">Gestión de la constructora</span>
@@ -19,30 +18,58 @@
   </div>
 </div>
 
-<!-- Recorrido de cada edificio y sus unidades relacionadas -->
+<!-- Filtros de estado del edificio -->
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+  <a href="{% url 'obras:panel' %}?estado=activos" class="btn btn-sm {% if filtro == 'activos' %}btn-primary{% endif %}">Activos</a>
+  <a href="{% url 'obras:panel' %}?estado=archivados" class="btn btn-sm {% if filtro == 'archivados' %}btn-primary{% endif %}">Archivados</a>
+  <a href="{% url 'obras:panel' %}?estado=todos" class="btn btn-sm {% if filtro == 'todos' %}btn-primary{% endif %}">Todos</a>
+</div>
+
 {% for ed in edificios %}
   <section class="card">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px">
-      <div>
-        <span class="chip chip-obra">{{ ed.estado }}</span>
+      <div style="flex:1;min-width:260px">
+        <span class="chip {% if ed.es_archivado %}chip-muted{% else %}chip-obra{% endif %}">{{ ed.estado }}</span>
         <h2 style="margin-top:6px">{{ ed.nombre }}</h2>
         <small style="color:var(--muted)">
           {{ ed.ubicacion|default:"Sin ubicación" }} · Entrega: <b>{{ ed.entrega_estimada }}</b> · Últ. cert.: {{ ed.ultimo_certificado|date:"d/m/Y"|default:"Sin certificados" }}
         </small>
+        <div style="margin-top:10px;max-width:340px">
+          <small class="mono">Avance global: <b>{{ ed.avance_total }}%</b></small>
+          <div class="track obra"><i style="width:{{ ed.avance_total|stringformat:'f' }}%"></i></div>
+        </div>
       </div>
+
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <a href="{% url 'obras:editar_edificio' ed.pk %}" class="btn btn-sm">Editar</a>
-        <a href="{% url 'obras:crear_unidad' %}?edificio={{ ed.pk }}" class="btn btn-sm">+ Unidad</a>
+        {% if not ed.es_archivado %}
+          <a href="{% url 'obras:editar_edificio' ed.pk %}" class="btn btn-sm">Editar</a>
+          <a href="{% url 'obras:crear_unidad' %}?edificio={{ ed.pk }}" class="btn btn-sm">+ Unidad</a>
+          {% if ed.estado == 'Finalizado' %}
+            <form method="post" action="{% url 'obras:archivar_edificio' ed.pk %}" style="display:inline"
+                  data-confirm-title="¿Archivar edificio?"
+                  data-confirm-msg="Al confirmar, '{{ ed.nombre }}' pasará a modo solo lectura. No se podrán editar unidades, cerrar contratos ni certificar avances.">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-danger">Archivar</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <form method="post" action="{% url 'obras:restaurar_edificio' ed.pk %}" style="display:inline"
+                data-confirm-title="¿Restaurar edificio?"
+                data-confirm-msg="Al confirmar, '{{ ed.nombre }}' volverá al estado Finalizado y saldrá del modo solo lectura.">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-primary">Restaurar</button>
+          </form>
+        {% endif %}
       </div>
     </div>
 
-    <!-- Tabla de departamentos del edificio -->
     <table>
       <thead>
         <tr>
           <th>Unidad</th>
           <th>Titular</th>
           <th>Superficie</th>
+          <th>Avance</th>
           <th>Plano</th>
           <th>Precio</th>
           <th>Acciones</th>
@@ -60,6 +87,7 @@
               {% endif %}
             </td>
             <td class="mono">{{ u.superficie_texto }}</td>
+            <td class="mono"><b>{{ u.avance_obra }}%</b></td>
             <td>
               {% if u.plano_imagen %}
                 <a href="{{ u.plano_imagen.url }}" target="_blank">Ver plano ↗</a>
@@ -69,17 +97,21 @@
             </td>
             <td class="mono">USD {{ u.precio_usd }}</td>
             <td>
-              <a href="{% url 'obras:cargar_unidad' u.pk %}" class="btn btn-sm btn-obra">Contrato</a>
-              <a href="{% url 'obras:editar_unidad' u.pk %}" class="btn btn-sm">Editar</a>
+              {% if not ed.es_archivado %}
+                <a href="{% url 'obras:cargar_unidad' u.pk %}" class="btn btn-sm btn-obra">Operar</a>
+                <a href="{% url 'obras:editar_unidad' u.pk %}" class="btn btn-sm">Editar</a>
+              {% else %}
+                <span class="chip chip-muted">Solo lectura</span>
+              {% endif %}
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="6">Este edificio aún no tiene unidades cargadas.</td></tr>
+          <tr><td colspan="7">Este edificio aún no tiene unidades cargadas.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </section>
 {% empty %}
-  <div class="card">Aún no hay edificios cargados. Comenzá haciendo clic en <b>+ Nuevo edificio</b>.</div>
+  <div class="card">No hay edificios en esta vista.</div>
 {% endfor %}
 {% endblock %}
