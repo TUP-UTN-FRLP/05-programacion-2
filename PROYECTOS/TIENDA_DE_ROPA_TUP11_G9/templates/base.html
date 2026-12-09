@@ -140,10 +140,9 @@
 
     <nav>
         <a href="{% url 'productos:listar' %}">Productos</a>
-        {% comment %}
-        MAGUI: cuando existan las rutas de clientes y ventas, borrá esta línea
-        y la del cierre de abajo, y los dos links quedan activos.
         <a href="{% url 'clientes:listar' %}">Clientes</a>
+        {% comment %}
+        Activar cuando existen las rutas de ventas:
         <a href="{% url 'ventas:listar' %}">Ventas</a>
         {% endcomment %}
     </nav>
