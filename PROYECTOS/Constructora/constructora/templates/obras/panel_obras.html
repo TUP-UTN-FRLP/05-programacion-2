@@ -19,19 +19,28 @@
   </div>
 </div>
 
-<!-- Filtros por edificio, unidad y estado del edificio -->
+<!-- Filtros por edificio, piso, unidad y estado del edificio -->
 <form method="get" action="{% url 'obras:panel' %}" class="card" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
   <input type="hidden" name="estado" value="{{ filtro }}">
-  <div style="flex:1;min-width:220px">
+  <div style="flex:1;min-width:200px">
     <label class="label">Filtrar por edificio</label>
-    <select name="edificio" onchange="this.form.unidad.value='';this.form.submit()">
+    <select name="edificio" onchange="this.form.piso.value='';this.form.unidad.value='';this.form.submit()">
       <option value="">Todos los edificios</option>
       {% for ed in edificios_opciones %}
         <option value="{{ ed.id }}" {% if edificio_id == ed.id|stringformat:"s" %}selected{% endif %}>{{ ed.nombre }}</option>
       {% endfor %}
     </select>
   </div>
-  <div style="flex:2;min-width:260px">
+  <div style="min-width:140px">
+    <label class="label">Filtrar por piso</label>
+    <select name="piso" onchange="this.form.unidad.value='';this.form.submit()">
+      <option value="">Todos los pisos</option>
+      {% for p in pisos_opciones %}
+        <option value="{{ p }}" {% if piso_param == p|stringformat:"s" %}selected{% endif %}>Piso {{ p }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:2;min-width:240px">
     <label class="label">Seleccionar unidad</label>
     <select name="unidad" onchange="this.form.submit()">
       {% if unidades_opciones %}
@@ -46,7 +55,7 @@
       {% endfor %}
     </select>
   </div>
-  {% if edificio_id or unidad_seleccionada %}
+  {% if edificio_id or piso_param or unidad_seleccionada %}
     <a href="{% url 'obras:panel' %}?estado={{ filtro }}" class="btn">Limpiar</a>
   {% endif %}
 </form>

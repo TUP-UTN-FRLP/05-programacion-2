@@ -2,6 +2,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import AvanceUnidadForm, ContratoForm, EdificioForm, PagoForm, UnidadForm
 from .models import Edificio, Unidad
@@ -11,10 +12,11 @@ from .models import Edificio, Unidad
 def panel_obras(request):
     """
     Pantalla principal del panel de la constructora.
-    Permite filtrar entre edificios activos, archivados o todos, y filtrar por edificio o unidad.
+    Permite filtrar entre edificios activos, archivados o todos, y filtrar por edificio, piso o unidad.
     """
     filtro = request.GET.get('estado', 'activos')
     edificio_id = request.GET.get('edificio', '').strip()
+    piso_param = request.GET.get('piso', '').strip()
     unidad_id = request.GET.get('unidad', '').strip()
 
     if filtro == 'activos':
@@ -32,10 +34,18 @@ def panel_obras(request):
         unidades_base = Unidad.objects.select_related('edificio', 'comprador')
 
     edificios_opciones = edificios_estado
-    unidades_opciones = (
+    unidades_por_edificio = (
         unidades_base.filter(edificio_id=int(edificio_id))
         if edificio_id.isdigit()
         else unidades_base
+    )
+    pisos_opciones = unidades_por_edificio.values_list('piso', flat=True).distinct().order_by('piso')
+
+    piso_int = int(piso_param) if piso_param.isdigit() else None
+    unidades_opciones = (
+        unidades_por_edificio.filter(piso=piso_int)
+        if piso_int is not None
+        else unidades_por_edificio
     )
     unidad_seleccionada = (
         unidades_opciones.filter(pk=int(unidad_id)).first()
@@ -43,16 +53,25 @@ def panel_obras(request):
         else None
     )
 
-    edificios = edificios_estado.prefetch_related('unidades__comprador', 'unidades__pagos')
+    unidades_prefetch_qs = Unidad.objects.select_related('comprador').prefetch_related('pagos')
+    if piso_int is not None:
+        unidades_prefetch_qs = unidades_prefetch_qs.filter(piso=piso_int)
+
+    edificios = edificios_estado.prefetch_related(Prefetch('unidades', queryset=unidades_prefetch_qs))
     if unidad_seleccionada:
         edificios = edificios.filter(pk=unidad_seleccionada.edificio_id)
-    elif edificio_id.isdigit():
-        edificios = edificios.filter(pk=int(edificio_id))
+    else:
+        if edificio_id.isdigit():
+            edificios = edificios.filter(pk=int(edificio_id))
+        if piso_int is not None:
+            edificios = edificios.filter(unidades__piso=piso_int).distinct()
 
     return render(request, 'obras/panel_obras.html', {
         'edificios': edificios,
         'edificios_opciones': edificios_opciones,
         'edificio_id': edificio_id,
+        'pisos_opciones': pisos_opciones,
+        'piso_param': piso_param,
         'unidades_opciones': unidades_opciones,
         'unidad_seleccionada': unidad_seleccionada,
         'filtro': filtro,
@@ -163,10 +182,14 @@ def cargar_datos(request, unidad_id=None):
     """
     edificios = Edificio.objects.exclude(estado=Edificio.ESTADO_ARCHIVADO)
     edificio_id = request.GET.get('edificio', '').strip()
+    piso_param = request.GET.get('piso', '').strip()
     unidades_base = Unidad.objects.select_related('edificio', 'comprador').exclude(
         edificio__estado=Edificio.ESTADO_ARCHIVADO
     )
     unidades = unidades_base.filter(edificio_id=int(edificio_id)) if edificio_id.isdigit() else unidades_base
+    pisos_opciones = unidades.values_list('piso', flat=True).distinct().order_by('piso')
+    if piso_param.isdigit():
+        unidades = unidades.filter(piso=int(piso_param))
 
     if unidad_id:
         unidad = get_object_or_404(Unidad.objects.select_related('edificio', 'comprador'), pk=unidad_id)
@@ -224,6 +247,8 @@ def cargar_datos(request, unidad_id=None):
     return render(request, 'obras/carga_datos.html', {
         'edificios': edificios,
         'edificio_id': edificio_id,
+        'pisos_opciones': pisos_opciones,
+        'piso_param': piso_param,
         'unidades': unidades,
         'unidad': unidad,
         'contrato_form': contrato_form,

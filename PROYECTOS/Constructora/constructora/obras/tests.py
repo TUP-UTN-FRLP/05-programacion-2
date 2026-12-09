@@ -110,12 +110,23 @@ class ConstructoraNegocioTests(TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         self.assertEqual(form.cleaned_data['precio_usd'], 96000)
 
-    def test_buscador_y_entrega_estimada_texto(self):
+    def test_filtro_por_piso_y_entrega_estimada_texto(self):
         self.assertEqual(self.edificio.entrega_estimada_texto, '01/12/2027')
+        Unidad.objects.create(
+            edificio=self.edificio,
+            piso=9,
+            depto='A',
+            superficie_cubierta=50,
+            precio_usd=80000,
+        )
         self.client.force_login(self.user)
-        res = self.client.get(reverse('obras:panel'), {'q': 'Centro'})
+        res = self.client.get(reverse('obras:panel'), {'piso': '4'})
         self.assertEqual(res.status_code, 200)
-        self.assertContains(res, 'Torre Centro')
+        self.assertContains(res, 'Piso 4 · Depto B')
+        self.assertNotContains(res, 'Piso 9 · Depto A')
+        res_cargar = self.client.get(reverse('obras:cargar'), {'piso': '9'})
+        self.assertEqual(res_cargar.status_code, 200)
+        self.assertContains(res_cargar, 'Piso 9 · Depto A')
 
     def test_pagina_404_personalizada(self):
         with self.settings(DEBUG=False, ALLOWED_HOSTS=['testserver', '127.0.0.1']):
