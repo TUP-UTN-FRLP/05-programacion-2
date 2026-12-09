@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Ingresar{% endblock %} | UTN Fitness</title>
+    <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+</head>
+
+<body class="acceso">
+    <main>
+        <a class="marca" href="{% url 'inicio' %}"><span>U</span>UTN FITNESS</a>
+        <h1>{% block encabezado %}{% endblock %}</h1>
+        {% for message in messages %}
+        <p class="mensaje {{ message.tags }}" role="status">{{ message }}</p>
+        {% endfor %}
+        {% block contenido %}{% endblock %}
+    </main>
+    <div class="foto" style="background-image: url('{% static 'img/gym-hero.webp' %}')"></div>
+    <script src="{% static 'js/atras.js' %}"></script>
+</body>
+
+</html>

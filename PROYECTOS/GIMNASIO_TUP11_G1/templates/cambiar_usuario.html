@@ -1,14 +1,13 @@
-{% extends 'base.html' %}
+{% extends user.is_staff|yesno:'base_gestion.html,base.html' %}
 
 {% block titulo %}Cambiar usuario{% endblock %}
+{% block encabezado %}¿Querés cambiar tu usuario?{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">¿Querés cambiar tu usuario?</h1>
-<p>Es el que usás para ingresar.</p>
-<form method="post">
+<form method="post" class="formulario panel">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Guardar</button>
-    <a href="{% url 'al_ingresar' %}" class="btn btn-outline-secondary">Continuar sin cambiarlo</a>
+    {% include 'gestion/campos.html' %}
+    <button type="submit" class="btn btn-primary">Guardar usuario</button>
+    <a href="{% url 'al_ingresar' %}" class="btn" data-cerrar>Continuar sin cambiarlo</a>
 </form>
 {% endblock %}

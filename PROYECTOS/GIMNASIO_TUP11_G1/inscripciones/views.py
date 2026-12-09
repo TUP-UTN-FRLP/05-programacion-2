@@ -2,9 +2,10 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.db.models.functions import Collate, Length
 from django.urls import reverse
 
-from gimnasio.paginacion import paginar
+from gimnasio.paginacion import ordenar, paginar
 from gimnasio.permisos import staff_requerido
 from .forms import InscripcionForm
 from .models import Inscripcion
@@ -12,6 +13,18 @@ from .servicios import (
     inscribir_socio, dar_baja_inscripcion, dar_baja_todos_clase
 )
 from clases.models import Clase, DiaSemana
+
+
+COLUMNAS = {
+    'socio': [
+        Collate('socio__apellido', 'espanol'),
+        Collate('socio__nombre', 'espanol'),
+    ],
+    'dni': [Length('socio__dni'), 'socio__dni'],
+    'clase': ['clase__actividad', 'clase__horario'],
+    'horario': ['clase__horario', 'clase__actividad'],
+    'fecha': ['fecha_inscripcion', 'id'],
+}
 
 
 @staff_requerido
@@ -40,7 +53,9 @@ def lista(request):
     clases = Clase.objects.prefetch_related('dias').all()
 
     return render(request, 'inscripciones/lista.html', {
-        'inscripciones': paginar(request, inscripciones),
+        'inscripciones': paginar(
+            request, ordenar(request, inscripciones, COLUMNAS, '-fecha')
+        ),
         'clases': clases,
         'dias': DiaSemana.choices,
         'clase_sel': clase_sel,

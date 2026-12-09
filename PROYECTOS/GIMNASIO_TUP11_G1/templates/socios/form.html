@@ -1,13 +1,13 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}{{ titulo }}{% endblock %}
+{% block encabezado %}{{ titulo }}{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">{{ titulo }}</h1>
-<form method="post">
+<form method="post" class="formulario panel">
     {% csrf_token %}
-    {{ form.as_p }}
+    {% include 'gestion/campos.html' %}
     <button type="submit" class="btn btn-primary">Guardar</button>
-    <a href="{% url 'socios:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+    <a href="{% url 'socios:lista' %}" class="btn" data-cerrar>Cancelar</a>
 </form>
 {% endblock %}

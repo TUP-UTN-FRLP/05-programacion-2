@@ -1,90 +1,64 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}Inscripciones{% endblock %}
+{% block encabezado %}Inscripciones{% endblock %}
+{% block acciones %}<a href="{% url 'inscripciones:crear' %}" class="btn btn-primary" data-modal data-tour="Anota a un socio en una clase.">Nueva inscripción</a>{% endblock %}
 
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">Inscripciones</h1>
-    <a href="{% url 'inscripciones:crear' %}" class="btn btn-primary">Nueva inscripción</a>
-</div>
-
-<form method="get" data-dinamico class="row g-2 align-items-center mb-3">
-    <div class="col-auto">
-        <select name="clase" class="form-select" onchange="this.form.submit()">
+<search>
+    <form method="get" id="filtros" class="filtros" data-dinamico data-tour="Buscá a un socio, o filtrá por clase y por día.">
+        <input type="search" name="busqueda" value="{{ busqueda }}" placeholder="Nombre, apellido o DNI" aria-label="Buscar socio">
+        <select name="clase" aria-label="Clase" style="max-width: 18rem">
             <option value="">Todas las clases</option>
             {% for clase in clases %}
-                <option value="{{ clase.pk }}" {% if clase_sel == clase.pk|stringformat:"s" %}selected{% endif %}>
-                    {{ clase.actividad }} - {{ clase.get_dias_display }} {{ clase.horario|time:"H:i" }}
-                </option>
+            <option value="{{ clase.pk }}" {% if clase_sel == clase.pk|stringformat:"s" %}selected{% endif %}>{{ clase.actividad }} {{ clase.horario|time:"H:i" }}, {{ clase.get_dias_display }}</option>
             {% endfor %}
         </select>
-    </div>
-
-    <div class="col-auto">
-        <select name="dias" class="form-select" onchange="this.form.submit()">
+        <select name="dias" aria-label="Día">
             <option value="">Todos los días</option>
             {% for valor, etiqueta in dias %}
-                <option value="{{ valor }}" {% if dia_sel == valor|stringformat:"s" %}selected{% endif %}>
-                    {{ etiqueta }}
-                </option>
+            <option value="{{ valor }}" {% if dia_sel == valor|stringformat:"s" %}selected{% endif %}>{{ etiqueta }}</option>
             {% endfor %}
         </select>
+    </form>
+</search>
+<div id="resultados" tabindex="-1">
+    <div class="marco-tabla" data-tour="Cada fila es un socio en una clase. Desde acá podés ver el detalle o darlo de baja.">
+        <table class="con-secundaria">
+            <colgroup><col><col style="width: 7.5rem"><col style="width: 8rem"><col style="width: 14rem"><col style="width: 7rem"><col style="width: 7.5rem"><col style="width: 10rem"></colgroup>
+            <thead>
+                <tr>
+                    {% include 'gestion/columna.html' with campo='socio' texto='Socio' %}
+                    {% include 'gestion/columna.html' with campo='dni' texto='DNI' %}
+                    {% include 'gestion/columna.html' with campo='clase' texto='Clase' %}
+                    <th scope="col">Días</th>
+                    {% include 'gestion/columna.html' with campo='horario' texto='Horario' %}
+                    {% include 'gestion/columna.html' with campo='fecha' texto='Fecha' %}
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inscripcion in inscripciones %}
+                <tr>
+                    <td title="{{ inscripcion.socio }}">{{ inscripcion.socio }}</td>
+                    <td>{{ inscripcion.socio.dni }}</td>
+                    <td>{{ inscripcion.clase.actividad }}</td>
+                    <td title="{{ inscripcion.clase.get_dias_display }}">{{ inscripcion.clase.get_dias_display }}</td>
+                    <td>{{ inscripcion.clase.horario|time:"H:i" }}</td>
+                    <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</td>
+                    <td>
+                        <div class="fila-acciones">
+                            <a href="{% url 'inscripciones:detalle' inscripcion.pk %}" data-modal>Ver</a>
+                            <a href="{% url 'inscripciones:baja' inscripcion.pk %}" class="peligro" data-modal>Dar de baja</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">No hay inscripciones para mostrar.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-
-    <div class="col-auto">
-        <input type="text"
-               name="busqueda"
-               value="{{ busqueda }}"
-               class="form-control"
-               placeholder="Buscar por socio...">
-    </div>
-
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-primary">Buscar</button>
-    </div>
-
-    {% if clase_sel or dia_sel or busqueda %}
-        <div class="col-auto">
-            <a href="{% url 'inscripciones:lista' %}" class="btn btn-outline-secondary">Limpiar</a>
-        </div>
-    {% endif %}
-</form>
-
-<div id="resultados">
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Socio</th>
-            <th>Clase</th>
-            <th>Fecha</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for inscripcion in inscripciones %}
-        <tr>
-            <td>{{ inscripcion.socio }}
-                <small class="text-muted">(DNI {{ inscripcion.socio.dni }})</small>
-            </td>
-            <td>
-                {{ inscripcion.clase.actividad }} -
-                {{ inscripcion.clase.get_dias_display }}
-                {{ inscripcion.clase.horario|time:"H:i" }}
-            </td>
-            <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</td>
-            <td><a href="{% url 'inscripciones:detalle' inscripcion.pk %}"
-                    class="btn btn-sm btn-outline-secondary">Ver</a>
-                <a href="{% url 'inscripciones:baja' inscripcion.pk %}"
-                   class="btn btn-sm btn-outline-danger">Dar de baja</a></td>
-                
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="4">Todavía no hay inscripciones.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% include 'paginacion.html' with pagina=inscripciones %}
+    {% include 'gestion/paginas.html' with pagina=inscripciones %}
 </div>
 {% endblock %}

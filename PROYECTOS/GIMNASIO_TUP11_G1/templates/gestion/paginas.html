@@ -1,0 +1,16 @@
+<nav class="paginas" aria-label="Páginas">
+    <span role="status">{{ pagina.paginator.count }} resultado{{ pagina.paginator.count|pluralize }}</span>
+    {% if pagina.paginator.num_pages > 1 %}
+    <div class="numeros">
+        {% for numero, url in pagina.enlaces %}
+        {% if numero == pagina.number %}
+        <span aria-current="page">{{ numero }}</span>
+        {% elif url %}
+        <a href="{{ url }}" aria-label="Página {{ numero }}">{{ numero }}</a>
+        {% else %}
+        <span>{{ numero }}</span>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</nav>

@@ -1,13 +1,43 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}Gestión{% endblock %}
+{% block encabezado %}Hoy, {{ hoy|lower }}{% endblock %}
+{% block acciones %}
+<a href="{% url 'inscripciones:crear' %}" class="btn btn-primary" data-modal>Nueva inscripción</a>
+<a href="{% url 'socios:crear' %}" class="btn" data-modal>Nuevo socio</a>
+<a href="{% url 'avisos:crear' %}" class="btn" data-modal>Nuevo aviso</a>
+{% endblock %}
 
 {% block contenido %}
-<h1 class="h3 mb-3">Gestión</h1>
-<div class="list-group">
-    <a class="list-group-item list-group-item-action" href="{% url 'socios:lista' %}">Socios</a>
-    <a class="list-group-item list-group-item-action" href="{% url 'clases:lista' %}">Clases</a>
-    <a class="list-group-item list-group-item-action" href="{% url 'inscripciones:lista' %}">Inscripciones</a>
-    <a class="list-group-item list-group-item-action" href="{% url 'avisos:lista' %}">Avisos</a>
+<div class="tablero" data-tour-inicial>
+    <section class="panel" data-tour="Las clases de hoy, en orden, con los lugares ocupados de cada una.">
+        <h2>Clases de hoy</h2>
+        <div class="marco-tabla">
+            <table>
+                <colgroup><col style="width: 6rem"><col><col style="width: 11rem"><col style="width: 9rem"></colgroup>
+                <thead>
+                    <tr><th scope="col">Horario</th><th scope="col">Actividad</th><th scope="col">Ocupación</th><th scope="col">Acciones</th></tr>
+                </thead>
+                <tbody>
+                    {% for clase in clases %}
+                    <tr>
+                        <td>{{ clase.horario|time:"H:i" }}</td>
+                        <td>{{ clase.actividad }}</td>
+                        <td>{% include 'gestion/ocupacion.html' %}</td>
+                        <td><div class="fila-acciones"><a href="{% url 'clases:inscriptos' clase.pk %}" data-modal>Ver inscriptos</a></div></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4">Hoy no hay clases.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'gestion/paginas.html' with pagina=clases %}
+    </section>
+    <aside class="panel cifras" aria-label="Resumen" data-tour="Un resumen del gimnasio.">
+        <p><strong>{{ socios_activos }}</strong> socios activos</p>
+        <p><strong>{{ inscripciones }}</strong> inscripciones</p>
+        <p><strong>{{ clases_llenas }}</strong> clases llenas</p>
+    </aside>
 </div>
 {% endblock %}

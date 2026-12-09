@@ -1,0 +1,27 @@
+{% for notificacion in notificaciones %}
+<div class="{% if not notificacion.leida %}nueva{% endif %}">
+    <small>{{ notificacion.aviso.get_tipo_display }}, {{ notificacion.aviso.fecha|date:"d/m H:i" }}</small>
+    <strong>{{ notificacion.aviso.titulo }}</strong><br>
+    {{ notificacion.aviso.mensaje|linebreaksbr }}
+</div>
+{% empty %}
+<p>No hay notificaciones.</p>
+{% endfor %}
+{% if notificaciones %}
+<footer>
+    {% if notificaciones.paginator.num_pages > 1 %}
+    <span class="numeros">
+        {% for numero, url in notificaciones.enlaces %}
+        {% if numero == notificaciones.number %}
+        <span aria-current="page">{{ numero }}</span>
+        {% elif url %}
+        <button type="button" data-pagina="{{ numero }}" aria-label="Página {{ numero }}">{{ numero }}</button>
+        {% else %}
+        <span>{{ numero }}</span>
+        {% endif %}
+        {% endfor %}
+    </span>
+    {% endif %}
+    <button type="button" data-limpiar>Limpiar todo</button>
+</footer>
+{% endif %}

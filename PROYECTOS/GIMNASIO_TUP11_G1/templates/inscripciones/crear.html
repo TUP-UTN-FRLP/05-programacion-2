@@ -1,37 +1,13 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}{{ titulo }}{% endblock %}
+{% block encabezado %}{{ titulo }}{% endblock %}
 
 {% block contenido %}
-<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
-
-<h1 class="h3">{{ titulo }}</h1>
-<form method="post">
+<form method="post" class="formulario panel">
     {% csrf_token %}
-    {{ form.as_p }}
+    {% include 'gestion/campos.html' %}
     <button type="submit" class="btn btn-primary">Guardar</button>
-    <a href="{% url 'inscripciones:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+    <a href="{% url 'inscripciones:lista' %}" class="btn" data-cerrar>Cancelar</a>
 </form>
-
-<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-<script>
-    const opcionesBuscador = {
-        create: false,
-        render: {
-            no_results: function() {
-                return '<div class="no-results">Sin coincidencias</div>';
-            }
-        }
-    };
-
-    new TomSelect('#id_socio', {
-        ...opcionesBuscador,
-        placeholder: 'Escribí apellido, nombre o DNI...'
-    });
-
-    new TomSelect('#id_clase', {
-        ...opcionesBuscador,
-        placeholder: 'Escribí actividad, día u horario...'
-    });
-</script>
 {% endblock %}

@@ -1,81 +1,65 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}Clases{% endblock %}
+{% block encabezado %}Clases{% endblock %}
+{% block acciones %}<a href="{% url 'clases:crear' %}" class="btn btn-primary" data-modal data-tour="Crea una clase semanal.">Nueva clase</a>{% endblock %}
 
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">Clases</h1>
-    <a href="{% url 'clases:crear' %}" class="btn btn-primary">Nueva clase</a>
-</div>
-
-<form method="get" class="row g-2 align-items-center mb-3">
-  <div class="col-auto">
-    <select name="actividad" class="form-select" onchange="this.form.submit()">
-      <option value="">Todas las actividades</option>
-      {% for valor, etiqueta in actividades %}
-        <option value="{{ valor }}" {% if actividad_sel == valor %}selected{% endif %}>
-          {{ etiqueta }}
-        </option>
-      {% endfor %}
-    </select>
-  </div>
-
-  <div class="col-auto">
-    <select name="dias" class="form-select" onchange="this.form.submit()">
-      <option value="">Todos los días</option>
-      {% for valor, etiqueta in dias %}
-        <option value="{{ valor }}" {% if dia_sel == valor|stringformat:"s" %}selected{% endif %}>
-          {{ etiqueta }}
-        </option>
-      {% endfor %}
-    </select>
-  </div>
-
-  {% if actividad_sel or dia_sel %}
-    <div class="col-auto">
-      <a href="{% url 'clases:lista' %}" class="btn btn-outline-secondary">Limpiar</a>
+<search>
+    <form method="get" id="filtros" class="filtros" data-dinamico data-tour="Filtrá por actividad o por día.">
+        <select name="actividad" aria-label="Actividad">
+            <option value="">Todas las actividades</option>
+            {% for valor, etiqueta in actividades %}
+            <option value="{{ valor }}" {% if actividad_sel == valor %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+        <select name="dias" aria-label="Día">
+            <option value="">Todos los días</option>
+            {% for valor, etiqueta in dias %}
+            <option value="{{ valor }}" {% if dia_sel == valor|stringformat:"s" %}selected{% endif %}>{{ etiqueta }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</search>
+<div id="resultados" tabindex="-1">
+    <div class="marco-tabla" data-tour="En negro, los días que se dicta. La barra muestra los lugares ocupados. Una clase con inscriptos no se puede eliminar.">
+        <table>
+            <colgroup><col><col style="width: 14.5rem"><col style="width: 7rem"><col style="width: 11rem"><col style="width: 15rem"></colgroup>
+            <thead>
+                <tr>
+                    {% include 'gestion/columna.html' with campo='actividad' texto='Actividad' %}
+                    {% include 'gestion/columna.html' with campo='dias' texto='Días' %}
+                    {% include 'gestion/columna.html' with campo='horario' texto='Horario' %}
+                    {% include 'gestion/columna.html' with campo='ocupados' texto='Ocupación' %}
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for clase in clases %}
+                <tr>
+                    <td>{{ clase.actividad }}</td>
+                    <td>
+                        {% include 'gestion/semana.html' %}
+                    </td>
+                    <td>{{ clase.horario|time:"H:i" }}</td>
+                    <td>{% include 'gestion/ocupacion.html' %}</td>
+                    <td>
+                        <div class="fila-acciones">
+                            <a href="{% url 'clases:editar' clase.pk %}" data-modal>Editar</a>
+                            {% if clase.ocupados %}
+                            <a href="{% url 'clases:inscriptos' clase.pk %}" data-modal>Ver inscriptos</a>
+                            {% else %}
+                            <a href="{% url 'clases:eliminar' clase.pk %}" class="peligro" data-modal>Eliminar</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">No hay clases para mostrar.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-  {% endif %}
-</form>
-
-<div id="resultados">
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Actividad</th>
-            <th>Día</th>
-            <th>Horario</th>
-            <th>Cupos libres</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for clase in clases %}
-        <tr>
-            <td>{{ clase.actividad }}</td>
-            <td>{{ clase.get_dias_display }}</td>
-            <td>{{ clase.horario|time:"H:i" }}</td>
-            <td>{{ clase.cupos_disponibles }} de {{ clase.cupo_maximo }}</td>
-            <td>
-                <a href="{% url 'clases:editar' clase.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
-                {% if clase.inscriptos > 0 %}
-                    <a href="{% url 'clases:inscriptos' clase.pk %}" class="btn btn-sm btn-outline-primary">
-                        Ver inscriptos ({{ clase.inscriptos }})
-                    </a>
-                    <a href="{% url 'inscripciones:baja_clase' clase.pk %}" class="btn btn-sm btn-outline-warning text-dark">
-                        Dar de baja inscriptos
-                    </a>
-                {% endif %}
-                <a href="{% url 'clases:eliminar' clase.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="5">Todavía no hay clases.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% include 'paginacion.html' with pagina=clases %}
+    {% include 'gestion/paginas.html' with pagina=clases %}
 </div>
 {% endblock %}

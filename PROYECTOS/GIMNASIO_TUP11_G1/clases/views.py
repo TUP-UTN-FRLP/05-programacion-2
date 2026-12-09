@@ -2,9 +2,10 @@ from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.core.exceptions import ValidationError
-from django.db.models import ProtectedError
+from django.db.models import Count, Min, ProtectedError
+from django.db.models.functions import Collate, Length
 
-from gimnasio.paginacion import paginar
+from gimnasio.paginacion import ordenar, paginar
 from gimnasio.permisos import staff_requerido
 from .forms import ClaseForm
 from .models import Clase, Actividad, DiaSemana
@@ -15,10 +16,28 @@ Todas las vistas requieren que el usuario sea un miembro del
 personal (staff) para acceder a ellas.'''
 
 
+COLUMNAS = {
+    'actividad': ['actividad', 'horario'],
+    'dias': ['primer_dia', 'horario'],
+    'horario': ['horario', 'actividad'],
+    'ocupados': ['ocupados'],
+}
+COLUMNAS_INSCRIPTOS = {
+    'socio': [
+        Collate('socio__apellido', 'espanol'),
+        Collate('socio__nombre', 'espanol'),
+    ],
+    'dni': [Length('socio__dni'), 'socio__dni'],
+    'telefono': ['socio__telefono'],
+    'fecha': ['fecha_inscripcion', 'pk'],
+}
+
+
 @staff_requerido
 def lista(request):
-    clases = Clase.objects.prefetch_related('dias').order_by(
-        'actividad', 'horario', 'pk'
+    clases = Clase.objects.prefetch_related('dias').annotate(
+        ocupados=Count('inscripciones', distinct=True),
+        primer_dia=Min('dias__numero'),
     )
 
     actividad_sel = request.GET.get('actividad', '')
@@ -30,7 +49,9 @@ def lista(request):
         clases = clases.filter(dias__numero=dia_sel)
 
     return render(request, "clases/lista.html", {
-        "clases": paginar(request, clases),
+        "clases": paginar(
+            request, ordenar(request, clases, COLUMNAS, 'dias')
+        ),
         "actividades": Actividad.choices,
         "dias": DiaSemana.choices,
         "actividad_sel": actividad_sel,
@@ -45,8 +66,9 @@ def inscriptos(request, pk):
         "clase": clase,
         "inscripciones": paginar(
             request,
-            clase.inscripciones.select_related('socio').order_by(
-                'socio__apellido', 'socio__nombre', 'pk'
+            ordenar(
+                request, clase.inscripciones.select_related('socio'),
+                COLUMNAS_INSCRIPTOS, '-fecha',
             ),
         ),
     })

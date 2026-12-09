@@ -1,72 +1,55 @@
 {% extends 'base.html' %}
 
-{% block titulo %}Clases{% endblock %}
+{% block titulo %}Inscribirme{% endblock %}
+{% block encabezado %}¿Qué día querés entrenar?{% endblock %}
 
 {% block contenido %}
-<h1 class="h3 mb-3">Mis clases</h1>
-{% if mis_clases %}
-<table class="table table-striped">
-    <tbody>
-        {% for clase in mis_clases %}
-        <tr>
-            <td>{{ clase.get_dias_display }} {{ clase.horario|time:"H:i" }}</td>
-            <td>{{ clase.actividad }}</td>
-            <td class="text-end">
-                <form method="post" action="{% url 'cancelar' clase.pk %}"
-                    onsubmit="return confirm('¿Cancelar esta clase?')">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
-                </form>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% else %}
-<p>Todavía no te inscribiste a ninguna clase. Elegí una acá abajo.</p>
-{% endif %}
-
-<h2 class="h3 mt-5 mb-3">Clases disponibles</h2>
-<form method="get" data-dinamico class="d-flex gap-2 mb-3">
-    <select name="actividad" class="form-select">
-        <option value="">Todas las actividades</option>
-        {% for valor, nombre in actividades %}
-        <option value="{{ valor }}" {% if valor == actividad_sel %}selected{% endif %}>{{ nombre }}</option>
-        {% endfor %}
-    </select>
-    <select name="dia" class="form-select">
-        <option value="">Todos los días</option>
-        {% for valor, nombre in dias %}
-        <option value="{{ valor }}" {% if valor|stringformat:"s" == dia_sel %}selected{% endif %}>{{ nombre }}</option>
-        {% endfor %}
-    </select>
-</form>
-<div id="resultados">
-<table class="table table-striped">
-    <tbody>
-        {% for clase in disponibles %}
-        <tr>
-            <td>{{ clase.get_dias_display }} {{ clase.horario|time:"H:i" }}</td>
-            <td>{{ clase.actividad }}</td>
-            <td>Cupos libres: {{ clase.cupos_disponibles }}</td>
-            <td class="text-end">
-                {% if clase.cupos_disponibles > 0 %}
-                <form method="post" action="{% url 'anotarme' clase.pk %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-primary">Inscribirme</button>
-                </form>
-                {% else %}
-                <span class="badge text-bg-secondary">Está llena</span>
-                {% endif %}
-            </td>
-        </tr>
+<search>
+    <form method="get" id="filtros" class="elegir" data-dinamico>
+        <fieldset class="elegir-dia" data-tour="Elegí un día. El número es la cantidad de clases que hay.">
+            <legend class="oculto">Día</legend>
+            {% for numero, nombre, cantidad in dias %}
+            <label>
+                <input type="radio" name="dia" value="{{ numero }}" class="oculto" {% if numero == dia_sel %}checked{% endif %}>
+                <span>{{ nombre|slice:":3" }}<span class="oculto">{{ nombre|slice:"3:" }}</span></span>
+                <small>{% if numero == hoy %}Hoy, {% endif %}<span id="cantidad-{{ numero }}" data-cantidad>{{ cantidad }}</span></small>
+            </label>
+            {% endfor %}
+        </fieldset>
+        <select name="actividad" aria-label="Actividad" data-tour="Si buscás algo en particular, filtrá por actividad.">
+            <option value="">Todas las actividades</option>
+            {% for valor, nombre in actividades %}
+            <option value="{{ valor }}" {% if valor == actividad_sel %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</search>
+<div id="resultados" tabindex="-1">
+    <ul class="turnos" data-tour="Las clases del día, por horario. Al inscribirte tenés lugar en todos los días de esa clase.">
+        {% for clase in clases %}
+        <li>
+            <strong>{{ clase.horario|time:"H:i" }}</strong>
+            <div>
+                <h2>{{ clase.actividad }}</h2>
+                <p>{{ clase.get_dias_display }}</p>
+            </div>
+            {% if clase.es_mia %}
+            <span>Tenés tu lugar</span>
+            <a href="{% url 'cancelar' clase.pk %}" class="btn btn-mia" data-modal>Cancelar</a>
+            {% elif clase.libres > 0 %}
+            <span>Queda{{ clase.libres|pluralize:"n" }} {{ clase.libres }} lugar{{ clase.libres|pluralize:"es" }}</span>
+            <form method="post" action="{% url 'anotarme' clase.pk %}?{{ request.GET.urlencode }}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">Inscribirme</button>
+            </form>
+            {% else %}
+            <span>Está llena</span>
+            {% endif %}
+        </li>
         {% empty %}
-        <tr>
-            <td>No hay clases para mostrar.</td>
-        </tr>
+        <li>No hay clases ese día. Probá con otro.</li>
         {% endfor %}
-    </tbody>
-</table>
-{% include 'paginacion.html' with pagina=disponibles %}
+    </ul>
+    {% include 'gestion/paginas.html' with pagina=clases %}
 </div>
 {% endblock %}

@@ -1,20 +1,18 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}Inscripción{% endblock %}
+{% block encabezado %}Inscripción{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">Inscripción</h1>
-<p><strong>Socio:</strong> {{ inscripcion.socio }}</p>
-<p>
-    <strong>Clase:</strong>
-    {{ inscripcion.clase.actividad }} -
-    {{ inscripcion.clase.get_dias_display }}
-    {{ inscripcion.clase.horario|time:"H:i" }}
-</p>
-<p><strong>Fecha:</strong> {{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</p>
-
-<div class="d-flex gap-2">
-    <a href="{% url 'inscripciones:lista' %}" class="btn btn-outline-secondary">Volver</a>
-    <a href="{% url 'inscripciones:baja' inscripcion.pk %}" class="btn btn-outline-danger">Dar de baja</a>
+<div class="formulario panel">
+    <dl class="datos" data-tour="Los datos de esta inscripción. Si la das de baja, se libera el lugar.">
+        <dt>Socio</dt><dd>{{ inscripcion.socio }}</dd>
+        <dt>Clase</dt><dd>{{ inscripcion.clase.actividad }}</dd>
+        <dt>Días</dt><dd>{{ inscripcion.clase.get_dias_display }}</dd>
+        <dt>Horario</dt><dd>{{ inscripcion.clase.horario|time:"H:i" }}</dd>
+        <dt>Fecha de inscripción</dt><dd>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</dd>
+    </dl>
+    <a href="{% url 'inscripciones:lista' %}" class="btn" data-cerrar>Volver</a>
+    <a href="{% url 'inscripciones:baja' inscripcion.pk %}" class="btn btn-danger" data-modal>Dar de baja</a>
 </div>
 {% endblock %}

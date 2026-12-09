@@ -1,62 +1,62 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}Socios{% endblock %}
+{% block encabezado %}Socios{% endblock %}
+{% block acciones %}<a href="{% url 'socios:crear' %}" class="btn btn-primary" data-modal data-tour="Da de alta a una persona y le crea su cuenta.">Nuevo socio</a>{% endblock %}
 
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">Socios</h1>
-    <a href="{% url 'socios:crear' %}" class="btn btn-primary">Nuevo socio</a>
-</div>
-
-<div class="btn-group mb-3">
-    <a href="{% url 'socios:lista' %}" class="btn btn-outline-dark {% if not ver_bajas %}active{% endif %}">Activos</a>
-    <a href="{% url 'socios:lista' %}?ver=bajas"
-        class="btn btn-outline-dark {% if ver_bajas %}active{% endif %}">Inactivos</a>
-</div>
-<form method="get" data-dinamico class="d-flex gap-2 mb-3">
-    {% if ver_bajas %}<input type="hidden" name="ver" value="bajas">{% endif %}
-    <input type="search" name="buscar" value="{{ buscar }}" class="form-control" placeholder="DNI, apellido o teléfono">
-    <button type="submit" class="btn btn-dark">Buscar</button>
-</form>
-<div id="resultados">
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Apellido</th>
-            <th>Nombre</th>
-            <th>DNI</th>
-            <th>Teléfono</th>
-            <th>Fecha de alta</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for socio in socios %}
-        <tr>
-            <td>{{ socio.apellido }}</td>
-            <td>{{ socio.nombre }}</td>
-            <td>{{ socio.dni }}</td>
-            <td>{{ socio.telefono }}</td>
-            <td>{{ socio.fecha_alta|date:"d/m/Y" }}</td>
-            <td>
-                {% if ver_bajas %}
-                <form method="post" action="{% url 'socios:alta' socio.pk %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-sm btn-outline-success">Dar de alta</button>
-                </form>
-                {% else %}
-                <a href="{% url 'socios:editar' socio.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
-                <a href="{% url 'socios:baja' socio.pk %}" class="btn btn-sm btn-outline-danger">Dar de baja</a>
-                {% endif %}
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="6">No hay socios para mostrar.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% include 'paginacion.html' with pagina=socios %}
+<search>
+    <form method="get" id="filtros" class="filtros" data-dinamico data-tour="Buscá por DNI, apellido o teléfono. En Inactivos están los dados de baja.">
+        <div class="pestanas">
+            <a href="{% url 'socios:lista' %}" {% if not ver_bajas %}aria-current="page"{% endif %}>Activos</a>
+            <a href="{% url 'socios:lista' %}?ver=bajas" {% if ver_bajas %}aria-current="page"{% endif %}>Inactivos</a>
+        </div>
+        {% if ver_bajas %}<input type="hidden" name="ver" value="bajas">{% endif %}
+        <input type="search" name="buscar" value="{{ buscar }}" placeholder="DNI, apellido o teléfono" aria-label="Buscar socio">
+    </form>
+</search>
+<div id="resultados" tabindex="-1">
+    <div class="marco-tabla" data-tour="Un clic en el título de una columna la ordena; otro clic invierte el orden. A la derecha están las acciones de cada socio.">
+        <table>
+            <colgroup><col><col><col style="width: 7.5rem"><col style="width: 9.5rem"><col style="width: 7.5rem"><col style="width: 11rem"></colgroup>
+            <thead>
+                <tr>
+                    {% include 'gestion/columna.html' with campo='apellido' texto='Apellido' %}
+                    {% include 'gestion/columna.html' with campo='nombre' texto='Nombre' %}
+                    {% include 'gestion/columna.html' with campo='dni' texto='DNI' %}
+                    {% include 'gestion/columna.html' with campo='telefono' texto='Teléfono' %}
+                    {% include 'gestion/columna.html' with campo='alta' texto='Alta' %}
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for socio in socios %}
+                <tr>
+                    <td title="{{ socio.apellido }}">{{ socio.apellido }}</td>
+                    <td title="{{ socio.nombre }}">{{ socio.nombre }}</td>
+                    <td>{{ socio.dni }}</td>
+                    <td>{{ socio.telefono }}</td>
+                    <td>{{ socio.fecha_alta|date:"d/m/Y" }}</td>
+                    <td>
+                        <div class="fila-acciones">
+                            {% if ver_bajas %}
+                            <form method="post" action="{% url 'socios:alta' socio.pk %}">
+                                {% csrf_token %}
+                                <button type="submit">Dar de alta</button>
+                            </form>
+                            {% else %}
+                            <a href="{% url 'socios:editar' socio.pk %}" data-modal>Editar</a>
+                            <a href="{% url 'socios:baja' socio.pk %}" class="peligro" data-modal>Dar de baja</a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">No hay socios para mostrar.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'gestion/paginas.html' with pagina=socios %}
 </div>
 {% endblock %}

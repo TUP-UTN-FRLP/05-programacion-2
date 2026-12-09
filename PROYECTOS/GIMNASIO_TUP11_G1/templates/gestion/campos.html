@@ -1,0 +1,12 @@
+{% if form.non_field_errors %}<div class="advertencia" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+<div class="campos" data-tour="Completá los datos. Los que no dicen «opcional» son obligatorios.">
+    {% for campo in form.visible_fields %}
+    <div class="campo-{{ campo.widget_type }}" {% if campo.field.tour %}data-tour="{{ campo.field.tour }}"{% endif %}>
+        <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required and not campo.field.disabled %} <span class="opcional">(opcional)</span>{% endif %}</label>
+        {{ campo }}
+        {% if campo.help_text %}<div class="ayuda" id="{{ campo.auto_id }}_helptext">{{ campo.help_text|safe }}</div>{% endif %}
+        {{ campo.errors }}
+    </div>
+    {% endfor %}
+</div>
+{% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
