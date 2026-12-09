@@ -9,6 +9,26 @@
     margin: 0 auto;
 }
 
+.inicio-hero {
+    color: #fff;
+    background: linear-gradient(120deg, #146c43, #198754);
+}
+
+.inicio-hero h1 {
+    color: #fff;
+}
+
+.btn:not(.btn-danger):not(.btn-secondary):not([class*="btn-outline-"]) {
+    background-color: var(--verde-reserva);
+    border-color: var(--verde-reserva);
+    color: #fff;
+}
+
+.btn:not(.btn-danger):not(.btn-secondary):not([class*="btn-outline-"]):hover {
+    background-color: var(--verde-reserva-oscuro);
+    border-color: var(--verde-reserva-oscuro);
+}
+
 .reserva-pagina .cabecera {
     border-bottom: 3px solid var(--verde-reserva);
     padding-bottom: 12px;
@@ -19,22 +39,7 @@
     color: var(--verde-reserva-oscuro);
 }
 
-.reserva-pagina .btn,
-.btn-verde {
-    background: var(--verde-reserva);
-    border: 1px solid var(--verde-reserva);
-}
-
-.reserva-pagina .btn:hover,
-.btn-verde:hover {
-    background: var(--verde-reserva-oscuro);
-}
-
 .reserva-filtros {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 12px;
-    align-items: end;
     padding: 16px;
     margin: 18px 0;
     background: var(--verde-reserva-suave);
@@ -43,32 +48,24 @@
 }
 
 .reserva-filtros label {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
     font-weight: bold;
     color: var(--verde-reserva-oscuro);
 }
 
 .reserva-filtros input,
 .reserva-filtros select {
-    min-width: 0;
     width: 100%;
+    min-width: 0;
 }
 
 .reserva-tabla {
     border: 1px solid #d8e8de;
     border-radius: 8px;
-    overflow: hidden;
 }
 
-.reserva-tabla th {
+.reserva-tabla thead th {
     background: var(--verde-reserva);
     color: #fff;
-}
-
-.reserva-tabla tbody tr:hover {
-    background: #f3faf6;
 }
 
 .reserva-acciones {
@@ -102,7 +99,6 @@
 .reserva-formulario {
     max-width: 720px;
     margin: 18px auto 0;
-    padding: 20px;
     border: 1px solid #badbcc;
     border-radius: 8px;
     background: #fbfdfc;
@@ -111,30 +107,34 @@
 .reserva-formulario form p {
     display: grid;
     gap: 6px;
+    margin-bottom: 1rem;
+}
+
+.reserva-formulario label {
+    font-weight: 600;
+    color: var(--verde-reserva-oscuro);
 }
 
 .reserva-formulario input,
 .reserva-formulario select,
 .reserva-formulario textarea {
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .reserva-confirmacion {
     max-width: 620px;
     margin: 20px auto;
-    padding: 24px;
     text-align: center;
     border: 2px solid #ffcdd2;
     border-radius: 8px;
     background: #fffafb;
 }
 
-@media (max-width: 600px) {
-    .reserva-pagina {
-        width: 100%;
-    }
-
-    .reserva-filtros {
-        grid-template-columns: 1fr;
-    }
+.estado {
+    padding: .35em .65em;
+    border-radius: 50rem;
+    font-size: .8rem;
+    font-weight: 700;
 }

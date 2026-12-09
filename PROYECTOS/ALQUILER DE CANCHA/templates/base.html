@@ -5,22 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Inicio{% endblock %} · Alquiler de Canchas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/reservas.css' %}">
     <style>
         :root { --verde: #1b5e20; --verde-claro: #e8f5e9; --gris: #607d8b; --rojo: #b71c1c; }
         * { box-sizing: border-box; }
         body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
 
-        nav.principal { background: var(--verde); padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; }
-        nav.principal .marca { color: #fff; font-weight: bold; font-size: 18px; margin-right: 28px; padding: 14px 0; text-decoration: none; }
-        nav.principal a.enlace { color: #fff; padding: 14px 14px; text-decoration: none; font-weight: bold; }
-        nav.principal a.enlace:hover { background: rgba(255,255,255,.15); }
-        nav.principal a.activo { background: rgba(0,0,0,.25); }
+        nav.principal { background: var(--verde); padding: 0 24px; }
+        nav.principal .marca { color: #fff; font-weight: bold; font-size: 18px; text-decoration: none; }
+        nav.principal a.enlace { color: #fff; padding: 14px; text-decoration: none; font-weight: bold; }
+        nav.principal a.enlace:hover, nav.principal a.activo { background: rgba(255,255,255,.15); }
         nav.sub { background: var(--verde-claro); padding: 0 24px; border-bottom: 1px solid #c8e6c9; }
         nav.sub a { display: inline-block; padding: 10px 14px; color: var(--verde); text-decoration: none; font-weight: bold; }
         nav.sub a:hover { text-decoration: underline; }
 
-        main { max-width: 960px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 6px; }
+        main { margin: 24px auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
         footer { text-align: center; color: #888; font-size: 13px; padding: 16px; }
 
         .cabecera { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
@@ -32,17 +32,8 @@
         .dato { margin: 8px 0; }
         .acciones { margin-top: 16px; }
 
-        .btn { display: inline-block; padding: 6px 12px; background: var(--verde); color: #fff; text-decoration: none;
-               border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
         .btn-danger { background: var(--rojo); }
         .btn-secondary { background: var(--gris); }
-
-        .messages { list-style: none; padding: 0; margin: 0 0 16px; }
-        .messages li { padding: 10px 14px; border-radius: 4px; margin-bottom: 8px; }
-        .messages .success { background: #c8e6c9; color: var(--verde); }
-        .messages .error { background: #ffcdd2; color: var(--rojo); }
-        .messages .warning { background: #fff3cd; color: #7a5b00; }
-        .messages .info { background: #d9edf7; color: #1b4f72; }
 
         .errorlist { color: var(--rojo); list-style: none; padding: 0; margin: 4px 0; }
         .helptext { color: #666; font-size: 13px; display: block; }
@@ -75,12 +66,21 @@
     {% firstof u_ciudad u_pais u_provincia u_sede as u_geografia %}
     {% with app=request.resolver_match.app_name %}
 
-    <nav class="principal">
-        <a class="marca" href="{% if u_reserva %}{{ u_reserva }}{% elif u_cliente %}{{ u_cliente }}{% else %}/{% endif %}">Alquiler de Canchas</a>
-        {% if u_cliente %}<a class="enlace{% if app == 'cliente' %} activo{% endif %}" href="{{ u_cliente }}">Clientes</a>{% endif %}
-        {% if u_cancha %}<a class="enlace{% if app == 'cancha' %} activo{% endif %}" href="{{ u_cancha }}">Canchas</a>{% endif %}
-        {% if u_reserva %}<a class="enlace{% if app == 'reserva' %} activo{% endif %}" href="{{ u_reserva }}">Reservas</a>{% endif %}
-        {% if u_geografia %}<a class="enlace{% if app == 'geografia' %} activo{% endif %}" href="{{ u_geografia }}">Geografía</a>{% endif %}
+    <nav class="navbar navbar-expand-lg navbar-dark principal">
+        <div class="container">
+            <a class="navbar-brand marca" href="{% url 'inicio' %}">Alquiler de Canchas</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <div class="navbar-nav ms-auto">
+                    {% if u_cliente %}<a class="nav-link enlace{% if app == 'cliente' %} activo{% endif %}" href="{{ u_cliente }}">Clientes</a>{% endif %}
+                    {% if u_cancha %}<a class="nav-link enlace{% if app == 'cancha' %} activo{% endif %}" href="{{ u_cancha }}">Canchas</a>{% endif %}
+                    {% if u_reserva %}<a class="nav-link enlace{% if app == 'reserva' %} activo{% endif %}" href="{{ u_reserva }}">Reservas</a>{% endif %}
+                    {% if u_geografia %}<a class="nav-link enlace{% if app == 'geografia' %} activo{% endif %}" href="{{ u_geografia }}">Geografía</a>{% endif %}
+                </div>
+            </div>
+        </div>
     </nav>
     {% if app == 'geografia' %}
     <nav class="sub">
@@ -92,16 +92,20 @@
     {% endif %}
     {% endwith %}
 
-    <main>
+    <main class="container">
         {% if messages %}
-        <ul class="messages">
+        <div class="messages">
             {% for message in messages %}
-            <li class="{{ message.tags }}">{{ message }}</li>
+            <div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
             {% endfor %}
-        </ul>
+        </div>
         {% endif %}
         {% block content %}{% endblock %}
     </main>
     <footer>Alquiler de Canchas · Proyecto universitario</footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

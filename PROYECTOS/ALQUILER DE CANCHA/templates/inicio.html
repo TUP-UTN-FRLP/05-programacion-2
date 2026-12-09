@@ -2,13 +2,36 @@
 {% block title %}Inicio{% endblock %}
 {% block content %}
 <div class="reserva-pagina">
-    <div class="cabecera">
-        <h1>Alquiler de Canchas</h1>
-    </div>
-    <p>Administrá las reservas, clientes y canchas del sistema.</p>
-    <div class="acciones">
-        <a class="btn" href="{% url 'reserva:reserva_list' %}">Ver reservas</a>
-        <a class="btn" href="{% url 'reserva:reserva_create' %}">Nueva reserva</a>
+    <section class="inicio-hero p-4 p-md-5 mb-4 rounded-4">
+        <div class="col-lg-8 px-0">
+            <span class="badge text-bg-light mb-3">Gestión deportiva</span>
+            <h1 class="display-5 fw-bold">Alquiler de Canchas</h1>
+            <p class="lead mb-4">Administrá las reservas, clientes y canchas en un solo lugar.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-light btn-lg" href="{% url 'reserva:reserva_list' %}">Ver reservas</a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'reserva:reserva_create' %}">Nueva reserva</a>
+            </div>
+        </div>
+    </section>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 card-title text-success">Reservas</h2>
+                    <p class="card-text text-secondary">Consultá horarios y administrá las reservas existentes.</p>
+                    <a class="btn btn-success" href="{% url 'reserva:reserva_list' %}">Ir a reservas</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 card-title text-success">Nueva reserva</h2>
+                    <p class="card-text text-secondary">Elegí cliente, cancha, fecha y horario para reservar.</p>
+                    <a class="btn btn-success" href="{% url 'reserva:reserva_create' %}">Crear reserva</a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
