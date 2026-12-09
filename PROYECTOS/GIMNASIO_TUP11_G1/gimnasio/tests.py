@@ -216,6 +216,25 @@ class SesionTests(BaseTests):
             'username': self.socio.dni, 'password': CLAVE
         })
 
+    def test_datos_incorrectos_muestran_mensaje_propio(self):
+        respuesta = self.client.post(reverse('login'), {
+            'username': self.socio.dni, 'password': 'otra-clave'
+        })
+        self.assertContains(
+            respuesta, 'El usuario o la contraseña no son correctos.'
+        )
+
+    def test_socio_dado_de_baja_sabe_por_que_no_entra(self):
+        self.socio.activo = False
+        self.socio.save()
+        respuesta = self.ingresar(self.client)
+        self.assertContains(respuesta, 'está dada de baja')
+        # Con la contraseña mal no se revela que la cuenta existe
+        respuesta = self.client.post(reverse('login'), {
+            'username': self.socio.dni, 'password': 'otra-clave'
+        })
+        self.assertNotContains(respuesta, 'dada de baja')
+
     def test_guarda_el_navegador_de_cada_sesion(self):
         opera = Client(headers={
             'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/157 '
