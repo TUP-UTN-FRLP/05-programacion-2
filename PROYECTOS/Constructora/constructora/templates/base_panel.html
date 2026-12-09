@@ -18,15 +18,28 @@
   <!-- Barra superior compartida por todas las vistas -->
   <header class="topbar">
     <div class="wrap">
-      <a href="{% url 'portal:inicio' %}" class="brand">
-        <img src="{% static 'img/logo-limay.png' %}" alt="Limay" class="brand-logo">
-        <span class="brand-text">desarrollos</span>
-      </a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'portal:inicio' %}" class="brand">
+          <img src="{% static 'img/logo-limay.png' %}" alt="Limay" class="brand-logo">
+          <span class="brand-text">desarrollos</span>
+        </a>
+      {% else %}
+        <span class="brand">
+          <img src="{% static 'img/logo-limay.png' %}" alt="Limay" class="brand-logo">
+          <span class="brand-text">desarrollos</span>
+        </span>
+      {% endif %}
       <nav class="nav-links">
-        <a href="{% url 'portal:inicio' %}" class="nav-link">Portal</a>
-        <a href="{% url 'obras:panel' %}" class="nav-link">Edificios y Unidades</a>
-        <a href="{% url 'obras:cargar' %}" class="nav-link">Contratos</a>
-        <a href="{% url 'usuarios:lista' %}" class="nav-link">Compradores</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'portal:inicio' %}" class="nav-link">Portal</a>
+          <a href="{% url 'obras:panel' %}" class="nav-link">Edificios y Unidades</a>
+          <a href="{% url 'obras:cargar' %}" class="nav-link">Contratos</a>
+          <a href="{% url 'usuarios:lista' %}" class="nav-link">Compradores</a>
+          <form method="post" action="{% url 'logout' %}" style="display:inline;margin:0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm">Cerrar sesión</button>
+          </form>
+        {% endif %}
       </nav>
     </div>
   </header>

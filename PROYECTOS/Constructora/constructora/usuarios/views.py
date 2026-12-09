@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from obras.models import Edificio
@@ -6,6 +7,7 @@ from .forms import CompradorForm
 from .models import Comprador
 
 
+@login_required
 def lista_compradores(request):
     """
     Muestra el padrón de compradores con búsqueda y filtros desde el servidor:
@@ -39,6 +41,7 @@ def lista_compradores(request):
     })
 
 
+@login_required
 def crear_comprador(request):
     """Registra un nuevo comprador en el padrón."""
     form = CompradorForm(request.POST or None)
@@ -52,6 +55,7 @@ def crear_comprador(request):
     })
 
 
+@login_required
 def editar_comprador(request, pk):
     """Actualiza los datos de un comprador existente (bloquea nombre y DNI si tiene unidades)."""
     comprador = get_object_or_404(Comprador, pk=pk)
@@ -67,6 +71,7 @@ def editar_comprador(request, pk):
     })
 
 
+@login_required
 def eliminar_comprador(request, pk):
     """Elimina un comprador únicamente por POST y si no posee unidades adjudicadas."""
     comprador = get_object_or_404(Comprador, pk=pk)

@@ -22,7 +22,9 @@
       Últ. cert.: <b class="mono">{{ unidad.ultimo_certificado|date:"d/m/Y"|default:"Sin certificados" }}</b>
     </p>
   </div>
-  <a href="{% url 'portal:inicio' %}" class="btn">← Volver al portal</a>
+  {% if user.is_authenticated %}
+    <a href="{% url 'portal:inicio' %}" class="btn">← Volver al portal</a>
+  {% endif %}
 </div>
 
 <section class="card">

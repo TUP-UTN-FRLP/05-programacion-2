@@ -1,7 +1,9 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, render
 from obras.models import Edificio, Unidad
 
 
+@login_required
 def inicio(request):
     """
     Directorio público del portal.

@@ -1,5 +1,6 @@
 from decimal import Decimal
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,6 +8,7 @@ from .forms import AvanceUnidadForm, ContratoForm, EdificioForm, PagoForm, Unida
 from .models import Edificio, Unidad
 
 
+@login_required
 def panel_obras(request):
     """
     Pantalla principal del panel de la constructora.
@@ -43,6 +45,7 @@ def panel_obras(request):
     })
 
 
+@login_required
 def crear_edificio(request):
     """Muestra el formulario vacío (GET) o valida y guarda un nuevo edificio (POST)."""
     form = EdificioForm(request.POST or None)
@@ -53,6 +56,7 @@ def crear_edificio(request):
     return render(request, 'obras/edificio_form.html', {'form': form, 'titulo': 'Nuevo edificio'})
 
 
+@login_required
 def editar_edificio(request, pk):
     """Carga un edificio existente por su PK y permite actualizar sus datos si no está archivado."""
     edificio = get_object_or_404(Edificio, pk=pk)
@@ -71,6 +75,7 @@ def editar_edificio(request, pk):
     })
 
 
+@login_required
 def archivar_edificio(request, pk):
     """Pasa un edificio Finalizado a estado Archivado (solo lectura)."""
     edificio = get_object_or_404(Edificio, pk=pk)
@@ -83,6 +88,7 @@ def archivar_edificio(request, pk):
     return redirect('obras:panel')
 
 
+@login_required
 def restaurar_edificio(request, pk):
     """Restaura un edificio Archivado al estado Finalizado."""
     edificio = get_object_or_404(Edificio, pk=pk)
@@ -95,6 +101,7 @@ def restaurar_edificio(request, pk):
     return redirect('obras:panel')
 
 
+@login_required
 def crear_unidad(request):
     """
     Da de alta una nueva unidad funcional.
@@ -114,6 +121,7 @@ def crear_unidad(request):
     return render(request, 'obras/unidad_form.html', {'form': form, 'titulo': 'Nueva unidad funcional'})
 
 
+@login_required
 def editar_unidad(request, pk):
     """Edita una unidad existente si su edificio no está archivado."""
     unidad = get_object_or_404(Unidad, pk=pk)
@@ -133,6 +141,7 @@ def editar_unidad(request, pk):
     })
 
 
+@login_required
 def cargar_datos(request, unidad_id=None):
     """
     Pantalla operativa para cerrar contratos, certificar avances de obra y registrar pagos.
