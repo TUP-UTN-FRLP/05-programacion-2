@@ -15,6 +15,7 @@ from django.views.generic import (
 from .forms import ReservaForm
 from .models import Reserva
 
+
 class ReservaListView(ListView):
     model = Reserva
     template_name = "reserva/reserva_list.html"
@@ -54,6 +55,7 @@ class ReservaListView(ListView):
         context["fecha_seleccionada"] = self.request.GET.get("fecha", "")
         return context
 
+
 class ReservaDetailView(DetailView):
     model = Reserva
     template_name = "reserva/reserva_detail.html"
@@ -61,6 +63,7 @@ class ReservaDetailView(DetailView):
 
     def get_queryset(self):
         return Reserva.objects.select_related("cliente", "cancha")
+
 
 class ReservaCreateView(CreateView):
     model = Reserva
@@ -76,6 +79,7 @@ class ReservaCreateView(CreateView):
         messages.error(self.request, "Revisá los datos ingresados.")
         return super().form_invalid(form)
 
+
 class ReservaUpdateView(UpdateView):
     model = Reserva
     form_class = ReservaForm
@@ -90,6 +94,7 @@ class ReservaUpdateView(UpdateView):
         messages.error(self.request, "Revisá los datos ingresados.")
         return super().form_invalid(form)
 
+
 class ReservaDeleteView(DeleteView):
     model = Reserva
     template_name = "reserva/reserva_confirm_delete.html"
@@ -98,6 +103,7 @@ class ReservaDeleteView(DeleteView):
     def form_valid(self, form):
         messages.success(self.request, "Reserva eliminada correctamente.")
         return super().form_valid(form)
+
 
 class ReservaConfirmarView(View):
     def post(self, request, pk):
@@ -112,6 +118,7 @@ class ReservaConfirmarView(View):
 
         return redirect("reserva:reserva_detail", pk=reserva.pk)
 
+
 class ReservaCancelarView(View):
     def post(self, request, pk):
         reserva = get_object_or_404(Reserva, pk=pk)
@@ -124,6 +131,7 @@ class ReservaCancelarView(View):
             messages.warning(request, "Esta reserva ya no puede cancelarse.")
 
         return redirect("reserva:reserva_detail", pk=reserva.pk)
+
 
 class ReservaCompletarView(View):
     def post(self, request, pk):

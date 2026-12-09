@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Reservas{% endblock %}
+{% block content %}
+<div class="reserva-pagina">
+    <div class="cabecera">
+        <h1>Reservas</h1>
+        <a class="btn" href="{% url 'reserva:reserva_create' %}">Nueva reserva</a>
+    </div>
+
+    <form method="get" class="reserva-filtros">
+        <label>
+            Estado
+            <select name="estado">
+                <option value="">Todos</option>
+                {% for valor, texto in estados %}
+                <option value="{{ valor }}"{% if estado_seleccionado == valor %} selected{% endif %}>{{ texto }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Fecha
+            <input type="date" name="fecha" value="{{ fecha_seleccionada }}">
+        </label>
+        <button class="btn" type="submit">Filtrar</button>
+        <a class="btn btn-secondary" href="{% url 'reserva:reserva_list' %}">Limpiar</a>
+    </form>
+
+    <div class="tabla-wrap reserva-tabla">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Horario</th>
+                    <th>Cliente</th>
+                    <th>Cancha</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reserva in reservas %}
+                <tr>
+                    <td>{{ reserva.fecha|date:"d/m/Y" }}</td>
+                    <td>{{ reserva.hora_inicio|time:"H:i" }} - {{ reserva.hora_fin|time:"H:i" }}</td>
+                    <td>{{ reserva.cliente }}</td>
+                    <td>{{ reserva.cancha }}</td>
+                    <td><span class="estado estado-{{ reserva.estado }}">{{ reserva.get_estado_display }}</span></td>
+                    <td class="reserva-acciones">
+                        <a href="{% url 'reserva:reserva_detail' reserva.pk %}">Ver</a>
+                        <a href="{% url 'reserva:reserva_update' reserva.pk %}">Editar</a>
+                        <a href="{% url 'reserva:reserva_delete' reserva.pk %}">Eliminar</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">No hay reservas que coincidan con los filtros.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="paginacion">
+        {% if page_obj.has_previous %}
+        <a class="btn" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="btn" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

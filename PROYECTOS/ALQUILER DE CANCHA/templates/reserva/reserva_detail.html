@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Detalle de reserva{% endblock %}
+{% block content %}
+<div class="reserva-pagina">
+    <div class="cabecera">
+        <h1>Detalle de reserva</h1>
+        <span class="estado estado-{{ reserva.estado }}">{{ reserva.get_estado_display }}</span>
+    </div>
+
+    <div class="reserva-detalle">
+        <p class="dato"><strong>Cliente</strong><br>{{ reserva.cliente }}</p>
+        <p class="dato"><strong>Cancha</strong><br>{{ reserva.cancha }}</p>
+        <p class="dato"><strong>Fecha</strong><br>{{ reserva.fecha|date:"d/m/Y" }}</p>
+        <p class="dato"><strong>Horario</strong><br>{{ reserva.hora_inicio|time:"H:i" }} a {{ reserva.hora_fin|time:"H:i" }}</p>
+        <p class="dato"><strong>Duración</strong><br>{{ reserva.duracion_horas }} horas</p>
+    </div>
+
+    <div class="acciones reserva-acciones">
+        {% if reserva.estado == "pendiente" %}
+        <form class="en-linea" method="post" action="{% url 'reserva:reserva_confirmar' reserva.pk %}">
+            {% csrf_token %}<button class="btn" type="submit">Confirmar</button>
+        </form>
+        {% endif %}
+        {% if reserva.estado == "pendiente" or reserva.estado == "confirmada" %}
+        <form class="en-linea" method="post" action="{% url 'reserva:reserva_cancelar' reserva.pk %}">
+            {% csrf_token %}<button class="btn btn-danger" type="submit">Cancelar reserva</button>
+        </form>
+        {% endif %}
+        {% if reserva.estado == "confirmada" %}
+        <form class="en-linea" method="post" action="{% url 'reserva:reserva_completar' reserva.pk %}">
+            {% csrf_token %}<button class="btn" type="submit">Completar</button>
+        </form>
+        {% endif %}
+        <a class="btn" href="{% url 'reserva:reserva_update' reserva.pk %}">Editar</a>
+        <a class="btn btn-danger" href="{% url 'reserva:reserva_delete' reserva.pk %}">Eliminar</a>
+        <a class="btn btn-secondary" href="{% url 'reserva:reserva_list' %}">Volver</a>
+    </div>
+</div>
+{% endblock %}

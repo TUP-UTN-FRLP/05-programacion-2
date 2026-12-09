@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ object.nombre }}{% endblock %}
+{% block content %}
+<div class="cabecera">
+    <h1>{{ object.nombre }}</h1>
+</div>
+<p class="dato"><strong>Deporte:</strong> {{ object.deporte }}</p>
+<p class="dato"><strong>Precio por hora:</strong> ${{ object.precio_por_hora }}</p>
+<p class="dato"><strong>Sede / ciudad:</strong> {% firstof object.sede object.ciudad "No cargada" %}</p>
+
+<p class="acciones">
+    <a class="btn" href="{% url 'cancha:editar' object.pk %}">Editar</a>
+    <a class="btn btn-danger" href="{% url 'cancha:eliminar' object.pk %}">Eliminar</a>
+    <a class="btn btn-secondary" href="{% url 'cancha:lista' %}">Volver</a>
+</p>
+
+{# Se muestra solo si el modelo Reserva define related_name="reservas" hacia Cancha #}
+{% if object.reservas %}
+<h2>Reservas de esta cancha</h2>
+<div class="tabla-wrap">
+<table>
+    <tr><th>Cliente</th><th>Fecha</th><th>Inicio</th><th>Horas</th></tr>
+    {% for r in object.reservas.all %}
+    <tr>
+        <td>{{ r.cliente }}</td>
+        <td>{{ r.fecha|date:"d/m/Y" }}</td>
+        <td>{{ r.hora_inicio|time:"H:i" }}</td>
+        <td>{{ r.horas }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">Esta cancha todavía no tiene reservas.</td></tr>
+    {% endfor %}
+</table>
+</div>
+{% endif %}
+{% url 'reserva:crear' as u_nueva %}
+{% if u_nueva %}<p class="acciones"><a class="btn" href="{{ u_nueva }}?cancha={{ object.pk }}">Reservar esta cancha</a></p>{% endif %}
+{% endblock %}

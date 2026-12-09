@@ -15,7 +15,7 @@ class ReservaAdmin(admin.ModelAdmin):
         "fecha_creacion",
     )
     list_filter = ("estado", "fecha", "cancha")
-    search_fields = ("cliente__nombre", "cliente__apellido", "cancha__nombre")
+    search_fields = ("cliente__nombre", "cliente__apellido", "cancha__deporte")
     ordering = ("fecha", "hora_inicio")
     readonly_fields = ("fecha_creacion", "fecha_actualizacion")
     date_hierarchy = "fecha"

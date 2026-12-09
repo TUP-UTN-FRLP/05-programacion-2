@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Eliminar cancha{% endblock %}
+{% block content %}
+<div class="cabecera">
+    <h1>Eliminar cancha</h1>
+</div>
+<p>¿Seguro que querés eliminar <strong>{{ object }}</strong>? Se eliminarán también sus reservas.</p>
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Sí, eliminar</button>
+    <a class="btn btn-secondary" href="{% url 'cancha:detalle' object.pk %}">Cancelar</a>
+</form>
+{% endblock %}

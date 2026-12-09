@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Eliminar reserva{% endblock %}
+{% block content %}
+<div class="reserva-pagina">
+    <div class="reserva-confirmacion">
+        <h1>Eliminar reserva</h1>
+        <p>¿Seguro que querés eliminar esta reserva?</p>
+        <p><strong>{{ object }}</strong></p>
+        <form method="post" class="acciones">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Sí, eliminar</button>
+            <a class="btn btn-secondary" href="{% url 'reserva:reserva_detail' object.pk %}">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

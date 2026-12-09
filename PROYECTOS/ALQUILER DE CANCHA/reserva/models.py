@@ -2,6 +2,7 @@ from django.db import models
 
 from .validaciones import validar_reserva
 
+
 class Reserva(models.Model):
 
     class Estado(models.TextChoices):

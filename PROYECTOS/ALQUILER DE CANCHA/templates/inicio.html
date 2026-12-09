@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<div class="reserva-pagina">
+    <div class="cabecera">
+        <h1>Alquiler de Canchas</h1>
+    </div>
+    <p>Administrá las reservas, clientes y canchas del sistema.</p>
+    <div class="acciones">
+        <a class="btn" href="{% url 'reserva:reserva_list' %}">Ver reservas</a>
+        <a class="btn" href="{% url 'reserva:reserva_create' %}">Nueva reserva</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Editar reserva{% else %}Nueva reserva{% endif %}{% endblock %}
+{% block content %}
+<div class="reserva-pagina reserva-formulario">
+    <div class="cabecera">
+        <h1>{% if object %}Editar reserva{% else %}Nueva reserva{% endif %}</h1>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="acciones">
+            <button class="btn" type="submit">Guardar reserva</button>
+            <a class="btn btn-secondary" href="{% url 'reserva:reserva_list' %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
