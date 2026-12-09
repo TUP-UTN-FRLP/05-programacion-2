@@ -31,10 +31,12 @@
       {% endif %}
       <nav class="nav-links">
         {% if user.is_authenticated %}
-          <a href="{% url 'portal:inicio' %}" class="nav-link">Portal</a>
-          <a href="{% url 'obras:panel' %}" class="nav-link">Edificios y Unidades</a>
-          <a href="{% url 'obras:cargar' %}" class="nav-link">Contratos</a>
-          <a href="{% url 'usuarios:lista' %}" class="nav-link">Compradores</a>
+          {% with rm=request.resolver_match %}
+            <a href="{% url 'portal:inicio' %}" class="nav-link{% if rm and rm.namespace == 'portal' %} is-active{% endif %}"{% if rm and rm.namespace == 'portal' %} aria-current="page"{% endif %}>Portal</a>
+            <a href="{% url 'obras:panel' %}" class="nav-link{% if rm and rm.namespace == 'obras' and rm.url_name != 'cargar' and rm.url_name != 'cargar_unidad' %} is-active{% endif %}"{% if rm and rm.namespace == 'obras' and rm.url_name != 'cargar' and rm.url_name != 'cargar_unidad' %} aria-current="page"{% endif %}>Edificios y Unidades</a>
+            <a href="{% url 'obras:cargar' %}" class="nav-link{% if rm and rm.namespace == 'obras' %}{% if rm.url_name == 'cargar' or rm.url_name == 'cargar_unidad' %} is-active{% endif %}{% endif %}"{% if rm and rm.namespace == 'obras' %}{% if rm.url_name == 'cargar' or rm.url_name == 'cargar_unidad' %} aria-current="page"{% endif %}{% endif %}>Contratos</a>
+            <a href="{% url 'usuarios:lista' %}" class="nav-link{% if rm and rm.namespace == 'usuarios' %} is-active{% endif %}"{% if rm and rm.namespace == 'usuarios' %} aria-current="page"{% endif %}>Compradores</a>
+          {% endwith %}
           <form method="post" action="{% url 'logout' %}" style="display:inline;margin:0">
             {% csrf_token %}
             <button type="submit" class="btn btn-sm">Cerrar sesión</button>

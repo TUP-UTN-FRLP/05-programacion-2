@@ -2,7 +2,6 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import AvanceUnidadForm, ContratoForm, EdificioForm, PagoForm, UnidadForm
 from .models import Edificio, Unidad
@@ -12,36 +11,51 @@ from .models import Edificio, Unidad
 def panel_obras(request):
     """
     Pantalla principal del panel de la constructora.
-    Permite filtrar entre edificios activos, archivados o todos, y buscar por texto.
+    Permite filtrar entre edificios activos, archivados o todos, y filtrar por edificio o unidad.
     """
     filtro = request.GET.get('estado', 'activos')
-    q = request.GET.get('q', '').strip()
-    edificios_qs = Edificio.objects.prefetch_related('unidades__comprador', 'unidades__pagos')
+    edificio_id = request.GET.get('edificio', '').strip()
+    unidad_id = request.GET.get('unidad', '').strip()
 
     if filtro == 'activos':
-        edificios = edificios_qs.exclude(estado=Edificio.ESTADO_ARCHIVADO)
-    elif filtro == 'archivados':
-        edificios = edificios_qs.filter(estado=Edificio.ESTADO_ARCHIVADO)
-    else:
-        edificios = edificios_qs.all()
-
-    if q:
-        condicion = (
-            Q(nombre__icontains=q)
-            | Q(ubicacion__icontains=q)
-            | Q(unidades__depto__icontains=q)
-            | Q(unidades__tipologia__icontains=q)
-            | Q(unidades__comprador__nombre__icontains=q)
-            | Q(unidades__comprador__dni__icontains=q)
+        edificios_estado = Edificio.objects.exclude(estado=Edificio.ESTADO_ARCHIVADO)
+        unidades_base = Unidad.objects.select_related('edificio', 'comprador').exclude(
+            edificio__estado=Edificio.ESTADO_ARCHIVADO
         )
-        if q.isdigit():
-            condicion |= Q(unidades__piso=int(q))
-        edificios = edificios.filter(condicion).distinct()
+    elif filtro == 'archivados':
+        edificios_estado = Edificio.objects.filter(estado=Edificio.ESTADO_ARCHIVADO)
+        unidades_base = Unidad.objects.select_related('edificio', 'comprador').filter(
+            edificio__estado=Edificio.ESTADO_ARCHIVADO
+        )
+    else:
+        edificios_estado = Edificio.objects.all()
+        unidades_base = Unidad.objects.select_related('edificio', 'comprador')
+
+    edificios_opciones = edificios_estado
+    unidades_opciones = (
+        unidades_base.filter(edificio_id=int(edificio_id))
+        if edificio_id.isdigit()
+        else unidades_base
+    )
+    unidad_seleccionada = (
+        unidades_opciones.filter(pk=int(unidad_id)).first()
+        if unidad_id.isdigit()
+        else None
+    )
+
+    edificios = edificios_estado.prefetch_related('unidades__comprador', 'unidades__pagos')
+    if unidad_seleccionada:
+        edificios = edificios.filter(pk=unidad_seleccionada.edificio_id)
+    elif edificio_id.isdigit():
+        edificios = edificios.filter(pk=int(edificio_id))
 
     return render(request, 'obras/panel_obras.html', {
         'edificios': edificios,
+        'edificios_opciones': edificios_opciones,
+        'edificio_id': edificio_id,
+        'unidades_opciones': unidades_opciones,
+        'unidad_seleccionada': unidad_seleccionada,
         'filtro': filtro,
-        'q': q,
     })
 
 
@@ -160,9 +174,9 @@ def cargar_datos(request, unidad_id=None):
             messages.error(request, f'El edificio "{unidad.edificio.nombre}" está archivado en modo solo lectura.')
             return redirect('obras:panel')
     elif request.GET.get('unidad', '').isdigit():
-        unidad = unidades.filter(pk=int(request.GET['unidad'])).first() or unidades.first()
+        unidad = unidades.filter(pk=int(request.GET['unidad'])).first()
     else:
-        unidad = unidades.first()
+        unidad = None
 
     contrato_form = ContratoForm(instance=unidad) if unidad else None
     avance_form = AvanceUnidadForm(instance=unidad) if unidad else None
