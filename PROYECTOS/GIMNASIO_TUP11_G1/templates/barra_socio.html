@@ -1,0 +1,20 @@
+{% with ruta=request.resolver_match.url_name %}
+<header class="barra-socio">
+    <a class="marca" href="{% url 'inicio' %}" title="Ir a la web"><span>U</span>UTN FITNESS</a>
+    {% if user.socio %}
+    <nav class="solapas" aria-label="Tus clases" data-tour="En Mi semana ves cuándo tenés clase. En Inscribirme elegís clases nuevas.">
+        <a href="{% url 'mi_semana' %}" {% if ruta == 'mi_semana' %}aria-current="page"{% endif %}>Mi semana</a>
+        <a href="{% url 'clases_disponibles' %}" {% if ruta == 'clases_disponibles' %}aria-current="page"{% endif %}>Inscribirme</a>
+    </nav>
+    {% endif %}
+    <div class="cuenta-socio">
+        {% if user.socio %}{% include 'avisos/campanita.html' %}{% endif %}
+        {% if user.is_staff %}<a href="{% url 'gestion' %}">Gestión</a>{% endif %}
+        <a href="{% url 'mi_cuenta' %}" {% if ruta == 'mi_cuenta' %}aria-current="page"{% endif %}>Mi cuenta</a>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="salir">Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+{% endwith %}

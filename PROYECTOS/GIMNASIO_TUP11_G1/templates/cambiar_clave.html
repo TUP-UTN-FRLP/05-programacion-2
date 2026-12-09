@@ -1,17 +1,14 @@
-{% extends 'base.html' %}
+{% extends user.is_staff|yesno:'base_gestion.html,base.html' %}
 
 {% block titulo %}Cambiar contraseña{% endblock %}
+{% block encabezado %}{% if user.socio and not user.socio.clave_cambiada %}¡Te damos la bienvenida, {{ user.socio.nombre }}!{% else %}Cambiar contraseña{% endif %}{% endblock %}
 
 {% block contenido %}
-{% if user.socio and not user.socio.clave_cambiada %}
-<h1 class="h3">¡Bienvenido/a, {{ user.socio.nombre }}!</h1>
-<p>Para empezar, elegí tu contraseña.</p>
-{% else %}
-<h1 class="h3">Cambiar contraseña</h1>
-{% endif %}
-<form method="post">
+<form method="post" class="formulario panel">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Guardar</button>
+    {% if user.socio and not user.socio.clave_cambiada %}<p class="intro">Para empezar, elegí tu contraseña. La actual es tu DNI.</p>{% endif %}
+    {% include 'gestion/campos.html' %}
+    <button type="submit" class="btn btn-primary">Guardar contraseña</button>
+    {% if user.is_staff or user.socio.clave_cambiada %}<a href="{% url 'mi_cuenta' %}" class="btn" data-cerrar>Cancelar</a>{% endif %}
 </form>
 {% endblock %}

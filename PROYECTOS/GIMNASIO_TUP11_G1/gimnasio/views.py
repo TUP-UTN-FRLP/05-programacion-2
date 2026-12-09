@@ -2,12 +2,18 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, PasswordChangeView
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import Count, F
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 
+from clases.models import Clase, DiaSemana
+from inscripciones.models import Inscripcion
 from socios.forms import UsuarioForm
 from socios.models import Socio
+from .formularios import ClaveForm, IngresoForm
 from .navegador import nombre_navegador
+from .paginacion import paginar
 from .permisos import cuenta_activada, staff_requerido
 
 
@@ -17,7 +23,21 @@ def inicio(request):
 
 @staff_requerido
 def gestion(request):
-    return render(request, 'gestion.html')
+    dia = timezone.localdate().isoweekday()
+    clases = Clase.objects.annotate(ocupados=Count('inscripciones'))
+    de_hoy = clases.filter(dias__numero=dia).order_by('horario', 'actividad')
+    return render(request, 'gestion.html', {
+        'hoy': DiaSemana(dia).label,
+        'clases': paginar(request, de_hoy, 9),
+        'socios_activos': Socio.objects.filter(activo=True).count(),
+        'inscripciones': Inscripcion.objects.count(),
+        'clases_llenas': clases.filter(ocupados__gte=F('cupo_maximo')).count(),
+    })
+
+
+@staff_requerido
+def diseno(request):
+    return render(request, 'gestion/diseno.html')
 
 
 def primera_vez(request):
@@ -26,6 +46,7 @@ def primera_vez(request):
 
 class Ingresar(LoginView):
     template_name = 'login.html'
+    authentication_form = IngresoForm
     # Si ya inició sesión y vuelve atrás, no le muestra el formulario
     redirect_authenticated_user = True
 
@@ -50,11 +71,12 @@ def al_ingresar(request):
     )
     if sin_cambiar.exists():
         return redirect('cambiar_clave')
-    return redirect('clases_disponibles')
+    return redirect('mi_semana')
 
 
 class CambiarClave(SuccessMessageMixin, PasswordChangeView):
     template_name = 'cambiar_clave.html'
+    form_class = ClaveForm
     success_url = reverse_lazy('al_ingresar')
     success_message = 'Tu contraseña se cambió correctamente.'
 

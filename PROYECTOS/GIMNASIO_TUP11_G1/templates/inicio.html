@@ -1,8 +1,245 @@
-{% extends 'base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTN Fitness</title>
 
-{% block titulo %}Inicio{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/inicio.css' %}">
+    <link rel="stylesheet" href="{% static 'css/barra.css' %}">
 
-{% block contenido %}
-<h1>{{ titulo }}</h1>
-<p>Entrená con nosotros.</p>
-{% endblock %}
+</head>
+<body>
+{% include 'barra.html' %}
+
+<main>
+    {% for message in messages %}
+    <p class="aviso" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+
+        <div class="hero-shade"></div>
+
+        <div class="hero-content">
+
+            <p class="hero-kicker">Más fuerte. Más lejos.</p>
+
+            <h1>
+                Tu mejor versión
+                <span>empieza hoy.</span>
+            </h1>
+
+            <p class="hero-copy">
+                Un espacio diseñado para superar tus límites,
+                acompañado por un equipo que cree en vos.
+            </p>
+
+            <a class="primary-button" href="#inscribite">
+                Comenzar ahora
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- APARTADOS: se ven al entrar, sin deslizar -->
+    <nav class="section-nav" aria-label="Secciones">
+        <a href="#areas">Áreas</a>
+        <a href="#inscribite">Inscribite</a>
+        <a href="#contacto">Contacto</a>
+        <a href="#nosotros">Quiénes somos</a>
+    </nav>
+
+    <!-- ACTIVIDADES -->
+
+    <section class="areas-section" id="areas">
+
+        <div class="section-heading">
+
+            <div>
+                <p class="eyebrow">Explorá el gimnasio</p>
+                <h2>Un lugar para cada objetivo</h2>
+            </div>
+
+            <p>
+                Ambientes amplios, equipamiento profesional y propuestas
+                para todos los niveles.
+            </p>
+
+        </div>
+
+        <div id="actividades">
+
+            <div class="activity-card">
+
+                <img src="{% static 'img/gym-floor.webp' %}"
+                alt="Sala de musculación">
+
+                <div class="card-overlay"></div>
+
+                <div class="card-content">
+                    <p>Entrenamiento</p>
+                    <h3>Sala de musculación</h3>
+                    <span>
+                        Equipamiento de alto rendimiento para entrenar a tu ritmo.
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="activity-card">
+
+                <img src="{% static 'img/yoga.webp' %}"
+                alt="Yoga">
+
+                <div class="card-overlay"></div>
+
+                <div class="card-content">
+                    <p>Bienestar</p>
+                    <h3>Yoga & movilidad</h3>
+                    <span>
+                        Clases para conectar cuerpo,
+                        respiración y movimiento.
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="activity-card">
+
+                <img src="{% static 'img/strength.webp' %}"
+                     alt="Funcional">
+
+                <div class="card-overlay"></div>
+
+                <div class="card-content">
+                    <p>Fuerza</p>
+                    <h3>Entrenamiento funcional</h3>
+                    <span>
+                        Sesiones dinámicas guiadas por profesionales.
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- INSCRIPCION -->
+
+    <section class="join-section" id="inscribite">
+
+        <div class="join-copy">
+
+            <p class="eyebrow">Tu momento es ahora</p>
+
+            <h2>
+                Entrená con un plan hecho para vos.
+            </h2>
+
+            <p>
+                Conocé nuestras instalaciones,
+                definí tus objetivos y empezá con el
+                acompañamiento de entrenadores certificados.
+            </p>
+
+            <ul>
+
+                <li>✓ Primera evaluación sin cargo</li>
+
+                <li>✓ Planes flexibles sin permanencia</li>
+
+                <li>✓ Acceso a todas las áreas</li>
+
+            </ul>
+
+        </div>
+
+        <div class="join-card">
+
+            <p>Cupo promocional</p>
+
+            <strong>7 días gratis</strong>
+
+            <span>
+                Probá la experiencia completa antes de elegir tu plan.
+            </span>
+
+            <a href="#contacto">
+                Quiero mi pase
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- NOSOTROS -->
+
+    <section class="about-section" id="nosotros">
+
+        <div class="about-number">
+            10+
+        </div>
+
+        <div>
+            <p class="eyebrow">Quiénes somos</p>
+
+            <h2>
+                Una comunidad que entrena unida.
+            </h2>
+        </div>
+
+        <p>
+            Hace más de diez años creamos un espacio cercano,
+            profesional y sin prejuicios.
+        </p>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer id="contacto">
+
+        <div class="footer-title">
+
+            <span class="brand-mark">U</span>
+
+            <div>
+
+                <strong>UTN FITNESS</strong>
+
+                <span>Tu punto de partida.</span>
+
+            </div>
+
+        </div>
+
+        <div class="footer-details">
+
+            <p>📍 Av. Central 1250, Buenos Aires</p>
+
+            <p>🕒 Lun a Vie 6–23 h · Sáb 8–20 h</p>
+
+        </div>
+
+        <div class="footer-contact">
+
+            <span>¿Tenés una consulta?</span>
+
+            <a href="mailto:hola@utnfitness.com">
+                hola@utnfitness.com
+            </a>
+
+        </div>
+
+    </footer>
+
+</main>
+
+<script src="{% static 'js/atras.js' %}"></script>
+</body>
+</html>

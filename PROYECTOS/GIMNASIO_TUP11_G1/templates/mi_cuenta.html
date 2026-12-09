@@ -1,18 +1,24 @@
-{% extends 'base.html' %}
+{% extends user.is_staff|yesno:'base_gestion.html,base.html' %}
 
 {% block titulo %}Mi cuenta{% endblock %}
+{% block encabezado %}Mi cuenta{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">Mi cuenta</h1>
-<p><strong>Usuario:</strong> {{ user.username }}</p>
-{% if request.session.navegador %}
-<p><strong>Sesión iniciada desde:</strong> {{ request.session.navegador }}</p>
-{% endif %}
-{% if user.socio %}
-<p><strong>Socio:</strong> {{ user.socio }}</p>
-<p><strong>Teléfono:</strong> {{ user.socio.telefono }}</p>
-<p><strong>Mail:</strong> {{ user.socio.mail }}</p>
-{% endif %}
-<a href="{% url 'cambiar_usuario' %}" class="btn btn-outline-primary">Cambiar usuario</a>
-<a href="{% url 'cambiar_clave' %}" class="btn btn-outline-primary">Cambiar contraseña</a>
+<div class="formulario panel cuenta">
+    <dl class="datos" data-tour="Tus datos y el navegador desde el que entraste. Si algo está mal, avisá en recepción.">
+        <dt>Usuario</dt><dd>{{ user.username }}</dd>
+        {% if user.socio %}
+        <dt>Socio</dt><dd>{{ user.socio }}</dd>
+        <dt>Teléfono</dt><dd>{{ user.socio.telefono|default:'Sin cargar' }}</dd>
+        <dt>Mail</dt><dd>{{ user.socio.mail|default:'Sin cargar' }}</dd>
+        {% endif %}
+        {% if request.session.navegador %}
+        <dt>Sesión iniciada desde</dt><dd>{{ request.session.navegador }}</dd>
+        {% endif %}
+    </dl>
+    <div class="fila-guia" data-tour="Podés cambiar tu usuario y tu contraseña cuando quieras.">
+        <a href="{% url 'cambiar_usuario' %}" class="btn" data-modal>Cambiar usuario</a>
+        <a href="{% url 'cambiar_clave' %}" class="btn" data-modal>Cambiar contraseña</a>
+    </div>
+</div>
 {% endblock %}

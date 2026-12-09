@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.contrib.auth.views import LogoutView
 from django.urls import include, path
-from avisos.views import marcar_leidas
+from avisos.views import limpiar, marcar_leidas, novedades
 from inscripciones import vistas_socio
 from . import views
 
@@ -31,6 +31,7 @@ urlpatterns = [
     path('clave/', views.CambiarClave.as_view(), name='cambiar_clave'),
     path('usuario/', views.cambiar_usuario, name='cambiar_usuario'),
     path('mi-cuenta/', views.mi_cuenta, name='mi_cuenta'),
+    path('mi-semana/', vistas_socio.mi_semana, name='mi_semana'),
     path(
         'clases/',
         vistas_socio.clases_disponibles,
@@ -47,7 +48,10 @@ urlpatterns = [
         name='cancelar',
     ),
     path('avisos/leidas/', marcar_leidas, name='marcar_leidas'),
+    path('avisos/novedades/', novedades, name='novedades'),
+    path('avisos/limpiar/', limpiar, name='limpiar_notificaciones'),
     path('gestion/', views.gestion, name='gestion'),
+    path('gestion/diseno/', views.diseno, name='diseno'),
     path('gestion/socios/', include('socios.urls')),
     path('gestion/clases/', include('clases.urls')),
     path('gestion/inscripciones/', include('inscripciones.urls')),

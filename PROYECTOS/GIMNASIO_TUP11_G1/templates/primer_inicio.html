@@ -1,16 +1,10 @@
-{% extends 'base.html' %}
+{% extends 'acceso.html' %}
 
-{% block titulo %}Primera vez{% endblock %}
+{% block titulo %}Activá tu cuenta{% endblock %}
+{% block encabezado %}Activá tu cuenta{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">Activá tu cuenta</h1>
-<p>
-    <strong>¿Ya sos socio?</strong>
-    Ingresá con tu DNI como usuario y como contraseña. Después vas a elegir una propia.
-</p>
-<p>
-    <strong>¿Todavía no?</strong>
-    Acercate al gimnasio para asociarte.
-</p>
+<p><strong>¿Ya sos socio?</strong> Ingresá con tu DNI como usuario y como contraseña. Después vas a elegir una propia.</p>
+<p><strong>¿Todavía no?</strong> Acercate al gimnasio para asociarte.</p>
 <a href="{% url 'login' %}" class="btn btn-primary">Ingresar</a>
 {% endblock %}
