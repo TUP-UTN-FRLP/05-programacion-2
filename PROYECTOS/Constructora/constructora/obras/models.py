@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -32,6 +33,14 @@ class Edificio(models.Model):
 
     def __str__(self):
         return self.nombre
+
+    @property
+    def entrega_estimada_texto(self):
+        """Formatea YYYY-MM-DD como dd/mm/yyyy; si es texto previo, lo devuelve sin cambios."""
+        try:
+            return date.fromisoformat(self.entrega_estimada).strftime('%d/%m/%Y')
+        except (TypeError, ValueError):
+            return self.entrega_estimada
 
     @property
     def ultimo_certificado(self):
@@ -104,8 +113,12 @@ class Unidad(models.Model):
     plano_imagen = models.ImageField('Plano del departamento', upload_to='planos/%Y/%m/', blank=True, null=True)
 
     precio_usd = models.PositiveIntegerField('Precio (USD)', validators=[MinValueValidator(1000)])
-    anticipo_pct = models.PositiveIntegerField('Anticipo (%)', validators=[MinValueValidator(0), MaxValueValidator(90)])
-    cuotas_totales = models.PositiveIntegerField('Cuotas totales', validators=[MinValueValidator(1)])
+    anticipo_pct = models.PositiveIntegerField(
+        'Anticipo (%)', blank=True, null=True, validators=[MinValueValidator(0), MaxValueValidator(90)]
+    )
+    cuotas_totales = models.PositiveIntegerField(
+        'Cuotas totales', blank=True, null=True, validators=[MinValueValidator(1)]
+    )
     fecha_inicio_pagos = models.DateField('Fecha de inicio de pagos', blank=True, null=True)
     ultimo_certificado = models.DateField('Último certificado', blank=True, null=True)
 
@@ -147,11 +160,13 @@ class Unidad(models.Model):
 
     @property
     def monto_anticipo_usd(self):
+        if self.anticipo_pct is None:
+            return 0.0
         return round(self.precio_usd * (self.anticipo_pct / 100.0), 2)
 
     @property
     def valor_cuota_usd(self):
-        if self.cuotas_totales <= 0:
+        if not self.cuotas_totales or self.cuotas_totales <= 0:
             return 0.0
         return round((self.precio_usd - self.monto_anticipo_usd) / self.cuotas_totales, 2)
 

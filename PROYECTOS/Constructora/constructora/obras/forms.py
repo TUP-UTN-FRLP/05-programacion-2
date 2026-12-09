@@ -5,6 +5,27 @@ from usuarios.models import Comprador
 from .models import Edificio, Unidad
 
 
+def _numeric_input(placeholder='', format_miles=False):
+    """Devuelve un TextInput numérico sin flechas de spinner."""
+    attrs = {'inputmode': 'numeric'}
+    if placeholder:
+        attrs['placeholder'] = placeholder
+    if format_miles:
+        attrs['data-format-miles'] = '1'
+    else:
+        attrs['data-only-digits'] = '1'
+    return forms.TextInput(attrs=attrs)
+
+
+class PrecioUSDField(forms.IntegerField):
+    """Acepta montos enteros con separadores de miles con punto (ej. '96.000')."""
+
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = value.replace('.', '').strip()
+        return super().to_python(value)
+
+
 class EdificioForm(forms.ModelForm):
     """
     Formulario para dar de alta o editar un Edificio.
@@ -18,7 +39,7 @@ class EdificioForm(forms.ModelForm):
         widgets = {
             'nombre': forms.TextInput(attrs={'placeholder': 'Ej. Edificio Confluencia'}),
             'ubicacion': forms.TextInput(attrs={'placeholder': 'Ej. Santa Fe 640, Neuquén'}),
-            'entrega_estimada': forms.TextInput(attrs={'placeholder': 'Ej. Diciembre 2027'}),
+            'entrega_estimada': forms.DateInput(attrs={'type': 'date'}),
         }
 
     def clean(self):
@@ -32,27 +53,29 @@ class UnidadForm(forms.ModelForm):
     """
     Formulario para dar de alta o editar una Unidad funcional.
     - Excluye edificios archivados del selector.
+    - No incluye anticipo, cuotas ni fecha de inicio de pagos, ya que se definen en el contrato.
     - Si la unidad ya tiene contrato cerrado, bloquea sus datos estructurales y financieros.
     """
     required_css_class = 'required'
+    precio_usd = PrecioUSDField(
+        label='Precio (USD)',
+        min_value=1000,
+        widget=_numeric_input('Ej. 96.000', format_miles=True),
+    )
 
     class Meta:
         model = Unidad
         fields = [
             'edificio', 'piso', 'depto', 'tipologia',
             'superficie_cubierta', 'superficie_balcon', 'plano_imagen',
-            'precio_usd', 'anticipo_pct', 'cuotas_totales', 'fecha_inicio_pagos',
+            'precio_usd',
         ]
         widgets = {
-            'piso': forms.NumberInput(attrs={'placeholder': 'Ej. 4', 'min': 0}),
+            'piso': _numeric_input('Ej. 4'),
             'depto': forms.TextInput(attrs={'placeholder': 'Ej. B'}),
             'tipologia': forms.TextInput(attrs={'placeholder': 'Ej. 2 ambientes con balcón'}),
-            'superficie_cubierta': forms.NumberInput(attrs={'placeholder': 'Ej. 60', 'min': 1}),
-            'superficie_balcon': forms.NumberInput(attrs={'placeholder': 'Ej. 5 (opcional)', 'min': 0}),
-            'precio_usd': forms.NumberInput(attrs={'placeholder': 'Ej. 96000', 'min': 1000}),
-            'anticipo_pct': forms.NumberInput(attrs={'placeholder': 'Ej. 30', 'min': 0, 'max': 90}),
-            'cuotas_totales': forms.NumberInput(attrs={'placeholder': 'Ej. 48', 'min': 1}),
-            'fecha_inicio_pagos': forms.DateInput(attrs={'type': 'date'}),
+            'superficie_cubierta': _numeric_input('Ej. 60'),
+            'superficie_balcon': _numeric_input('Ej. 5 (opcional)'),
         }
 
     def __init__(self, *args, **kwargs):
@@ -61,7 +84,7 @@ class UnidadForm(forms.ModelForm):
         if self.instance.pk and self.instance.tiene_contrato:
             campos_bloqueados = (
                 'edificio', 'piso', 'depto', 'superficie_cubierta', 'superficie_balcon',
-                'precio_usd', 'anticipo_pct', 'cuotas_totales', 'fecha_inicio_pagos',
+                'precio_usd',
             )
             for campo in campos_bloqueados:
                 self.fields[campo].disabled = True
@@ -82,20 +105,26 @@ class ContratoForm(forms.ModelForm):
         label='Comprador titular',
         empty_label='Seleccioná un comprador...',
     )
+    precio_usd = PrecioUSDField(
+        label='Precio (USD)',
+        min_value=1000,
+        widget=_numeric_input('Ej. 96.000', format_miles=True),
+    )
 
     class Meta:
         model = Unidad
         fields = ['comprador', 'precio_usd', 'anticipo_pct', 'cuotas_totales', 'fecha_inicio_pagos']
         widgets = {
-            'precio_usd': forms.NumberInput(attrs={'placeholder': 'Ej. 96000', 'min': 1000}),
-            'anticipo_pct': forms.NumberInput(attrs={'placeholder': 'Ej. 30', 'min': 0, 'max': 90}),
-            'cuotas_totales': forms.NumberInput(attrs={'placeholder': 'Ej. 48', 'min': 1}),
+            'anticipo_pct': _numeric_input('Ej. 30'),
+            'cuotas_totales': _numeric_input('Ej. 48'),
             'fecha_inicio_pagos': forms.DateInput(attrs={'type': 'date'}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._ya_tiene_contrato = bool(self.instance.pk and self.instance.tiene_contrato)
+        self.fields['anticipo_pct'].required = True
+        self.fields['cuotas_totales'].required = True
         self.fields['fecha_inicio_pagos'].required = True
 
     def clean(self):
@@ -122,6 +151,12 @@ class AvanceUnidadForm(forms.ModelForm):
     class Meta:
         model = Unidad
         fields = ['av_obra_gris', 'av_instalaciones', 'av_interior', 'av_terminaciones']
+        widgets = {
+            'av_obra_gris': _numeric_input('0 - 100'),
+            'av_instalaciones': _numeric_input('0 - 100'),
+            'av_interior': _numeric_input('0 - 100'),
+            'av_terminaciones': _numeric_input('0 - 100'),
+        }
 
     def clean(self):
         cleaned = super().clean()

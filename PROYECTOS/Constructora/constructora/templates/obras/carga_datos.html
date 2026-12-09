@@ -1,4 +1,5 @@
 {% extends "base_panel.html" %}
+{% load formato_moneda %}
 {% comment %}
   PANTALLA OPERATIVA DE CONTRATOS Y CERTIFICACIÓN DE AVANCE (Iteración 3)
   Permite elegir una unidad funcional activa, cerrar su contrato en USD y
@@ -52,9 +53,9 @@
         <table>
           <tbody>
             <tr><th>Comprador titular</th><td><b>{{ unidad.comprador.nombre }}</b> (DNI {{ unidad.comprador.dni }})</td></tr>
-            <tr><th>Precio total pactado</th><td class="mono">USD {{ unidad.precio_usd }}</td></tr>
-            <tr><th>Anticipo inicial</th><td class="mono">{{ unidad.anticipo_pct }}% (USD {{ unidad.monto_anticipo_usd|floatformat:2 }})</td></tr>
-            <tr><th>Plan de cuotas</th><td class="mono">{{ unidad.cuotas_totales }} cuotas de USD {{ unidad.valor_cuota_usd|floatformat:2 }}</td></tr>
+            <tr><th>Precio total pactado</th><td class="mono">USD {{ unidad.precio_usd|formato_usd }}</td></tr>
+            <tr><th>Anticipo inicial</th><td class="mono">{{ unidad.anticipo_pct }}% (USD {{ unidad.monto_anticipo_usd|formato_usd }})</td></tr>
+            <tr><th>Plan de cuotas</th><td class="mono">{{ unidad.cuotas_totales }} cuotas de USD {{ unidad.valor_cuota_usd|formato_usd }}</td></tr>
             <tr><th>Inicio de pagos</th><td class="mono">{{ unidad.fecha_inicio_pagos|date:"d/m/Y"|default:"No informado" }}</td></tr>
           </tbody>
         </table>

@@ -19,7 +19,7 @@
     <span class="chip chip-obra">{{ ed.estado }}</span>
     <h2 style="margin-top:6px">{{ ed.nombre }}</h2>
     <p style="color:var(--muted);margin:4px 0 14px">
-      {{ ed.ubicacion|default:"Sin ubicación" }} · Entrega estimada: <b>{{ ed.entrega_estimada }}</b>
+      {{ ed.ubicacion|default:"Sin ubicación" }} · Entrega estimada: <b>{{ ed.entrega_estimada_texto }}</b>
     </p>
 
     <!-- Grilla de tarjetas públicas de unidades (vista cliente, sin datos internos de administración) -->

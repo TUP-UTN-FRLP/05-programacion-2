@@ -105,6 +105,36 @@
         if (e.key === 'Escape' && !modal.hidden) closeConfirm();
       });
     })();
+
+    /* Formatea montos con separador de miles (ej. 96000 -> 96.000) y restringe campos numéricos sin flechas */
+    (function () {
+      function formatMiles(raw) {
+        const digits = raw.replace(/\D/g, '');
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      document.querySelectorAll('input[data-format-miles]').forEach(function (input) {
+        if (input.value) input.value = formatMiles(input.value);
+        input.addEventListener('input', function () {
+          const prevLen = input.value.length;
+          const caret = input.selectionStart || 0;
+          const formatted = formatMiles(input.value);
+          input.value = formatted;
+          const diff = formatted.length - prevLen;
+          const nextPos = Math.max(0, caret + diff);
+          if (typeof input.setSelectionRange === 'function') {
+            input.setSelectionRange(nextPos, nextPos);
+          }
+        });
+      });
+
+      document.querySelectorAll('input[data-only-digits]').forEach(function (input) {
+        input.addEventListener('input', function () {
+          const clean = input.value.replace(/\D/g, '');
+          if (input.value !== clean) input.value = clean;
+        });
+      });
+    })();
   </script>
 
   <!-- Bloque opcional para scripts específicos de una vista (ej. portal del comprador) -->

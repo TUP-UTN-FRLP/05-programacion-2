@@ -1,4 +1,5 @@
 {% extends "base_panel.html" %}
+{% load formato_moneda %}
 {% comment %}
   PANEL DE EDIFICIOS Y UNIDADES (Backoffice - Iteración 3)
   Incluye filtros Activos/Archivados/Todos, avance global del edificio,
@@ -32,7 +33,7 @@
         <span class="chip {% if ed.es_archivado %}chip-muted{% else %}chip-obra{% endif %}">{{ ed.estado }}</span>
         <h2 style="margin-top:6px">{{ ed.nombre }}</h2>
         <small style="color:var(--muted)">
-          {{ ed.ubicacion|default:"Sin ubicación" }} · Entrega: <b>{{ ed.entrega_estimada }}</b> · Últ. cert.: {{ ed.ultimo_certificado|date:"d/m/Y"|default:"Sin certificados" }}
+          {{ ed.ubicacion|default:"Sin ubicación" }} · Entrega: <b>{{ ed.entrega_estimada_texto }}</b> · Últ. cert.: {{ ed.ultimo_certificado|date:"d/m/Y"|default:"Sin certificados" }}
         </small>
         <div style="margin-top:10px;max-width:340px">
           <small class="mono">Avance global: <b>{{ ed.avance_total }}%</b></small>
@@ -95,7 +96,7 @@
                 <span style="color:var(--muted)">Sin plano</span>
               {% endif %}
             </td>
-            <td class="mono">USD {{ u.precio_usd }}</td>
+            <td class="mono">USD {{ u.precio_usd|formato_usd }}</td>
             <td>
               {% if not ed.es_archivado %}
                 <a href="{% url 'obras:cargar_unidad' u.pk %}" class="btn btn-sm btn-obra">Operar</a>
