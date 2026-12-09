@@ -135,12 +135,15 @@ def editar_unidad(request, pk):
 
 def cargar_datos(request, unidad_id=None):
     """
-    Pantalla operativa para cerrar contratos (Iteración 2) y certificar avances de obra (Iteración 3).
-    Excluye unidades de edificios archivados.
+    Pantalla operativa para cerrar contratos, certificar avances de obra y registrar pagos.
+    Permite filtrar por edificio y seleccionar una unidad activa (excluye edificios archivados).
     """
-    unidades = Unidad.objects.select_related('edificio', 'comprador').exclude(
+    edificios = Edificio.objects.exclude(estado=Edificio.ESTADO_ARCHIVADO)
+    edificio_id = request.GET.get('edificio', '').strip()
+    unidades_base = Unidad.objects.select_related('edificio', 'comprador').exclude(
         edificio__estado=Edificio.ESTADO_ARCHIVADO
     )
+    unidades = unidades_base.filter(edificio_id=int(edificio_id)) if edificio_id.isdigit() else unidades_base
 
     if unidad_id:
         unidad = get_object_or_404(Unidad.objects.select_related('edificio', 'comprador'), pk=unidad_id)
@@ -148,7 +151,7 @@ def cargar_datos(request, unidad_id=None):
             messages.error(request, f'El edificio "{unidad.edificio.nombre}" está archivado en modo solo lectura.')
             return redirect('obras:panel')
     elif request.GET.get('unidad', '').isdigit():
-        unidad = unidades.filter(pk=int(request.GET['unidad'])).first()
+        unidad = unidades.filter(pk=int(request.GET['unidad'])).first() or unidades.first()
     else:
         unidad = unidades.first()
 
@@ -196,6 +199,8 @@ def cargar_datos(request, unidad_id=None):
                 return redirect('obras:cargar_unidad', unidad_id=unidad.id)
 
     return render(request, 'obras/carga_datos.html', {
+        'edificios': edificios,
+        'edificio_id': edificio_id,
         'unidades': unidades,
         'unidad': unidad,
         'contrato_form': contrato_form,

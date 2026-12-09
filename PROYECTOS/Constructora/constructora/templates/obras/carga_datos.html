@@ -15,15 +15,26 @@
   </div>
 </div>
 
-<!-- Selector de unidad activa por GET -->
-<form method="get" class="card" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
-  <div style="flex:1;min-width:260px">
+<!-- Filtros por edificio y unidad activa por GET -->
+<form method="get" action="{% url 'obras:cargar' %}" class="card" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+  <div style="flex:1;min-width:220px">
+    <label class="label">Filtrar por edificio</label>
+    <select name="edificio" onchange="this.form.unidad.value='';this.form.submit()">
+      <option value="">Todos los edificios</option>
+      {% for ed in edificios %}
+        <option value="{{ ed.id }}" {% if edificio_id == ed.id|stringformat:"s" %}selected{% endif %}>{{ ed.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:2;min-width:260px">
     <label class="label">Seleccionar unidad</label>
     <select name="unidad" onchange="this.form.submit()">
       {% for u in unidades %}
         <option value="{{ u.id }}" {% if unidad and u.id == unidad.id %}selected{% endif %}>
           {{ u.edificio.nombre }} · {{ u.identificador }} ({{ u.comprador.nombre|default:"Disponible" }} · {{ u.avance_obra }}%)
         </option>
+      {% empty %}
+        <option value="">Sin unidades en este edificio</option>
       {% endfor %}
     </select>
   </div>

@@ -44,27 +44,6 @@
 
 <section class="grid-2">
   <div class="card">
-    <h2 style="margin-bottom:14px">Avance por rubro de la unidad</h2>
-    <div id="stages"></div>
-  </div>
-
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-      <div>
-        <h2>Evolución temporal: avance de obra vs. avance de pago</h2>
-        <p style="font-size:13px;color:var(--muted);margin:4px 0 0">Comparación cronológica del progreso físico de tu unidad frente al porcentaje abonado.</p>
-      </div>
-      <div style="display:flex;gap:14px;font-size:13px;font-weight:600">
-        <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:3px;background:var(--obra);display:inline-block"></i> Avance de obra</span>
-        <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:3px;background:var(--pago);display:inline-block"></i> Avance de pago</span>
-      </div>
-    </div>
-    <div id="timelineWrap"></div>
-  </div>
-</section>
-
-<section class="grid-2">
-  <div class="card">
     <h2 style="margin-bottom:6px">Plano de tu unidad</h2>
     <p style="font-size:14px;color:var(--muted);margin-top:0">
       El plano se llena con color semitransparente según el avance de tu unidad (<b class="mono">{{ unidad.avance_obra }}%</b>).
@@ -108,6 +87,27 @@
         {% endfor %}
       </tbody>
     </table>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 style="margin-bottom:14px">Avance por rubro de la unidad</h2>
+    <div id="stages"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <h2>Evolución temporal: avance de obra vs. avance de pago</h2>
+        <p style="font-size:13px;color:var(--muted);margin:4px 0 0">Comparación cronológica del progreso físico de tu unidad frente al porcentaje abonado.</p>
+      </div>
+      <div style="display:flex;gap:14px;font-size:13px;font-weight:600">
+        <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:3px;background:var(--obra);display:inline-block"></i> Avance de obra</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:3px;background:var(--pago);display:inline-block"></i> Avance de pago</span>
+      </div>
+    </div>
+    <div id="timelineWrap"></div>
   </div>
 </section>
 
