@@ -118,6 +118,27 @@ python manage.py runserver
   iniciales son su DNI. La primera vez que entra, el sistema le pide cambiar la contraseña.
 - Un socio dado de baja ya no puede ingresar: el sistema le avisa que su cuenta está dada de baja. Las páginas de Gestión no dejan entrar a los socios.
 
+## Datos de demostración
+
+Para probar el sistema con datos de ejemplo (socios, clases, inscripciones y avisos):
+
+```powershell
+python manage.py cargar_demo
+```
+
+Se puede correr más de una vez: lo que ya existe no se duplica. Para empezar de cero,
+borrar `db.sqlite3` y correr `migrate`, `createsuperuser` y `cargar_demo`.
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `recepcion` | `Gimnasio.2026` | Staff |
+| `entrenador` | `Gimnasio.2026` | Entrenador |
+| `30111222` | `Gimnasio.2026` | Socia con clases y notificaciones (Lucía Fernández) |
+| `31222333` | `31222333` | Socio nuevo: al entrar, el sistema le pide cambiar la contraseña (Martín Gómez) |
+| `32333444` | `Gimnasio.2026` | Socio dado de baja: no puede ingresar (Diego Ruiz) |
+
+Son datos de prueba: no usar estas contraseñas en un sistema real.
+
 ## Tests
 
 ```powershell
