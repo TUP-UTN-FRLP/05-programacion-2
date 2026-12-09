@@ -14,6 +14,7 @@
 {% endblock %}
 
 {% block content %}
+    {% url 'reserva:reserva_create' as u_reservar %}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0 titulo-canchas">🏟️ Listado de Canchas</h1>
         <a href="{% url 'cancha:crear_cancha' %}" class="btn btn-success">+ Nueva cancha</a>
@@ -72,6 +73,9 @@
                             <p class="card-text mb-1"><strong>Sede:</strong> {{ cancha.sede }}</p>
                             <p class="card-text text-muted">{{ cancha.descripcion }}</p>
                             <div class="mt-auto d-flex gap-2">
+                                {% if u_reservar %}
+                                    <a href="{{ u_reservar }}?cancha={{ cancha.pk }}" class="btn btn-success btn-sm">Reservar</a>
+                                {% endif %}
                                 <a href="{% url 'cancha:editar_cancha' pk=cancha.pk %}" class="btn btn-outline-primary btn-sm">Editar</a>
                                 <a href="{% url 'cancha:eliminar_cancha' pk=cancha.pk %}" class="btn btn-outline-danger btn-sm">Eliminar</a>
                             </div>
