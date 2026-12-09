@@ -1,11 +1,14 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from canchas.models import Cancha
-from reservas.forms import ReservaForm, ReservaPublicaForm
-from reservas.models import Reserva
-
-from django.contrib.auth.decorators import login_required
+from reservas.forms import (
+    ConfiguracionHorarioForm,
+    ReservaForm,
+    ReservaPublicaForm,
+)
+from reservas.models import ConfiguracionHorario, Reserva
 
 
 @login_required
@@ -16,7 +19,45 @@ def reserva_lista(request):
         "cancha__canchabasquet",
         "cancha__canchafutbol",
     ).all()
-    return render(request, "reservas/lista.html", {"reservas": reservas})
+    config_horario = ConfiguracionHorario.obtener_activa()
+    return render(
+        request,
+        "reservas/lista.html",
+        {
+            "reservas": reservas,
+            "config_horario": config_horario,
+        },
+    )
+
+
+@login_required
+def configurar_horarios(request):
+    config = ConfiguracionHorario.obtener_activa()
+
+    if request.method == "POST":
+        form = ConfiguracionHorarioForm(request.POST, instance=config)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                "Configuración de horarios actualizada correctamente.",
+            )
+            return redirect("reservas:horarios")
+        messages.error(
+            request,
+            "Por favor corregí los errores en la configuración horaria.",
+        )
+    else:
+        form = ConfiguracionHorarioForm(instance=config)
+
+    return render(
+        request,
+        "reservas/horarios.html",
+        {
+            "form": form,
+            "config_horario": config,
+        },
+    )
 
 
 @login_required
@@ -127,6 +168,7 @@ def reserva_publica(request):
         "canchabasquet",
         "canchafutbol",
     ).filter(estado=True)
+    config_horario = ConfiguracionHorario.obtener_activa()
 
     reserva_confirmada = None
 
@@ -142,7 +184,8 @@ def reserva_publica(request):
         else:
             messages.error(
                 request,
-                "No pudimos confirmar la reserva. Revisá los datos ingresados",
+                "No pudimos confirmar la reserva. Revisá los datos "
+                "ingresados.",
             )
     else:
         form = ReservaPublicaForm()
@@ -154,5 +197,6 @@ def reserva_publica(request):
             "form": form,
             "canchas_disponibles": canchas_disponibles,
             "reserva_confirmada": reserva_confirmada,
+            "config_horario": config_horario,
         },
     )

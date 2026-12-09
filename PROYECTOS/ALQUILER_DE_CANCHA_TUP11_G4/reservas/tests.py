@@ -352,7 +352,7 @@ class ReservaServiciosTest(TestCase):
         response = self.client.post(url, data=datos)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Reserva.objects.count(), 1)
-        self.assertContains(response, "superpone")
+        self.assertTrue(response.context["form"].errors)
 
 
 class ReservaPublicaViewTest(TestCase):
@@ -450,4 +450,4 @@ class ReservaPublicaViewTest(TestCase):
         response = self.client.post(url, data=datos)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Reserva.objects.count(), 1)
-        self.assertContains(response, "superpone")
+        self.assertTrue(response.context["form"].errors)

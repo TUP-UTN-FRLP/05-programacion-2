@@ -3,10 +3,19 @@
 {% block titulo %}Reservas - Alquiler de Canchas{% endblock %}
 
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Reservas</h1>
-    <a href="{% url 'reservas:crear' %}" class="btn btn-primary">+ Nueva reserva</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'reservas:horarios' %}" class="btn btn-outline-secondary">Configurar horarios</a>
+        <a href="{% url 'reservas:crear' %}" class="btn btn-primary">+ Nueva reserva</a>
+    </div>
 </div>
+
+{% if config_horario %}
+    <p class="text-muted small mb-4">
+        Horario configurado: <strong>{{ config_horario }}</strong> (turnos de 1 a 3 horas en punto).
+    </p>
+{% endif %}
 
 {% if reservas %}
     <div class="table-responsive">

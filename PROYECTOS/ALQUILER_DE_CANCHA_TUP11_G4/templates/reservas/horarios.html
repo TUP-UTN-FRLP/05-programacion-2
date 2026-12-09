@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block titulo %}Configuración de horarios - Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Configuración de horarios</h1>
+            <a href="{% url 'reservas:lista' %}" class="btn btn-outline-secondary btn-sm">Volver a reservas</a>
+        </div>
+
+        <div class="alert alert-info small">
+            Configuración actual: <strong>{{ config_horario }}</strong>. Las reservas siempre se toman en horas en punto.
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="form-check mb-4">
+                        {{ form.abre_de_corrido }}
+                        <label for="{{ form.abre_de_corrido.id_for_label }}" class="form-check-label">
+                            {{ form.abre_de_corrido.label }}
+                        </label>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="{{ form.hora_apertura.id_for_label }}" class="form-label">{{ form.hora_apertura.label }}</label>
+                            {{ form.hora_apertura }}
+                            {% for error in form.hora_apertura.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="{{ form.hora_cierre.id_for_label }}" class="form-label">{{ form.hora_cierre.label }}</label>
+                            {{ form.hora_cierre }}
+                            {% for error in form.hora_cierre.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div id="campos-corte-mediodia" class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="{{ form.cierre_mediodia.id_for_label }}" class="form-label">{{ form.cierre_mediodia.label }}</label>
+                            {{ form.cierre_mediodia }}
+                            {% for error in form.cierre_mediodia.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="{{ form.apertura_tarde.id_for_label }}" class="form-label">{{ form.apertura_tarde.label }}</label>
+                            {{ form.apertura_tarde }}
+                            {% for error in form.apertura_tarde.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'reservas:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar horarios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const chkCorrido = document.getElementById("id_abre_de_corrido");
+        const bloqueCorte = document.getElementById("campos-corte-mediodia");
+
+        if (!chkCorrido || !bloqueCorte) return;
+
+        function actualizarVisibilidadCorte() {
+            bloqueCorte.classList.toggle("d-none", chkCorrido.checked);
+        }
+
+        actualizarVisibilidadCorte();
+        chkCorrido.addEventListener("change", actualizarVisibilidadCorte);
+    });
+</script>
+{% endblock %}
