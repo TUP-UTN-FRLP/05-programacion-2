@@ -1,5 +1,3 @@
-from django.shortcuts import render
-
 from django.contrib import messages
 from django.db.models import ProtectedError
 from django.shortcuts import redirect
