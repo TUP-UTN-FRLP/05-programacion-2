@@ -1,13 +1,14 @@
-{% extends 'base.html' %}
+{% extends user.is_staff|yesno:'base_gestion.html,base.html' %}
 
-{% block titulo %}{{ titulo }}{% endblock %}
+{% block titulo %}{{ boton }}{% endblock %}
+{% block encabezado %}{{ titulo }}{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">{{ titulo }}</h1>
-<div class="alert alert-warning">{{ advertencia }}</div>
-<form method="post">
+<form method="post" class="formulario panel">
     {% csrf_token %}
-    <button type="submit" class="btn btn-danger">{{ boton }}</button>
-    <a href="{{ cancelar_url }}" class="btn btn-outline-secondary">Cancelar</a>
+    <p><strong>{{ objeto }}</strong></p>
+    <p class="advertencia" data-tour="Leé qué va a pasar antes de confirmar.">{{ advertencia }}</p>
+    <button type="submit" class="btn btn-danger" data-tour="El botón rojo confirma la acción.">{{ boton }}</button>
+    <a href="{{ cancelar_url }}" class="btn" data-cerrar>{{ volver|default:'Cancelar' }}</a>
 </form>
 {% endblock %}

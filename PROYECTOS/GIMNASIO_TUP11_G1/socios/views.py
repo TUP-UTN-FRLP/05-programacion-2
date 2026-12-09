@@ -2,10 +2,22 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.db.models import Q
-from gimnasio.paginacion import paginar
+from django.db.models.functions import Collate, Length
+from gimnasio.paginacion import ordenar, paginar
 from gimnasio.permisos import staff_requerido
 from .forms import SocioForm
 from .models import Socio
+
+
+APELLIDO = Collate('apellido', 'espanol')
+NOMBRE = Collate('nombre', 'espanol')
+COLUMNAS = {
+    'apellido': [APELLIDO, NOMBRE],
+    'nombre': [NOMBRE, APELLIDO],
+    'dni': [Length('dni'), 'dni'],
+    'telefono': ['telefono'],
+    'alta': ['fecha_alta', 'pk'],
+}
 
 
 @staff_requerido
@@ -21,7 +33,7 @@ def lista_socios(request):
         )
     return render(request, 'socios/lista.html', {
         'socios': paginar(
-            request, socios.order_by('apellido', 'nombre', 'pk')
+            request, ordenar(request, socios, COLUMNAS, '-alta')
         ),
         'ver_bajas': ver_bajas,
         'buscar': buscar,

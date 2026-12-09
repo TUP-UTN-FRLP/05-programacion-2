@@ -3,7 +3,7 @@ from django.utils import timezone
 
 from clases.models import Clase
 from socios.models import Socio
-from gimnasio.formularios import EstiloBootstrapMixin
+from gimnasio.formularios import EstiloBootstrapMixin, ayudar
 
 
 class SocioChoiceField(forms.ModelChoiceField):
@@ -36,3 +36,17 @@ class InscripcionForm(EstiloBootstrapMixin, forms.Form):
             attrs={'type': 'date', 'class': 'form-control'},
         ),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['socio'].widget.attrs['data-buscador'] = (
+            'Escribí apellido, nombre o DNI'
+        )
+        self.fields['clase'].widget.attrs['data-buscador'] = (
+            'Escribí actividad, día u horario'
+        )
+        ayudar(self, {}, {
+            'socio': 'Escribí unas letras y elegí de la lista. Solo aparecen '
+                     'los socios activos.',
+            'clase': 'La lista muestra cuántos cupos le quedan a cada clase.',
+        })

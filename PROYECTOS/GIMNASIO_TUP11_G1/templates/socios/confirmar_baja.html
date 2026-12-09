@@ -1,13 +1,14 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}Dar de baja{% endblock %}
+{% block encabezado %}Dar de baja{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">Dar de baja</h1>
-<p>¿Seguro que querés dar de baja a {{ socio }}?</p>
-<form method="post">
+<form method="post" class="formulario panel">
     {% csrf_token %}
-    <button type="submit" class="btn btn-danger">Sí, dar de baja</button>
-    <a href="{% url 'socios:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+    <p>¿Seguro que querés dar de baja a <strong>{{ socio }}</strong>?</p>
+    <p class="advertencia" data-tour="Leé qué va a pasar antes de confirmar.">No va a poder ingresar hasta que lo vuelvas a dar de alta.</p>
+    <button type="submit" class="btn btn-danger">Dar de baja</button>
+    <a href="{% url 'socios:lista' %}" class="btn" data-cerrar>Cancelar</a>
 </form>
 {% endblock %}

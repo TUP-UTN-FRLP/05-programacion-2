@@ -1,0 +1,4 @@
+<span class="oculto">{{ clase.get_dias_display }}</span>
+<span class="semana" aria-hidden="true" title="{{ clase.get_dias_display }}">
+    {% for valor, nombre in dias %}<span class="{% for dia in clase.dias.all %}{% if dia.numero == valor %}si{% endif %}{% endfor %}">{{ nombre|slice:":2" }}</span>{% endfor %}
+</span>

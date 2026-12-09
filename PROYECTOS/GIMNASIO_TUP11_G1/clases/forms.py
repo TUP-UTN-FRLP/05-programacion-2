@@ -2,8 +2,8 @@ from django import forms
 from datetime import time
 from django.core.exceptions import ValidationError
 
-from gimnasio.formularios import EstiloBootstrapMixin
-from .models import Clase, HORA_MIN, HORA_MAX, Dia, DiaSemana
+from gimnasio.formularios import EstiloBootstrapMixin, ayudar
+from .models import Actividad, Clase, HORA_MIN, HORA_MAX, Dia, DiaSemana
 
 INTERVALO_MINUTOS = 30
 
@@ -46,7 +46,16 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['dias'].widget.attrs['class'] = 'd-flex flex-wrap gap-3 border rounded p-2 bg-white'
+        self.fields['actividad'].choices = [
+            ('', 'Elegí una actividad'), *Actividad.choices
+        ]
         self.fields['horario'].choices = _opciones_horarios(INTERVALO_MINUTOS)
+
+        ayudar(self, {'cupo_maximo': 'De 1 a 20 lugares'}, {
+            'dias': 'Podés marcar varios. Quien se inscribe, va todos '
+                    'esos días.',
+            'cupo_maximo': 'Cuando se llena, nadie más se puede inscribir.',
+        })
 
         if self.instance.pk and self.instance.horario:
             self.initial['horario'] = f'{self.instance.horario:%H:%M}'

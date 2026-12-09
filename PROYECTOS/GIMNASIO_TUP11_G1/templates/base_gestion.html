@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Gestión{% endblock %}
+{% block clase %}gestion{% endblock %}
+
+{% block cabecera %}
+{% with ruta=request.resolver_match.url_name seccion=request.resolver_match.app_name %}
+<div class="lateral">
+    <a class="marca" href="{% url 'inicio' %}"><span>U</span>UTN FITNESS</a>
+    {% if user.socio %}{% include 'avisos/campanita.html' %}{% endif %}
+    <nav class="menu" aria-label="Menú" data-tour="Desde acá te movés entre las pantallas. La marcada en verde es donde estás.">
+        <a href="{% url 'gestion' %}" {% if ruta == 'gestion' %}aria-current="page"{% endif %}>Inicio</a>
+        <a href="{% url 'socios:lista' %}" {% if seccion == 'socios' %}aria-current="page"{% endif %}>Socios</a>
+        <a href="{% url 'clases:lista' %}" {% if seccion == 'clases' %}aria-current="page"{% endif %}>Clases</a>
+        <a href="{% url 'inscripciones:lista' %}" {% if seccion == 'inscripciones' %}aria-current="page"{% endif %}>Inscripciones</a>
+        <a href="{% url 'avisos:lista' %}" {% if seccion == 'avisos' %}aria-current="page"{% endif %}>Avisos</a>
+        {% if user.socio %}<a href="{% url 'mi_semana' %}">Mis clases</a>{% endif %}
+    </nav>
+    <div class="sesion">
+        <p>Hola, {{ user.socio.nombre|default:user.username }}</p>
+        <a href="{% url 'mi_cuenta' %}" {% if ruta == 'mi_cuenta' %}aria-current="page"{% endif %}>Mi cuenta</a>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</div>
+{% endwith %}
+{% endblock %}

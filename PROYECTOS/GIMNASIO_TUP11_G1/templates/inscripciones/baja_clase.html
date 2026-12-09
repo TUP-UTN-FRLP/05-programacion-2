@@ -1,16 +1,20 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
-{% block titulo %}{{ titulo }}{% endblock %}
+{% block titulo %}Dar de baja a todos{% endblock %}
+{% block encabezado %}{{ titulo }}{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">{{ titulo }}</h1>
-<p>{{ objeto }}</p>
-<div class="alert alert-warning">{{ advertencia }}</div>
-<form method="post">
+<form method="post" class="formulario panel">
     {% csrf_token %}
-    <label for="motivo" class="form-label">Motivo (opcional, lo van a ver los socios)</label>
-    <input type="text" name="motivo" id="motivo" maxlength="200" class="form-control mb-3" placeholder="Ej.: el profesor no puede asistir">
+    <p><strong>{{ objeto }}</strong></p>
+    <p class="advertencia" data-tour="Leé qué va a pasar antes de confirmar.">{{ advertencia }}</p>
+    <div class="campos">
+        <div class="ancho" data-tour="Si escribís un motivo, los socios lo ven en la notificación.">
+            <label for="motivo">Motivo <span class="opcional">(opcional, lo van a ver los socios)</span></label>
+            <input type="text" name="motivo" id="motivo" maxlength="200" placeholder="Ej.: el profesor no puede asistir">
+        </div>
+    </div>
     <button type="submit" class="btn btn-danger">{{ boton }}</button>
-    <a href="{{ cancelar_url }}" class="btn btn-outline-secondary">Cancelar</a>
+    <a href="{{ cancelar_url }}" class="btn" data-cerrar>Cancelar</a>
 </form>
 {% endblock %}
