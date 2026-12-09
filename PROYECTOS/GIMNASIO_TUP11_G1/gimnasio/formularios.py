@@ -1,5 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 
 
 class EstiloBootstrapMixin:
@@ -28,14 +30,35 @@ def ayudar(form, ejemplos, tour=None):
 
 
 class IngresoForm(AuthenticationForm):
+    # Reemplazan los mensajes que trae Django
+    error_messages = {
+        'invalid_login': 'El usuario o la contraseña no son correctos.',
+        'inactive': 'Tu cuenta está dada de baja. Acercate a recepción '
+                    'para reactivarla.',
+    }
+
+    def clean(self):
+        try:
+            return super().clean()
+        except ValidationError:
+            # Django no deja entrar a una cuenta inactiva y da el mismo error
+            # que con la contraseña mal. Si la contraseña es la correcta, le
+            # explicamos que está dada de baja.
+            usuario = User.objects.filter(
+                username=self.cleaned_data.get('username'), is_active=False
+            ).first()
+            if usuario and usuario.check_password(
+                self.cleaned_data.get('password')
+            ):
+                raise ValidationError(
+                    self.error_messages['inactive'], code='inactive'
+                )
+            raise
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].label = 'DNI o usuario'
+        self.fields['username'].label = 'Usuario'
         self.fields['password'].label = 'Contraseña'
-        ayudar(self, {
-            'username': 'Ej.: 30111222',
-            'password': 'Tu contraseña',
-        })
 
 
 class ClaveForm(PasswordChangeForm):

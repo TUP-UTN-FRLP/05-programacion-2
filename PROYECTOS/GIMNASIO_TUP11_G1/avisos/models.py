@@ -22,6 +22,8 @@ class Aviso(models.Model):
 
     class Meta:
         ordering = ['-fecha', '-pk']
+        # Permiso propio: sin él, solo se pueden mandar mensajes comunes
+        permissions = [('elegir_tipo', 'Puede elegir el tipo de aviso')]
 
     def __str__(self):
         return self.titulo

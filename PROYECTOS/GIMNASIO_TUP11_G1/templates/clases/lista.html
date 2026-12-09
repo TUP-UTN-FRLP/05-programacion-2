@@ -2,7 +2,7 @@
 
 {% block titulo %}Clases{% endblock %}
 {% block encabezado %}Clases{% endblock %}
-{% block acciones %}<a href="{% url 'clases:crear' %}" class="btn btn-primary" data-modal data-tour="Crea una clase semanal.">Nueva clase</a>{% endblock %}
+{% block acciones %}{% if perms.clases.add_clase %}<a href="{% url 'clases:crear' %}" class="btn btn-primary" data-modal data-tour="Crea una clase semanal.">Nueva clase</a>{% endif %}{% endblock %}
 
 {% block contenido %}
 <search>
@@ -45,11 +45,11 @@
                     <td>{% include 'gestion/ocupacion.html' %}</td>
                     <td>
                         <div class="fila-acciones">
-                            <a href="{% url 'clases:editar' clase.pk %}" data-modal>Editar</a>
+                            {% if perms.clases.change_clase %}<a href="{% url 'clases:editar' clase.pk %}" data-modal>Editar</a>{% endif %}
                             {% if clase.ocupados %}
                             <a href="{% url 'clases:inscriptos' clase.pk %}" data-modal>Ver inscriptos</a>
                             {% else %}
-                            <a href="{% url 'clases:eliminar' clase.pk %}" class="peligro" data-modal>Eliminar</a>
+                            {% if perms.clases.delete_clase %}<a href="{% url 'clases:eliminar' clase.pk %}" class="peligro" data-modal>Eliminar</a>{% endif %}
                             {% endif %}
                         </div>
                     </td>

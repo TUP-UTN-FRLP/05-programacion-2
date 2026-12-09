@@ -3,9 +3,9 @@
 {% block titulo %}Gestión{% endblock %}
 {% block encabezado %}Hoy, {{ hoy|lower }}{% endblock %}
 {% block acciones %}
-<a href="{% url 'inscripciones:crear' %}" class="btn btn-primary" data-modal>Nueva inscripción</a>
-<a href="{% url 'socios:crear' %}" class="btn" data-modal>Nuevo socio</a>
-<a href="{% url 'avisos:crear' %}" class="btn" data-modal>Nuevo aviso</a>
+{% if perms.inscripciones.add_inscripcion %}<a href="{% url 'inscripciones:crear' %}" class="btn btn-primary" data-modal>Nueva inscripción</a>{% endif %}
+{% if perms.socios.add_socio %}<a href="{% url 'socios:crear' %}" class="btn" data-modal>Nuevo socio</a>{% endif %}
+{% if perms.avisos.add_aviso %}<a href="{% url 'avisos:crear' %}" class="btn" data-modal>Nuevo aviso</a>{% endif %}
 {% endblock %}
 
 {% block contenido %}

@@ -1,9 +1,125 @@
-# Proyecto Gimnasio - TUP 11 - GRUPO 1
+# UTN Fitness - Proyecto Gimnasio - TUP 11 - Grupo 1
 
-Proyecto integrador de Programacion 2
+Proyecto integrador de Programación 2 (UTN FRLP).
 
-## Integrantes
-- CANALES, Ignacio
-- BARRIENTOS, Raquel
-- CINALLI, Guadalupe
-- GREGORI, Ariel  
+Sistema web en Django para administrar un gimnasio: socios, clases semanales, inscripciones y avisos. Tiene dos partes:
+
+- **Gestión**, para el personal del gimnasio.
+- **Sistema del socio**, donde cada socio ve su semana y se inscribe a clases.
+
+## Integrantes y roles
+
+| Integrante | Rol |
+|---|---|
+| CINALLI, Guadalupe | Backend - Socios, usuarios, roles y permisos, avisos, sistema del socio, tests, colaboración en el frontend |
+| GREGORI, Ariel | Backend - Clases, inscripciones, bajas, panel de administración |
+| CANALES, Ignacio | Frontend - Diseño de página, base del diseño del sitio |
+| BARRIENTOS, Raquel | Marketing, planificación y testing |
+
+## Funciones principales
+
+**Gestión (personal)**
+- Socios: alta, modificación, baja y reactivación. Búsqueda por DNI, apellido o teléfono, y filtro de activos e inactivos.
+- Clases: alta, modificación y eliminación. Cada clase tiene actividad, horario, cupo y uno o más días.
+- Inscripciones: alta y baja de socios en clases, controlando el cupo y que el socio esté activo.
+  También se puede dar de baja a todos los inscriptos de una clase, avisándoles el motivo.
+- Avisos: se envían mensajes a todos los socios o a los de una clase. Llegan a las notificaciones del socio.
+- Listas paginadas de a 10, con columnas que se ordenan.
+
+**Sistema del socio**
+- Mi semana: sus clases de lunes a domingo y cuál es la próxima.
+- Inscribirme: elige un día, ve las clases con lugar y se inscribe.
+- Puede cancelar su inscripción.
+- Notificaciones que llegan sin recargar la página.
+- Mi cuenta: cambiar usuario y contraseña.
+
+## Roles del sistema
+
+| Rol | Qué puede hacer |
+|---|---|
+| Administrador | Todo. Desde `/admin/` crea usuarios, los asigna a un grupo y puede cambiar los permisos de cada grupo |
+| Staff | Socios, clases, inscripciones y avisos de cualquier tipo |
+| Entrenadores | Crear y editar clases, ver inscriptos y mandar avisos del tipo "Mensaje" |
+| Socio | Su propio sistema: Mi semana, Inscribirme y Mi cuenta |
+
+Staff y Entrenadores son grupos de Django con sus permisos (`gimnasio/roles.py`).
+Se crean solos al correr `migrate`. Cada pantalla de Gestión pide un permiso, y el
+menú muestra solo lo que cada usuario puede usar.
+
+## Modelos
+
+| Modelo | App | Relaciones |
+|---|---|---|
+| `Socio` | socios | Uno a uno con `User` de Django |
+| `Dia` | clases | Días de la semana, de lunes a domingo |
+| `Clase` | clases | Muchos a muchos con `Dia` |
+| `Inscripcion` | inscripciones | Clave foránea a `Socio` y a `Clase`: une socios y clases en una relación muchos a muchos. Un socio no se puede inscribir dos veces a la misma clase |
+| `Aviso` | avisos | El mensaje que escribe el personal |
+| `Notificacion` | avisos | Clave foránea a `Aviso` y a `Socio`: cada socio recibe su copia del aviso y se guarda si la leyó |
+
+## Estructura
+
+```
+GIMNASIO_TUP11_G1/
+├── gimnasio/        Configuración, URLs, roles y permisos, paginación e inicio de sesión
+├── socios/          Modelo, formularios y vistas de socios
+├── clases/          Modelo, formularios y vistas de clases y días
+├── inscripciones/   Inscripciones de Gestión y vistas del socio
+├── avisos/          Avisos y notificaciones
+├── templates/       Plantillas HTML: base.html y base_gestion.html, con extends, block e include
+└── static/          CSS, JavaScript, imágenes y letras
+```
+
+## Dependencias
+
+- Python 3.13
+- Django 6.1.4, con `asgiref`, `sqlparse` y `tzdata` (están en `requirements.txt`)
+- Base de datos SQLite
+- Incluidas en `static/vendor`, funcionan sin internet: driver.js (guía de cada pantalla) y Tom Select (buscadores)
+
+## Instalación
+
+Desde la carpeta `GIMNASIO_TUP11_G1`, en PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+El usuario creado con `createsuperuser` es el administrador.
+
+Si PowerShell no deja activar el entorno ("running scripts is disabled"), correr antes:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+## Ejecución
+
+Cada vez que se abre una terminal nueva, hay que activar el entorno con `.venv\Scripts\Activate.ps1`.
+
+```powershell
+python manage.py runserver
+```
+
+| Dirección | Qué es |
+|---|---|
+| http://127.0.0.1:8000/ | Página del gimnasio |
+| http://127.0.0.1:8000/ingresar/ | Inicio de sesión |
+| http://127.0.0.1:8000/gestion/ | Gestión (solo personal) |
+| http://127.0.0.1:8000/admin/ | Panel de administración |
+
+## Usuarios
+
+- **Administrador:** el que se crea con `createsuperuser`.
+- **Staff y entrenadores:** el administrador los crea en `/admin/` → Usuarios. En cada uno marca
+  **Activo** y **Es staff**, y lo agrega al grupo **Staff** o **Entrenadores**.
+- **Socios:** al dar de alta un socio en Gestión se crea su usuario. El usuario y la contraseña
+  iniciales son su DNI. La primera vez que entra, el sistema le pide cambiar la contraseña.
+- Un socio dado de baja ya no puede ingresar: el sistema le avisa que su cuenta está dada de baja. Las páginas de Gestión no dejan entrar a los socios.
+
+## Tests
+
+```powershell
+python manage.py test
+```

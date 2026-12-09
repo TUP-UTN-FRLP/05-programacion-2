@@ -1,6 +1,6 @@
 from datetime import time
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
@@ -23,6 +23,11 @@ class BaseTests(TestCase):
         cls.staff = User.objects.create_user(
             'staff', password=CLAVE, is_staff=True
         )
+        cls.staff.groups.add(Group.objects.get(name='Staff'))
+        cls.entrenador = User.objects.create_user(
+            'entrenador', password=CLAVE, is_staff=True
+        )
+        cls.entrenador.groups.add(Group.objects.get(name='Entrenadores'))
         cls.socios = [
             Socio.objects.create(
                 nombre='Ana', apellido=f'Paz{chr(65 + n)}',
@@ -161,6 +166,34 @@ class PermisosTests(BaseTests):
         self.socio.refresh_from_db()
         self.assertTrue(self.socio.activo)
 
+    def test_entrenador_maneja_clases_y_manda_mensajes(self):
+        self.client.force_login(self.entrenador)
+        puede = {
+            '/gestion/', reverse('clases:lista'), reverse('clases:crear'),
+            reverse('clases:editar', args=[self.clase.pk]),
+            reverse('clases:inscriptos', args=[self.clase.pk]),
+            reverse('avisos:crear'),
+        }
+        for ruta in self.rutas_staff():
+            with self.subTest(ruta):
+                esperado = 200 if ruta in puede else 403
+                self.assertEqual(self.client.get(ruta).status_code, esperado)
+
+    def test_entrenador_solo_manda_mensajes_comunes(self):
+        self.client.force_login(self.entrenador)
+        self.client.post(reverse('avisos:crear'), {
+            'tipo': 'promocion', 'titulo': 'Hola', 'mensaje': 'Clase extra',
+        })
+        self.assertEqual(Aviso.objects.get().tipo, 'mensaje')
+
+    def test_menu_del_entrenador_muestra_solo_clases(self):
+        self.client.force_login(self.entrenador)
+        respuesta = self.client.get(reverse('gestion'))
+        self.assertContains(respuesta, reverse('clases:lista'))
+        for nombre in ('socios:lista', 'inscripciones:lista', 'avisos:lista'):
+            with self.subTest(nombre):
+                self.assertNotContains(respuesta, f'href="{reverse(nombre)}"')
+
     def test_menu_muestra_solo_lo_autorizado(self):
         self.client.force_login(self.socio.usuario)
         respuesta = self.client.get(reverse('mi_cuenta'))
@@ -182,6 +215,25 @@ class SesionTests(BaseTests):
         return cliente.post(reverse('login'), {
             'username': self.socio.dni, 'password': CLAVE
         })
+
+    def test_datos_incorrectos_muestran_mensaje_propio(self):
+        respuesta = self.client.post(reverse('login'), {
+            'username': self.socio.dni, 'password': 'otra-clave'
+        })
+        self.assertContains(
+            respuesta, 'El usuario o la contraseña no son correctos.'
+        )
+
+    def test_socio_dado_de_baja_sabe_por_que_no_entra(self):
+        self.socio.activo = False
+        self.socio.save()
+        respuesta = self.ingresar(self.client)
+        self.assertContains(respuesta, 'está dada de baja')
+        # Con la contraseña mal no se revela que la cuenta existe
+        respuesta = self.client.post(reverse('login'), {
+            'username': self.socio.dni, 'password': 'otra-clave'
+        })
+        self.assertNotContains(respuesta, 'dada de baja')
 
     def test_guarda_el_navegador_de_cada_sesion(self):
         opera = Client(headers={

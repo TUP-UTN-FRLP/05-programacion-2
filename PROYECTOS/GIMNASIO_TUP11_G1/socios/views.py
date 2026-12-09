@@ -4,7 +4,7 @@ from django.views.decorators.http import require_POST
 from django.db.models import Q
 from django.db.models.functions import Collate, Length
 from gimnasio.paginacion import ordenar, paginar
-from gimnasio.permisos import staff_requerido
+from gimnasio.permisos import permiso_requerido
 from .forms import SocioForm
 from .models import Socio
 
@@ -20,7 +20,7 @@ COLUMNAS = {
 }
 
 
-@staff_requerido
+@permiso_requerido('socios.view_socio')
 def lista_socios(request):
     ver_bajas = request.GET.get('ver') == 'bajas'
     buscar = request.GET.get('buscar', '').strip()
@@ -40,7 +40,7 @@ def lista_socios(request):
     })
 
 
-@staff_requerido
+@permiso_requerido('socios.add_socio')
 def crear_socio(request):
     if request.method == 'POST':
         form = SocioForm(request.POST)
@@ -54,7 +54,7 @@ def crear_socio(request):
     )
 
 
-@staff_requerido
+@permiso_requerido('socios.change_socio')
 def editar_socio(request, pk):
     socio = get_object_or_404(Socio, pk=pk, activo=True)
     if request.method == 'POST':
@@ -69,7 +69,7 @@ def editar_socio(request, pk):
     )
 
 
-@staff_requerido
+@permiso_requerido('socios.change_socio')
 def baja_socio(request, pk):
     socio = get_object_or_404(Socio, pk=pk, activo=True)
     if request.method == 'POST':
@@ -79,7 +79,7 @@ def baja_socio(request, pk):
     return render(request, 'socios/confirmar_baja.html', {'socio': socio})
 
 
-@staff_requerido
+@permiso_requerido('socios.change_socio')
 @require_POST
 def alta_socio(request, pk):
     socio = get_object_or_404(Socio, pk=pk, activo=False)

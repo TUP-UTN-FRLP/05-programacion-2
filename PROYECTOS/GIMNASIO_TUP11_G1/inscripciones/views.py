@@ -6,7 +6,7 @@ from django.db.models.functions import Collate, Length
 from django.urls import reverse
 
 from gimnasio.paginacion import ordenar, paginar
-from gimnasio.permisos import staff_requerido
+from gimnasio.permisos import permiso_requerido
 from .forms import InscripcionForm
 from .models import Inscripcion
 from .servicios import (
@@ -27,7 +27,7 @@ COLUMNAS = {
 }
 
 
-@staff_requerido
+@permiso_requerido('inscripciones.view_inscripcion')
 def lista(request):
     inscripciones = Inscripcion.objects.select_related(
         'socio', 'clase'
@@ -64,7 +64,7 @@ def lista(request):
     })
 
 
-@staff_requerido
+@permiso_requerido('inscripciones.view_inscripcion')
 def detalle(request, pk):
     inscripcion = get_object_or_404(
         Inscripcion.objects.select_related('socio', 'clase'), pk=pk)
@@ -72,7 +72,7 @@ def detalle(request, pk):
         'inscripcion': inscripcion})
 
 
-@staff_requerido
+@permiso_requerido('inscripciones.add_inscripcion')
 def crear(request):
     form = InscripcionForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
@@ -98,7 +98,7 @@ def crear(request):
     })
 
 
-@staff_requerido
+@permiso_requerido('inscripciones.delete_inscripcion')
 def baja(request, pk):
     inscripcion = get_object_or_404(
         Inscripcion.objects.select_related('socio', 'clase'), pk=pk
@@ -123,7 +123,7 @@ def baja(request, pk):
     })
 
 
-@staff_requerido
+@permiso_requerido('inscripciones.delete_inscripcion')
 def baja_clase(request, clase_pk):
     clase = get_object_or_404(Clase, pk=clase_pk)
     if clase.inscriptos == 0:

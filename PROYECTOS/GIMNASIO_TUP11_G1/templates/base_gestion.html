@@ -10,10 +10,10 @@
     {% if user.socio %}{% include 'avisos/campanita.html' %}{% endif %}
     <nav class="menu" aria-label="Menú" data-tour="Desde acá te movés entre las pantallas. La marcada en verde es donde estás.">
         <a href="{% url 'gestion' %}" {% if ruta == 'gestion' %}aria-current="page"{% endif %}>Inicio</a>
-        <a href="{% url 'socios:lista' %}" {% if seccion == 'socios' %}aria-current="page"{% endif %}>Socios</a>
-        <a href="{% url 'clases:lista' %}" {% if seccion == 'clases' %}aria-current="page"{% endif %}>Clases</a>
-        <a href="{% url 'inscripciones:lista' %}" {% if seccion == 'inscripciones' %}aria-current="page"{% endif %}>Inscripciones</a>
-        <a href="{% url 'avisos:lista' %}" {% if seccion == 'avisos' %}aria-current="page"{% endif %}>Avisos</a>
+        {% if perms.socios.view_socio %}<a href="{% url 'socios:lista' %}" {% if seccion == 'socios' %}aria-current="page"{% endif %}>Socios</a>{% endif %}
+        {% if perms.clases.view_clase %}<a href="{% url 'clases:lista' %}" {% if seccion == 'clases' %}aria-current="page"{% endif %}>Clases</a>{% endif %}
+        {% if perms.inscripciones.view_inscripcion %}<a href="{% url 'inscripciones:lista' %}" {% if seccion == 'inscripciones' %}aria-current="page"{% endif %}>Inscripciones</a>{% endif %}
+        {% if perms.avisos.view_aviso %}<a href="{% url 'avisos:lista' %}" {% if seccion == 'avisos' %}aria-current="page"{% endif %}>Avisos</a>{% endif %}
         {% if user.socio %}<a href="{% url 'mi_semana' %}">Mis clases</a>{% endif %}
     </nav>
     <div class="sesion">

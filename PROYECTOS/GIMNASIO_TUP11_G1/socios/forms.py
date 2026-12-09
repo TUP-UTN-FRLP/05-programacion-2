@@ -15,11 +15,11 @@ class SocioForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['sexo'].choices = [('', 'Sin especificar'), *Sexo.choices]
         ayudar(self, {
-            'nombre': 'Ej.: Susana',
-            'apellido': 'Ej.: Álvarez',
-            'dni': 'Ej.: 30111222, sin puntos',
-            'telefono': 'Ej.: 2215551234, sin espacios',
-            'mail': 'Ej.: susana@correo.com',
+            'nombre': 'Susana',
+            'apellido': 'Álvarez',
+            'dni': '30111222',
+            'telefono': '2215551234',
+            'mail': 'ejemplo@gmail.com',
         }, {
             'dni': 'Con el DNI se crea su cuenta: es su usuario y su '
                    'primera contraseña.',
@@ -37,7 +37,7 @@ class UsuarioForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        ayudar(self, {'username': 'Ej.: susana.alvarez'}, {
+        ayudar(self, {}, {
             'username': 'Es el que usás para ingresar. Tiene que incluir '
                         'alguna letra.',
         })

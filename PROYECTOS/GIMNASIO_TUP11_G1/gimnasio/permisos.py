@@ -20,6 +20,21 @@ def staff_requerido(vista):
     return revisar
 
 
+def permiso_requerido(permiso):
+    '''Sin sesión va a Ingresar; si su grupo no tiene el permiso, error 403.
+
+    Ejemplo: @permiso_requerido('socios.add_socio')'''
+    def decorador(vista):
+        @wraps(vista)
+        @login_required
+        def revisar(request, *args, **kwargs):
+            if not request.user.has_perm(permiso):
+                raise PermissionDenied
+            return vista(request, *args, **kwargs)
+        return revisar
+    return decorador
+
+
 def cuenta_activada(vista):
     '''Exige iniciar sesión y haber cambiado la contraseña inicial.'''
     @wraps(vista)
