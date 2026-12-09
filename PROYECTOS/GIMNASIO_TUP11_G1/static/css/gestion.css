@@ -1,0 +1,1004 @@
+/* Sistema de diseño de Gestión: UTN Fitness.
+   Se puede ver funcionando en /gestion/diseno/ */
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Oswald";
+    src: url("../fonts/oswald.woff2") format("woff2");
+    font-weight: 200 700;
+    font-display: swap;
+}
+
+/* ---------- 1. Variables ---------- */
+:root {
+    /* Colores de marca (del boceto) */
+    --tinta: #0c0e0e;
+    --papel: #f1efe9;
+    --acido: #d7ff3f;
+
+    /* Colores con un uso fijo */
+    --superficie: #fff;
+    --linea: #d8d5cc;
+    --linea-oscura: #292c2b;
+    --texto-suave: #5a5e5b;
+    --texto-suave-oscuro: #a6aaa7;
+    --oliva: #55660f;
+    --peligro: #a8231a;
+
+    /* Letra */
+    --letra: "Inter", system-ui, "Segoe UI", sans-serif;
+    --letra-marca: "Oswald", "Arial Narrow", sans-serif;
+
+    /* Alto de cada fila: 10 filas siempre entran en la ventana */
+    --fila: clamp(1.7rem, calc((100dvh - 13.5rem) / 10), 2.9rem);
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    overflow: hidden;
+    background: var(--papel);
+    color: var(--tinta);
+    font: 0.875rem/1.45 var(--letra);
+    accent-color: var(--oliva);
+}
+
+h1, h2, p, dl, dd, ul {
+    margin: 0;
+}
+
+h2 {
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+a {
+    color: var(--oliva);
+}
+
+:focus-visible {
+    outline: 3px solid var(--oliva);
+    outline-offset: 2px;
+}
+
+.oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- 3. Menú lateral ---------- */
+.lateral {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 0;
+    background: var(--tinta);
+    color: #fff;
+}
+
+.lateral :focus-visible {
+    outline-color: var(--acido);
+    outline-offset: -3px;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0 1.25rem 1.5rem;
+    color: #fff;
+    font: 600 0.95rem var(--letra-marca);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+}
+
+.marca span {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background: var(--acido);
+    color: var(--tinta);
+    font-size: 1.15rem;
+    font-weight: 700;
+    transform: skew(-7deg);
+}
+
+.menu a, .sesion a, .sesion button {
+    display: block;
+    width: 100%;
+    padding: 0.6rem 1.25rem;
+    border: 0;
+    background: none;
+    color: var(--texto-suave-oscuro);
+    font: 500 0.875rem var(--letra);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu a:hover, .sesion a:hover, .sesion button:hover {
+    color: #fff;
+}
+
+/* La pantalla actual lleva el corte inclinado del logo */
+.menu a[aria-current] {
+    background: linear-gradient(97deg, var(--acido) calc(100% - 1.5rem), transparent calc(100% - 1.5rem));
+    color: var(--tinta);
+    font-weight: 650;
+}
+
+.sesion {
+    margin-top: auto;
+    border-top: 1px solid var(--linea-oscura);
+    padding-top: 0.75rem;
+}
+
+.sesion p {
+    padding: 0.25rem 1.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- 4. Pantalla ---------- */
+.pantalla {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    padding: 0.9rem 1.5rem;
+}
+
+.encabezado {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 2.75rem;
+}
+
+.encabezado h1 {
+    font: 600 1.6rem/1.15 var(--letra-marca);
+}
+
+/* Los mensajes usan el lugar libre del encabezado: no empujan la pantalla */
+.mensajes {
+    flex: 1;
+    min-width: 0;
+}
+
+.mensaje {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0.3rem 0.75rem;
+    border-left: 4px solid var(--oliva);
+    background: var(--superficie);
+    font-size: 0.8125rem;
+}
+
+.mensaje.error {
+    border-color: var(--peligro);
+    color: var(--peligro);
+}
+
+.acciones {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.contenido {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.panel {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--linea);
+    background: var(--superficie);
+}
+
+/* ---------- 5. Botones ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0 1rem;
+    border: 1px solid var(--tinta);
+    background: transparent;
+    color: var(--tinta);
+    font: 600 0.875rem var(--letra);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: var(--tinta);
+    color: #fff;
+}
+
+.btn-primary {
+    background: var(--acido);
+}
+
+.btn-danger {
+    border-color: var(--peligro);
+    background: var(--peligro);
+    color: #fff;
+}
+
+.btn-danger:hover {
+    background: #7d1711;
+}
+
+/* ---------- 6. Filtros ---------- */
+.filtros {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filtros input, .filtros select {
+    width: auto;
+}
+
+.filtros input[type="search"] {
+    flex: 0 1 22rem;
+}
+
+.pestanas {
+    display: flex;
+    margin-right: 0.5rem;
+}
+
+.pestanas a {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--tinta);
+    color: var(--tinta);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pestanas a + a {
+    border-left: 0;
+}
+
+.pestanas a[aria-current] {
+    background: var(--tinta);
+    color: #fff;
+}
+
+/* ---------- 7. Tablas ---------- */
+#resultados {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    outline: none;
+}
+
+.marco-tabla {
+    overflow: auto;
+    border: 1px solid var(--linea);
+    background: var(--superficie);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--tinta);
+    color: #fff;
+}
+
+th {
+    height: 2.25rem;
+    padding: 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+td {
+    height: var(--fila);
+    padding: 0 0.75rem;
+    border-top: 1px solid var(--linea);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Los días no llevan puntos suspensivos */
+td:has(.semana) {
+    text-overflow: clip;
+}
+
+tbody tr:hover {
+    background: color-mix(in srgb, var(--acido) 18%, white);
+}
+
+/* Encabezado que ordena: la flecha sale de aria-sort */
+th:has(button) {
+    padding: 0;
+}
+
+th button {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+th button::after {
+    content: "↕" / "";
+    opacity: 0.45;
+}
+
+th button:hover::after {
+    opacity: 1;
+}
+
+th[aria-sort] button {
+    color: var(--acido);
+}
+
+th[aria-sort] button::after {
+    opacity: 1;
+}
+
+th[aria-sort="ascending"] button::after {
+    content: "↑" / "";
+}
+
+th[aria-sort="descending"] button::after {
+    content: "↓" / "";
+}
+
+th button:focus-visible {
+    outline-color: var(--acido);
+    outline-offset: -3px;
+}
+
+/* Acciones de cada fila */
+.fila-acciones {
+    display: flex;
+    gap: 1rem;
+}
+
+.fila-acciones a, .fila-acciones button {
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font: 600 0.8125rem var(--letra);
+    text-decoration: underline;
+    text-decoration-color: var(--linea);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+}
+
+.fila-acciones a:hover, .fila-acciones button:hover {
+    text-decoration-color: currentColor;
+}
+
+.fila-acciones .peligro {
+    color: var(--peligro);
+}
+
+/* Semana de una clase: se marcan los días que se dicta */
+.semana {
+    display: inline-flex;
+    gap: 2px;
+    vertical-align: middle;
+}
+
+.semana span {
+    width: 1.6rem;
+    color: #85887f;
+    font-size: 0.75rem;
+    line-height: 1.4rem;
+    text-align: center;
+}
+
+.semana .si {
+    background: var(--tinta);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* Ocupación de una clase */
+.ocupacion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ocupacion progress {
+    width: 4.5rem;
+    height: 0.5rem;
+    appearance: none;
+    border: 0;
+    background: var(--linea);
+}
+
+.ocupacion progress::-webkit-progress-bar {
+    background: var(--linea);
+}
+
+.ocupacion progress::-webkit-progress-value {
+    background: var(--tinta);
+}
+
+.ocupacion progress::-moz-progress-bar {
+    background: var(--tinta);
+}
+
+.paginas {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-height: 2.75rem;
+    color: var(--texto-suave);
+}
+
+.numeros {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+}
+
+.numeros > * {
+    display: grid;
+    place-items: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.3rem;
+    border: 0;
+    background: none;
+    color: var(--tinta);
+    font: 600 0.8125rem var(--letra);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+
+.numeros :is(a, button):hover {
+    background: var(--superficie);
+    cursor: pointer;
+}
+
+.numeros [aria-current] {
+    background: var(--tinta);
+    color: #fff;
+}
+
+/* ---------- 8. Formularios ---------- */
+.formulario {
+    width: 100%;
+    max-width: 46rem;
+}
+
+/* Formularios dibujados por Django (contraseña y usuario) */
+.formulario form p {
+    margin-bottom: 0.5rem;
+}
+
+.formulario form ul {
+    margin-bottom: 0.5rem;
+    padding-left: 1.1rem;
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+}
+
+.campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.ancho, .campo-textarea, .campo-checkboxselectmultiple {
+    grid-column: 1 / -1;
+}
+
+.formulario label, .formulario legend {
+    display: block;
+    margin-bottom: 0.25rem;
+    padding: 0;
+    font-weight: 600;
+}
+
+.opcional {
+    color: var(--texto-suave);
+    font-weight: 400;
+}
+
+input:not([type="checkbox"]), select, textarea {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid #85887f;
+    border-radius: 0;
+    background: var(--superficie);
+    color: inherit;
+    font: inherit;
+}
+
+textarea {
+    max-height: 12rem;
+    resize: vertical;
+}
+
+input:disabled {
+    background: var(--papel);
+    color: var(--texto-suave);
+}
+
+[aria-invalid="true"] {
+    border-color: var(--peligro) !important;
+}
+
+.errorlist {
+    padding: 0;
+    color: var(--peligro);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    list-style: none;
+}
+
+.ayuda {
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+}
+
+.ayuda ul {
+    padding-left: 1.1rem;
+}
+
+.campo-checkboxselectmultiple > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.campo-checkboxselectmultiple label label, .campo-checkboxselectmultiple > div label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid #85887f;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.campo-checkboxselectmultiple > div label:has(:checked) {
+    border-color: var(--tinta);
+    background: var(--acido);
+}
+
+.datos {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.6rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.datos dt {
+    color: var(--texto-suave);
+}
+
+.datos dd {
+    font-weight: 600;
+}
+
+.advertencia {
+    margin: 0.75rem 0 1.25rem;
+    padding: 0.6rem 0.9rem;
+    border-left: 4px solid var(--peligro);
+    background: var(--papel);
+}
+
+.intro {
+    margin-bottom: 1rem;
+}
+
+.fila-guia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+/* Desplegable con búsqueda (Tom Select) */
+.ts-wrapper {
+    position: relative;
+}
+
+.ts-control {
+    display: flex;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid #85887f;
+    background: var(--superficie);
+    cursor: text;
+}
+
+.ts-control .item {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ts-control input {
+    flex: 1;
+    width: auto;
+    min-width: 2rem;
+    min-height: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0;
+    background: none;
+}
+
+.ts-wrapper.focus .ts-control {
+    outline: 3px solid var(--oliva);
+    outline-offset: 2px;
+}
+
+.ts-dropdown {
+    position: absolute;
+    z-index: 10;
+    border: 1px solid var(--tinta);
+    background: var(--superficie);
+}
+
+.ts-dropdown-content {
+    max-height: 13rem;
+    overflow-y: auto;
+}
+
+.ts-dropdown .option, .ts-dropdown .no-results {
+    padding: 0.45rem 0.65rem;
+}
+
+.ts-dropdown .active {
+    background: var(--acido);
+}
+
+.ts-hidden-accessible {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    clip-path: inset(50%) !important;
+}
+
+/* ---------- 9. Inicio de Gestión ---------- */
+.tablero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 0.75rem;
+    flex: 1;
+    min-height: 0;
+}
+
+.tablero .marco-tabla {
+    margin-top: 0.75rem;
+    border-width: 0 0 1px;
+}
+
+.tablero td {
+    height: clamp(1.7rem, calc((100dvh - 15rem) / 10), 2.9rem);
+}
+
+.cifras {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.tablero section > p {
+    margin-top: 0.5rem;
+}
+
+.cifras strong {
+    display: block;
+    font: 600 2rem/1.1 var(--letra-marca);
+}
+
+/* Texto completo de un aviso */
+.globo {
+    max-width: 28rem;
+    margin: auto;
+    padding: 1.5rem;
+    border: 0;
+    box-shadow: 10px 10px 0 var(--acido);
+    background: var(--tinta);
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.globo p {
+    margin: 0.5rem 0 1rem;
+}
+
+.globo .btn {
+    border-color: #fff;
+    color: #fff;
+}
+
+.globo::backdrop {
+    background: rgb(12 14 14 / 45%);
+}
+
+/* ---------- 10. Ventana (modal) ---------- */
+#modal {
+    width: min(48rem, 100vw - 2rem);
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0;
+    border: 0;
+    box-shadow: 10px 10px 0 var(--acido);
+    background: var(--superficie);
+    color: inherit;
+}
+
+#modal[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+#modal::backdrop {
+    background: rgb(12 14 14 / 60%);
+}
+
+#modal > .encabezado {
+    padding: 0.5rem 0.75rem 0.5rem 1.5rem;
+    background: var(--tinta);
+    color: #fff;
+}
+
+#modal > .encabezado h1 {
+    font-size: 1.25rem;
+}
+
+#modal > .encabezado .btn {
+    border-color: transparent;
+    color: #fff;
+}
+
+#modal > .encabezado :focus-visible {
+    outline-color: var(--acido);
+}
+
+.modal-mensajes:not(:empty) {
+    padding: 0.75rem 1.5rem 0;
+}
+
+.modal-mensajes .mensaje {
+    background: var(--papel);
+}
+
+.modal-contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-height: 7rem;
+    padding: 1rem 1.5rem 1.25rem;
+    overflow: auto;
+}
+
+.modal-contenido .panel {
+    max-width: none;
+    padding: 0;
+    border: 0;
+}
+
+/* Deja salir la lista del buscador fuera de la ventana */
+#modal:has(.ts-wrapper), #modal:has(.ts-wrapper) .modal-contenido {
+    overflow: visible;
+}
+
+.modal-contenido td {
+    height: clamp(1.6rem, calc((100dvh - 18rem) / 10), 2.4rem);
+}
+
+.boton-tour {
+    width: 2.25rem;
+    padding: 0;
+}
+
+/* ---------- 11. Tour (driver.js) ---------- */
+.globo-tour.driver-popover {
+    max-width: 20rem;
+    border-radius: 0;
+    box-shadow: 8px 8px 0 var(--acido);
+    background: var(--tinta);
+    color: #fff;
+    font-family: var(--letra);
+}
+
+.globo-tour * {
+    font-family: inherit !important;
+}
+
+.globo-tour .driver-popover-description {
+    padding-right: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.globo-tour .driver-popover-progress-text {
+    color: var(--texto-suave-oscuro);
+}
+
+.globo-tour .driver-popover-close-btn {
+    color: #fff;
+}
+
+.globo-tour .driver-popover-navigation-btns button {
+    padding: 0.4rem 0.75rem;
+    border: 1px solid #fff;
+    border-radius: 0;
+    background: none;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-shadow: none;
+}
+
+.globo-tour .driver-popover-navigation-btns .driver-popover-next-btn {
+    border-color: var(--acido);
+    background: var(--acido);
+    color: var(--tinta);
+}
+
+.globo-tour .driver-popover-arrow-side-left { border-left-color: var(--tinta); }
+.globo-tour .driver-popover-arrow-side-right { border-right-color: var(--tinta); }
+.globo-tour .driver-popover-arrow-side-top { border-top-color: var(--tinta); }
+.globo-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--tinta); }
+
+/* ---------- 12. Ingresar y activar la cuenta ---------- */
+.acceso {
+    grid-template-columns: minmax(20rem, 28rem) 1fr;
+}
+
+.acceso main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem 2.5rem;
+}
+
+.acceso .marca {
+    padding: 0 0 1rem;
+    color: var(--tinta);
+}
+
+.acceso h1 {
+    font: 600 2rem/1.15 var(--letra-marca);
+}
+
+.acceso .campos {
+    grid-template-columns: 1fr;
+}
+
+.acceso .btn {
+    width: fit-content;
+}
+
+.acceso .foto {
+    background-position: center;
+    background-size: cover;
+}
+
+/* ---------- 13. Pantallas angostas ---------- */
+@media (900px <= width < 1200px) {
+    .con-secundaria :is(col, th, td):nth-child(2) {
+        display: none;
+    }
+}
+
+@media (width < 900px) {
+    body {
+        grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    }
+
+    .lateral {
+        flex-direction: row;
+        align-items: center;
+        padding: 0;
+        overflow-x: auto;
+    }
+
+    .marca {
+        padding: 0.5rem 0.75rem;
+        font-size: 0;
+    }
+
+    .menu, .sesion {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        white-space: nowrap;
+    }
+
+    .menu a, .sesion a, .sesion button {
+        padding-inline: 0.75rem;
+    }
+
+    .menu a[aria-current] {
+        background: var(--acido);
+    }
+
+    .sesion p {
+        display: none;
+    }
+
+    .pantalla {
+        padding-inline: 0.75rem;
+    }
+
+    .encabezado, .filtros {
+        flex-wrap: wrap;
+    }
+
+    .marco-tabla table {
+        min-width: 46rem;
+    }
+
+    .acceso .foto {
+        display: none;
+    }
+
+    .tablero, .campos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cifras {
+        display: none;
+    }
+}
