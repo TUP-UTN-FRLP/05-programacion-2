@@ -39,33 +39,6 @@ def vender_entrada(asistente, evento):
         return ticket
 
 
-def validar_entrada(codigo):
-    """
-    Reglas:
-    - El código tiene que existir.
-    - La entrada se usa una sola vez: al validarla queda marcada con la fecha de uso.
-    """
-    codigo = (codigo or '').strip().upper()
-
-    with transaction.atomic():
-        try:
-            ticket = Ticket.objects.select_for_update().get(codigo=codigo)
-        except Ticket.DoesNotExist:
-            raise ValidationError('El código no existe.', code='codigo_inexistente')
-
-        if ticket.usado:
-            fecha = timezone.localtime(ticket.fecha_uso).strftime('%d/%m/%Y %H:%M')
-            raise ValidationError(
-                f'La entrada ya fue usada el {fecha}.',
-                code='entrada_usada',
-            )
-
-        ticket.usado = True
-        ticket.fecha_uso = timezone.now()
-        ticket.save(update_fields=['usado', 'fecha_uso'])
-        return ticket
-
-
 def cancelar_entrada(ticket):
     """
     Reglas:

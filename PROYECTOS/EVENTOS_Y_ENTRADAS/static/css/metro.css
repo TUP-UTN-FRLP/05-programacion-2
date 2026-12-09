@@ -1,0 +1,183 @@
+/* Estilo Metro (Windows 8/10) */
+@import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600&display=swap');
+
+:root {
+    --azul: #0078d4;
+    --azul-oscuro: #005a9e;
+    --verde: #107c10;
+    --rojo: #d13438;
+    --naranja: #ca5010;
+    --fondo: #f3f3f3;
+    --blanco: #ffffff;
+    --texto: #1f1f1f;
+    --gris: #605e5c;
+    --linea: #e1dfdd;
+}
+
+* {
+    box-sizing: border-box;
+    border-radius: 0;
+}
+
+body {
+    margin: 0;
+    padding: 0 40px 40px;
+    font-family: 'Segoe UI', 'Segoe UI Variable', Tahoma, Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+}
+
+h1, h2, h3 {
+    font-weight: 300;
+    color: var(--texto);
+    margin: 24px 0 16px;
+}
+
+h2 {
+    font-size: 36px;
+}
+
+/* Botones planos, de color sólido */
+button,
+.btn,
+a.btn,
+input[type="submit"] {
+    display: inline-block;
+    padding: 8px 20px;
+    background: var(--azul);
+    color: var(--blanco);
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+button:hover,
+.btn:hover,
+a.btn:hover,
+input[type="submit"]:hover {
+    background: var(--azul-oscuro);
+}
+
+/* Tabla tipo lista de Windows */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--blanco);
+    margin-top: 16px;
+}
+
+th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gris);
+    background: var(--blanco);
+    border-bottom: 2px solid var(--azul);
+}
+
+td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--linea);
+    font-size: 15px;
+}
+
+tr:hover td {
+    background: #e5f1fb;
+}
+
+/* Enlaces de acción */
+a {
+    color: var(--azul);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--azul-oscuro);
+    text-decoration: underline;
+}
+
+/* Mensajes con colores de Metro */
+.messages {
+    list-style: none;
+    padding: 0;
+}
+
+.messages li {
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    color: var(--blanco);
+    background: var(--azul);
+}
+
+.messages li.error { background: var(--rojo); }
+.messages li.success { background: var(--verde); }
+.messages li.warning { background: var(--naranja); }
+
+/* Formularios */
+input, select, textarea {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    border: 1px solid #8a8886;
+    background: var(--blanco);
+    width: 100%;
+    max-width: 400px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border: 2px solid var(--azul);
+    padding: 7px 9px;
+}
+
+.cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mosaicos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.mosaico {
+    color: var(--blanco);
+    padding: 16px;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.mosaico h3 {
+    color: var(--blanco);
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.mosaico p {
+    margin: 4px 0;
+    font-size: 14px;
+}
+
+.mosaico a,
+.mosaico a:hover {
+    color: var(--blanco);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mosaico.azul    { background: var(--azul); }
+.mosaico.verde   { background: var(--verde); }
+.mosaico.naranja { background: var(--naranja); }
+.mosaico.morado  { background: #5c2d91; }

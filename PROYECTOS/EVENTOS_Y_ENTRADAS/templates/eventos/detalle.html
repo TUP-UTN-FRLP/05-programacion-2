@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block titulo %}{{ evento.nombre }}{% endblock %}
+
+{% block contenido %}
+    <h2>{{ evento.nombre|title }}</h2>
+    <ul>
+        <li><strong>Lugar:</strong> {{ evento.lugar|title }}</li>
+        <li><strong>Fecha:</strong> {{ evento.fecha|date:"d/m/Y" }}</li>
+        <li><strong>Precio:</strong> ${{ evento.precio|intcomma }}</li>
+        <li><strong>Capacidad:</strong> {{ evento.capacidad }} ({{ disponibles }} lugares disponibles)</li>
+    </ul>
+
+    <h3>Entradas vendidas</h3>
+    <table>
+        <thead><tr><th>Código</th><th>Asistente</th><th>Usada</th></tr></thead>
+        <tbody>
+            {% for t in tickets %}
+                <tr>
+                    <td><a href="{% url 'tickets:detalle' t.pk %}">{{ t.codigo }}</a></td>
+                    <td>{{ t.asistente.apellido|upper }}, {{ t.asistente.nombre|title }}</td>
+                    <td>{% if t.usado %}Sí{% else %}No{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">Todavía no se vendió ninguna entrada.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="acciones">
+        <a href="{% url 'eventos:editar' evento.pk %}" class="boton">Editar</a>
+        <a href="{% url 'eventos:eliminar' evento.pk %}" class="boton peligro">Eliminar</a>
+        <a href="{% url 'eventos:lista' %}" class="boton gris">Volver</a>
+    </div>
+{% endblock %}

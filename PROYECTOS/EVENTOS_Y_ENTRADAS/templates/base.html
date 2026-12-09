@@ -1,0 +1,32 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Eventitos{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar__interior">
+      <a class="marca" href="{% url 'eventos:inicio' %}">Eventitos</a>
+      <a class="boton boton--contorno" href="{% url 'admin:index' %}">Acceso admin</a>
+    </div>
+  </header>
+
+  <main>
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer class="pie">
+    <div class="pie__interior">
+      <p>Eventitos™, todos los derechos reservados</p>
+      <a href="https://github.com/TUP-UTN-FRLP/05-programacion-2/tree/main/PROYECTOS/EVENTOS_Y_ENTRADAS" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

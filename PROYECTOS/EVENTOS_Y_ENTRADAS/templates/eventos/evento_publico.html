@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% load humanize %}
+{% block titulo %}{{ evento.nombre }}{% endblock %}
+
+{% block contenido %}
+<section class="pagina pagina--angosta">
+  <article class="panel panel--evento" style="--matiz: {{ evento.matiz }}">
+    <div class="panel__fecha">
+      <div class="tarjeta__fecha">
+        <span class="tarjeta__dia">{{ evento.fecha|date:"d" }}</span>
+        <span class="tarjeta__mes">{{ evento.fecha|date:"M" }}</span>
+      </div>
+      <div>
+        <p class="evento__fecha-larga">{{ evento.fecha|date:"l j \d\e F Y" }}</p>
+        <p class="evento__lugar">{{ evento.lugar }}</p>
+      </div>
+    </div>
+
+    <h1 class="evento__nombre">{{ evento.nombre }}</h1>
+
+    <p class="evento__descripcion">
+      {{ evento.descripcion|default:"Próximamente más información."|linebreaksbr }}
+    </p>
+
+    <p class="evento__precio">${{ evento.precio|intcomma }}</p>
+
+    <div class="panel__acciones">
+      {% if evento.agotado %}
+        <span class="etiqueta etiqueta--agotado">Agotado</span>
+      {% else %}
+        <a class="boton boton--primario" href="{% url 'eventos:comprar' evento.pk %}">Comprar entrada</a>
+      {% endif %}
+      <a class="boton boton--contorno" href="{% url 'eventos:inicio' %}">Volver</a>
+    </div>
+  </article>
+</section>
+{% endblock %}

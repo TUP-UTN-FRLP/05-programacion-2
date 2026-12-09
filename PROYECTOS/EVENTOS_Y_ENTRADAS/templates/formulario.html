@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+    <h2>{{ titulo }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="boton">{{ boton|default:"Guardar" }}</button>
+        <a href="{% url cancelar_url %}" class="boton gris">Cancelar</a>
+    </form>
+{% endblock %}

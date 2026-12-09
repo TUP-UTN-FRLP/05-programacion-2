@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Eventitos · Próximos eventos{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/buscador.css' %}">
+{% endblock %}
+
+{% block contenido %}
+
+{% if destacados %}
+<section class="carrusel" data-carrusel aria-label="Eventos destacados">
+  <div class="carrusel__pista" tabindex="0">
+    {% for e in destacados %}
+    <article class="slide" style="--matiz: {{ e.matiz }}">
+      <div class="slide__cabecera">
+        {% if e.agotado %}
+          <span class="etiqueta etiqueta--agotado">Agotado</span>
+        {% elif e.pocas_entradas %}
+          <span class="etiqueta etiqueta--pocas">¡Quedan pocas entradas!</span>
+        {% endif %}
+      </div>
+
+      <h2 class="slide__titulo">{{ e.nombre }}</h2>
+
+      <div class="slide__pie">
+          {% if e.agotado %}
+            <span class="etiqueta etiqueta--agotado">Agotado</span>
+          {% else %}
+            <a class="boton boton--primario" href="{% url 'eventos:comprar' e.pk %}">Comprar entrada</a>
+          {% endif %}
+        <div class="slide__datos">
+          <p class="slide__fecha">{{ e.fecha|date:"l j \d\e F" }}</p>
+          <p class="slide__lugar">{{ e.lugar }}</p>
+          <p class="slide__precio">
+            {% if e.precio == 0 %}Gratis{% else %}${{ e.precio|floatformat:"-2g" }}{% endif %}
+          </p>
+        </div>
+        <a class="boton boton--contorno" href="{% url 'eventos:evento_publico' e.pk %}">Ver evento</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+
+  <button type="button" class="carrusel__flecha carrusel__flecha--anterior" data-anterior aria-label="Evento anterior">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button type="button" class="carrusel__flecha carrusel__flecha--siguiente" data-siguiente aria-label="Evento siguiente">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</section>
+{% endif %}
+
+<section class="buscador" aria-label="Buscar eventos">
+  <form class="buscador__form" method="get" action="{% url 'eventos:inicio' %}#proximos">
+    <div class="buscador__campo buscador__campo--grande">
+      <label for="f-q">Evento</label>
+      <input id="f-q" type="search" name="q" value="{{ filtros.q }}" placeholder="Buscar eventos" autocomplete="off">
+    </div>
+
+    <div class="buscador__campo">
+      <label for="f-lugar">Dónde</label>
+      <select id="f-lugar" name="lugar">
+        <option value="">Todos los lugares</option>
+        {% for l in lugares %}
+          <option value="{{ l }}"{% if l == filtros.lugar %} selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="buscador__campo">
+      <label for="f-fecha">Cuándo</label>
+      <input id="f-fecha" type="date" name="fecha" value="{{ filtros.fecha }}">
+    </div>
+
+    {% if filtros.categoria %}<input type="hidden" name="categoria" value="{{ filtros.categoria }}">{% endif %}
+
+    <button class="boton boton--primario buscador__boton" type="submit">Buscar</button>
+  </form>
+
+  <ul class="chips" aria-label="Categorías">
+    {% for c in chips %}
+      <li>
+        <a class="chip{% if c.activo %} chip--activo{% endif %}" href="{{ c.url }}"{% if c.activo %} aria-current="true"{% endif %}>{{ c.nombre }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="seccion" id="proximos">
+  <h2 class="seccion__titulo">{% if hay_filtros %}Resultados{% else %}Próximos eventos{% endif %}</h2>
+
+  {% if eventos %}
+    <p class="seccion__detalle">
+      {% if hay_filtros %}{{ eventos|length }} evento{{ eventos|length|pluralize }} encontrado{{ eventos|length|pluralize }}{% else %}{{ eventos|length }} evento{{ eventos|length|pluralize }} por venir{% endif %}
+    </p>
+    <ul class="grilla">
+      {% for e in eventos %}
+        {% include 'eventos/_tarjeta.html' %}
+      {% endfor %}
+    </ul>
+  {% elif hay_filtros %}
+    <div class="vacio">
+      <p>No encontramos eventos con esos filtros. Probá con otra búsqueda, fecha o categoría.</p>
+      <a class="boton boton--primario" href="{% url 'eventos:inicio' %}#proximos">Quitar filtros</a>
+    </div>
+  {% else %}
+    <div class="vacio">
+      <p>Todavía no hay eventos próximos. Cargalos desde el panel de administración.</p>
+      <a class="boton boton--primario" href="{% url 'admin:index' %}">Ir al admin</a>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/carrusel.js' %}"></script>
+{% endblock %}

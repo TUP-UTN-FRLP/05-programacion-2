@@ -3,17 +3,26 @@ from django.db import models
 
 
 class Evento(models.Model):
+    CATEGORIAS = [
+        ('recitales', 'Recitales'),
+        ('fiesta', 'Fiesta/Disco'),
+        ('teatro', 'Teatro'),
+        ('standup', 'Stand Up'),
+        ('festivales', 'Festivales'),
+        ('otros', 'Otros'),
+    ]
+
     nombre = models.CharField(max_length=100, unique=True)
+    descripcion = models.TextField(blank=True, default='')
     lugar = models.CharField(max_length=50)
-    # localidad = models.ForeignKey('Localidad', on_delete=models.PROTECT,
-    #    related_name='eventos')
+    categoria = models.CharField(max_length=20, choices=CATEGORIAS, default='otros')
     fecha = models.DateField()
     capacidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio = models.DecimalField(max_digits=7, decimal_places=2,
         default=0, validators=[MinValueValidator(0)])
 
     def __str__(self):
-        return f'{self.nombre}, {self.lugar}, {self.fecha}'
+        return f'{self.nombre.title()}, {self.lugar.title()}, {self.fecha}'
 
 
 

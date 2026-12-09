@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ asistente.apellido }}, {{ asistente.nombre }}{% endblock %}
+
+{% block contenido %}
+    <h2>{{ asistente.apellido|upper }}, {{ asistente.nombre|title }}</h2>
+    <ul>
+        <li><strong>DNI:</strong> {{ asistente.dni }}</li>
+        <li><strong>Email:</strong> {{ asistente.email|default:"-" }}</li>
+        <li><strong>Tipo:</strong> {{ asistente.get_tipo_display }}</li>
+        {% if asistente.codigo_vip %}
+            <li><strong>Código VIP:</strong> {{ asistente.codigo_vip }}</li>
+        {% endif %}
+    </ul>
+
+    <h3>Entradas</h3>
+    <table>
+        <thead><tr><th>Código</th><th>Evento</th><th>Usada</th></tr></thead>
+        <tbody>
+            {% for t in tickets %}
+                <tr>
+                    <td><a href="{% url 'tickets:detalle' t.pk %}">{{ t.codigo }}</a></td>
+                    <td>{{ t.evento.nombre|title }}</td>
+                    <td>{% if t.usado %}Sí{% else %}No{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3">Sin entradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="acciones">
+        <a href="{% url 'asistentes:editar' asistente.pk %}" class="boton">Editar</a>
+        <a href="{% url 'asistentes:eliminar' asistente.pk %}" class="boton peligro">Eliminar</a>
+        <a href="{% url 'asistentes:lista' %}" class="boton gris">Volver</a>
+    </div>
+{% endblock %}

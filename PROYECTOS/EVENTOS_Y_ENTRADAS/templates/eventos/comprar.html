@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Comprar entrada · {{ evento.nombre }}{% endblock %}
+
+{% block contenido %}
+<section class="pagina">
+  <div class="dos-columnas">
+
+    <article class="panel panel--evento" style="--matiz: {{ evento.matiz }}">
+      <div class="panel__fecha">
+        <div class="tarjeta__fecha">
+          <span class="tarjeta__dia">{{ evento.fecha|date:"d" }}</span>
+          <span class="tarjeta__mes">{{ evento.fecha|date:"M" }}</span>
+        </div>
+        <div>
+          <p class="evento__fecha-larga">{{ evento.fecha|date:"l j \d\e F Y" }}</p>
+          <p class="evento__lugar">{{ evento.lugar }}</p>
+        </div>
+      </div>
+
+      <h1 class="evento__nombre">{{ evento.nombre }}</h1>
+
+      <p class="evento__descripcion">
+        {{ evento.descripcion|default:"Próximamente más información."|linebreaksbr }}
+      </p>
+
+      <p class="evento__precio">${{ evento.precio }}</p>
+    </article>
+
+    <article class="panel">
+      <h2 class="panel__titulo">Tus datos</h2>
+
+      {% if evento.agotado %}
+        <p class="aviso">No quedan lugares disponibles para este evento.</p>
+        <div class="panel__acciones">
+          <a class="boton boton--contorno" href="{% url 'eventos:inicio' %}">Volver a eventos</a>
+        </div>
+      {% else %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <p class="aviso">{{ form.non_field_errors|join:" " }}</p>
+          {% endif %}
+
+          {% for campo in form %}
+            <div class="campo">
+              <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+              {{ campo }}
+              {% for error in campo.errors %}
+                <span class="campo__error">{{ error }}</span>
+              {% endfor %}
+            </div>
+          {% endfor %}
+
+          <p class="campo__ayuda">Entrada: 1 por persona.</p>
+
+          <div class="panel__acciones">
+            <button class="boton boton--primario" type="submit">Confirmar compra</button>
+            <a class="boton boton--contorno" href="{% url 'eventos:inicio' %}">Cancelar</a>
+          </div>
+        </form>
+      {% endif %}
+    </article>
+
+  </div>
+</section>
+{% endblock %}

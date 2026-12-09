@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Compra confirmada{% endblock %}
+
+{% block contenido %}
+<section class="pagina pagina--angosta">
+  <article class="panel">
+    <h1 class="panel__titulo">¡Compra confirmada!</h1>
+    <p class="campo__ayuda">Es una simulación: no se realizó ningún cobro.</p>
+
+    <div class="resumen__ticket">
+      <p class="campo__ayuda">N° de ticket</p>
+      <p class="resumen__codigo">{{ ticket.codigo }}</p>
+    </div>
+
+    <dl class="resumen">
+      <div class="resumen__fila">
+        <dt>Evento</dt>
+        <dd>{{ ticket.evento.nombre }}</dd>
+      </div>
+      <div class="resumen__fila">
+        <dt>Fecha</dt>
+        <dd>{{ ticket.evento.fecha|date:"l j \d\e F Y" }}</dd>
+      </div>
+      <div class="resumen__fila">
+        <dt>Lugar</dt>
+        <dd>{{ ticket.evento.lugar }}</dd>
+      </div>
+      <div class="resumen__fila">
+        <dt>Asistente</dt>
+        <dd>{{ ticket.asistente.nombre }} {{ ticket.asistente.apellido }}</dd>
+      </div>
+      <div class="resumen__fila">
+        <dt>DNI</dt>
+        <dd>{{ ticket.asistente.dni }}</dd>
+      </div>
+      <div class="resumen__fila">
+        <dt>Email</dt>
+        <dd>{{ ticket.asistente.email|default:"—" }}</dd>
+      </div>
+    </dl>
+
+    <div class="panel__acciones">
+      <a class="boton boton--primario" href="{% url 'eventos:inicio' %}">Volver a eventos</a>
+    </div>
+  </article>
+</section>
+{% endblock %}
