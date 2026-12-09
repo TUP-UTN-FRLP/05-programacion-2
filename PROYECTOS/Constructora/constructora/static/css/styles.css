@@ -1,30 +1,30 @@
 /* ==========================================================================
    HOJA DE ESTILOS INSTITUCIONAL — LIMAY DESARROLLOS
-   Paleta semántica:
-   - --obra (ámbar): avance físico de construcción
-   - --pago (esmeralda): pagos, cuotas y acciones principales
+   Paleta celeste unificada y tipografía única (Source Sans 3):
+   - --obra (celeste claro): avance físico de construcción
+   - --pago (celeste profundo): pagos, cuotas y acciones principales
    - --danger (rojo): alertas de error y acciones destructivas
    ========================================================================== */
 :root {
-    --paper: #f1f3f2;
+    --paper: #edf7fc;
     --surface: #ffffff;
-    --surface-alt: #f8faf9;
-    --ink: #1b2225;
-    --muted: #5b686c;
-    --line: #d6dcda;
-    --obra: #b9770c;
-    --obra-ink: #8a5806;
-    --obra-soft: #f4e6c6;
-    --pago: #22756a;
-    --pago-ink: #1a5c53;
-    --pago-soft: #d3ebe6;
-    --pago-fill: #9fd1c8;
+    --surface-alt: #f4fafe;
+    --ink: #0c2d42;
+    --muted: #4a6e85;
+    --line: #c3e0f0;
+    --obra: #0ea5e9;
+    --obra-ink: #0369a1;
+    --obra-soft: #e0f2fe;
+    --pago: #0284c7;
+    --pago-ink: #075985;
+    --pago-soft: #d3eefc;
+    --pago-fill: #7dd3fc;
     --danger: #b42318;
     --danger-soft: #fee4e2;
-    --plan-bg: #fafbfa;
-    --f-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+    --plan-bg: #f4fafe;
+    --f-display: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
     --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
-    --f-mono: "JetBrains Mono", ui-monospace, monospace;
+    --f-mono: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
 }
 
 /* Base y tipografía */
@@ -38,6 +38,10 @@ body {
     color: var(--ink);
     font-family: var(--f-body);
     line-height: 1.5;
+}
+
+a {
+    color: var(--pago);
 }
 
 .wrap {
@@ -89,13 +93,31 @@ h4 {
 
 .brand {
     display: inline-flex;
-    align-items: center;
-    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
     font-family: var(--f-display);
     font-weight: 800;
     font-size: 18px;
     color: var(--ink);
     text-decoration: none;
+}
+
+.brand-logo {
+    display: block;
+    height: 38px;
+    width: auto;
+}
+
+.brand-text {
+    margin-left: 24px;
+    font-family: "Economica", "Arial Narrow", sans-serif;
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--muted);
 }
 
 .nav-links {
@@ -116,9 +138,9 @@ h4 {
 }
 
 .nav-link:hover {
-    color: var(--ink);
-    background: var(--paper);
-    border-color: var(--line);
+    color: var(--obra-ink);
+    background: var(--obra-soft);
+    border-color: var(--pago-fill);
 }
 
 /* Encabezado de página, tarjetas y grillas */
@@ -173,7 +195,8 @@ h4 {
 }
 
 .btn:hover {
-    background: var(--paper);
+    background: var(--surface-alt);
+    border-color: var(--pago-fill);
 }
 
 .btn-primary {
@@ -182,16 +205,31 @@ h4 {
     color: #ffffff;
 }
 
+.btn-primary:hover {
+    background: var(--pago-ink);
+    border-color: var(--pago-ink);
+}
+
 .btn-obra {
     background: var(--obra);
     border-color: var(--obra);
     color: #ffffff;
 }
 
+.btn-obra:hover {
+    background: var(--pago);
+    border-color: var(--pago);
+}
+
 .btn-danger {
     background: var(--danger-soft);
     border-color: var(--danger);
     color: var(--danger);
+}
+
+.btn-danger:hover {
+    background: #fdd5d2;
+    border-color: var(--danger);
 }
 
 .btn-sm {
@@ -263,6 +301,13 @@ textarea {
     background: var(--surface-alt);
     font: 400 15px var(--f-body);
     color: var(--ink);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--pago-fill);
+    border-color: var(--obra);
 }
 
 input[type="checkbox"],
@@ -391,7 +436,7 @@ th {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(185, 119, 12, 0.35);
+    background: rgba(14, 165, 233, 0.3);
     border-top: 2px solid var(--obra);
     pointer-events: none;
     transition: height 0.4s ease;
@@ -496,7 +541,7 @@ th {
 .confirm-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(27, 34, 37, 0.55);
+    background: rgba(12, 45, 66, 0.48);
     display: flex;
     align-items: center;
     justify-content: center;

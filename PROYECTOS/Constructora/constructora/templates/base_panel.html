@@ -11,7 +11,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}Limay Desarrollos · Gestión de Obra{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Economica:ital,wght@1,400;1,700&family=Source+Sans+3:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body>
@@ -19,12 +19,8 @@
   <header class="topbar">
     <div class="wrap">
       <a href="{% url 'portal:inicio' %}" class="brand">
-        <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
-          <rect x="2" y="9" width="7" height="15" fill="var(--obra)"/>
-          <rect x="10" y="2" width="7" height="22" fill="var(--ink)"/>
-          <rect x="18" y="13" width="6" height="11" fill="var(--pago)"/>
-        </svg>
-        Limay Desarrollos
+        <img src="{% static 'img/logo-limay.png' %}" alt="Limay" class="brand-logo">
+        <span class="brand-text">desarrollos</span>
       </a>
       <nav class="nav-links">
         <a href="{% url 'portal:inicio' %}" class="nav-link">Portal</a>
