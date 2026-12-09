@@ -24,7 +24,7 @@
         {{ evento.descripcion|default:"Próximamente más información."|linebreaksbr }}
       </p>
 
-      <p class="evento__precio">${{ evento.precio }}</p>
+      <p class="evento__precio">${{ evento.precio|intcomma }}</p>
     </article>
 
     <article class="panel">
