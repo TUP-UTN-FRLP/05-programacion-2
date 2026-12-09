@@ -13,7 +13,7 @@ def crear_cancha(req):
         form = CanchaForm(req.POST)
         if form.is_valid():
             form.save()
-            return redirect('listar_canchas')
+            return redirect('cancha:lista')
     else:
         form = CanchaForm()
     return render(req, 'cancha/crear_cancha.html', {'form': form})
@@ -24,7 +24,7 @@ def editar_cancha(req, pk):
         form = CanchaForm(req.POST, instance=cancha)
         if form.is_valid():
             form.save()
-            return redirect('listar_canchas')
+            return redirect('cancha:lista')
     else:
         form = CanchaForm(instance=cancha)
     return render(req, 'cancha/editar_cancha.html', {'form': form})
@@ -33,5 +33,5 @@ def eliminar_cancha(req, pk):
     cancha = Cancha.objects.get(pk = pk)
     if req.method == 'POST':
         cancha.delete()
-        return redirect('listar_canchas')
+        return redirect('cancha:lista')
     return render(req, 'cancha/eliminar_cancha.html', {'cancha': cancha})
