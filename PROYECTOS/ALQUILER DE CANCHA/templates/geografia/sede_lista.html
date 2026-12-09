@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Sedes{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>Sedes</h1>
+    <a class="btn" href="{% url 'geografia:sede_crear' %}">Nueva sede</a>
+</div>
+
+<div class="tabla-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sede in object_list %}
+            <tr>
+                <td><a href="{% url 'geografia:sede_detalle' sede.pk %}">{{ sede.nombre }}</a></td>
+                <td>
+                    <a class="btn btn-secondary" href="{% url 'geografia:sede_editar' sede.pk %}">Editar</a>
+                    <a class="btn btn-danger" href="{% url 'geografia:sede_eliminar' sede.pk %}">Eliminar</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">No hay sedes registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

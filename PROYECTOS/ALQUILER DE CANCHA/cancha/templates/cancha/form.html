@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Editar{% else %}Nueva{% endif %} cancha{% endblock %}
+{% block content %}
+<div class="cabecera">
+    <h1>{% if object %}Editar{% else %}Nueva{% endif %} cancha</h1>
+</div>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Guardar</button>
+    <a class="btn btn-secondary" href="{% url 'cancha:lista' %}">Cancelar</a>
+</form>
+{% endblock %}

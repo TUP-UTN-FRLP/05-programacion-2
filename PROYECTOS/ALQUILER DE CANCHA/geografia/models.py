@@ -1,6 +1,6 @@
+from django.core.exceptions import ValidationError
 from django.db import models
-from functools import partial
-from .validaciones import (validar_codigo_postal, 
+from .validaciones import (validar_codigo_postal,
                            validar_extension_nombre,
                            validar_extension_texto,
                            validar_nombre_no_se_repite)
@@ -38,7 +38,7 @@ class Ciudad(models.Model):
         ordering = ['nombre']
         constraints = [
             models.UniqueConstraint(fields=['nombre', 'provincia'],
-            name='unique_ciudad_por_provincia')
+                                name='unique_ciudad_por_provincia')
         ]
 
     def __str__(self):
@@ -57,7 +57,7 @@ class Provincia(models.Model):
         ordering = ['nombre']
         constraints = [
             models.UniqueConstraint(fields=['nombre', 'pais'],
-            name='unique_provincia_por_pais')
+                                    name='unique_provincia_por_pais')
         ]
 
     def __str__(self):
@@ -66,14 +66,20 @@ class Provincia(models.Model):
 
 class Pais(models.Model):
     nombre = models.CharField(max_length=100, unique=True,
-                                help_text="Campo obligatorio. Nombre del país",
-                                validators=[validar_extension_nombre,
-                                            partial(validar_nombre_no_se_repite, model_class='Pais')])
+                              help_text="Campo obligatorio. Nombre del país",
+                              validators=[validar_extension_nombre])
 
     class Meta:
         verbose_name = "País"
         verbose_name_plural = "Países"
         ordering = ['nombre']
+
+    def clean(self):
+        if self.nombre:
+            try:
+                validar_nombre_no_se_repite(self.nombre, Pais, excluir_pk=self.pk)
+            except ValidationError as e:
+                raise ValidationError({'nombre': e.messages})
 
     def __str__(self):
         return self.nombre

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ pais.nombre }}{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>{{ pais.nombre }}</h1>
+    <div>
+        <a class="btn btn-secondary" href="{% url 'geografia:pais_editar' pais.pk %}">Editar</a>
+        <a class="btn btn-danger" href="{% url 'geografia:pais_eliminar' pais.pk %}">Eliminar</a>
+    </div>
+</div>
+
+<p class="dato"><strong>ID:</strong> {{ pais.pk }}</p>
+<p class="dato"><strong>Nombre:</strong> {{ pais.nombre }}</p>
+
+<div class="acciones">
+    <a class="btn btn-secondary" href="{% url 'geografia:pais_lista' %}">Volver al listado</a>
+</div>
+{% endblock %}

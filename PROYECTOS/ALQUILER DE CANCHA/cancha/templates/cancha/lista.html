@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Canchas{% endblock %}
+{% block content %}
+<div class="cabecera">
+    <h1>Canchas</h1>
+    <a class="btn" href="{% url 'cancha:crear' %}">Nueva cancha</a>
+</div>
+<div class="tabla-wrap">
+<table>
+    <tr><th>Nombre</th><th>Deporte</th><th>Precio por hora</th><th>Sede / ciudad</th><th>Acciones</th></tr>
+    {% for o in object_list %}
+    <tr>
+        <td>{{ o.nombre }}</td>
+        <td>{{ o.deporte }}</td>
+        <td>${{ o.precio_por_hora }}</td>
+        <td>{% firstof o.sede o.ciudad "-" %}</td>
+        <td>
+            <a href="{% url 'cancha:detalle' o.pk %}">Ver</a> |
+            <a href="{% url 'cancha:editar' o.pk %}">Editar</a> |
+            <a href="{% url 'cancha:eliminar' o.pk %}">Eliminar</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No hay canchas todavía.</td></tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}

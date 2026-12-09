@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>Alquiler de Canchas</h1>
+</div>
+
+<p class="dato">
+    Bienvenido al sistema de gestión. Seleccioná un módulo para comenzar:
+</p>
+
+<div class="acciones">
+    {% url 'reserva:reserva_list' as u_reserva %}
+    {% url 'cancha:lista' as u_cancha %}
+    {% url 'cliente:lista' as u_cliente %}
+
+    {% if u_reserva %}
+        <a class="btn" href="{{ u_reserva }}">Ver reservas</a>
+    {% endif %}
+    {% if u_cancha %}
+        <a class="btn btn-secondary" href="{{ u_cancha }}">Ver canchas</a>
+    {% endif %}
+    {% if u_cliente %}
+        <a class="btn btn-secondary" href="{{ u_cliente }}">Ver clientes</a>
+    {% endif %}
+</div>
+{% endblock %}

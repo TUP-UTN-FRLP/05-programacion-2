@@ -1,0 +1,135 @@
+/* ESTILOS PROYECTO GRUPO 3 ALQUILER DE CANCHA */
+
+:root { --verde: #1b5e20;
+        --verde-claro: #e8f5e9;
+        --gris: #607d8b;
+        --rojo: #b71c1c; }
+    
+* { box-sizing: border-box; }
+
+body { font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f6f8;
+        color: #222; }
+
+/*-------------------------------------------------- navegación ---------------------------------------------*/
+
+nav.principal { background: var(--verde);
+                padding: 0 24px;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center; }
+
+nav.principal .marca { color: #fff;
+                font-weight: bold;
+                font-size: 18px;
+                margin-right: 28px;
+                padding: 14px 0;
+                text-decoration: none; }
+
+nav.principal a.enlace { color: #fff;
+                padding: 14px 14px;
+                text-decoration: none;
+                font-weight: bold; }
+
+nav.principal a.enlace:hover { background: rgba(255,255,255,.15); }
+
+nav.principal a.activo { background: rgba(0,0,0,.25); }
+
+nav.sub { background: var(--verde-claro);
+          padding: 0 24px;
+          border-bottom: 1px solid #c8e6c9; }
+
+nav.sub a { display: inline-block;
+            padding: 10px 14px;
+            color: var(--verde);
+            text-decoration: none;
+            font-weight: bold; }
+
+nav.sub a:hover { text-decoration: underline; }
+
+/*-------------------------------------------------- contenido ---------------------------------------------*/
+
+main { max-width: 960px;
+       margin: 24px auto;
+       background: #fff;
+       padding: 24px;
+       border-radius: 6px; }
+
+footer { text-align: center;
+         color: #888;
+         font-size: 13px;
+         padding: 16px; }
+
+.cabecera { display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px; }
+
+.cabecera h1 { margin: 0; }
+
+/*-------------------------------------------------- tablas ---------------------------------------------*/
+
+.tabla-wrap { overflow-x: auto; }
+
+table { width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px; }
+
+th, td { border-bottom: 1px solid #ddd;
+         padding: 8px;
+         text-align: left; }
+
+th { background: var(--verde-claro); }
+
+.dato { margin: 8px 0; }
+
+.acciones { margin-top: 16px; }
+
+/*-------------------------------------------------- botones ---------------------------------------------*/
+
+.btn { display: inline-block;
+       padding: 6px 12px;
+       background: var(--verde);
+       color: #fff;
+       text-decoration: none;
+       border: none;
+       border-radius: 4px;
+       cursor: pointer;
+       font-size: 14px; }
+
+.btn-danger { background: var(--rojo); }
+
+.btn-secondary { background: var(--gris); }
+
+/*------------------------------------- mensajes y alertas -------------------------------------*/
+
+.messages { list-style: none; padding: 0; margin: 0 0 16px; }
+.messages li { padding: 10px 14px; border-radius: 4px; margin-bottom: 8px; }
+.messages .success { background: #c8e6c9; color: var(--verde); }
+.messages .error { background: #ffcdd2; color: var(--rojo); }
+.messages .warning { background: #fff3cd; color: #7a5b00; }
+.messages .info { background: #d9edf7; color: #1b4f72; }
+
+/*------------------------------------- formularios -------------------------------------*/
+
+.errorlist { color: var(--rojo); list-style: none; padding: 0; margin: 4px 0; }
+.helptext { color: #666; font-size: 13px; display: block; }
+form p { margin: 12px 0; }
+input, select, textarea { padding: 6px; min-width: 260px; max-width: 100%; }
+.form-control, .form-select { padding: 6px; min-width: 260px; max-width: 100%; }
+.filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 12px 0; }
+.filtros label { display: flex; flex-direction: column; font-size: 14px; gap: 4px; }
+.filtros input, .filtros select { min-width: 160px; }
+
+/*------------------------------------- estados -------------------------------------*/
+
+.estado { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 13px; font-weight: bold; }
+.estado-pendiente { background: #fff3cd; color: #7a5b00; }
+.estado-confirmada { background: #c8e6c9; color: var(--verde); }
+.estado-cancelada { background: #ffcdd2; color: var(--rojo); }
+.estado-completada { background: #d9edf7; color: #1b4f72; }
+.paginacion { margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+form.en-linea { display: inline; }
