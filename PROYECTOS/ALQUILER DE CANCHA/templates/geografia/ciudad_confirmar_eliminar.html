@@ -13,6 +13,6 @@
     {% csrf_token %}
     <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
     <a class="btn btn-secondary" href="{% url 'geografia:ciudad_detalle' object.pk %}">Volver al detalle</a>
-    <a class="btn btn-secondary" href="{% url 'geografia:ciudad _lista' %}">Cancelar</a>
+    <a class="btn btn-secondary" href="{% url 'geografia:ciudad_lista' %}">Cancelar</a>
 </form>
 {% endblock %}
