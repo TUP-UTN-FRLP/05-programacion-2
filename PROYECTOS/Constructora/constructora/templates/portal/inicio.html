@@ -28,9 +28,10 @@
         <div class="card" style="margin:0;background:var(--surface-alt)">
           <span class="label">{{ u.codigo }}</span>
           <h3 style="margin:4px 0">{{ u.identificador }}</h3>
-          <p style="font-size:13px;color:var(--muted);margin:6px 0 0">
+          <p style="font-size:13px;color:var(--muted);margin:6px 0 12px">
             {{ u.tipologia|default:"Unidad funcional" }} · <span class="mono">{{ u.superficie_texto }}</span>
           </p>
+          <a href="{% url 'portal:detalle_unidad' u.token_acceso %}" class="btn btn-sm btn-primary">Ver portal ↗</a>
         </div>
       {% empty %}
         <p style="color:var(--muted)">Sin unidades publicadas aún.</p>

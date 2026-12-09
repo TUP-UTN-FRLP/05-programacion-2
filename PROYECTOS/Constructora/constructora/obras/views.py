@@ -1,17 +1,20 @@
+from decimal import Decimal
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import AvanceUnidadForm, ContratoForm, EdificioForm, UnidadForm
+from .forms import AvanceUnidadForm, ContratoForm, EdificioForm, PagoForm, UnidadForm
 from .models import Edificio, Unidad
 
 
 def panel_obras(request):
     """
     Pantalla principal del panel de la constructora.
-    Permite filtrar entre edificios activos, archivados o todos.
+    Permite filtrar entre edificios activos, archivados o todos, y buscar por texto.
     """
     filtro = request.GET.get('estado', 'activos')
-    edificios_qs = Edificio.objects.prefetch_related('unidades__comprador')
+    q = request.GET.get('q', '').strip()
+    edificios_qs = Edificio.objects.prefetch_related('unidades__comprador', 'unidades__pagos')
 
     if filtro == 'activos':
         edificios = edificios_qs.exclude(estado=Edificio.ESTADO_ARCHIVADO)
@@ -20,9 +23,23 @@ def panel_obras(request):
     else:
         edificios = edificios_qs.all()
 
+    if q:
+        condicion = (
+            Q(nombre__icontains=q)
+            | Q(ubicacion__icontains=q)
+            | Q(unidades__depto__icontains=q)
+            | Q(unidades__tipologia__icontains=q)
+            | Q(unidades__comprador__nombre__icontains=q)
+            | Q(unidades__comprador__dni__icontains=q)
+        )
+        if q.isdigit():
+            condicion |= Q(unidades__piso=int(q))
+        edificios = edificios.filter(condicion).distinct()
+
     return render(request, 'obras/panel_obras.html', {
         'edificios': edificios,
         'filtro': filtro,
+        'q': q,
     })
 
 
@@ -137,6 +154,7 @@ def cargar_datos(request, unidad_id=None):
 
     contrato_form = ContratoForm(instance=unidad) if unidad else None
     avance_form = AvanceUnidadForm(instance=unidad) if unidad else None
+    pago_form = PagoForm() if unidad else None
 
     if request.method == 'POST' and unidad:
         accion = request.POST.get('accion')
@@ -161,10 +179,27 @@ def cargar_datos(request, unidad_id=None):
                     f'Avance de "{unidad_guardada.identificador}" certificado ({unidad_guardada.avance_obra}%).',
                 )
                 return redirect('obras:cargar_unidad', unidad_id=unidad_guardada.id)
+        elif accion == 'registrar_pago':
+            pago_form = PagoForm(request.POST, request.FILES)
+            if not unidad.tiene_contrato:
+                messages.error(request, 'Primero debés adjudicar un comprador a la unidad.')
+            elif not unidad.cuotas_totales or unidad.cuotas_pagadas >= unidad.cuotas_totales:
+                messages.warning(request, 'El plan de cuotas ya está 100% cancelado.')
+            elif pago_form.is_valid():
+                pago = pago_form.save(commit=False)
+                pago.unidad = unidad
+                pago.numero_cuota = unidad.cuotas_pagadas + 1
+                pago.monto_usd = Decimal(str(unidad.valor_cuota_usd))
+                pago.full_clean()
+                pago.save()
+                messages.success(request, f'Cuota #{pago.numero_cuota} registrada con comprobante.')
+                return redirect('obras:cargar_unidad', unidad_id=unidad.id)
 
     return render(request, 'obras/carga_datos.html', {
         'unidades': unidades,
         'unidad': unidad,
         'contrato_form': contrato_form,
         'avance_form': avance_form,
+        'pago_form': pago_form,
+        'pagos': unidad.pagos.all() if unidad else [],
     })

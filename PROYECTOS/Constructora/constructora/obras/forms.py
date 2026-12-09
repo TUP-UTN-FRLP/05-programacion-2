@@ -2,7 +2,7 @@ from datetime import date
 from django import forms
 from django.core.exceptions import ValidationError
 from usuarios.models import Comprador
-from .models import Edificio, Unidad
+from .models import Edificio, Pago, Unidad
 
 
 def _numeric_input(placeholder='', format_miles=False):
@@ -158,6 +158,7 @@ class AvanceUnidadForm(forms.ModelForm):
             'av_terminaciones': _numeric_input('0 - 100'),
         }
 
+
     def clean(self):
         cleaned = super().clean()
         if self.instance.edificio.es_archivado:
@@ -172,3 +173,15 @@ class AvanceUnidadForm(forms.ModelForm):
             if nuevo is not None and nuevo < actual:
                 self.add_error(campo, f'{etiqueta} no puede bajar del {actual}% ya certificado.')
         return cleaned
+
+
+class PagoForm(forms.ModelForm):
+    """
+    Formulario para registrar el pago de la siguiente cuota con comprobante adjunto.
+    """
+    required_css_class = 'required'
+
+    class Meta:
+        model = Pago
+        fields = ['fecha_pago', 'comprobante']
+        widgets = {'fecha_pago': forms.DateInput(attrs={'type': 'date'})}

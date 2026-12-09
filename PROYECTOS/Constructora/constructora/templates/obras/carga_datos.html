@@ -81,6 +81,56 @@
       </form>
     </section>
   </div>
+
+  <!-- Tarjeta inferior: Registro de cuotas y comprobantes reales (Iteración 4) -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div>
+        <span class="chip chip-pago">Pagos: {{ unidad.cuotas_pagadas }}/{{ unidad.cuotas_totales|default:"0" }} cuotas ({{ unidad.porcentaje_pagado }}%)</span>
+        <h2 style="margin-top:8px">Registro de cuotas y comprobantes</h2>
+      </div>
+      <a href="{% url 'portal:detalle_unidad' unidad.token_acceso %}" class="btn btn-sm">Ver portal del comprador ↗</a>
+    </div>
+
+    {% if unidad.tiene_contrato %}
+      {% if unidad.cuotas_pagadas < unidad.cuotas_totales %}
+        <p style="color:var(--muted);font-size:14px">
+          Próxima cuota a registrar: <b class="mono">#{{ unidad.cuotas_pagadas|add:1 }}</b> ·
+          Valor fijo: <b class="mono">USD {{ unidad.valor_cuota_usd|formato_usd }}</b>
+        </p>
+        <p class="form-hint">Los campos marcados con <span>*</span> son obligatorios.</p>
+        <form method="post" enctype="multipart/form-data"
+              data-confirm-title="¿Registrar pago de cuota?"
+              data-confirm-msg="Al confirmar se registrará la cuota #{{ unidad.cuotas_pagadas|add:1 }} por USD {{ unidad.valor_cuota_usd|formato_usd }} con su comprobante adjunto y quedará visible en el portal del comprador.">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="registrar_pago">
+          {{ pago_form.as_p }}
+          <button type="submit" class="btn btn-primary">Registrar cuota #{{ unidad.cuotas_pagadas|add:1 }}</button>
+        </form>
+      {% else %}
+        <div class="alert">El plan de cuotas de esta unidad ya está 100% cancelado.</div>
+      {% endif %}
+    {% else %}
+      <p style="color:var(--muted);font-size:14px">Primero cerrá el contrato de esta unidad para habilitar el cobro de cuotas.</p>
+    {% endif %}
+
+    <h3 style="margin-top:20px;margin-bottom:8px">Comprobantes registrados</h3>
+    <table>
+      <thead><tr><th>Cuota</th><th>Fecha de pago</th><th>Monto</th><th>Comprobante</th></tr></thead>
+      <tbody>
+        {% for p in pagos %}
+          <tr>
+            <td class="mono">#{{ p.numero_cuota }}</td>
+            <td class="mono">{{ p.fecha_pago|date:"d/m/Y" }}</td>
+            <td class="mono">USD {{ p.monto_usd|formato_usd }}</td>
+            <td><a href="{{ p.comprobante.url }}" target="_blank">Ver archivo ↗</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Todavía no hay pagos registrados para esta unidad.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
 {% else %}
   <div class="card">No hay unidades activas cargadas todavía. Creá primero un edificio y una unidad en <a href="{% url 'obras:panel' %}">Edificios y Unidades</a>.</div>
 {% endif %}

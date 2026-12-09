@@ -6,4 +6,5 @@ app_name = 'portal'
 
 urlpatterns = [
     path('', views.inicio, name='inicio'),
+    path('portal/u/<uuid:token>/', views.detalle_unidad, name='detalle_unidad'),
 ]

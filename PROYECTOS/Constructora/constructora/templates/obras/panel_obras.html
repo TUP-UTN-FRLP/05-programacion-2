@@ -19,11 +19,23 @@
   </div>
 </div>
 
-<!-- Filtros de estado del edificio -->
+<!-- Buscador y filtros de estado del edificio -->
+<form method="get" class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+  <input type="hidden" name="estado" value="{{ filtro }}">
+  <div style="flex:1;min-width:220px">
+    <label class="label">Buscar edificio o unidad</label>
+    <input type="text" name="q" value="{{ q }}" placeholder="Edificio, ubicación, piso, depto, tipología o titular...">
+  </div>
+  <button type="submit" class="btn">Buscar</button>
+  {% if q %}
+    <a href="{% url 'obras:panel' %}?estado={{ filtro }}" class="btn">Limpiar</a>
+  {% endif %}
+</form>
+
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
-  <a href="{% url 'obras:panel' %}?estado=activos" class="btn btn-sm {% if filtro == 'activos' %}btn-primary{% endif %}">Activos</a>
-  <a href="{% url 'obras:panel' %}?estado=archivados" class="btn btn-sm {% if filtro == 'archivados' %}btn-primary{% endif %}">Archivados</a>
-  <a href="{% url 'obras:panel' %}?estado=todos" class="btn btn-sm {% if filtro == 'todos' %}btn-primary{% endif %}">Todos</a>
+  <a href="{% url 'obras:panel' %}?estado=activos{% if q %}&q={{ q|urlencode }}{% endif %}" class="btn btn-sm {% if filtro == 'activos' %}btn-primary{% endif %}">Activos</a>
+  <a href="{% url 'obras:panel' %}?estado=archivados{% if q %}&q={{ q|urlencode }}{% endif %}" class="btn btn-sm {% if filtro == 'archivados' %}btn-primary{% endif %}">Archivados</a>
+  <a href="{% url 'obras:panel' %}?estado=todos{% if q %}&q={{ q|urlencode }}{% endif %}" class="btn btn-sm {% if filtro == 'todos' %}btn-primary{% endif %}">Todos</a>
 </div>
 
 {% for ed in edificios %}
@@ -71,6 +83,7 @@
           <th>Titular</th>
           <th>Superficie</th>
           <th>Avance</th>
+          <th>Cuotas</th>
           <th>Plano</th>
           <th>Precio</th>
           <th>Acciones</th>
@@ -90,6 +103,13 @@
             <td class="mono">{{ u.superficie_texto }}</td>
             <td class="mono"><b>{{ u.avance_obra }}%</b></td>
             <td>
+              {% if u.tiene_contrato and u.cuotas_totales %}
+                <span class="mono"><b>{{ u.cuotas_pagadas }}/{{ u.cuotas_totales }}</b></span>
+              {% else %}
+                <span style="color:var(--muted)">Sin contrato</span>
+              {% endif %}
+            </td>
+            <td>
               {% if u.plano_imagen %}
                 <a href="{{ u.plano_imagen.url }}" target="_blank">Ver plano ↗</a>
               {% else %}
@@ -101,13 +121,15 @@
               {% if not ed.es_archivado %}
                 <a href="{% url 'obras:cargar_unidad' u.pk %}" class="btn btn-sm btn-obra">Operar</a>
                 <a href="{% url 'obras:editar_unidad' u.pk %}" class="btn btn-sm">Editar</a>
+                <a href="{% url 'portal:detalle_unidad' u.token_acceso %}" class="btn btn-sm">Portal ↗</a>
               {% else %}
                 <span class="chip chip-muted">Solo lectura</span>
+                <a href="{% url 'portal:detalle_unidad' u.token_acceso %}" class="btn btn-sm">Portal ↗</a>
               {% endif %}
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="7">Este edificio aún no tiene unidades cargadas.</td></tr>
+          <tr><td colspan="8">Este edificio aún no tiene unidades cargadas.</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -68,8 +68,9 @@
           </td>
           <td>
             {% for u in c.unidades.all %}
-              <div style="margin-bottom:4px">
+              <div style="margin-bottom:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <span class="chip chip-pago">{{ u.edificio.nombre }} · {{ u.identificador }}</span>
+                <a href="{% url 'portal:detalle_unidad' u.token_acceso %}" class="btn btn-sm">Ver portal ↗</a>
               </div>
             {% empty %}
               <span class="chip chip-muted">Sin unidades</span>

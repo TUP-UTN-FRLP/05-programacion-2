@@ -1,5 +1,6 @@
 import uuid
 from datetime import date
+from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -182,3 +183,53 @@ class Unidad(models.Model):
             ) / 100.0,
             1,
         )
+
+    @property
+    def cuotas_pagadas(self):
+        return self.pagos.count()
+
+    @property
+    def monto_pagado_usd(self):
+        if not self.tiene_contrato:
+            return 0.0
+        return round(self.monto_anticipo_usd + self.valor_cuota_usd * self.cuotas_pagadas, 2)
+
+    @property
+    def saldo_pendiente_usd(self):
+        return round(max(0.0, self.precio_usd - self.monto_pagado_usd), 2)
+
+    @property
+    def porcentaje_pagado(self):
+        if not self.tiene_contrato or self.precio_usd <= 0:
+            return 0.0
+        return round((self.monto_pagado_usd / self.precio_usd) * 100.0, 1)
+
+
+class Pago(models.Model):
+    """
+    Registro de pago de una cuota mensual de una Unidad con su comprobante real.
+    """
+    unidad = models.ForeignKey(Unidad, on_delete=models.PROTECT, related_name='pagos')
+    numero_cuota = models.PositiveIntegerField('N.º de cuota')
+    fecha_pago = models.DateField('Fecha de pago')
+    monto_usd = models.DecimalField('Monto (USD)', max_digits=12, decimal_places=2, default=Decimal('0.00'))
+    comprobante = models.FileField('Comprobante (PDF o imagen)', upload_to='comprobantes/%Y/%m/')
+
+    class Meta:
+        ordering = ['numero_cuota']
+        unique_together = ('unidad', 'numero_cuota')
+        verbose_name = 'Pago'
+        verbose_name_plural = 'Pagos'
+
+    def __str__(self):
+        return f'Cuota #{self.numero_cuota} · {self.unidad}'
+
+    def clean(self):
+        if not self.unidad_id:
+            return
+        if self.unidad.edificio.es_archivado:
+            raise ValidationError('No se pueden registrar pagos en un edificio Archivado.')
+        if not self.unidad.tiene_contrato:
+            raise ValidationError('La unidad debe tener un comprador adjudicado.')
+        if not self.unidad.cuotas_totales or self.numero_cuota > self.unidad.cuotas_totales:
+            raise ValidationError('El número de cuota supera las cuotas totales del plan.')
