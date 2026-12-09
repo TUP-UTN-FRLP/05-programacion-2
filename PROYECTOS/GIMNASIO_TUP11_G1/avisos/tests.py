@@ -1,6 +1,6 @@
 from datetime import time
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
@@ -13,6 +13,7 @@ from .models import Aviso, Notificacion
 class AvisosTests(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user('staff', is_staff=True)
+        self.staff.groups.add(Group.objects.get(name='Staff'))
         self.ana = Socio.objects.create(
             nombre='Ana', apellido='Paz', dni='30111222'
         )
