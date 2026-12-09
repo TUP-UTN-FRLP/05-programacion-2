@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import ProtectedError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
@@ -8,7 +9,12 @@ from .forms import ClienteForm
 from .models import Cliente
 
 
-class ClienteList(ListView):
+class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_staff or self.request.user.is_superuser
+
+
+class ClienteList(AdminRequiredMixin, ListView):
     model = Cliente
     template_name = 'cliente/lista.html'
     context_object_name = 'clientes'
@@ -18,7 +24,7 @@ class ClienteList(ListView):
             'ciudad__provincia__pais', 'ciudad_actual__provincia__pais')
 
 
-class ClienteDetail(DetailView):
+class ClienteDetail(AdminRequiredMixin, DetailView):
     model = Cliente
     template_name = 'cliente/detalle.html'
     context_object_name = 'cliente'
@@ -30,7 +36,7 @@ class ClienteDetail(DetailView):
         return ctx
 
 
-class ClienteCreate(CreateView):
+class ClienteCreate(AdminRequiredMixin, CreateView):
     model = Cliente
     form_class = ClienteForm
     template_name = 'cliente/form.html'
@@ -45,7 +51,7 @@ class ClienteCreate(CreateView):
         return super().form_invalid(form)
 
 
-class ClienteUpdate(UpdateView):
+class ClienteUpdate(AdminRequiredMixin, UpdateView):
     model = Cliente
     form_class = ClienteForm
     template_name = 'cliente/form.html'
@@ -60,7 +66,7 @@ class ClienteUpdate(UpdateView):
         return super().form_invalid(form)
 
 
-class ClienteDelete(DeleteView):
+class ClienteDelete(AdminRequiredMixin, DeleteView):
     model = Cliente
     template_name = 'cliente/confirmar_eliminar.html'
     context_object_name = 'cliente'

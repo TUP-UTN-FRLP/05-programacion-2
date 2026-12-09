@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import ProtectedError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
@@ -8,7 +9,12 @@ from .forms import CanchaForm
 from .models import Cancha
 
 
-class CanchaList(ListView):
+class SoloAdminMixin(UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_staff or self.request.user.is_superuser
+
+
+class CanchaList(LoginRequiredMixin, ListView):
     model = Cancha
     template_name = "cancha/lista.html"
 
@@ -16,7 +22,7 @@ class CanchaList(ListView):
         return Cancha.objects.select_related("sede__ciudad")
 
 
-class CanchaDetail(DetailView):
+class CanchaDetail(LoginRequiredMixin, DetailView):
     model = Cancha
     template_name = "cancha/detalle.html"
 
@@ -24,7 +30,7 @@ class CanchaDetail(DetailView):
         return Cancha.objects.select_related("sede__ciudad")
 
 
-class CanchaCreate(CreateView):
+class CanchaCreate(LoginRequiredMixin, SoloAdminMixin, CreateView):
     model = Cancha
     form_class = CanchaForm
     template_name = "cancha/form.html"
@@ -35,7 +41,7 @@ class CanchaCreate(CreateView):
         return super().form_valid(form)
 
 
-class CanchaUpdate(UpdateView):
+class CanchaUpdate(LoginRequiredMixin, SoloAdminMixin, UpdateView):
     model = Cancha
     form_class = CanchaForm
     template_name = "cancha/form.html"
@@ -46,7 +52,7 @@ class CanchaUpdate(UpdateView):
         return super().form_valid(form)
 
 
-class CanchaDelete(DeleteView):
+class CanchaDelete(LoginRequiredMixin, SoloAdminMixin, DeleteView):
     model = Cancha
     template_name = "cancha/confirmar_eliminar.html"
     success_url = reverse_lazy("cancha:lista")

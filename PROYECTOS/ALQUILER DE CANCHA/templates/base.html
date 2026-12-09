@@ -74,7 +74,7 @@
             </button>
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <div class="navbar-nav ms-auto">
-                    {% if u_cliente %}<a class="nav-link enlace{% if app == 'cliente' %} activo{% endif %}" href="{{ u_cliente }}">Clientes</a>{% endif %}
+                    {% if request.user.is_authenticated and request.user.is_staff %}{% if u_cliente %}<a class="nav-link enlace{% if app == 'cliente' %} activo{% endif %}" href="{{ u_cliente }}">Clientes</a>{% endif %}{% endif %}
                     {% if u_cancha %}<a class="nav-link enlace{% if app == 'cancha' %} activo{% endif %}" href="{{ u_cancha }}">Canchas</a>{% endif %}
                     {% if u_reserva %}<a class="nav-link enlace{% if app == 'reserva' %} activo{% endif %}" href="{{ u_reserva }}">Reservas</a>{% endif %}
                     {% if u_geografia %}<a class="nav-link enlace{% if app == 'geografia' %} activo{% endif %}" href="{{ u_geografia }}">Geografía</a>{% endif %}

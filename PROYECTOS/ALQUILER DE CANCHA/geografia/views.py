@@ -1,10 +1,16 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import ProtectedError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from .models import Ciudad, Pais, Provincia, Sede
+
+
+class AdminRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_staff or self.request.user.is_superuser
 
 
 class EliminarProtegidoMixin:
@@ -29,31 +35,31 @@ class MensajeGuardadoMixin:
 
 
 # ----------------------------------------------------------------- País
-class PaisList(ListView):
+class PaisList(AdminRequiredMixin, ListView):
     model = Pais
     template_name = "geografia/pais_lista.html"
 
 
-class PaisDetail(DetailView):
+class PaisDetail(AdminRequiredMixin, DetailView):
     model = Pais
     template_name = "geografia/pais_detalle.html"
 
 
-class PaisCreate(MensajeGuardadoMixin, CreateView):
+class PaisCreate(AdminRequiredMixin, MensajeGuardadoMixin, CreateView):
     model = Pais
     fields = ["nombre"]
     template_name = "geografia/pais_form.html"
     success_url = reverse_lazy("geografia:pais_lista")
 
 
-class PaisUpdate(MensajeGuardadoMixin, UpdateView):
+class PaisUpdate(AdminRequiredMixin, MensajeGuardadoMixin, UpdateView):
     model = Pais
     fields = ["nombre"]
     template_name = "geografia/pais_form.html"
     success_url = reverse_lazy("geografia:pais_lista")
 
 
-class PaisDelete(EliminarProtegidoMixin, DeleteView):
+class PaisDelete(AdminRequiredMixin, EliminarProtegidoMixin, DeleteView):
     model = Pais
     template_name = "geografia/pais_confirmar_eliminar.html"
     success_url = reverse_lazy("geografia:pais_lista")
@@ -61,7 +67,7 @@ class PaisDelete(EliminarProtegidoMixin, DeleteView):
 
 
 # ----------------------------------------------------------------- Provincia
-class ProvinciaList(ListView):
+class ProvinciaList(AdminRequiredMixin, ListView):
     model = Provincia
     template_name = "geografia/provincia_lista.html"
 
@@ -69,26 +75,26 @@ class ProvinciaList(ListView):
         return Provincia.objects.select_related("pais")
 
 
-class ProvinciaDetail(DetailView):
+class ProvinciaDetail(AdminRequiredMixin, DetailView):
     model = Provincia
     template_name = "geografia/provincia_detalle.html"
 
 
-class ProvinciaCreate(MensajeGuardadoMixin, CreateView):
+class ProvinciaCreate(AdminRequiredMixin, MensajeGuardadoMixin, CreateView):
     model = Provincia
     fields = ["nombre", "pais"]
     template_name = "geografia/provincia_form.html"
     success_url = reverse_lazy("geografia:provincia_lista")
 
 
-class ProvinciaUpdate(MensajeGuardadoMixin, UpdateView):
+class ProvinciaUpdate(AdminRequiredMixin, MensajeGuardadoMixin, UpdateView):
     model = Provincia
     fields = ["nombre", "pais"]
     template_name = "geografia/provincia_form.html"
     success_url = reverse_lazy("geografia:provincia_lista")
 
 
-class ProvinciaDelete(EliminarProtegidoMixin, DeleteView):
+class ProvinciaDelete(AdminRequiredMixin, EliminarProtegidoMixin, DeleteView):
     model = Provincia
     template_name = "geografia/provincia_confirmar_eliminar.html"
     success_url = reverse_lazy("geografia:provincia_lista")
@@ -96,7 +102,7 @@ class ProvinciaDelete(EliminarProtegidoMixin, DeleteView):
 
 
 # ----------------------------------------------------------------- Ciudad
-class CiudadList(ListView):
+class CiudadList(AdminRequiredMixin, ListView):
     model = Ciudad
     template_name = "geografia/ciudad_lista.html"
 
@@ -104,26 +110,26 @@ class CiudadList(ListView):
         return Ciudad.objects.select_related("provincia__pais")
 
 
-class CiudadDetail(DetailView):
+class CiudadDetail(AdminRequiredMixin, DetailView):
     model = Ciudad
     template_name = "geografia/ciudad_detalle.html"
 
 
-class CiudadCreate(MensajeGuardadoMixin, CreateView):
+class CiudadCreate(AdminRequiredMixin, MensajeGuardadoMixin, CreateView):
     model = Ciudad
     fields = ["nombre", "cod_postal", "provincia"]
     template_name = "geografia/ciudad_form.html"
     success_url = reverse_lazy("geografia:ciudad_lista")
 
 
-class CiudadUpdate(MensajeGuardadoMixin, UpdateView):
+class CiudadUpdate(AdminRequiredMixin, MensajeGuardadoMixin, UpdateView):
     model = Ciudad
     fields = ["nombre", "cod_postal", "provincia"]
     template_name = "geografia/ciudad_form.html"
     success_url = reverse_lazy("geografia:ciudad_lista")
 
 
-class CiudadDelete(EliminarProtegidoMixin, DeleteView):
+class CiudadDelete(AdminRequiredMixin, EliminarProtegidoMixin, DeleteView):
     model = Ciudad
     template_name = "geografia/ciudad_confirmar_eliminar.html"
     success_url = reverse_lazy("geografia:ciudad_lista")
@@ -131,7 +137,7 @@ class CiudadDelete(EliminarProtegidoMixin, DeleteView):
 
 
 # ----------------------------------------------------------------- Sede
-class SedeList(ListView):
+class SedeList(AdminRequiredMixin, ListView):
     model = Sede
     template_name = "geografia/sede_lista.html"
 
@@ -139,26 +145,26 @@ class SedeList(ListView):
         return Sede.objects.select_related("ciudad__provincia__pais")
 
 
-class SedeDetail(DetailView):
+class SedeDetail(AdminRequiredMixin, DetailView):
     model = Sede
     template_name = "geografia/sede_detalle.html"
 
 
-class SedeCreate(MensajeGuardadoMixin, CreateView):
+class SedeCreate(AdminRequiredMixin, MensajeGuardadoMixin, CreateView):
     model = Sede
     fields = ["nombre", "direccion", "ciudad"]
     template_name = "geografia/sede_form.html"
     success_url = reverse_lazy("geografia:sede_lista")
 
 
-class SedeUpdate(MensajeGuardadoMixin, UpdateView):
+class SedeUpdate(AdminRequiredMixin, MensajeGuardadoMixin, UpdateView):
     model = Sede
     fields = ["nombre", "direccion", "ciudad"]
     template_name = "geografia/sede_form.html"
     success_url = reverse_lazy("geografia:sede_lista")
 
 
-class SedeDelete(EliminarProtegidoMixin, DeleteView):
+class SedeDelete(AdminRequiredMixin, EliminarProtegidoMixin, DeleteView):
     model = Sede
     template_name = "geografia/sede_confirmar_eliminar.html"
     success_url = reverse_lazy("geografia:sede_lista")
