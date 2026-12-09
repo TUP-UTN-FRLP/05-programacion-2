@@ -1,29 +1,37 @@
 {% extends "base.html" %}
-
 {% block title %}Inicio{% endblock %}
-
 {% block content %}
-<div class="cabecera">
-    <h1>Alquiler de Canchas</h1>
-</div>
-
-<p class="dato">
-    Bienvenido al sistema de gestión. Seleccioná un módulo para comenzar:
-</p>
-
-<div class="acciones">
-    {% url 'reserva:reserva_list' as u_reserva %}
-    {% url 'cancha:lista' as u_cancha %}
-    {% url 'cliente:lista' as u_cliente %}
-
-    {% if u_reserva %}
-        <a class="btn" href="{{ u_reserva }}">Ver reservas</a>
-    {% endif %}
-    {% if u_cancha %}
-        <a class="btn btn-secondary" href="{{ u_cancha }}">Ver canchas</a>
-    {% endif %}
-    {% if u_cliente %}
-        <a class="btn btn-secondary" href="{{ u_cliente }}">Ver clientes</a>
-    {% endif %}
+<div class="reserva-pagina">
+    <section class="inicio-hero p-4 p-md-5 mb-4 rounded-4">
+        <div class="col-lg-8 px-0">
+            <span class="badge text-bg-light mb-3">Gestión deportiva</span>
+            <h1 class="display-5 fw-bold">Alquiler de Canchas</h1>
+            <p class="lead mb-4">Administrá las reservas, clientes y canchas en un solo lugar.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-light btn-lg" href="{% url 'reserva:reserva_list' %}">Ver reservas</a>
+                <a class="btn btn-outline-light btn-lg" href="{% url 'reserva:reserva_create' %}">Nueva reserva</a>
+            </div>
+        </div>
+    </section>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 card-title text-success">Reservas</h2>
+                    <p class="card-text text-secondary">Consultá horarios y administrá las reservas existentes.</p>
+                    <a class="btn btn-success" href="{% url 'reserva:reserva_list' %}">Ir a reservas</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 card-title text-success">Nueva reserva</h2>
+                    <p class="card-text text-secondary">Elegí cliente, cancha, fecha y horario para reservar.</p>
+                    <a class="btn btn-success" href="{% url 'reserva:reserva_create' %}">Crear reserva</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
