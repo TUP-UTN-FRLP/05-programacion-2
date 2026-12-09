@@ -1,41 +1,61 @@
-from django.shortcuts import render
-from .models import Cancha
-from django.http import HttpResponse
-from .forms import CanchaForm
+from django.contrib import messages
+from django.db.models import ProtectedError
 from django.shortcuts import redirect
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+
+from .forms import CanchaForm
+from .models import Cancha
 
 
-def listar_canchas(req):
-    cancha = Cancha.objects.all()
-    return render(req, 'cancha/listar_canchas.html', {'canchas': cancha})
+class CanchaList(ListView):
+    model = Cancha
+    template_name = "cancha/lista.html"
+
+    def get_queryset(self):
+        return Cancha.objects.select_related("sede__ciudad")
 
 
-def crear_cancha(req):
-    if req.method == 'POST':
-        form = CanchaForm(req.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('listar_canchas')
-    else:
-        form = CanchaForm()
-    return render(req, 'cancha/crear_cancha.html', {'form': form})
+class CanchaDetail(DetailView):
+    model = Cancha
+    template_name = "cancha/detalle.html"
+
+    def get_queryset(self):
+        return Cancha.objects.select_related("sede__ciudad")
 
 
-def editar_cancha(req, pk):
-    cancha = Cancha.objects.get(pk=pk)
-    if req.method == 'POST':
-        form = CanchaForm(req.POST, instance=cancha)
-        if form.is_valid():
-            form.save()
-            return redirect('listar_canchas')
-    else:
-        form = CanchaForm(instance=cancha)
-    return render(req, 'cancha/editar_cancha.html', {'form': form})
+class CanchaCreate(CreateView):
+    model = Cancha
+    form_class = CanchaForm
+    template_name = "cancha/form.html"
+    success_url = reverse_lazy("cancha:lista")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Cancha creada correctamente.")
+        return super().form_valid(form)
 
 
-def eliminar_cancha(req, pk):
-    cancha = Cancha.objects.get(pk=pk)
-    if req.method == 'POST':
-        cancha.delete()
-        return redirect('listar_canchas')
-    return render(req, 'cancha/eliminar_cancha.html', {'cancha': cancha})
+class CanchaUpdate(UpdateView):
+    model = Cancha
+    form_class = CanchaForm
+    template_name = "cancha/form.html"
+    success_url = reverse_lazy("cancha:lista")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Cancha actualizada correctamente.")
+        return super().form_valid(form)
+
+
+class CanchaDelete(DeleteView):
+    model = Cancha
+    template_name = "cancha/confirmar_eliminar.html"
+    success_url = reverse_lazy("cancha:lista")
+
+    def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+        except ProtectedError:
+            messages.error(self.request, "No se puede eliminar la cancha porque tiene datos asociados.")
+            return redirect("cancha:detalle", pk=self.object.pk)
+        messages.success(self.request, "Cancha eliminada correctamente.")
+        return response
