@@ -29,6 +29,9 @@
   <div style="flex:2;min-width:260px">
     <label class="label">Seleccionar unidad</label>
     <select name="unidad" onchange="this.form.submit()">
+      {% if unidades %}
+        <option value="" {% if not unidad %}selected{% endif %}>Seleccionar unidad...</option>
+      {% endif %}
       {% for u in unidades %}
         <option value="{{ u.id }}" {% if unidad and u.id == unidad.id %}selected{% endif %}>
           {{ u.edificio.nombre }} · {{ u.identificador }} ({{ u.comprador.nombre|default:"Disponible" }} · {{ u.avance_obra }}%)
@@ -142,6 +145,8 @@
       </tbody>
     </table>
   </section>
+{% elif unidades %}
+  <div class="card" style="color:var(--muted)">Elegí una unidad en el desplegable superior para gestionar su contrato, certificar avances o registrar cuotas.</div>
 {% else %}
   <div class="card">No hay unidades activas cargadas todavía. Creá primero un edificio y una unidad en <a href="{% url 'obras:panel' %}">Edificios y Unidades</a>.</div>
 {% endif %}

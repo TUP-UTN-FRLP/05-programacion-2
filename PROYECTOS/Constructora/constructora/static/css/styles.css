@@ -143,6 +143,13 @@ h4 {
     border-color: var(--pago-fill);
 }
 
+.nav-link.is-active {
+    color: var(--pago-ink);
+    background: var(--pago-soft);
+    border-color: var(--pago-fill);
+    box-shadow: inset 0 -2px 0 var(--pago);
+}
+
 /* Encabezado de página, tarjetas y grillas */
 .page-hero {
     padding: 28px 0 20px;
