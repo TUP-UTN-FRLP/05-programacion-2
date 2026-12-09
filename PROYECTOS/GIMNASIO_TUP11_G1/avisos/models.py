@@ -36,6 +36,8 @@ class Notificacion(models.Model):
         Socio, on_delete=models.CASCADE, related_name='notificaciones'
     )
     leida = models.BooleanField('leída', default=False)
+    # El socio la limpió: no la ve más, pero el staff conserva la estadística
+    oculta = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = 'notificación'

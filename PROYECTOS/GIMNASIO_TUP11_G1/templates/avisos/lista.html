@@ -1,38 +1,48 @@
-{% extends 'base.html' %}
+{% extends 'base_gestion.html' %}
 
 {% block titulo %}Avisos{% endblock %}
+{% block encabezado %}Avisos enviados{% endblock %}
+{% block acciones %}<a href="{% url 'avisos:crear' %}" class="btn btn-primary" data-modal data-tour="Manda un mensaje a la campanita de los socios.">Nuevo aviso</a>{% endblock %}
 
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3">Avisos enviados</h1>
-    <a href="{% url 'avisos:crear' %}" class="btn btn-primary">Nuevo aviso</a>
-</div>
-
-<div id="resultados">
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Fecha</th>
-            <th>Tipo</th>
-            <th>Aviso</th>
-            <th>Leído por</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for aviso in avisos %}
-        <tr>
-            <td>{{ aviso.fecha|date:"d/m/Y H:i" }}</td>
-            <td>{{ aviso.get_tipo_display }}</td>
-            <td><strong>{{ aviso.titulo }}</strong><br>{{ aviso.mensaje|linebreaksbr }}</td>
-            <td>{{ aviso.leidos }} de {{ aviso.enviados }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="4">Todavía no enviaste avisos.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% include 'paginacion.html' with pagina=avisos %}
+<form method="get" id="filtros" data-dinamico></form>
+<div id="resultados" tabindex="-1">
+    <div class="marco-tabla" data-tour="Los avisos que mandaste y cuántos socios los leyeron. Con Ver, se abre el mensaje completo.">
+        <table>
+            <colgroup><col style="width: 9.5rem"><col style="width: 9.5rem"><col style="width: 26%"><col><col style="width: 8rem"><col style="width: 6.5rem"></colgroup>
+            <thead>
+                <tr>
+                    {% include 'gestion/columna.html' with campo='fecha' texto='Fecha' %}
+                    {% include 'gestion/columna.html' with campo='tipo' texto='Tipo' %}
+                    {% include 'gestion/columna.html' with campo='titulo' texto='Título' %}
+                    <th scope="col">Mensaje</th>
+                    {% include 'gestion/columna.html' with campo='leidos' texto='Leído por' %}
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for aviso in avisos %}
+                <tr>
+                    <td>{{ aviso.fecha|date:"d/m/Y H:i" }}</td>
+                    <td>{{ aviso.get_tipo_display }}</td>
+                    <td><strong>{{ aviso.titulo }}</strong></td>
+                    <td>{{ aviso.mensaje }}</td>
+                    <td>{{ aviso.leidos }} de {{ aviso.enviados }}</td>
+                    <td>
+                        <div class="fila-acciones"><button type="button" popovertarget="aviso-{{ aviso.pk }}">Ver</button></div>
+                        <div id="aviso-{{ aviso.pk }}" class="globo" popover style="white-space: normal">
+                            <h2>{{ aviso.titulo }}</h2>
+                            <p>{{ aviso.mensaje|linebreaksbr }}</p>
+                            <button type="button" class="btn" popovertarget="aviso-{{ aviso.pk }}" popovertargetaction="hide">Cerrar</button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">Todavía no enviaste avisos.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'gestion/paginas.html' with pagina=avisos %}
 </div>
 {% endblock %}
