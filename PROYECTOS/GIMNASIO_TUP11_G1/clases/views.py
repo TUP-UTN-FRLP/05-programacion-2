@@ -6,7 +6,7 @@ from django.db.models import Count, Min, ProtectedError
 from django.db.models.functions import Collate, Length
 
 from gimnasio.paginacion import ordenar, paginar
-from gimnasio.permisos import staff_requerido
+from gimnasio.permisos import permiso_requerido
 from .forms import ClaseForm
 from .models import Clase, Actividad, DiaSemana
 
@@ -33,7 +33,7 @@ COLUMNAS_INSCRIPTOS = {
 }
 
 
-@staff_requerido
+@permiso_requerido('clases.view_clase')
 def lista(request):
     clases = Clase.objects.prefetch_related('dias').annotate(
         ocupados=Count('inscripciones', distinct=True),
@@ -59,7 +59,7 @@ def lista(request):
     })
 
 
-@staff_requerido
+@permiso_requerido('clases.view_clase')
 def inscriptos(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
     return render(request, "clases/inscriptos.html", {
@@ -74,7 +74,7 @@ def inscriptos(request, pk):
     })
 
 
-@staff_requerido
+@permiso_requerido('clases.add_clase')
 def crear(request):
     if request.method == "POST":
         form = ClaseForm(request.POST)
@@ -91,7 +91,7 @@ def crear(request):
     })
 
 
-@staff_requerido
+@permiso_requerido('clases.change_clase')
 def editar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
     if request.method == "POST":
@@ -109,7 +109,7 @@ def editar(request, pk):
     })
 
 
-@staff_requerido
+@permiso_requerido('clases.delete_clase')
 def eliminar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
     if request.method == "POST":
