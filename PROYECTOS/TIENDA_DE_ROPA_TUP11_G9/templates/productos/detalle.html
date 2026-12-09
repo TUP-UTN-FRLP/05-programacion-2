@@ -7,6 +7,9 @@
   <p>Precio: $ {{ producto.precio }}</p>
   <p>Stock: {{ producto.stock }}</p>
   
-
+   <p>
+     <a href="{% url 'productos:editar' producto.pk %}">Editar</a>
+     <a href="{% url 'productos:borrar' producto.pk %}">Borrar</a>
+   </p>
   <p><a href="{% url 'productos:listar' %}">Volver al listado</a></p>
 {% endblock %}

@@ -38,7 +38,7 @@ def validar_reserva(reserva):
         and reserva.hora_inicio
         and reserva.hora_fin
     ):
-        reservas_solapadas = reserva._class_.objects.filter(
+        reservas_solapadas = reserva.__class__.objects.filter(
             cancha=reserva.cancha,
             fecha=reserva.fecha,
             estado__in=[

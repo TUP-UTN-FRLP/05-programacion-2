@@ -2,7 +2,6 @@ from django.contrib import admin
 
 from .models import Reserva
 
-
 @admin.register(Reserva)
 class ReservaAdmin(admin.ModelAdmin):
     list_display = (
@@ -16,7 +15,7 @@ class ReservaAdmin(admin.ModelAdmin):
         "fecha_creacion",
     )
     list_filter = ("estado", "fecha", "cancha")
-    search_fields = ("cliente_nombre", "clienteapellido", "cancha_nombre")
+    search_fields = ("cliente__nombre", "cliente__apellido", "cancha__deporte")
     ordering = ("fecha", "hora_inicio")
     readonly_fields = ("fecha_creacion", "fecha_actualizacion")
     date_hierarchy = "fecha"

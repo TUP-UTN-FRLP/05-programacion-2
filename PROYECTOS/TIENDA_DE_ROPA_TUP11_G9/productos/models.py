@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.exceptions import ValidationError
 
 class Producto(models.Model):
     TALLES = [
@@ -12,5 +13,10 @@ class Producto(models.Model):
     precio = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.PositiveIntegerField(default=0)
 
+    def clean(self):
+       if self.precio is not None and self.precio <=0:
+          raise ValidationError({"precio": "El precio debe ser mayor que cero."})
+          
+    
     def __str__(self):
       return f"{self.nombre} - talle {self.talle}"

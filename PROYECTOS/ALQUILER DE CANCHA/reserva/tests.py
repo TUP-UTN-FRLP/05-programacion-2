@@ -1,66 +1,51 @@
-import uuid
 from datetime import time, timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.db import models
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
 from cancha.models import Cancha
 from cliente.models import Cliente
+from geografia.models import Ciudad, Pais, Provincia, Sede
 
 from .models import Reserva
 
 
-def crear_instancia(model, **overrides):
-    kwargs = {}
-
-    for field in model._meta.fields:
-        if field.name in overrides:
-            continue
-        if field.auto_created:
-            continue
-        if field.has_default():
-            continue
-        if field.null:
-            continue
-        if getattr(field, "blank", False):
-            continue
-
-        if field.is_relation:
-            kwargs[field.name] = crear_instancia(field.related_model)
-        elif isinstance(field, models.EmailField):
-            kwargs[field.name] = f"test{uuid.uuid4().hex[:8]}@example.com"
-        elif isinstance(field, models.CharField):
-            valor = f"Test-{uuid.uuid4().hex[:6]}"
-            kwargs[field.name] = valor[: field.max_length]
-        elif isinstance(field, models.TextField):
-            kwargs[field.name] = "Texto de prueba"
-        elif isinstance(field, models.DecimalField):
-            kwargs[field.name] = Decimal("1000.00")
-        elif isinstance(field, models.FloatField):
-            kwargs[field.name] = 1.0
-        elif isinstance(field, models.IntegerField):
-            kwargs[field.name] = 1
-        elif isinstance(field, models.BooleanField):
-            kwargs[field.name] = True
-        elif isinstance(field, models.DateTimeField):
-            kwargs[field.name] = timezone.now()
-        elif isinstance(field, models.DateField):
-            kwargs[field.name] = timezone.localdate()
-        elif isinstance(field, models.TimeField):
-            kwargs[field.name] = time(10, 0)
-
-    kwargs.update(overrides)
-    return model.objects.create(**kwargs)
+def crear_datos_base():
+    pais = Pais.objects.create(nombre="Argentina")
+    provincia = Provincia.objects.create(nombre="Buenos Aires", pais=pais)
+    ciudad = Ciudad.objects.create(
+        nombre="La Plata",
+        cod_postal="1900",
+        provincia=provincia,
+    )
+    sede = Sede.objects.create(
+        nombre="Sede Central",
+        direccion="Calle 123",
+        ciudad=ciudad,
+    )
+    cliente = Cliente.objects.create(
+        nombre="Ana",
+        apellido="Gomez",
+        telefono="2211234567",
+        dni="12345678",
+    )
+    cancha = Cancha.objects.create(
+        numero_cancha=1,
+        deporte="Futbol",
+        cantidad_jugadores=10,
+        precio=Decimal("1000.00"),
+        descripcion="Cancha de prueba",
+        sede=sede,
+    )
+    return cliente, cancha
 
 
 class ReservaModelTest(TestCase):
     def setUp(self):
-        self.cliente = crear_instancia(Cliente)
-        self.cancha = crear_instancia(Cancha)
+        self.cliente, self.cancha = crear_datos_base()
         self.fecha = timezone.localdate() + timedelta(days=1)
 
     def crear_reserva(self, **kwargs):
@@ -127,11 +112,9 @@ class ReservaModelTest(TestCase):
         reserva = self.crear_reserva(hora_inicio=time(18, 0), hora_fin=time(19, 0))
         self.assertIsNotNone(reserva.pk)
 
-
 class ReservaViewsTest(TestCase):
     def setUp(self):
-        self.cliente = crear_instancia(Cliente)
-        self.cancha = crear_instancia(Cancha)
+        self.cliente, self.cancha = crear_datos_base()
         self.fecha = timezone.localdate() + timedelta(days=1)
 
         self.reserva = Reserva.objects.create(

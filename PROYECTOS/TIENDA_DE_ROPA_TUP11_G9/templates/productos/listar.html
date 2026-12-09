@@ -3,7 +3,7 @@
 {% block titulo %}Productos | Tienda de ropa {% endblock %}
 
 {% block contenido %}
-   <h2>Listado de productos</h2>
+   <p><a href="{% url 'productos:crear' %}">Nuevo producto</a></p>
    <ul>
     {% for producto in productos %}
       <li>
