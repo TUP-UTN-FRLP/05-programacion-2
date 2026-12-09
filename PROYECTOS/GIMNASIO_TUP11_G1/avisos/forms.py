@@ -25,8 +25,8 @@ class AvisoForm(EstiloBootstrapMixin, forms.ModelForm):
             self.fields['tipo'].disabled = True
             self.fields['tipo'].initial = Tipo.MENSAJE
         ayudar(self, {
-            'titulo': 'Ej.: 20% de descuento en diciembre',
-            'mensaje': 'Ej.: Pagando antes del 15 tenés un 20% de descuento.',
+            'titulo': 'Cambio de horario',
+            'mensaje': 'La clase de Yoga del lunes empieza a las 9:30',
         }, {
             'clase': 'Elegí una clase para avisar solo a sus inscriptos, o '
                      'dejalo así para avisar a todos.',

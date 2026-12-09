@@ -33,7 +33,7 @@ class IngresoForm(AuthenticationForm):
         self.fields['username'].label = 'DNI o usuario'
         self.fields['password'].label = 'Contraseña'
         ayudar(self, {
-            'username': 'Ej.: 30111222',
+            'username': 'Tu DNI o tu usuario',
             'password': 'Tu contraseña',
         })
 
