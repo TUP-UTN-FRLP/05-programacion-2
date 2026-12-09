@@ -22,7 +22,7 @@ def crear_cancha(req):
 
 
 def editar_cancha(req, pk):
-    cancha = Cancha.objects.get(pk = pk)
+    cancha = Cancha.objects.get(pk=pk)
     if req.method == 'POST':
         form = CanchaForm(req.POST, instance=cancha)
         if form.is_valid():
@@ -34,7 +34,7 @@ def editar_cancha(req, pk):
 
 
 def eliminar_cancha(req, pk):
-    cancha = Cancha.objects.get(pk = pk)
+    cancha = Cancha.objects.get(pk=pk)
     if req.method == 'POST':
         cancha.delete()
         return redirect('listar_canchas')
