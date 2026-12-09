@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ object.nombre }}{% endblock %}
+{% block content %}
+<div class="cabecera">
+    <h1>{{ object.nombre }}</h1>
+</div>
+<p class="dato"><strong>Código postal:</strong> {{ object.cod_postal }}</p>
+<p class="dato"><strong>Provincia:</strong> <a href="{% url 'geografia:provincia_detalle' object.provincia.pk %}">{{ object.provincia.nombre }}</a></p>
+<p class="dato"><strong>País:</strong> {{ object.provincia.pais.nombre }}</p>
+
+<p class="acciones">
+    <a class="btn" href="{% url 'geografia:ciudad_editar' object.pk %}">Editar</a>
+    <a class="btn btn-danger" href="{% url 'geografia:ciudad_eliminar' object.pk %}">Eliminar</a>
+    <a class="btn btn-secondary" href="{% url 'geografia:ciudad_lista' %}">Volver</a>
+</p>
+
+<h2>Sedes en esta ciudad</h2>
+<ul>
+    {% for s in object.sedes.all %}
+    <li><a href="{% url 'geografia:sede_detalle' s.pk %}">{{ s.nombre }}</a> - {{ s.direccion }}</li>
+    {% empty %}
+    <li>Esta ciudad todavía no tiene sedes.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
