@@ -3,7 +3,7 @@ from django import forms
 from clases.models import Clase
 from gimnasio.formularios import EstiloBootstrapMixin, ayudar
 from socios.models import Socio
-from .models import Aviso
+from .models import Aviso, Tipo
 
 
 class AvisoForm(EstiloBootstrapMixin, forms.ModelForm):
@@ -19,8 +19,11 @@ class AvisoForm(EstiloBootstrapMixin, forms.ModelForm):
         fields = ['tipo', 'titulo', 'mensaje']
         widgets = {'mensaje': forms.Textarea(attrs={'rows': 4})}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, solo_mensaje=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if solo_mensaje:
+            self.fields['tipo'].disabled = True
+            self.fields['tipo'].initial = Tipo.MENSAJE
         ayudar(self, {
             'titulo': 'Ej.: 20% de descuento en diciembre',
             'mensaje': 'Ej.: Pagando antes del 15 tenés un 20% de descuento.',

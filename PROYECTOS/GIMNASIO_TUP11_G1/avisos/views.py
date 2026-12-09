@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from gimnasio.paginacion import ordenar, paginar
-from gimnasio.permisos import staff_requerido
+from gimnasio.permisos import permiso_requerido
 from .forms import AvisoForm
 from .models import Aviso, Notificacion
 from .servicios import enviar_aviso, resumen_notificaciones
@@ -22,7 +22,7 @@ COLUMNAS = {
 }
 
 
-@staff_requerido
+@permiso_requerido('avisos.view_aviso')
 def lista(request):
     avisos = Aviso.objects.annotate(
         enviados=Count('notificaciones'),
@@ -35,22 +35,27 @@ def lista(request):
     })
 
 
-@staff_requerido
+@permiso_requerido('avisos.add_aviso')
 def crear(request):
     form = AvisoForm(
-        request.POST or None, initial={'clase': request.GET.get('clase')}
+        request.POST or None, initial={'clase': request.GET.get('clase')},
+        solo_mensaje=not request.user.has_perm('avisos.elegir_tipo'),
     )
+    # El entrenador no ve la lista de avisos: vuelve al inicio de Gestión
+    volver = 'avisos:lista'
+    if not request.user.has_perm('avisos.view_aviso'):
+        volver = 'gestion'
     if request.method == 'POST' and form.is_valid():
         enviar_aviso(form.save(commit=False), form.socios)
         messages.success(
             request, f'Aviso enviado a {form.socios.count()} socio(s).'
         )
-        return redirect('avisos:lista')
+        return redirect(volver)
     return render(request, 'crud/formulario.html', {
         'titulo': 'Nuevo aviso',
         'form': form,
         'boton': 'Enviar',
-        'cancelar_url': reverse('avisos:lista'),
+        'cancelar_url': reverse(volver),
     })
 
 
