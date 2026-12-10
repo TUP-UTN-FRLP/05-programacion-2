@@ -597,3 +597,28 @@ a.ficha-nombre:hover { color: var(--color-menu-oscuro); text-decoration: underli
     .ficha-cabecera { flex-wrap: wrap; }
     .ficha-fecha { text-align: left; width: 100%; padding-left: calc(52px + 1rem); }
 }
+
+/* ================================================================
+   Campos de formulario unificados: el mismo estilo que la caja
+   "Escribí un comentario…" (redondeados, borde suave y foco turquesa).
+   No toca la pantalla de ingreso, que tiene su propio diseño.
+   ================================================================ */
+body:not(.pagina-ingreso) .form-control,
+body:not(.pagina-ingreso) .form-select {
+    border-radius: 1.4rem;
+    padding: .6rem 1rem;
+    border-color: #d6e4e9;
+    min-height: 46px;
+}
+body:not(.pagina-ingreso) .form-select { padding-right: 2.5rem; }
+body:not(.pagina-ingreso) textarea.form-control { border-radius: 1.2rem; }
+body:not(.pagina-ingreso) .form-control:focus,
+body:not(.pagina-ingreso) .form-select:focus {
+    border-color: var(--color-menu);
+    box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25);
+}
+/* Los campos con error siguen en rojo. */
+body:not(.pagina-ingreso) .form-control.is-invalid,
+body:not(.pagina-ingreso) .form-select.is-invalid { border-color: var(--bs-form-invalid-border-color); }
+body:not(.pagina-ingreso) .form-control.is-invalid:focus,
+body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25rem rgba(var(--bs-danger-rgb), .25); }
