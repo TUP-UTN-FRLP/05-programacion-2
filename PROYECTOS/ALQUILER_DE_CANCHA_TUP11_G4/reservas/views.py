@@ -1,5 +1,8 @@
 from datetime import date, datetime, timedelta
+from decimal import Decimal
 from django.utils.dateparse import parse_date
+
+from reservas.servicios import obtener_bloques_horarios
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -85,7 +88,8 @@ def reserva_crear(request):
             reserva = form.save()
             messages.success(
                 request,
-                f"Reserva para '{reserva.cancha.nombre}' creada correctamente",
+                f"Reserva para '{reserva.cancha.nombre}' creada "
+                "correctamente.",
             )
             return redirect("reservas:detalle", pk=reserva.pk)
         messages.error(
@@ -93,7 +97,6 @@ def reserva_crear(request):
             "Por favor corregí los errores del formulario.",
         )
     else:
-        # Permite pre-cargar desde la grilla horaria
         initial_data = {}
         if request.GET.get("cancha"):
             initial_data["cancha"] = request.GET.get("cancha")
@@ -101,8 +104,10 @@ def reserva_crear(request):
             initial_data["fecha"] = request.GET.get("fecha")
         if request.GET.get("hora_inicio"):
             initial_data["hora_inicio"] = request.GET.get("hora_inicio")
-            
+
         form = ReservaForm(initial=initial_data)
+        if initial_data.get("hora_inicio") and "hora_inicio" in form.fields:
+            form.fields["hora_inicio"].initial = initial_data["hora_inicio"]
 
     return render(
         request,
@@ -234,12 +239,13 @@ def reserva_grilla(request):
     ).filter(estado=True)
 
     # 3. Obtener reservas del día
-    reservas_del_dia = Reserva.objects.filter(
-        fecha=fecha_actual, cancha__estado=True
-    ).select_related("cliente", "cancha")
+    reservas_del_dia = (
+        Reserva.objects.filter(fecha=fecha_actual, cancha__estado=True)
+        .select_related("cliente", "cancha")
+        .order_by("hora_inicio", "id")
+    )
 
     # 4. Construir lista de horas en punto del día según bloques abiertos
-    from reservas.servicios import obtener_bloques_horarios
     bloques = obtener_bloques_horarios(fecha_actual, config=config)
 
     horas_en_punto = []
@@ -250,17 +256,14 @@ def reserva_grilla(request):
                 horas_en_punto.append(actual.time())
             actual += timedelta(hours=1)
 
-# 5. Mapear reservas por (cancha_id, hora_time) para acceso rápido en la grilla
-# Si una reserva dura 2 o 3 horas, ocupará múltiples bloques.
+    # 5.Mapear reservas por(cancha_id,hora_time)para acceso rápido en la grilla
     matriz_reservas = {}
     for res in reservas_del_dia:
         h_inicio = res.hora_inicio
         for i in range(res.horas):
-            # Calcular horas contiguas de la reserva
             h_actual = (
                 datetime.combine(fecha_actual, h_inicio) + timedelta(hours=i)
             ).time()
-        # Guardamos la reserva y si es el bloque inicial (para span en la UI)
             matriz_reservas[(res.cancha_id, h_actual)] = {
                 "reserva": res,
                 "es_inicio": (i == 0),
@@ -282,8 +285,9 @@ def reserva_grilla(request):
             "celdas": celdas_cancha,
         })
 
-    # Resumen diario para el pie del tablero
-    total_recaudado = sum(res.monto_total for res in reservas_del_dia)
+    total_recaudado = sum(
+        (res.monto_total for res in reservas_del_dia), Decimal("0.00")
+    )
     total_reservas = reservas_del_dia.count()
 
     return render(
