@@ -141,10 +141,7 @@
     <nav>
         <a href="{% url 'productos:listar' %}">Productos</a>
         <a href="{% url 'clientes:listar' %}">Clientes</a>
-        {% comment %}
-        Activar cuando existen las rutas de ventas:
         <a href="{% url 'ventas:listar' %}">Ventas</a>
-        {% endcomment %}
     </nav>
 
     {% if messages %}
