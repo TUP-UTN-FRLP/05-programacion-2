@@ -47,6 +47,7 @@ document.addEventListener("DOMContentLoaded", function () { prepararChat(documen
             }
             contenido.innerHTML = html;
             prepararChat(contenido);
+            if (window.prepararSelects) window.prepararSelects(contenido);
             const primerCampo = contenido.querySelector("[autofocus], .modal-body input, .modal-body select, .modal-body textarea");
             if (primerCampo && opciones.method !== "POST") primerCampo.focus();
             else elemento.focus();  // el botón que se apretó ya no existe: así Escape sigue cerrando el modal

@@ -15,6 +15,10 @@ class TicketForm(BootstrapFormMixin, forms.ModelForm):
         labels = {"categoria": "Categoría", "descripcion": "Descripción"}
         widgets = {"descripcion": forms.Textarea(attrs={"rows": 5})}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["categoria"].empty_label = "Elegí una categoría…"
+
 
 class ComentarioForm(BootstrapFormMixin, forms.Form):
     texto = forms.CharField(

@@ -622,3 +622,33 @@ body:not(.pagina-ingreso) .form-control.is-invalid,
 body:not(.pagina-ingreso) .form-select.is-invalid { border-color: var(--bs-form-invalid-border-color); }
 body:not(.pagina-ingreso) .form-control.is-invalid:focus,
 body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25rem rgba(var(--bs-danger-rgb), .25); }
+
+/* ================================================================
+   Listas desplegables propias (js/selects.js): el botón usa el
+   estilo de los campos y la lista acompaña con bordes redondeados.
+   ================================================================ */
+.selector { position: relative; }
+.selector-boton { background-color: #fff; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector-boton.vacio { color: #7a8a93; }
+.selector.abierto .selector-boton { border-color: var(--color-menu); box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25); }
+.selector-lista {
+    display: none;
+    position: absolute; left: 0; right: 0; top: calc(100% + .4rem); z-index: 1070;
+    margin: 0; padding: .4rem; list-style: none;
+    background: #fff; border: 1px solid #d6e4e9; border-radius: 1.2rem;
+    box-shadow: 0 12px 30px rgba(14, 58, 76, .18);
+    max-height: 280px; overflow-y: auto;
+}
+.selector.abierto .selector-lista { display: block; animation: selector-aparecer .12s ease-out; }
+.selector.hacia-arriba .selector-lista { top: auto; bottom: calc(100% + .4rem); }
+@keyframes selector-aparecer { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.selector-opcion {
+    padding: .55rem .9rem; border-radius: 50rem; cursor: pointer; color: #1b2a33;
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+}
+.selector-opcion.vacia { color: #7a8a93; }
+.selector-opcion:hover,
+.selector-opcion:focus { background: #e3f4f8; color: #1d6f80; outline: none; }
+.selector-opcion.elegida { background: var(--color-menu); color: #fff; font-weight: 600; }
+.selector-opcion.elegida::after { content: "\F26E"; font-family: "bootstrap-icons"; font-weight: normal; }
+@media (prefers-reduced-motion: reduce) { .selector.abierto .selector-lista { animation: none; } }
