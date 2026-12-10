@@ -624,14 +624,13 @@ body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25r
 .selector.abierto .selector-boton { border-color: var(--color-menu); box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25); }
 .selector-lista {
     display: none;
-    position: absolute; left: 0; right: 0; top: calc(100% + .4rem); z-index: 1070;
+    position: fixed; z-index: 1070;   /* la ubica js/selects.js, así puede salir por fuera del modal */
     margin: 0; padding: .4rem; list-style: none;
     background: #fff; border: 1px solid #d6e4e9; border-radius: 1.2rem;
     box-shadow: 0 12px 30px rgba(14, 58, 76, .18);
     max-height: 280px; overflow-y: auto;
 }
 .selector.abierto .selector-lista { display: block; animation: selector-aparecer .12s ease-out; }
-.selector.hacia-arriba .selector-lista { top: auto; bottom: calc(100% + .4rem); }
 @keyframes selector-aparecer { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .selector-opcion {
     padding: .55rem .9rem; border-radius: 50rem; cursor: pointer; color: #1b2a33;

@@ -60,11 +60,27 @@
             cerrarTodas(selector);
             selector.classList.add("abierto");
             boton.setAttribute("aria-expanded", "true");
-            // Si no hay lugar abajo, la lista se abre hacia arriba.
+            // La lista se posiciona sobre la ventana (position: fixed) para poder salir
+            // por encima del borde del modal en lugar de quedar cortada adentro.
             const caja = boton.getBoundingClientRect();
+            const margen = 8;
+            const abajo = window.innerHeight - caja.bottom - margen * 2;
+            const arriba = caja.top - margen * 2;
+            lista.style.maxHeight = "";
             const alto = Math.min(lista.scrollHeight, 280);
-            selector.classList.toggle("hacia-arriba", window.innerHeight - caja.bottom < alto + 12 && caja.top > alto + 12);
-            (lista.querySelector(".elegida") || lista.querySelector(".selector-opcion")).focus();
+            const haciaArriba = abajo < alto && arriba > abajo;
+            lista.style.left = caja.left + "px";
+            lista.style.width = caja.width + "px";
+            lista.style.maxHeight = Math.min(280, haciaArriba ? arriba : abajo) + "px";
+            if (haciaArriba) {
+                lista.style.top = "auto";
+                lista.style.bottom = (window.innerHeight - caja.top + margen) + "px";
+            } else {
+                lista.style.bottom = "auto";
+                lista.style.top = (caja.bottom + margen) + "px";
+            }
+            selector.classList.toggle("hacia-arriba", haciaArriba);
+            (lista.querySelector(".elegida") || lista.querySelector(".selector-opcion")).focus({ preventScroll: true });
         }
 
         function elegir(item) {
@@ -120,5 +136,10 @@
     document.addEventListener("click", function (e) {
         if (!e.target.closest(".selector")) cerrarTodas(null);
     });
+    // Como la lista queda fija sobre la ventana, se cierra si se mueve la página o el modal.
+    document.addEventListener("scroll", function (e) {
+        if (!(e.target.closest && e.target.closest(".selector-lista"))) cerrarTodas(null);
+    }, true);
+    window.addEventListener("resize", function () { cerrarTodas(null); });
     document.addEventListener("DOMContentLoaded", function () { window.prepararSelects(document); });
 })();
