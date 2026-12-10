@@ -3,7 +3,7 @@
 {% block contenido %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Categorías</h1>
-    <a class="btn btn-primary" href="{% url 'categorias:alta' %}">+ Nueva categoría</a>
+    <a class="btn btn-primary" href="{% url 'categorias:alta' %}" data-modal>+ Nueva categoría</a>
 </div>
 <div class="card">
     <div class="table-responsive">
@@ -12,12 +12,12 @@
             <tbody>
             {% for categoria in categorias %}
                 <tr>
-                    <td><a href="{{ categoria.get_absolute_url }}">{{ categoria.nombre }}</a></td>
+                    <td><a href="{{ categoria.get_absolute_url }}" data-modal>{{ categoria.nombre }}</a></td>
                     <td><span class="badge rounded-pill prioridad-{{ categoria.prioridad }}">{{ categoria.get_prioridad_display }}</span></td>
                     <td>{{ categoria.tickets.count }}</td>
                     <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-primary" href="{% url 'categorias:editar' categoria.pk %}">Editar</a>
-                        <a class="btn btn-sm btn-outline-danger" href="{% url 'categorias:baja' categoria.pk %}">Eliminar</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'categorias:editar' categoria.pk %}" data-modal>Editar</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'categorias:baja' categoria.pk %}" data-modal>Eliminar</a>
                     </td>
                 </tr>
             {% empty %}

@@ -6,7 +6,7 @@
         <h1 class="h3 mb-0">Roles y áreas</h1>
         <p class="text-body-secondary mb-0">Los roles internos atienden tickets y se los pueden derivar entre sí.</p>
     </div>
-    <a class="btn btn-primary" href="{% url 'usuarios:rol_alta' %}"><i class="bi bi-plus-circle me-1"></i> Nuevo rol</a>
+    <a class="btn btn-primary" href="{% url 'usuarios:rol_alta' %}" data-modal><i class="bi bi-plus-circle me-1"></i> Nuevo rol</a>
 </div>
 <div class="card">
     <div class="table-responsive">
@@ -15,12 +15,12 @@
             <tbody>
             {% for rol in roles %}
                 <tr>
-                    <td><a href="{{ rol.get_absolute_url }}">{{ rol.nombre }}</a></td>
+                    <td><a href="{{ rol.get_absolute_url }}" data-modal>{{ rol.nombre }}</a></td>
                     <td>{% if rol.interno %}<span class="badge rounded-pill area-etiqueta">Interno</span>{% else %}<span class="badge rounded-pill etiqueta-externo">Externo</span>{% endif %}</td>
                     <td>{{ rol.cantidad }}</td>
                     <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-primary" href="{% url 'usuarios:rol_editar' rol.pk %}">Editar</a>
-                        <a class="btn btn-sm btn-outline-danger" href="{% url 'usuarios:rol_baja' rol.pk %}">Eliminar</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'usuarios:rol_editar' rol.pk %}" data-modal>Editar</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'usuarios:rol_baja' rol.pk %}" data-modal>Eliminar</a>
                     </td>
                 </tr>
             {% empty %}

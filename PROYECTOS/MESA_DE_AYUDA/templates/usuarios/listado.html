@@ -3,7 +3,7 @@
 {% block contenido %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Usuarios</h1>
-    <a class="btn btn-primary" href="{% url 'usuarios:alta' %}">+ Nuevo usuario</a>
+    <a class="btn btn-primary" href="{% url 'usuarios:alta' %}" data-modal>+ Nuevo usuario</a>
 </div>
 <div class="card">
     <div class="table-responsive">
@@ -12,13 +12,13 @@
             <tbody>
             {% for usuario in usuarios %}
                 <tr>
-                    <td><a href="{{ usuario.get_absolute_url }}">{{ usuario.nombre }}</a></td>
+                    <td><a href="{{ usuario.get_absolute_url }}" data-modal>{{ usuario.nombre }}</a></td>
                     <td>{{ usuario.legajo }}</td>
                     <td>{{ usuario.email }}</td>
                     <td>{% if usuario.es_interno %}<span class="badge rounded-pill area-etiqueta">{{ usuario.rol }}</span>{% else %}<span class="badge rounded-pill etiqueta-externo">{{ usuario.rol }}</span>{% endif %}</td>
                     <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-primary" href="{% url 'usuarios:editar' usuario.pk %}">Editar</a>
-                        <a class="btn btn-sm btn-outline-danger" href="{% url 'usuarios:baja' usuario.pk %}">Eliminar</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'usuarios:editar' usuario.pk %}" data-modal>Editar</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'usuarios:baja' usuario.pk %}" data-modal>Eliminar</a>
                     </td>
                 </tr>
             {% empty %}

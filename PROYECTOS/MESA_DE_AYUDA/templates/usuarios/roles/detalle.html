@@ -1,35 +1,33 @@
-{% extends "base.html" %}
+{% extends base_plantilla %}
 {% block titulo %}{{ rol.nombre }}{% endblock %}
+{% block cabecera %}
+{% if rol.interno %}{% include "includes/cabecera.html" with icono="bi-diagram-3" rotulo="Rol interno" titulo=rol.nombre explica="Atiende tickets y se los puede derivar a otras áreas." %}
+{% else %}{% include "includes/cabecera.html" with icono="bi-diagram-3" rotulo="Rol externo" titulo=rol.nombre explica="Abre sus tickets y sigue cómo avanzan." %}{% endif %}
+{% endblock %}
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">{{ rol.nombre }}</h1>
-    <div>
-        <a class="btn btn-primary" href="{% url 'usuarios:rol_editar' rol.pk %}">Editar</a>
-        <a class="btn btn-outline-danger" href="{% url 'usuarios:rol_baja' rol.pk %}">Eliminar</a>
-    </div>
-</div>
-<div class="card mb-4">
+<div class="ficha-ticket card mb-4">
     <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-3">Tipo</dt>
-            <dd class="col-sm-9">{% if rol.interno %}Interno: atiende tickets{% else %}Externo: abre y sigue sus tickets{% endif %}</dd>
-            <dt class="col-sm-3">Descripción</dt>
-            <dd class="col-sm-9 mb-0">{{ rol.descripcion|default:"—"|linebreaksbr }}</dd>
-        </dl>
+        <div class="ficha-rotulo mb-2">Descripción</div>
+        <div class="ficha-descripcion">{{ rol.descripcion|default:"Sin descripción."|linebreaksbr }}</div>
     </div>
 </div>
 <h2 class="h5 mb-3">Usuarios con este rol</h2>
-<div class="card mb-4">
-    <ul class="list-group list-group-flush">
-        {% for usuario in usuarios %}
-        <li class="list-group-item d-flex justify-content-between">
-            <a href="{{ usuario.get_absolute_url }}">{{ usuario.nombre }}</a>
-            <span class="text-body-secondary">{{ usuario.legajo }}</span>
-        </li>
-        {% empty %}
-        <li class="list-group-item text-body-secondary">No hay usuarios con este rol.</li>
-        {% endfor %}
-    </ul>
+<div class="bandeja mb-2">
+    {% for usuario in usuarios %}
+    <a class="bandeja-fila" href="{{ usuario.get_absolute_url }}" data-modal>
+        <span class="bandeja-avatar{% if usuario.es_interno %} soporte{% endif %} lista-avatar">{{ usuario.iniciales }}</span>
+        <div class="bandeja-cuerpo"><span class="bandeja-asunto">{{ usuario.nombre }}</span></div>
+        <span class="bandeja-numero">Legajo {{ usuario.legajo }}</span>
+    </a>
+    {% empty %}
+    <p class="bandeja-vacia">No hay usuarios con este rol.</p>
+    {% endfor %}
 </div>
-<div class="mt-4"><a class="btn-volver" href="{% url 'usuarios:roles' %}"><i class="bi bi-arrow-left"></i> Volver a roles</a></div>
+{% endblock %}
+{% block pie %}
+<div class="{% if es_modal %}modal-footer{% else %}pie-acciones{% endif %}">
+    {% if not es_modal %}<a class="btn-volver me-auto" href="{% url 'usuarios:roles' %}"><i class="bi bi-arrow-left"></i> Volver a roles</a>{% endif %}
+    <a class="btn btn-outline-danger" href="{% url 'usuarios:rol_baja' rol.pk %}" data-modal><i class="bi bi-trash3 me-1"></i>Eliminar</a>
+    <a class="btn btn-primary" href="{% url 'usuarios:rol_editar' rol.pk %}" data-modal><i class="bi bi-pencil-square me-1"></i>Editar</a>
+</div>
 {% endblock %}

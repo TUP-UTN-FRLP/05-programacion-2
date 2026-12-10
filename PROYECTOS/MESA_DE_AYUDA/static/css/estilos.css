@@ -20,7 +20,10 @@ body { background-color: var(--fondo-pagina); }
     height: var(--alto-portada);
     overflow: hidden;
     color: #fff;
+    pointer-events: none;   /* es solo decorativa: no tapa los clics del contenido que queda encima del fundido */
 }
+/* El contenido de la página se dibuja por encima de la parte desvanecida de la portada. */
+body > main { position: relative; z-index: 1; }
 /* z-index: 0 encierra las capas del carousel para que no tapen el título. */
 .portada-fondos { position: absolute; inset: 0; z-index: 0; }
 /* La imagen se desvanece de a poco hacia el color de fondo: sigue detrás del menú y se pierde debajo, sin corte. */
@@ -689,6 +692,7 @@ body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25r
 .estado-cab-en_curso { --e-fondo: #fdf5e6; --e-color: #b7791f; --e-fuerte: #dd8a1c; }
 .estado-cab-cerrado  { --e-fondo: #e6f4ea; --e-color: #2f855a; --e-fuerte: #2f855a; }
 .estado-cab-nuevo    { --e-fondo: #e3f4f8; --e-color: #1d6f80; --e-fuerte: #2f97ad; }
+.estado-cab-peligro  { --e-fondo: #fbe9ee; --e-color: #c0335f; --e-fuerte: #d6406b; }
 .estado-cabecera { display: flex; align-items: center; gap: 1rem; background: var(--e-fondo); border-bottom: 3px solid var(--e-fuerte); }
 #modalTicket .modal-header.estado-cabecera { background: var(--e-fondo); border-bottom: 3px solid var(--e-fuerte); }
 .estado-cab-pagina { padding: 1rem 1.5rem; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
@@ -766,3 +770,12 @@ body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25r
     .bandeja-resp-nombre { display: none; }
     .bandeja-fecha { white-space: normal; text-align: right; max-width: 70px; }
 }
+
+/* ================================================================
+   Pantallas de alta, edición, detalle y baja (usuarios, roles y categorías)
+   En el modal los botones van en el pie turquesa; en la página, en una fila.
+   ================================================================ */
+.pie-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: 1.5rem; max-width: 100%; }
+#modalTicket .modal-footer .btn, .pie-acciones .btn { border-radius: 50rem; padding-inline: 1.1rem; }
+.ficha-cabecera.border-0 { border-bottom: 0; }
+.lista-avatar { width: 36px; height: 36px; font-size: .75rem; }

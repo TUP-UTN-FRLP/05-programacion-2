@@ -1,24 +1,20 @@
-{% extends "base.html" %}
+{% extends base_plantilla %}
 {% block titulo %}{{ categoria.nombre }}{% endblock %}
+{% block cabecera %}
+{% include "includes/cabecera.html" with icono="bi-tags" rotulo="Categoría" titulo=categoria.nombre explica=categoria.descripcion %}
+{% endblock %}
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">{{ categoria.nombre }}</h1>
-    <div>
-        <a class="btn btn-primary" href="{% url 'categorias:editar' categoria.pk %}">Editar</a>
-        <a class="btn btn-outline-danger" href="{% url 'categorias:baja' categoria.pk %}">Eliminar</a>
-    </div>
-</div>
-<div class="card mb-4">
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-3">Prioridad</dt>
-            <dd class="col-sm-9"><span class="badge rounded-pill prioridad-{{ categoria.prioridad }}">{{ categoria.get_prioridad_display }}</span></dd>
-            <dt class="col-sm-3">Descripción</dt>
-            <dd class="col-sm-9 mb-0">{{ categoria.descripcion|default:"—"|linebreaksbr }}</dd>
-        </dl>
-    </div>
+<div class="ficha-etiquetas mt-0">
+    <span class="ficha-etiqueta prioridad-{{ categoria.prioridad }}"><i class="bi bi-flag-fill"></i>Prioridad {{ categoria.get_prioridad_display|lower }}</span>
+    <span class="ficha-etiqueta categoria"><i class="bi bi-ticket-detailed"></i>{{ categoria.tickets.count }} ticket{{ categoria.tickets.count|pluralize }}</span>
 </div>
 <h2 class="h5 mb-3">Tickets de la categoría</h2>
 {% include "tickets/_tabla.html" with tickets=categoria.tickets.all %}
-<div class="mt-4"><a class="btn-volver" href="{% url 'categorias:listado' %}"><i class="bi bi-arrow-left"></i> Volver al listado</a></div>
+{% endblock %}
+{% block pie %}
+<div class="{% if es_modal %}modal-footer{% else %}pie-acciones{% endif %}">
+    {% if not es_modal %}<a class="btn-volver me-auto" href="{% url 'categorias:listado' %}"><i class="bi bi-arrow-left"></i> Volver al listado</a>{% endif %}
+    <a class="btn btn-outline-danger" href="{% url 'categorias:baja' categoria.pk %}" data-modal><i class="bi bi-trash3 me-1"></i>Eliminar</a>
+    <a class="btn btn-primary" href="{% url 'categorias:editar' categoria.pk %}" data-modal><i class="bi bi-pencil-square me-1"></i>Editar</a>
+</div>
 {% endblock %}

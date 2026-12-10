@@ -1,15 +1,22 @@
-{% extends "base.html" %}
+{% extends base_plantilla %}
 {% block titulo %}{{ titulo }}{% endblock %}
+{% block cabecera %}
+{% if form.instance.pk %}
+{% include "includes/cabecera.html" with icono="bi-pencil-square" rotulo="Editar usuario" titulo=form.instance.nombre explica="Va a ingresar con su número de legajo y la clave que le pongas acá." %}
+{% else %}
+{% include "includes/cabecera.html" with icono="bi-person-plus" rotulo="Nuevo usuario" titulo="Dar de alta a una persona" explica="Va a ingresar con su número de legajo y la clave que le pongas acá." %}
+{% endif %}
+{% endblock %}
 {% block contenido %}
-<h1 class="h3 mb-3">{{ titulo }}</h1>
-<div class="card" style="max-width: 640px;">
-    <div class="card-body">
-        <form method="post" novalidate>
-            {% csrf_token %}
-            {% include "includes/form.html" %}
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <a class="btn btn-outline-secondary" href="{% url 'usuarios:listado' %}">Cancelar</a>
-        </form>
-    </div>
+<form method="post" action="{{ request.path }}" id="form-abm" novalidate{% if not es_modal %} class="card card-body" style="max-width: 640px;"{% endif %}>
+    {% csrf_token %}
+    {% include "includes/form.html" %}
+</form>
+{% endblock %}
+{% block pie %}
+<div class="{% if es_modal %}modal-footer{% else %}pie-acciones{% endif %}">
+    {% if es_modal %}<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+    {% else %}<a class="btn btn-outline-secondary" href="{% url 'usuarios:listado' %}">Cancelar</a>{% endif %}
+    <button type="submit" class="btn btn-primary" form="form-abm">Guardar</button>
 </div>
 {% endblock %}

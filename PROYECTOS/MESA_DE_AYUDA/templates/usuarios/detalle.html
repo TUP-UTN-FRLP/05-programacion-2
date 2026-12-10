@@ -1,20 +1,24 @@
-{% extends "base.html" %}
+{% extends base_plantilla %}
 {% block titulo %}{{ usuario.nombre }}{% endblock %}
+{% block cabecera %}
+{% if usuario.es_interno %}{% include "includes/cabecera.html" with icono="bi-person-badge" rotulo=usuario.rol titulo=usuario.nombre explica="Personal interno: atiende y resuelve tickets." %}
+{% else %}{% include "includes/cabecera.html" with icono="bi-person" rotulo=usuario.rol titulo=usuario.nombre explica="Usuario externo: abre sus tickets y sigue cómo avanzan." %}{% endif %}
+{% endblock %}
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">{{ usuario.nombre }}</h1>
-    <div>
-        <a class="btn btn-primary" href="{% url 'usuarios:editar' usuario.pk %}">Editar</a>
-        <a class="btn btn-outline-danger" href="{% url 'usuarios:baja' usuario.pk %}">Eliminar</a>
-    </div>
-</div>
-<div class="card mb-4">
+<div class="ficha-ticket card mb-4">
     <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-3">Legajo</dt><dd class="col-sm-9">{{ usuario.legajo }}</dd>
-            <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ usuario.email }}</dd>
-            <dt class="col-sm-3">Rol / área</dt><dd class="col-sm-9 mb-0"><a href="{{ usuario.rol.get_absolute_url }}">{{ usuario.rol }}</a></dd>
-        </dl>
+        <div class="ficha-cabecera border-0 pb-0">
+            <span class="ficha-avatar{% if usuario.es_interno %} soporte{% endif %}" aria-hidden="true">{{ usuario.iniciales }}</span>
+            <div class="flex-grow-1">
+                <div class="ficha-rotulo">Legajo</div>
+                <div class="ficha-nombre">{{ usuario.legajo }}</div>
+                <div class="ficha-sub"><i class="bi bi-envelope me-1"></i>{{ usuario.email }}</div>
+            </div>
+            <div class="ficha-fecha">
+                Rol / área<br>
+                <a class="ficha-etiqueta categoria text-decoration-none" href="{{ usuario.rol.get_absolute_url }}" data-modal><i class="bi bi-diagram-3"></i>{{ usuario.rol }}</a>
+            </div>
+        </div>
     </div>
 </div>
 {% if usuario.es_interno %}
@@ -24,5 +28,11 @@
 <h2 class="h5 mb-3">Tickets que abrió</h2>
 {% include "tickets/_tabla.html" with tickets=usuario.tickets.all %}
 {% endif %}
-<div class="mt-4"><a class="btn-volver" href="{% url 'usuarios:listado' %}"><i class="bi bi-arrow-left"></i> Volver al listado</a></div>
+{% endblock %}
+{% block pie %}
+<div class="{% if es_modal %}modal-footer{% else %}pie-acciones{% endif %}">
+    {% if not es_modal %}<a class="btn-volver me-auto" href="{% url 'usuarios:listado' %}"><i class="bi bi-arrow-left"></i> Volver al listado</a>{% endif %}
+    <a class="btn btn-outline-danger" href="{% url 'usuarios:baja' usuario.pk %}" data-modal><i class="bi bi-trash3 me-1"></i>Eliminar</a>
+    <a class="btn btn-primary" href="{% url 'usuarios:editar' usuario.pk %}" data-modal><i class="bi bi-pencil-square me-1"></i>Editar</a>
+</div>
 {% endblock %}

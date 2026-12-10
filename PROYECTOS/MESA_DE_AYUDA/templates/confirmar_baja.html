@@ -1,15 +1,17 @@
-{% extends "base.html" %}
+{% extends base_plantilla %}
 {% block titulo %}Eliminar{% endblock %}
+{% block cabecera %}
+{% include "includes/cabecera.html" with clase="estado-cab-peligro" icono="bi-trash3" rotulo="Eliminar" titulo=objeto|capfirst explica="Esta acción no se puede deshacer." %}
+{% endblock %}
 {% block contenido %}
-<h1 class="h3 mb-3">Eliminar</h1>
-<div class="card border-danger" style="max-width: 640px;">
-    <div class="card-body">
-        <p class="card-text">¿Seguro que querés eliminar <strong>{{ objeto }}</strong>? Esta acción no se puede deshacer.</p>
-        <form method="post">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
-            <a href="{{ volver }}" class="btn btn-outline-secondary">Cancelar</a>
-        </form>
-    </div>
+<form method="post" action="{{ request.path }}" id="form-baja"{% if not es_modal %} class="card card-body" style="max-width: 640px;"{% endif %}>
+    {% csrf_token %}
+    <p class="mb-0">¿Seguro que querés eliminar <strong>{{ objeto }}</strong>?</p>
+</form>
+{% endblock %}
+{% block pie %}
+<div class="{% if es_modal %}modal-footer{% else %}pie-acciones{% endif %}">
+    <a class="btn btn-outline-secondary" href="{{ volver }}"{% if es_modal %} data-modal{% endif %}>Cancelar</a>
+    <button type="submit" class="btn btn-danger" form="form-baja"><i class="bi bi-trash3 me-1"></i>Sí, eliminar</button>
 </div>
 {% endblock %}

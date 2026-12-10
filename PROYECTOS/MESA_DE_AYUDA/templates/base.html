@@ -129,14 +129,19 @@
     </div>
 
     <main class="container-xxl py-4 flex-grow-1">
+        {# Si la página se pidió desde el modal, los mensajes se guardan para cuando se cargue de verdad. #}
+        {% if not es_modal %}
         {% for message in messages %}
         <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
             {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
         {% endfor %}
+        {% endif %}
 
+        {% block cabecera %}{% endblock %}
         {% block contenido %}{% endblock %}
+        {% block pie %}{% endblock %}
     </main>
 
     <footer class="text-center text-body-secondary small py-3">Programación II · TUP11 - Grupo 2 · UTN · Mesa de ayuda</footer>

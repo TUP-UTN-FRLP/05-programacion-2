@@ -69,7 +69,9 @@ document.addEventListener("DOMContentLoaded", function () { prepararChat(documen
     contenido.addEventListener("submit", function (evento) {
         const formulario = evento.target;
         evento.preventDefault();
-        formulario.querySelectorAll("button[type=submit]").forEach(function (boton) {
+        const botones = Array.from(formulario.querySelectorAll("button[type=submit]"));
+        if (formulario.id) botones.push(...contenido.querySelectorAll('button[type=submit][form="' + formulario.id + '"]'));
+        botones.forEach(function (boton) {
             boton.disabled = true;
             boton.insertAdjacentHTML("afterbegin", '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>');
         });
