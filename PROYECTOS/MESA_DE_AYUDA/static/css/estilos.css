@@ -485,7 +485,8 @@ main .table .badge { padding: .5em .9em; }
 #modalTicket .modal-header { background-color: #e3f4f8; border-bottom: 0; padding: 1rem 1.5rem; }
 #modalTicket .modal-title { color: #0e3a4c; font-weight: 700; }
 #modalTicket .modal-body { background-color: var(--fondo-pagina); padding: 1.5rem; }
-#modalTicket .modal-footer { border-top: 0; background-color: #fff; }
+/* Pie del modal (Cancelar / Abrir ticket): un tono más oscuro que la cabecera turquesa. */
+#modalTicket .modal-footer { border-top: 0; background-color: #e3e7ea; }
 .modal-backdrop.show { opacity: .45; }
 @media (max-width: 767.98px) { #modalTicket .modal-content { border-radius: 0; } }
 /* El contenido del modal llega envuelto en un div (y el alta en un form): se acomodan para que el cuerpo tenga scroll propio. */
@@ -680,6 +681,7 @@ body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25r
 .estado-cab-abierto  { --e-fondo: #e8f0fb; --e-color: #1f5fa8; --e-fuerte: #2f6fbf; }
 .estado-cab-en_curso { --e-fondo: #fdf5e6; --e-color: #b7791f; --e-fuerte: #dd8a1c; }
 .estado-cab-cerrado  { --e-fondo: #e6f4ea; --e-color: #2f855a; --e-fuerte: #2f855a; }
+.estado-cab-nuevo    { --e-fondo: #e3f4f8; --e-color: #1d6f80; --e-fuerte: #2f97ad; }
 .estado-cabecera { display: flex; align-items: center; gap: 1rem; background: var(--e-fondo); border-bottom: 3px solid var(--e-fuerte); }
 #modalTicket .modal-header.estado-cabecera { background: var(--e-fondo); border-bottom: 3px solid var(--e-fuerte); }
 .estado-cab-pagina { padding: 1rem 1.5rem; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
