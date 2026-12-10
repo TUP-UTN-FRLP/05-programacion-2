@@ -16,6 +16,7 @@
                     <a class="nav-link" href="{% url 'clientes:lista' %}">Clientes</a>
                     <a class="nav-link" href="{% url 'canchas:lista' %}">Canchas</a>
                     <a class="nav-link" href="{% url 'reservas:lista' %}">Reservas</a>
+                    <a class="nav-link fw-semibold text-warning" href="{% url 'reservas:grilla' %}">Grilla Horaria</a>
                     {% block nav_links %}{% endblock %}
                     <form method="post" action="{% url 'cerrar_sesion' %}" class="d-inline ms-lg-2">
                         {% csrf_token %}

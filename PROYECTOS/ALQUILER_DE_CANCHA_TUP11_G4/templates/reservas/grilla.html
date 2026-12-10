@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block titulo %}Grilla Horaria — Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Grilla Horaria — Reservas Diarias</h1>
+        <p class="text-muted small mb-0">Visualización y gestión de turnos por cancha</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <!-- Navegación por fechas -->
+        <div class="btn-group shadow-sm">
+            <a href="?fecha={{ fecha_anterior|date:'Y-m-d' }}" class="btn btn-outline-secondary">
+                &laquo; Anterior
+            </a>
+            <form method="get" class="d-inline-flex">
+                <input type="date" name="fecha" value="{{ fecha_actual|date:'Y-m-d' }}"
+                       class="form-control rounded-0 border-secondary" style="width: 170px;"
+                       onchange="this.form.submit()">
+            </form>
+            <a href="?fecha={{ fecha_siguiente|date:'Y-m-d' }}" class="btn btn-outline-secondary">
+                Siguiente &raquo;
+            </a>
+        </div>
+        <a href="?fecha={% now 'Y-m-d' %}" class="btn btn-outline-dark">Hoy</a>
+        <a href="{% url 'reservas:crear' %}?fecha={{ fecha_actual|date:'Y-m-d' }}" class="btn btn-primary shadow-sm">
+            + Nueva reserva
+        </a>
+    </div>
+</div>
+
+<!-- Info y Leyenda -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small bg-light">
+        <div>
+            Horario de atención: <strong>{{ config_horario }}</strong> · Turnos de 1 a 3 horas en punto.
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge bg-warning text-dark px-2 py-1">Pendiente de seña</span>
+            <span class="badge bg-info text-dark px-2 py-1">Reservado con seña</span>
+            <span class="badge bg-success px-2 py-1">Pago completado</span>
+            <span class="badge bg-white text-muted border px-2 py-1">Disponible</span>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla Grilla Horaria -->
+{% if canchas %}
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle mb-0 text-center" style="min-width: 800px; table-layout: fixed;">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 100px;">Hora</th>
+                        {% for cancha in canchas %}
+                            <th>
+                                <div class="fw-bold">{{ cancha.nombre }}</div>
+                                <div class="small text-white-50" style="font-size: 0.75rem;">
+                                    {{ cancha.tipo_deporte }} · {{ cancha.capacidad_jugadores }} jug. ·
+                                    {% if cancha.es_techada %}Techada{% else %}Descubierta{% endif %} ·
+                                    ${{ cancha.precio_hora }}/h
+                                </div>
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fila in filas_grilla %}
+                        <tr>
+                            <td class="fw-bold bg-light py-3 border-end text-secondary">
+                                {{ fila.hora|time:"H:i" }}
+                            </td>
+                            {% for celda in fila.celdas %}
+                                {% if celda.res_info %}
+                                    {% if celda.res_info.es_inicio %}
+                                        <td rowspan="{{ celda.res_info.duracion }}" class="align-middle p-1" style="height: 100%;">
+                                            {% with r=celda.res_info.reserva %}
+                                                <div class="card h-100 border-0 shadow-sm text-start p-2 position-relative
+                                                    {% if r.estado == 'PAGADO' %}bg-success-subtle text-success-emphasis border-start border-4 border-success
+                                                    {% elif r.estado == 'RESERVADO_SENA' %}bg-info-subtle text-info-emphasis border-start border-4 border-info
+                                                    {% else %}bg-warning-subtle text-warning-emphasis border-start border-4 border-warning{% endif %}"
+                                                    style="min-height: 52px;">
+                                                    <div class="d-flex justify-content-between align-items-start gap-1 mb-1">
+                                                        <a href="{% url 'reservas:detalle' r.pk %}" class="fw-bold text-decoration-none text-dark small stretched-link">
+                                                            {{ r.cliente.nombre }}
+                                                        </a>
+                                                        <span class="badge
+                                                            {% if r.estado == 'PAGADO' %}bg-success text-white
+                                                            {% elif r.estado == 'RESERVADO_SENA' %}bg-info text-dark
+                                                            {% else %}bg-warning text-dark{% endif %}"
+                                                            style="font-size: 0.65rem;">
+                                                            {{ r.get_estado_display }}
+                                                        </span>
+                                                    </div>
+                                                    <div class="text-muted" style="font-size: 0.75rem;">
+                                                        {{ r.hora_inicio|time:"H:i" }} - {{ r.hora_fin|time:"H:i" }} ({{ r.horas }}h) · ${{ r.monto_total }}
+                                                    </div>
+                                                </div>
+                                            {% endwith %}
+                                        </td>
+                                    {% endif %}
+                                {% else %}
+                                    <td class="p-1">
+                                        <a href="{% url 'reservas:crear' %}?cancha={{ celda.cancha.id }}&fecha={{ fecha_actual|date:'Y-m-d' }}&hora_inicio={{ fila.hora|time:'H:i' }}"
+                                           class="btn btn-sm btn-outline-light text-muted w-100 py-2 d-block"
+                                           style="border: 1px dashed #dee2e6; font-size: 0.75rem;">
+                                            + Disponible
+                                        </a>
+                                    </td>
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-light py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted small">
+            <div>
+                <strong>{{ fecha_actual|date:"l, d \d\e F \d\e Y" }}</strong>
+            </div>
+            <div>
+                Reservas del día: <strong>{{ total_reservas }}</strong> ·
+                Recaudación estimada: <strong class="text-dark">${{ total_recaudado }}</strong>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-secondary">
+        No hay canchas activas registradas para armar la grilla. Podés crear una en <a href="{% url 'canchas:crear' %}">Canchas</a>.
+    </div>
+{% endif %}
+{% endblock %}
