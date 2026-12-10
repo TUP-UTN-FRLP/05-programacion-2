@@ -699,3 +699,63 @@ body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25r
     .estado-cab-icono { width: 38px; height: 38px; font-size: 1.1rem; }
     .estado-cab-titulo { font-size: 1.05rem; }
 }
+
+/* ================================================================
+   Bandeja de tickets agrupada por estado (reemplaza la tabla)
+   Usa los colores de .estado-cab-* (abierto, en curso, cerrado).
+   ================================================================ */
+.bandeja { background: #fff; border-radius: 1rem; overflow: hidden; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); }
+.bandeja-grupo {
+    display: flex; align-items: center; gap: .6rem; padding: .55rem 1.2rem;
+    background: var(--e-fondo); color: var(--e-color);
+    font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+}
+.bandeja-cuenta { background: var(--e-fuerte); color: #fff; border-radius: 50rem; padding: .05rem .55rem; font-size: .72rem; }
+.bandeja-fila {
+    display: flex; align-items: center; gap: 1rem; padding: .85rem 1.2rem;
+    border-bottom: 1px solid #edf1f3; text-decoration: none; color: inherit;
+    transition: background-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.bandeja-fila:last-child { border-bottom: 0; }
+/* Al pasar el mouse: fondo celeste y la franja turquesa a la izquierda, igual que en las tablas de usuarios, roles y categorías. */
+.bandeja-fila:hover, .bandeja-fila:focus-visible { background: #f2fafc; color: inherit; box-shadow: inset 3px 0 0 var(--color-menu); }
+.bandeja-fila:hover .bandeja-asunto { color: var(--color-menu-oscuro); }
+.bandeja-icono {
+    width: 42px; height: 42px; flex: none; border-radius: 50%;
+    /* Fondo suave del estado con el ícono en su color, y el aro blanco como en la cabecera del modal. */
+    background: var(--e-fondo); color: var(--e-fuerte);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--e-fondo), 0 2px 6px rgba(0, 0, 0, .12);
+}
+.bandeja-cuerpo { flex: 1; min-width: 0; }
+.bandeja-linea1 { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+.bandeja-asunto { font-weight: 700; color: #0e3a4c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
+.bandeja-numero { font-size: .75rem; font-weight: 700; color: #1d6f80; background: #e3f4f8; border-radius: 50rem; padding: .1rem .55rem; flex: none; }
+.bandeja-linea1 .bandeja-categoria { flex: none; }
+.bandeja-linea2 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-top: .25rem; font-size: .82rem; color: #5b6b73; }
+.bandeja-linea2 .bi-person { color: #9aa8b0; }
+.bandeja-categoria {
+    display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .7rem;
+    border-radius: 50rem; background: #e3f4f8; color: #1d6f80; font-weight: 600; font-size: .78rem;
+}
+.prioridad-cat-1 .bi { color: #c0335f; }
+.prioridad-cat-2 .bi { color: #b7791f; }
+.prioridad-cat-3 .bi { color: #2f855a; }
+.bandeja-lado { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; flex: none; }
+.bandeja-fecha { font-size: .78rem; color: #7a8a93; white-space: nowrap; }
+.bandeja-resp { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: #5b6b73; white-space: nowrap; }
+.bandeja-avatar {
+    width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: .6rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .15);
+}
+.bandeja-avatar.soporte { background: #6f42c1; }
+.bandeja-avatar.vacio { background: #fff; color: #9aa8b0; border: 1.5px dashed #b8c6cc; box-shadow: none; }
+.bandeja-vacia { text-align: center; color: var(--bs-secondary-color); padding: 2rem 1rem; margin: 0; }
+@media (max-width: 575.98px) {
+    .bandeja-fila { align-items: flex-start; gap: .75rem; padding: .8rem 1rem; }
+    .bandeja-icono { width: 36px; height: 36px; font-size: 1rem; }
+    .bandeja-asunto { white-space: normal; }
+    .bandeja-resp-nombre { display: none; }
+    .bandeja-fecha { white-space: normal; text-align: right; max-width: 70px; }
+}

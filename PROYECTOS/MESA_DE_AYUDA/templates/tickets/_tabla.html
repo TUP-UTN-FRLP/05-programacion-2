@@ -1,27 +1,43 @@
-{# Tabla reutilizable de tickets. Recibe la variable "tickets". #}
-<div class="card mb-4">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr>
-                <th>#</th><th>Asunto</th>
-                {% if perfil.es_interno %}<th>Solicitante</th>{% endif %}
-                <th>Categoría</th><th>Estado</th><th>Asignado a</th><th>Fecha</th>
-            </tr></thead>
-            <tbody>
-            {% for ticket in tickets %}
-                <tr>
-                    <td class="text-body-secondary">{{ ticket.pk }}</td>
-                    <td><a href="{{ ticket.get_absolute_url }}" data-modal>{{ ticket.asunto }}</a></td>
-                    {% if perfil.es_interno %}<td>{{ ticket.usuario.nombre }}</td>{% endif %}
-                    <td>{{ ticket.categoria.nombre }}</td>
-                    <td><span class="badge rounded-pill estado-{{ ticket.estado }}">{{ ticket.get_estado_display }}</span></td>
-                    <td>{% if ticket.asignado_a %}{{ ticket.asignado_a.nombre }}<br><small class="text-body-secondary">{{ ticket.asignado_a.rol }}</small>{% else %}<span class="text-body-secondary">Sin asignar</span>{% endif %}</td>
-                    <td class="text-nowrap">{{ ticket.fecha|date:"d/m/Y H:i" }}</td>
-                </tr>
-            {% empty %}
-                <tr><td colspan="7" class="text-center text-body-secondary py-4">No hay tickets para mostrar.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
+{# Bandeja de tickets agrupada por estado. Recibe la variable "tickets". #}
+{% load tickets_extras %}
+<div class="bandeja mb-4">
+    {% for grupo in tickets|por_estado %}
+    <div class="bandeja-grupo estado-cab-{{ grupo.estado }}">
+        <i class="bi {{ grupo.icono }}"></i>{{ grupo.nombre }}<span class="bandeja-cuenta">{{ grupo.tickets|length }}</span>
     </div>
+    {% for ticket in grupo.tickets %}
+    <a class="bandeja-fila estado-cab-{{ ticket.estado }}" href="{{ ticket.get_absolute_url }}" data-modal>
+        <span class="bandeja-icono" aria-hidden="true"><i class="bi {{ ticket.estado|icono_estado }}"></i></span>
+        <div class="bandeja-cuerpo">
+            <div class="bandeja-linea1">
+                <span class="bandeja-asunto">{{ ticket.asunto }}</span>
+                <span class="bandeja-numero">#{{ ticket.pk }}</span>
+                <span class="bandeja-categoria prioridad-cat-{{ ticket.categoria.prioridad }}" title="Prioridad {{ ticket.categoria.get_prioridad_display|lower }}">
+                    <i class="bi bi-flag-fill"></i>{{ ticket.categoria.nombre }}
+                </span>
+                <span class="visually-hidden">Estado: {{ ticket.get_estado_display }}</span>
+            </div>
+            {% if perfil.es_interno %}
+            <div class="bandeja-linea2"><span><i class="bi bi-person"></i> {{ ticket.usuario.nombre }}</span></div>
+            {% endif %}
+        </div>
+        <div class="bandeja-lado">
+            <span class="bandeja-fecha">{{ ticket.fecha|date:"d/m/Y · H:i" }}</span>
+            {% if ticket.asignado_a %}
+            <span class="bandeja-resp" title="{{ ticket.asignado_a.nombre }} ({{ ticket.asignado_a.rol }})">
+                <span class="bandeja-resp-nombre">{{ ticket.asignado_a.nombre }}</span>
+                <span class="bandeja-avatar soporte">{{ ticket.asignado_a.iniciales }}</span>
+            </span>
+            {% else %}
+            <span class="bandeja-resp">
+                <span class="bandeja-resp-nombre">Sin asignar</span>
+                <span class="bandeja-avatar vacio"><i class="bi bi-person"></i></span>
+            </span>
+            {% endif %}
+        </div>
+    </a>
+    {% endfor %}
+    {% empty %}
+    <p class="bandeja-vacia">No hay tickets para mostrar.</p>
+    {% endfor %}
 </div>
