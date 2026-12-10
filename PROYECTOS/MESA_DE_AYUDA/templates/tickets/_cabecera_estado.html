@@ -1,0 +1,11 @@
+{# Cabecera con el color del estado (ícono, estado, título y frase). Se usa en el modal y en la página completa. #}
+<span class="estado-cab-icono" aria-hidden="true">
+    <i class="bi {% if ticket.estado == 'abierto' %}bi-envelope-open{% elif ticket.estado == 'en_curso' %}bi-tools{% else %}bi-check-lg{% endif %}"></i>
+</span>
+<div class="flex-grow-1 min-w-0">
+    <div class="estado-cab-nombre">{{ ticket.get_estado_display }}</div>
+    <h1 class="estado-cab-titulo">Ticket #{{ ticket.pk }}: {{ ticket.asunto }}</h1>
+    <div class="estado-cab-explica">
+        {% if ticket.estado == 'abierto' %}Esperando que alguien de soporte lo tome.{% elif ticket.estado == 'en_curso' %}Ya tiene un responsable trabajando en el pedido.{% else %}Resuelto: la solución está escrita más abajo.{% endif %}
+    </div>
+</div>

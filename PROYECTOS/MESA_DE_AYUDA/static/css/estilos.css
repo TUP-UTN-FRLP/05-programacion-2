@@ -5,7 +5,7 @@
     --color-menu-oscuro: #2f97ad;
     --degradado-inicio: linear-gradient(135deg, #e0457b, #8e44ad);
     --color-avatar: #f57c1f;
-    --fondo-pagina: #e9edf0;
+    --fondo-pagina: #e3e7ea;
     --alto-portada: 220px;
     --solape-menu: 34px;            /* cuánto se monta el menú sobre la portada */
 }
@@ -672,4 +672,28 @@ body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25r
 @media (max-width: 575.98px) {
     .solucion { padding: 1rem; gap: .8rem; }
     .solucion-sello { width: 42px; height: 42px; font-size: 1.3rem; }
+}
+
+/* ================================================================
+   Cabecera del ticket con el color de su estado
+   ================================================================ */
+.estado-cab-abierto  { --e-fondo: #e8f0fb; --e-color: #1f5fa8; --e-fuerte: #2f6fbf; }
+.estado-cab-en_curso { --e-fondo: #fdf5e6; --e-color: #b7791f; --e-fuerte: #dd8a1c; }
+.estado-cab-cerrado  { --e-fondo: #e6f4ea; --e-color: #2f855a; --e-fuerte: #2f855a; }
+.estado-cabecera { display: flex; align-items: center; gap: 1rem; background: var(--e-fondo); border-bottom: 3px solid var(--e-fuerte); }
+#modalTicket .modal-header.estado-cabecera { background: var(--e-fondo); border-bottom: 3px solid var(--e-fuerte); }
+.estado-cab-pagina { padding: 1rem 1.5rem; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
+.estado-cab-icono {
+    width: 46px; height: 46px; flex: none; border-radius: 50%;
+    background: var(--e-fuerte); color: #fff; font-size: 1.35rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 4px #fff;
+}
+.estado-cab-nombre { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--e-color); }
+.estado-cab-titulo { font-size: 1.2rem; font-weight: 700; color: #0e3a4c; margin: 0; overflow-wrap: anywhere; }
+.estado-cab-explica { font-size: .85rem; color: #4a5d66; }
+.min-w-0 { min-width: 0; }
+@media (max-width: 575.98px) {
+    .estado-cab-icono { width: 38px; height: 38px; font-size: 1.1rem; }
+    .estado-cab-titulo { font-size: 1.05rem; }
 }
