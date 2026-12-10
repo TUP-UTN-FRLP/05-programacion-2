@@ -251,8 +251,8 @@ def reserva_grilla(request):
     horas_en_punto = []
     for inicio_b, fin_b in bloques:
         actual = inicio_b
-        while actual < fin_b:
-            if actual.minute == 0:
+        while actual + timedelta(hours=1) <= fin_b:
+            if actual.minute == 0 and actual.second == 0:
                 horas_en_punto.append(actual.time())
             actual += timedelta(hours=1)
 

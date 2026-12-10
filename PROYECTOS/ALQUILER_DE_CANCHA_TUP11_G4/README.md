@@ -34,17 +34,17 @@ Aplicación web desarrollada con **Django 5.2**, **Python 3** y **SQLite** para 
   - Suite de pruebas unitarias, de herencia y de vistas en `canchas/tests.py`.
 
 - **Módulo `reservas`:**
-  - Modelos `Reserva` (`cliente` y `cancha` con `ForeignKey` y `on_delete=models.PROTECT`, `fecha`, `hora_inicio`, `horas` de 1 a 3 y `estado` de pago: `Reservado`, `Pago completo` e `Impago`, con propiedades `hora_fin` y `monto_total`) y `ConfiguracionHorario` (atención de corrido o con corte al mediodía y reapertura por la tarde, con método `obtener_activa()`), ambos registrados en Django Admin.
+  - Modelos `Reserva` (`cliente` y `cancha` con `ForeignKey` y `on_delete=models.PROTECT`, `fecha`, `hora_inicio`, `horas` de 1 a 3 y estados de pago: `Pendiente de seña`, `Reservado con seña` y `Pago completado`, con propiedades `hora_fin` y `monto_total`) y `ConfiguracionHorario` (atención de corrido o con corte al mediodía y reapertura por la tarde, con método `obtener_activa()`), ambos registrados en Django Admin.
   - **Capa de servicios (`reservas/servicios.py`):** centraliza las reglas de negocio (`obtener_bloques_horarios`, `obtener_horas_en_punto_disponibles`, `validar_hora_en_punto`, `validar_duracion_horas`, `validar_horario_servicio`, `validar_disponibilidad_cancha`, `validar_sin_solapamiento`, `validar_reserva`, `crear_reserva` y `actualizar_reserva`).
+  - **Grilla horaria (`/reservas/grilla/`):** vista protegida (`reserva_grilla`) y plantilla `templates/reservas/grilla.html` para visualizar reservas diarias por cancha, navegar entre fechas, acceder a crear turnos preseleccionados y ver el resumen de reservas y recaudación estimada del día.
   - **Configuración de horarios (`/reservas/horarios/`):** vista protegida (`configurar_horarios`) con `ConfiguracionHorarioForm` para ajustar apertura, cierre, horario corrido o corte al mediodía.
   - **Reserva pública sin login (`/reservas/reservar/`):** vista pública (`reserva_publica`) con `ReservaPublicaForm` que muestra las canchas disponibles, el horario vigente y permite solicitar un turno aplicando todas las reglas de negocio sin acceder al panel administrativo.
   - CRUD administrativo completo protegido (`reservas/views.py`), rutas con namespace (`reservas`) y plantillas en `templates/reservas/`.
   - Suite de pruebas unitarias, de reglas de negocio y de vistas en `reservas/tests.py`.
 
 ## Próximos pasos
-- Incorporar una vista de calendario o grilla horaria visual para el seguimiento diario de reservas.
 - Agregar el comando `cargar_demo` para poblar datos de ejemplo de forma repetible.
-- Ampliar la cobertura de pruebas (configuración de horarios, casos borde y flujos adicionales) y mantener este `README.md` al día.
+- Ampliar la cobertura de pruebas (grilla horaria, configuración de horarios, casos borde y flujos adicionales) y mantener este `README.md` al día.
 
 ## Puesta en marcha local
 ```bash
@@ -106,6 +106,7 @@ ALQUILER_DE_CANCHA_TUP11_G4/
 │   │   ├── confirmar_eliminar.html
 │   │   ├── detalle.html
 │   │   ├── formulario.html
+│   │   ├── grilla.html
 │   │   ├── horarios.html
 │   │   ├── lista.html
 │   │   └── publica.html
