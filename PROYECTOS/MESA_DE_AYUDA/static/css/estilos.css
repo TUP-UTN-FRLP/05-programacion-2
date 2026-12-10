@@ -652,3 +652,24 @@ body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25r
 .selector-opcion.elegida { background: var(--color-menu); color: #fff; font-weight: 600; }
 .selector-opcion.elegida::after { content: "\F26E"; font-family: "bootstrap-icons"; font-weight: normal; }
 @media (prefers-reduced-motion: reduce) { .selector.abierto .selector-lista { animation: none; } }
+
+/* ================================================================
+   Solución del ticket resuelto (sello verde + burbuja blanca)
+   ================================================================ */
+.solucion { background: #e8f5ec; border-radius: 1rem; padding: 1.2rem 1.4rem; display: flex; gap: 1.1rem; align-items: flex-start; }
+.solucion-sello {
+    width: 54px; height: 54px; flex: none; border-radius: 50%;
+    background: #2f855a; color: #fff; font-size: 1.7rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 5px rgba(47, 133, 90, .18);
+}
+.solucion-titulo { font-size: 1.1rem; font-weight: 700; color: #22643f; }
+.solucion-quien { font-size: .85rem; color: #4d7a5f; margin-bottom: .7rem; }
+.solucion-texto {
+    background: #fff; border-radius: .2rem 1rem 1rem 1rem; padding: .8rem 1rem;
+    font-size: 1.02rem; color: #1b2a33; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); overflow-wrap: anywhere;
+}
+@media (max-width: 575.98px) {
+    .solucion { padding: 1rem; gap: .8rem; }
+    .solucion-sello { width: 42px; height: 42px; font-size: 1.3rem; }
+}

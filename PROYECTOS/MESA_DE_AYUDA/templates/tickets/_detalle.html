@@ -59,9 +59,16 @@
 </div>
 
 {% if ticket.respuesta %}
-<div class="card border-success mb-4">
-    <div class="card-header bg-success-subtle text-success-emphasis fw-semibold">Solución</div>
-    <div class="card-body">{{ ticket.respuesta|linebreaksbr }}</div>
+{# Solución del ticket resuelto: sello de check, quién lo tenía al cerrarse y el texto en una burbuja. #}
+<div class="solucion mb-4">
+    <span class="solucion-sello" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+    <div class="flex-grow-1">
+        <div class="solucion-titulo">Ticket resuelto</div>
+        <div class="solucion-quien">
+            {% if ticket.asignado_a %}por <strong>{{ ticket.asignado_a.nombre }}</strong> <span class="badge rounded-pill area-etiqueta">{{ ticket.asignado_a.rol }}</span> · {% endif %}{{ ticket.fecha_cierre|date:"d/m/Y H:i" }}
+        </div>
+        <div class="solucion-texto">{{ ticket.respuesta|linebreaksbr }}</div>
+    </div>
 </div>
 {% endif %}
 
