@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/logo/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/logo/apple-touch-icon.png' %}">
 </head>
 <body class="d-flex flex-column min-vh-100">
 
@@ -31,10 +33,10 @@
         <div class="container-xxl portada-contenido">
             <div>
                 <h1 class="portada-titulo">Mesa de Ayuda</h1>
-                <p class="portada-subtitulo">Portal de soporte técnico · TUP11 - Grupo 2 · UTN</p>
+                <p class="portada-subtitulo">Que ningún pedido de su equipo se pierda</p>
             </div>
             <div class="portada-logo d-none d-sm-flex" aria-hidden="true">
-                <i class="bi bi-headset"></i>
+                <img class="portada-logo-img" src="{% static 'img/logo/teayudo-icono.png' %}" alt="">
             </div>
         </div>
     </header>
@@ -44,8 +46,7 @@
         <div class="container-xxl">
             <nav class="navbar navbar-expand-lg menu-pildora" data-bs-theme="dark" aria-label="Menú principal">
                 <a class="navbar-brand menu-marca" href="{% url 'inicio' %}">
-                    <i class="bi bi-life-preserver"></i>
-                    <span>Mesa de<br>ayuda</span>
+                    <img class="menu-marca-texto" src="{% static 'img/logo/teayudo-texto.png' %}" alt="te.ayudo">
                 </a>
 
                 {% if perfil %}
@@ -144,7 +145,7 @@
         {% block pie %}{% endblock %}
     </main>
 
-    <footer class="text-center text-body-secondary small py-3">Programación II · TUP11 - Grupo 2 · UTN · Mesa de ayuda</footer>
+    <footer class="text-center text-body-secondary small py-3">Programación II · TUP11 - Grupo 2 · UTN · <img class="pie-marca" src="{% static 'img/logo/teayudo-texto.png' %}" alt="te.ayudo"></footer>
 
     {% if perfil %}
     {# Modal donde se abren los tickets y el formulario de nuevo ticket (lo maneja js/modal-tickets.js). #}

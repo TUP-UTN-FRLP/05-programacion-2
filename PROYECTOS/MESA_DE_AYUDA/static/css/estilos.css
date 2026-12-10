@@ -791,3 +791,28 @@ body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
 }
 .paso-avatar.soporte { background: #6f42c1; }
 .paso-cuando { font-size: .78rem; color: #7a8a93; }
+
+/* ================================================================
+   Logo del portal (te.ayudo) en la portada, el menú y el ingreso
+   ================================================================ */
+.portada-logo-img { width: 64%; height: auto; }
+.menu-marca-logo {
+    width: 2.4rem; height: 2.4rem; flex: none; border-radius: 50%;
+    background: #fff; display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+.menu-marca-logo img { width: 70%; height: auto; }
+/* En el menú va solo el texto «te.ayudo», directo sobre el turquesa. */
+.menu-marca-texto { height: 1.9rem; width: auto; display: block; transform: translateY(9%); }
+/* En el ingreso va el logo completo (la marca): el círculo es más grande y la tarjeta deja lugar arriba. */
+.ingreso-logo { width: 150px; height: 150px; top: -75px; }
+.ingreso-logo img { width: 74%; height: auto; margin-top: 4%; }
+.ingreso-tarjeta { padding-top: 5.2rem; }
+.ingreso-escena { padding-top: 6rem; }
+
+/* En la portada, la marca «te.ayudo» reemplaza al título y al subtítulo, con el mismo alto que ocupaban los dos. */
+.portada-marca { margin: 0; line-height: 0; }
+.portada-marca img { height: clamp(3.8rem, 7.4vw, 6.6rem); width: auto; }
+
+/* Marca en el pie: misma altura de letra que el texto de al lado, apoyada en la misma línea base. */
+.pie-marca { height: .92em; width: auto; vertical-align: -.23em; }

@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/logo/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/logo/apple-touch-icon.png' %}">
 </head>
 {# El ingreso tiene su propia página (sin el menú del sistema): los fondos de la portada a pantalla completa y el formulario encima. #}
 <body class="pagina-ingreso">
@@ -20,9 +22,9 @@
 
     <main class="ingreso-escena">
         <div class="ingreso-tarjeta">
-            <div class="ingreso-logo" aria-hidden="true"><i class="bi bi-headset"></i></div>
+            <div class="ingreso-logo"><img src="{% static 'img/logo/teayudo-logo.png' %}" alt="te.ayudo"></div>
             <div class="text-center mb-4">
-                <h1 class="ingreso-titulo mb-1">Mesa de Ayuda</h1>
+                <h1 class="visually-hidden">Ingresar a te.ayudo</h1>
                 <p class="text-body-secondary mb-0">Ingresá con tu legajo y tu clave</p>
             </div>
 
