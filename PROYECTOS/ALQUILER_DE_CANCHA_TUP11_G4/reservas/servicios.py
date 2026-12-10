@@ -335,3 +335,64 @@ def actualizar_reserva(
     reserva.estado = estado
     reserva.save()
     return reserva
+
+
+def construir_grilla_diaria(fecha, canchas=None, config=None):
+    """Construye filas, horas y reservas del día para grilla admin o pública"""
+    if config is None:
+        config = ConfiguracionHorario.obtener_activa()
+
+    if canchas is None:
+        from canchas.models import Cancha
+
+        canchas = Cancha.objects.select_related(
+            "canchabasquet", "canchafutbol"
+        ).filter(estado=True)
+
+    reservas_del_dia = list(
+        Reserva.objects.filter(fecha=fecha, cancha__estado=True)
+        .select_related("cliente", "cancha")
+        .order_by("hora_inicio", "id")
+    )
+
+    bloques = obtener_bloques_horarios(fecha, config=config)
+    horas_en_punto = []
+    for inicio_b, fin_b in bloques:
+        actual = inicio_b
+        while actual < fin_b:
+            if actual.minute == 0 and actual.second == 0:
+                horas_en_punto.append(actual.time())
+            actual += timedelta(hours=1)
+
+    matriz_reservas = {}
+    for res in reservas_del_dia:
+        h_inicio = res.hora_inicio
+        for i in range(res.horas):
+            h_actual = (
+                datetime.combine(fecha, h_inicio) + timedelta(hours=i)
+            ).time()
+            matriz_reservas[(res.cancha_id, h_actual)] = {
+                "reserva": res,
+                "es_inicio": (i == 0),
+                "duracion": res.horas,
+            }
+
+    filas_grilla = []
+    for h in horas_en_punto:
+        celdas_cancha = []
+        for cancha in canchas:
+            res_info = matriz_reservas.get((cancha.id, h))
+            celdas_cancha.append({
+                "cancha": cancha,
+                "res_info": res_info,
+            })
+        filas_grilla.append({
+            "hora": h,
+            "celdas": celdas_cancha,
+        })
+
+    return {
+        "canchas": canchas,
+        "reservas_del_dia": reservas_del_dia,
+        "filas_grilla": filas_grilla,
+    }

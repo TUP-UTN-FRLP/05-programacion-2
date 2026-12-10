@@ -1,8 +1,8 @@
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from django.utils.dateparse import parse_date
 
-from reservas.servicios import obtener_bloques_horarios
+from reservas.servicios import construir_grilla_diaria
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -180,11 +180,31 @@ def reserva_eliminar(request, pk):
 
 
 def reserva_publica(request):
+    fecha_str = request.GET.get("fecha")
+    fecha_grilla = date.today()
+    if fecha_str:
+        parsed = parse_date(fecha_str)
+        if parsed:
+            fecha_grilla = parsed
+
+    if request.method == "POST":
+        fecha_post = parse_date(request.POST.get("fecha") or "")
+        if fecha_post:
+            fecha_grilla = fecha_post
+
+    fecha_anterior = fecha_grilla - timedelta(days=1)
+    fecha_siguiente = fecha_grilla + timedelta(days=1)
+
     canchas_disponibles = Cancha.objects.select_related(
         "canchabasquet",
         "canchafutbol",
     ).filter(estado=True)
     config_horario = ConfiguracionHorario.obtener_activa()
+    datos_grilla = construir_grilla_diaria(
+        fecha_grilla,
+        canchas=canchas_disponibles,
+        config=config_horario,
+    )
 
     reserva_confirmada = None
 
@@ -196,7 +216,7 @@ def reserva_publica(request):
                 request,
                 "¡Tu reserva fue registrada correctamente!",
             )
-            form = ReservaPublicaForm()
+            form = ReservaPublicaForm(initial={"fecha": fecha_grilla})
         else:
             messages.error(
                 request,
@@ -204,7 +224,12 @@ def reserva_publica(request):
                 "ingresados.",
             )
     else:
-        form = ReservaPublicaForm()
+        initial_data = {"fecha": fecha_grilla}
+        if request.GET.get("cancha"):
+            initial_data["cancha"] = request.GET.get("cancha")
+        form = ReservaPublicaForm(initial=initial_data)
+        if request.GET.get("hora_inicio") and "hora_inicio" in form.fields:
+            form.fields["hora_inicio"].initial = request.GET.get("hora_inicio")
 
     return render(
         request,
@@ -214,13 +239,16 @@ def reserva_publica(request):
             "canchas_disponibles": canchas_disponibles,
             "reserva_confirmada": reserva_confirmada,
             "config_horario": config_horario,
+            "fecha_grilla": fecha_grilla,
+            "fecha_anterior": fecha_anterior,
+            "fecha_siguiente": fecha_siguiente,
+            "filas_grilla": datos_grilla["filas_grilla"],
         },
     )
 
 
 @login_required
 def reserva_grilla(request):
-    # 1. Determinar fecha (por defecto hoy)
     fecha_str = request.GET.get("fecha")
     fecha_actual = date.today()
     if fecha_str:
@@ -228,67 +256,17 @@ def reserva_grilla(request):
         if parsed:
             fecha_actual = parsed
 
-    # Fechas para navegación
     fecha_anterior = fecha_actual - timedelta(days=1)
     fecha_siguiente = fecha_actual + timedelta(days=1)
 
-    # 2. Configuración horaria y canchas activas
     config = ConfiguracionHorario.obtener_activa()
-    canchas = Cancha.objects.select_related(
-        "canchabasquet", "canchafutbol"
-    ).filter(estado=True)
-
-    # 3. Obtener reservas del día
-    reservas_del_dia = (
-        Reserva.objects.filter(fecha=fecha_actual, cancha__estado=True)
-        .select_related("cliente", "cancha")
-        .order_by("hora_inicio", "id")
-    )
-
-    # 4. Construir lista de horas en punto del día según bloques abiertos
-    bloques = obtener_bloques_horarios(fecha_actual, config=config)
-
-    horas_en_punto = []
-    for inicio_b, fin_b in bloques:
-        actual = inicio_b
-        while actual + timedelta(hours=1) <= fin_b:
-            if actual.minute == 0 and actual.second == 0:
-                horas_en_punto.append(actual.time())
-            actual += timedelta(hours=1)
-
-    # 5.Mapear reservas por(cancha_id,hora_time)para acceso rápido en la grilla
-    matriz_reservas = {}
-    for res in reservas_del_dia:
-        h_inicio = res.hora_inicio
-        for i in range(res.horas):
-            h_actual = (
-                datetime.combine(fecha_actual, h_inicio) + timedelta(hours=i)
-            ).time()
-            matriz_reservas[(res.cancha_id, h_actual)] = {
-                "reserva": res,
-                "es_inicio": (i == 0),
-                "duracion": res.horas,
-            }
-
-    # 6. Construir filas para la UI
-    filas_grilla = []
-    for h in horas_en_punto:
-        celdas_cancha = []
-        for cancha in canchas:
-            res_info = matriz_reservas.get((cancha.id, h))
-            celdas_cancha.append({
-                "cancha": cancha,
-                "res_info": res_info,
-            })
-        filas_grilla.append({
-            "hora": h,
-            "celdas": celdas_cancha,
-        })
+    datos_grilla = construir_grilla_diaria(fecha_actual, config=config)
+    reservas_del_dia = datos_grilla["reservas_del_dia"]
 
     total_recaudado = sum(
         (res.monto_total for res in reservas_del_dia), Decimal("0.00")
     )
-    total_reservas = reservas_del_dia.count()
+    total_reservas = len(reservas_del_dia)
 
     return render(
         request,
@@ -297,8 +275,8 @@ def reserva_grilla(request):
             "fecha_actual": fecha_actual,
             "fecha_anterior": fecha_anterior,
             "fecha_siguiente": fecha_siguiente,
-            "canchas": canchas,
-            "filas_grilla": filas_grilla,
+            "canchas": datos_grilla["canchas"],
+            "filas_grilla": datos_grilla["filas_grilla"],
             "config_horario": config,
             "total_reservas": total_reservas,
             "total_recaudado": total_recaudado,
