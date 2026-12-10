@@ -38,6 +38,7 @@
                         <td data-etiqueta="Estado">{% if usuario.is_active %}<span class="estado activo">Activo</span>{% else %}<span class="estado inactivo">Inactivo</span>{% endif %}</td>
                         <td data-etiqueta="Rol">{% for grupo in usuario.groups.all %}{{ grupo.name }}{% empty %}Sin rol{% endfor %}</td>
                         <td class="acciones" data-etiqueta="Acciones">
+                            <a href="{% url 'reservas:todas' %}?usuario={{ usuario.id }}">Reservas</a>
                             <a href="{% url 'usuarios:editar' usuario.id %}">Editar</a>
                             <a class="peligro" href="{% url 'usuarios:eliminar' usuario.id %}">Eliminar</a>
                         </td>

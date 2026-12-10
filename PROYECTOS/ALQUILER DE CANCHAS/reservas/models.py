@@ -1,3 +1,1 @@
-from django.db import models
-
-# Create your models here.
+# Las reservas utilizan canchas.models.Reserva para evitar modelos duplicados.

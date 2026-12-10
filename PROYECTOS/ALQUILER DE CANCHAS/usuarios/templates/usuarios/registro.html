@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titulo %}Registrarme | Cancha Libre{% endblock %}
+{% block contenido %}
+<section class="auth-contenedor form-card">
+    <div class="auth-cabecera form-cabecera"><p class="eyebrow">Nueva cuenta de cliente</p><h1>Registrarme</h1><p>Creá tu cuenta y reservá en pocos pasos.</p></div>
+    <form method="post" class="formulario formulario-amplio">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if formulario.non_field_errors %}<div class="form-errores">{{ formulario.non_field_errors }}</div>{% endif %}
+        <div class="form-grilla">{% for campo in formulario %}<div class="campo{% if campo.name == 'email' %} campo-ancho-completo{% endif %}">{{ campo.label_tag }}{{ campo }}{% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>{% endfor %}</div>
+        <div class="formulario-acciones formulario-acciones-derecha"><a href="{% url 'ingresar' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Ya tengo cuenta</a><button class="boton" type="submit">Crear cuenta</button></div>
+    </form>
+</section>
+{% endblock %}

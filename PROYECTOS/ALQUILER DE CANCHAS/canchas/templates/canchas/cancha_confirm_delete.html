@@ -3,12 +3,12 @@
 {% block titulo %}Eliminar cancha | Alquiler de Canchas{% endblock %}
 
 {% block contenido %}
+<h1>Eliminar cancha</h1>
 <section class="contenedor">
-    <h1>Eliminar cancha</h1>
     <p>¿Querés eliminar la cancha “{{ cancha.nombre }}”?</p>
-    <form method="post">
+    <form method="post" class="formulario-acciones">
         {% csrf_token %}
-        <button type="submit">Confirmar eliminación</button>
+        <button class="boton boton-peligro" type="submit">Confirmar eliminación</button>
         <a href="{% url 'canchas:detail' cancha.pk %}">Cancelar</a>
     </form>
 </section>

@@ -5,11 +5,12 @@ from .models import Cancha, Deporte
 class CanchaForm(forms.ModelForm):
     class Meta:
         model = Cancha
-        fields = ["deporte", "tipo", "nombre", "precio_hora", "estado"]
+        fields = ["deporte", "tipo", "nombre", "imagen", "precio_hora", "estado"]
         labels = {
             "deporte": "Deporte",
             "tipo": "Tipo de cancha",
             "nombre": "Nombre",
+            "imagen": "Fotografía",
             "precio_hora": "Precio por hora",
             "estado": "Estado",
         }

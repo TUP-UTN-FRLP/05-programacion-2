@@ -3,16 +3,20 @@
 {% block titulo %}{{ cancha.nombre }} | Alquiler de Canchas{% endblock %}
 
 {% block contenido %}
+<div class="pagina-cabecera">
+    <div><h1>{{ cancha.nombre }}</h1><p>Información y configuración de la cancha.</p></div>
+    <a class="enlace-volver" href="{% url 'canchas:list' %}">← Volver a canchas</a>
+</div>
 <section class="contenedor">
-    <h1>{{ cancha.nombre }}</h1>
     <dl>
         <dt>Deporte</dt><dd>{{ cancha.deporte }}</dd>
         <dt>Tipo</dt><dd>{{ cancha.tipo }}</dd>
         <dt>Precio por hora</dt><dd>${{ cancha.precio_hora }}</dd>
         <dt>Estado</dt><dd>{{ cancha.get_estado_display }}</dd>
     </dl>
-    <a href="{% url 'canchas:update' cancha.pk %}">Editar</a>
-    <a href="{% url 'canchas:delete' cancha.pk %}">Eliminar</a>
-    <a href="{% url 'canchas:list' %}">Volver a canchas</a>
+    <div class="formulario-acciones">
+        <a class="boton" href="{% url 'canchas:update' cancha.pk %}">Editar cancha</a>
+        <a class="peligro" href="{% url 'canchas:delete' cancha.pk %}">Eliminar</a>
+    </div>
 </section>
 {% endblock %}

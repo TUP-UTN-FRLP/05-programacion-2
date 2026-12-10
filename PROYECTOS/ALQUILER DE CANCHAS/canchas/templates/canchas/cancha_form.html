@@ -3,7 +3,7 @@
 {% block titulo %}{{ titulo|default:'Nueva cancha' }} | Alquiler de Canchas{% endblock %}
 
 {% block contenido %}
-<div class="pagina-cabecera">
+<div class="pagina-cabecera form-cabecera">
     <div>
         <h1>{% if object %}Editar cancha{% else %}Nueva cancha{% endif %}</h1>
         <p>Completá los datos de la cancha.</p>
@@ -11,23 +11,51 @@
     <a class="enlace-volver" href="{% url 'canchas:list' %}">← Volver a canchas</a>
 </div>
 
-<section>
-    <form method="post" class="formulario">
+<section class="form-card">
+    <form method="post" class="formulario formulario-amplio">
         {% csrf_token %}
-        {% if form.non_field_errors %}
-            {% for error in form.non_field_errors %}<p class="error">{{ error }}</p>{% endfor %}
-        {% endif %}
-        {% for campo in form %}
-            <div class="campo">
-                {{ campo.label_tag }}
-                {{ campo }}
-                {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+        {% if form.non_field_errors %}<div class="form-errores">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-seccion">
+            <div class="form-seccion-titulo"><h2>Información general</h2><p>Definí las características y el valor de la cancha.</p></div>
+            <div class="form-grilla">
+                {% for campo in form %}
+                    {% if campo.name != 'imagen' %}
+                    <div class="campo{% if campo.name == 'estado' %} campo-ancho-completo{% endif %}">
+                        {{ campo.label_tag }}{{ campo }}
+                        {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
             </div>
-        {% endfor %}
-        <div class="formulario-acciones">
+        </div>
+        <div class="form-seccion form-seccion-foto">
+            <div class="form-seccion-titulo"><h2>Fotografía</h2><p>Ingresá una URL pública para mostrar la imagen de la cancha.</p></div>
+            <div class="form-grilla">
+                <div class="campo campo-ancho-completo">{{ form.imagen.label_tag }}{{ form.imagen }}{% for error in form.imagen.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>
+            </div>
+            <div class="previsualizacion-imagen"><img id="vista-previa-imagen" {% if form.instance.imagen %}src="{{ form.instance.imagen }}"{% endif %} alt="Previsualización de la cancha"><span id="sin-vista-previa"{% if form.instance.imagen %} hidden{% endif %}>La previsualización aparecerá acá.</span></div>
+        </div>
+        <div class="formulario-acciones formulario-acciones-derecha">
+            <a class="boton boton-secundario" href="{% url 'canchas:list' %}">Cancelar</a>
             <button class="boton" type="submit">Guardar cancha</button>
-            <a href="{% url 'canchas:list' %}">Cancelar</a>
         </div>
     </form>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const campoImagen = document.querySelector('#id_imagen');
+    const vistaPrevia = document.querySelector('#vista-previa-imagen');
+    const sinVistaPrevia = document.querySelector('#sin-vista-previa');
+    function actualizarVistaPrevia() {
+        const url = campoImagen.value.trim();
+        vistaPrevia.src = url;
+        vistaPrevia.hidden = !url;
+        sinVistaPrevia.hidden = Boolean(url);
+    }
+    campoImagen.addEventListener('input', actualizarVistaPrevia);
+    vistaPrevia.addEventListener('error', () => { vistaPrevia.hidden = true; sinVistaPrevia.hidden = false; });
+    actualizarVistaPrevia();
+</script>
 {% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}Conocenos | Cancha Libre{% endblock %}
+{% block contenido %}
+<section class="conocenos">
+    <div class="conocenos-texto">
+        <p class="eyebrow">Más que un complejo deportivo</p>
+        <h1>Cancha Libre</h1>
+        <p>Nacimos para acercar a cada persona, equipo y comunidad a espacios deportivos seguros, modernos y fáciles de reservar.</p>
+        <p>Ofrecemos alquiler por hora, atención personalizada, espacios para distintos deportes y una organización pensada para que solo te ocupes de jugar.</p>
+    </div>
+</section>
+<section class="seccion-equipo">
+    <div class="equipo-encabezado">
+        <p class="eyebrow">El equipo detrás del proyecto</p>
+        <h2>INSERT TERMIDEVS</h2>
+        <p>Transformamos ideas en soluciones tecnológicas. Somos el equipo de desarrollo detrás de Cancha Libre.</p>
+    </div>
+    <div class="equipo-grilla">
+        <article class="miembro-equipo">
+            <img class="equipo-foto" src="{% static 'camila.jpeg' %}" alt="Camila Tisera">
+            <div class="equipo-datos">
+                <h3>Camila Tisera</h3>
+                <p class="equipo-cargo">Team Leader &amp; Developer</p>
+                <p class="equipo-descripcion">Liderazgo técnico, coordinación del equipo y desarrollo de software.</p>
+            </div>
+        </article>
+        <article class="miembro-equipo">
+            <img class="equipo-foto" src="{% static 'manuel.jpeg' %}" alt="Manuel Lorea">
+            <div class="equipo-datos">
+                <h3>Manuel Lorea</h3>
+                <p class="equipo-cargo">Software Developer</p>
+                <p class="equipo-descripcion">Desarrollo e implementación de funcionalidades del sistema.</p>
+            </div>
+        </article>
+        <article class="miembro-equipo">
+            <img class="equipo-foto" src="{% static 'joaquin.jpeg' %}" alt="Joaquín Tovio">
+            <div class="equipo-datos">
+                <h3>Joaquín Tovio</h3>
+                <p class="equipo-cargo">Software Developer</p>
+                <p class="equipo-descripcion">Desarrollo e implementación de funcionalidades del sistema.</p>
+            </div>
+        </article>
+    </div>
+    <p class="equipo-firma"><span aria-hidden="true">&lt;/&gt;</span> Diseñado y desarrollado por INSERT TERMIDEVS</p>
+</section>
+{% endblock %}
