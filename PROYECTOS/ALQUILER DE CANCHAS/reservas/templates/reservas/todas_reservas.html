@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block titulo %}Reservas | Administración{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera"><div><p class="eyebrow">Panel de staff</p><h1>{% if usuario_filtrado %}Historial de reservas{% else %}Reservas de clientes{% endif %}</h1></div>{% if usuario_filtrado %}<a href="{% url 'reservas:todas' %}">Ver todas</a>{% endif %}</div>
+<section>{% if reservas %}<div class="tabla-contenedor"><table><thead><tr><th>Cliente</th><th>Cancha</th><th>Fecha</th><th>Horario</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{% for reserva in reservas %}<tr><td>{{ reserva.usuario.email }}</td><td>{{ reserva.cancha.nombre }}</td><td>{{ reserva.fecha|date:'d/m/Y' }}</td><td>{{ reserva.hora_inicio|time:'H:i' }}–{{ reserva.hora_fin|time:'H:i' }}</td><td>{{ reserva.get_estado_display }}</td><td>{% if reserva.estado != 'Cancelada' %}<a class="peligro" href="{% url 'reservas:cancelar' reserva.pk %}">Cancelar</a>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="estado-vacio">No hay reservas registradas.</p>{% endif %}</section>
+{% endblock %}

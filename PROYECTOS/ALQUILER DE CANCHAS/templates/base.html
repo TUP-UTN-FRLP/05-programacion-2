@@ -7,24 +7,61 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500&display=swap">
-    <title>{% block titulo %}Alquiler de Canchas{% endblock %}</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+    <title>{% block titulo %}Cancha Libre{% endblock %}</title>
 
-    <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'css/ajustes.css' %}?v=7">
 </head>
-<body>
+<body{% if user.is_authenticated and user.is_staff %} class="theme-staff"{% endif %}>
 
-    <header>
-        <a href="{% url 'inicio' %}">Alquiler de Canchas</a>
+    <header class="barra-superior">
+        <a class="marca" href="{% url 'inicio' %}"><span class="marca-icono">⚽</span><span>Cancha<span>Libre</span></span></a>
 
-        <nav>
-            <a href="{% url 'inicio' %}">Inicio</a>
-            <a href="{% url 'canchas:list' %}">Canchas</a>
-            <a href="{% url 'canchas:deporte_lista' %}">Deportes</a>
-            <a href="#">Reservas</a>
-            <a href="{% url 'usuarios:lista' %}">Usuarios</a>
-            <a href="/admin/">Administración</a>
-        </nav>
+        <div class="nav-principal">
+            <input class="nav-toggle" id="nav-toggle" type="checkbox">
+            <label class="nav-hamburguesa" for="nav-toggle" aria-label="Abrir menú de navegación"><span></span><span></span><span></span></label>
+            <nav class="nav-central" aria-label="Navegación principal">
+                <a class="{% if request.resolver_match.url_name == 'inicio' %}activo{% endif %}" href="{% url 'inicio' %}">Inicio</a>
+                <a class="{% if request.resolver_match.url_name == 'list' %}activo{% endif %}" href="{% url 'canchas:list' %}">Nuestras canchas</a>
+                <a class="{% if request.resolver_match.url_name == 'conocenos' %}activo{% endif %}" href="{% url 'conocenos' %}">Conocenos</a>
+                {% if user.is_authenticated and user.is_staff %}
+                    <details class="menu-desplegable menu-gestion{% if request.resolver_match.url_name == 'gestion' or request.resolver_match.url_name == 'deporte_lista' or request.resolver_match.url_name == 'todas' or request.resolver_match.url_name == 'lista' %} activo{% endif %}">
+                        <summary>Gestión <span aria-hidden="true">⌄</span></summary>
+                        <div class="menu-flotante">
+                            <a class="{% if request.resolver_match.url_name == 'gestion' %}activo{% endif %}" href="{% url 'canchas:gestion' %}">Canchas</a>
+                            <a class="{% if request.resolver_match.url_name == 'deporte_lista' %}activo{% endif %}" href="{% url 'canchas:deporte_lista' %}">Deportes</a>
+                            <a class="{% if request.resolver_match.url_name == 'todas' %}activo{% endif %}" href="{% url 'reservas:todas' %}">Reservas</a>
+                            <a class="{% if request.resolver_match.url_name == 'lista' and request.resolver_match.namespace == 'usuarios' %}activo{% endif %}" href="{% url 'usuarios:lista' %}">Usuarios</a>
+                            <span class="menu-no-disponible" title="No hay un módulo de pagos implementado">Pagos</span>
+                            <a href="/admin/">Administración</a>
+                        </div>
+                    </details>
+                {% endif %}
+            </nav>
+        </div>
+
+        <div class="nav-cuenta">
+            {% if user.is_authenticated %}
+                <details class="menu-desplegable menu-usuario">
+                    <summary>
+                        <span class="perfil-avatar" aria-hidden="true">{{ user.nombre|slice:":1" }}{{ user.apellido|slice:":1" }}</span>
+                        <span class="perfil-info"><strong>{{ user.nombre }}</strong><small>{% if user.is_staff %}Staff{% else %}Cliente{% endif %}</small></span>
+                        <span class="perfil-chevron" aria-hidden="true">⌄</span>
+                    </summary>
+                    <div class="menu-flotante">
+                        {% if not user.is_staff %}
+                            <a href="{% url 'reservas:crear' %}">Reservá tu cancha</a>
+                            <a href="{% url 'reservas:mias' %}">Mis reservas</a>
+                        {% endif %}
+                        <a class="cerrar-sesion" href="{% url 'cerrar_sesion' %}">Cerrar sesión</a>
+                    </div>
+                </details>
+            {% else %}
+                <a class="acceso-link" href="{% url 'ingresar' %}">Iniciar sesión</a>
+                <a class="boton boton-nav" href="{% url 'usuarios:registrar' %}">Registrarme</a>
+            {% endif %}
+        </div>
     </header>
 
     <main>
@@ -39,7 +76,8 @@
     </main>
         
     <footer>
-        <p>Proyecto final &mdash; Programación II &mdash; TUP UTN FRLP</p>
+        <a class="marca marca-footer" href="{% url 'inicio' %}"><span class="marca-icono">⚽</span><span>Cancha<span>Libre</span></span></a>
+        <p>Tu próximo partido empieza acá &middot; Proyecto final — Programación II — TUP UTN FRLP</p>
     </footer>
 
     {% block scripts %}{% endblock %}

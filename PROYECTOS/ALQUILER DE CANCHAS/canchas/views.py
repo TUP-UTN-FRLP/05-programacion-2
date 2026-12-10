@@ -1,6 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, permission_required
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.decorators import login_required
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -9,13 +8,18 @@ from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import CanchaForm
 from .models import Cancha, Deporte
+from core.auth import StaffRequiredMixin, staff_required
 
 
-class CanchaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+def canchas_publicas(request):
+    canchas = Cancha.objects.filter(estado=Cancha.Estado.HABILITADA).select_related('deporte')
+    return render(request, 'canchas/canchas_publicas.html', {'canchas': canchas})
+
+
+class CanchaListView(StaffRequiredMixin, ListView):
     model = Cancha
     template_name = "canchas/cancha_list.html"
     context_object_name = "canchas"
-    permission_required = "canchas.view_cancha"
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related("deporte")
@@ -27,9 +31,7 @@ class CanchaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
             queryset = queryset.filter(nombre__icontains=nombre)
         if deporte_id:
             queryset = queryset.filter(deporte_id=deporte_id)
-        estados_validos = {
-            valor.casefold(): valor for valor in Cancha.Estado.values
-        }
+        estados_validos = {valor.casefold(): valor for valor in Cancha.Estado.values}
         if estado in estados_validos:
             queryset = queryset.filter(estado=estados_validos[estado])
         return queryset
@@ -46,18 +48,16 @@ class CanchaListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
         return context
 
 
-class CanchaDetailView(LoginRequiredMixin, PermissionRequiredMixin, DetailView):
+class CanchaDetailView(StaffRequiredMixin, DetailView):
     model = Cancha
     template_name = "canchas/cancha_detail.html"
     context_object_name = "cancha"
-    permission_required = "canchas.view_cancha"
 
 
-class CanchaCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+class CanchaCreateView(StaffRequiredMixin, CreateView):
     model = Cancha
     form_class = CanchaForm
     template_name = "canchas/cancha_form.html"
-    permission_required = "canchas.add_cancha"
     success_url = reverse_lazy("canchas:list")
 
     def form_valid(self, form):
@@ -69,11 +69,10 @@ class CanchaCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
         return super().form_invalid(form)
 
 
-class CanchaUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
+class CanchaUpdateView(StaffRequiredMixin, UpdateView):
     model = Cancha
     form_class = CanchaForm
     template_name = "canchas/cancha_form.html"
-    permission_required = "canchas.change_cancha"
     success_url = reverse_lazy("canchas:list")
 
     def form_valid(self, form):
@@ -85,8 +84,7 @@ class CanchaUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
         return super().form_invalid(form)
 
 
-@login_required
-@permission_required("canchas.change_cancha", raise_exception=True)
+@staff_required
 @require_POST
 def cancha_toggle_estado(request, pk):
     cancha = get_object_or_404(Cancha, pk=pk)
@@ -102,8 +100,7 @@ def cancha_toggle_estado(request, pk):
     return redirect("canchas:list")
 
 
-@login_required
-@permission_required("canchas.delete_cancha", raise_exception=True)
+@staff_required
 def cancha_delete(request, pk):
     cancha = get_object_or_404(Cancha, pk=pk)
     if request.method == "POST":
@@ -113,59 +110,53 @@ def cancha_delete(request, pk):
             messages.success(request, f"Cancha '{nombre}' eliminada.")
             return redirect("canchas:list")
         except ProtectedError:
-            messages.error(
-                request,
-                "No se puede eliminar la cancha porque tiene reservas asociadas.",
-            )
+            messages.error(request, "No se puede eliminar la cancha porque tiene reservas asociadas.")
             return redirect("canchas:detail", pk=cancha.pk)
-
     return render(request, "canchas/cancha_confirm_delete.html", {"cancha": cancha})
-from .forms import DeporteForm
 
 
+@staff_required
 def deporte_lista(request):
     deportes = Deporte.objects.all()
     return render(request, 'canchas/deporte_lista.html', {'deportes': deportes})
 
 
+@staff_required
 def deporte_detalle(request, pk):
     deporte = get_object_or_404(Deporte, pk=pk)
     return render(request, 'canchas/deporte_detalle.html', {'deporte': deporte})
 
 
+@staff_required
 def deporte_crear(request):
+    from .forms import DeporteForm
     if request.method == 'POST':
         form = DeporteForm(request.POST)
         if form.is_valid():
-            deporte = form.save()
-            messages.success(request, f'Deporte "{deporte}" creado.')
+            form.save()
+            messages.success(request, 'Deporte creado.')
             return redirect('canchas:deporte_lista')
     else:
         form = DeporteForm()
-    return render(request, 'canchas/deporte_form.html', {
-        'form': form,
-        'titulo': 'Nuevo deporte',
-        'boton': 'Registrar deporte',
-    })
+    return render(request, 'canchas/deporte_form.html', {'form': form, 'titulo': 'Nuevo deporte', 'boton': 'Registrar deporte'})
 
 
+@staff_required
 def deporte_editar(request, pk):
+    from .forms import DeporteForm
     deporte = get_object_or_404(Deporte, pk=pk)
     if request.method == 'POST':
         form = DeporteForm(request.POST, instance=deporte)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Deporte "{deporte}" modificado.')
+            messages.success(request, 'Deporte modificado.')
             return redirect('canchas:deporte_detalle', pk=deporte.pk)
     else:
         form = DeporteForm(instance=deporte)
-    return render(request, 'canchas/deporte_form.html', {
-        'form': form,
-        'titulo': 'Editar deporte',
-        'boton': 'Guardar cambios',
-    })
+    return render(request, 'canchas/deporte_form.html', {'form': form, 'titulo': 'Editar deporte', 'boton': 'Guardar cambios'})
 
 
+@staff_required
 def deporte_borrar(request, pk):
     deporte = get_object_or_404(Deporte, pk=pk)
     if request.method == 'POST':

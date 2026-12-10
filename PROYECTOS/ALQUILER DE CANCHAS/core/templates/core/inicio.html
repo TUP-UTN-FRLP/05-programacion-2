@@ -1,19 +1,42 @@
 {% extends "base.html" %}
 
-{% block titulo %}Inicio | Alquiler de Canchas{% endblock %}
+{% block titulo %}Inicio | Complejo Cancha Libre{% endblock %}
 
 {% block contenido %}
+<section class="hero bienvenido">
+    <div class="hero-contenido">
+        <p class="eyebrow">Complejo deportivo Cancha Libre</p>
+        <h1>Tu partido empieza<br><em>cuando quieras jugar.</em></h1>
+        <p class="hero-texto">Contamos con espacios de fútbol, pádel y básquet, servicios de alquiler por hora y atención personalizada para equipos y familias.</p>
 
-    <h1>Alquiler de Canchas</h1>
-    <p>Reservá tu cancha de forma rápida y sencilla.</p>
+        {% if user.is_authenticated %}
+            {% if user.is_staff %}
+                <div class="hero-acciones"><a class="boton boton-grande" href="/admin/">Ir al panel de administración <span>→</span></a></div>
+            {% else %}
+                <div class="hero-acciones">
+                    <a class="boton boton-grande" href="{% url 'reservas:crear' %}">Reservá tu cancha <span>→</span></a>
+                    <a class="boton boton-secundario" href="{% url 'reservas:mias' %}">Mis reservas</a>
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="mensaje-reserva">Creá tu cuenta o iniciá sesión para reservar tu próximo turno.</p>
+            <div class="hero-acciones">
+                <a class="boton boton-grande" href="{% url 'usuarios:registrar' %}">Registrarme <span>→</span></a>
+                <a class="boton boton-secundario" href="{% url 'ingresar' %}">Iniciar sesión</a>
+            </div>
+        {% endif %}
+    </div>
+    <div class="hero-imagen" aria-label="Instalaciones deportivas Cancha Libre">
+        <div class="cancha-dibujo" aria-hidden="true"><span class="arco-izq"></span><span class="circulo-central"></span><span class="arco-der"></span></div>
+    </div>
+</section>
 
-    <section>
-        <h2>¿Qué podés hacer?</h2>
-        <ul>
-            <li>Ver las canchas disponibles y sus precios.</li>
-            <li>Reservar un turno en el horario que prefieras.</li>
-            <li>Consultar y gestionar tus reservas.</li>
-        </ul>
-    </section>
-
+<section class="pasos">
+    <div class="pasos-cabecera"><p class="eyebrow">Nuestros servicios</p><h2>Espacios pensados para jugar</h2></div>
+    <div class="pasos-grilla">
+        <article><span class="numero">01</span><h3>Canchas habilitadas</h3><p>Fútbol, pádel y básquet en diferentes tipos de superficie.</p></article>
+        <article><span class="numero">02</span><h3>Turnos por hora</h3><p>Consultá horarios y reservá el espacio que mejor se adapte a tu equipo.</p></article>
+        <article><span class="numero">03</span><h3>Atención personalizada</h3><p>Organizamos tus encuentros con un sistema claro y sencillo.</p></article>
+    </div>
+</section>
 {% endblock %}

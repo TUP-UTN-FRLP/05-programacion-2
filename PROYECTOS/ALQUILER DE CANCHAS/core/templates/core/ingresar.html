@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block titulo %}Iniciar sesión | Cancha Libre{% endblock %}
+{% block contenido %}
+<section class="auth-contenedor form-card form-card-estrecha">
+    <div class="auth-cabecera form-cabecera"><p class="eyebrow">Acceso de clientes</p><h1>Iniciá sesión</h1><p>Ingresá para gestionar tus reservas.</p></div>
+    <form method="post" class="formulario formulario-estrecho">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="form-grilla form-grilla-una-columna"><div class="campo"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="email" required></div><div class="campo"><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required></div></div>
+        <div class="formulario-acciones formulario-acciones-derecha"><a href="{% url 'usuarios:registrar' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Crear una cuenta</a><button class="boton" type="submit">Iniciar sesión</button></div>
+    </form>
+    <p class="staff-acceso">¿Sos parte del staff? <a href="/admin/login/?next=/admin/">Ingresá acá</a></p>
+</section>
+{% endblock %}

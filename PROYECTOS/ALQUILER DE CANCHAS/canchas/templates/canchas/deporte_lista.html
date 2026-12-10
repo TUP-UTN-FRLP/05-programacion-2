@@ -24,8 +24,8 @@
                 <tbody>
                     {% for deporte in deportes %}
                     <tr>
-                        <td><a href="{% url 'canchas:deporte_detalle' deporte.pk %}">{{ deporte.nombre }}</a></td>
-                        <td class="acciones">
+                        <td data-etiqueta="Deporte"><a href="{% url 'canchas:deporte_detalle' deporte.pk %}">{{ deporte.nombre }}</a></td>
+                        <td class="acciones" data-etiqueta="Acciones">
                             <a href="{% url 'canchas:deporte_editar' deporte.pk %}">Editar</a>
                             <a class="peligro" href="{% url 'canchas:deporte_borrar' deporte.pk %}">Eliminar</a>
                         </td>

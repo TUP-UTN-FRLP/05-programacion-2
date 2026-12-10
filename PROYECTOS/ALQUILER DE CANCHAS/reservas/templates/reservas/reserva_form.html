@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Reservá tu cancha | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera form-cabecera"><div><p class="eyebrow">Nueva reserva</p><h1>Reservá tu cancha</h1><p>Elegí el deporte, horario y fecha que más te convenga.</p></div><a class="boton boton-secundario" href="{% url 'reservas:disponibilidad' %}">Consultar disponibilidad</a></div>
+<section class="form-card">
+    <form method="post" class="formulario formulario-amplio">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errores">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-seccion"><div class="form-seccion-titulo"><h2>Datos de la reserva</h2><p>La disponibilidad se valida nuevamente al confirmar.</p></div><div class="form-grilla form-grilla-reserva">{% for campo in form %}<div class="campo">{{ campo.label_tag }}{{ campo }}{% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>{% endfor %}</div></div>
+        <div class="formulario-acciones formulario-acciones-derecha"><button class="boton" type="submit">Crear reserva</button></div>
+    </form>
+</section>
+{% endblock %}

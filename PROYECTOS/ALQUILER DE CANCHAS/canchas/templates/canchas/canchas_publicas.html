@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block titulo %}Nuestras canchas | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera">
+    <div><p class="eyebrow">Espacios disponibles</p><h1>Nuestras canchas</h1><p>Conocé las instalaciones antes de iniciar sesión.</p></div>
+</div>
+<section class="catalogo-canchas">
+    {% for cancha in canchas %}
+    <article class="tarjeta-cancha">
+        {% if cancha.imagen %}<img src="{{ cancha.imagen }}" alt="{{ cancha.nombre }}" class="cancha-imagen">{% else %}<div class="cancha-imagen cancha-imagen-placeholder">{{ cancha.deporte.nombre|first }}</div>{% endif %}
+        <div class="tarjeta-contenido">
+            <p class="eyebrow">{{ cancha.deporte.nombre }}</p>
+            <h2>{{ cancha.nombre }}</h2>
+            <p><strong>Tipo:</strong> {{ cancha.tipo }}</p>
+            <p class="precio">${{ cancha.precio_hora }} <span>/ hora</span></p>
+            <a class="boton" href="{% url 'reservas:crear' %}?cancha={{ cancha.pk }}&deporte={{ cancha.deporte.pk }}">Reservá tu cancha</a>
+        </div>
+    </article>
+    {% empty %}
+    <p class="estado-vacio">Actualmente no hay canchas habilitadas.</p>
+    {% endfor %}
+</section>
+{% endblock %}

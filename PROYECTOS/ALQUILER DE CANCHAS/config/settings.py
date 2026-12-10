@@ -113,6 +113,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # El modelo de usuarios propio debe declararse antes de ejecutar migraciones.
 AUTH_USER_MODEL = 'usuarios.Usuario'
 
+# Un Staff activo administra todos los módulos; los clientes conservan sus permisos normales.
+AUTHENTICATION_BACKENDS = ['core.auth_backends.StaffFullAccessBackend']
+
 
 # Internationalization
 LANGUAGE_CODE = 'es-ar'
@@ -132,3 +135,4 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+LOGIN_URL = '/admin/login/'
