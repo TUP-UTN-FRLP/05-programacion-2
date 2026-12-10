@@ -310,6 +310,11 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-weight: 600;
 }
 
+.tarjeta__precio .etiqueta {
+  margin-left: .5rem;
+  vertical-align: middle;
+}
+
 .vacio {
   display: flex;
   flex-direction: column;
