@@ -217,26 +217,6 @@ body > main { position: relative; z-index: 1; }
 .estado-en_curso { background-color: #fdf5e6; color: #b7791f; }
 .estado-cerrado  { background-color: #e6f4ea; color: #2f855a; }
 
-/* Línea de seguimiento del ticket (abierto → asignado → resuelto). */
-.seguimiento li {
-    position: relative;
-    padding: 0 0 .9rem 1.4rem;
-    border-left: 2px solid var(--bs-border-color);
-    margin-left: .4rem;
-}
-.seguimiento li:last-child { border-left-color: transparent; padding-bottom: 0; }
-.seguimiento li::before {
-    content: "";
-    position: absolute;
-    left: -.45rem;
-    top: .2rem;
-    width: .8rem;
-    height: .8rem;
-    border-radius: 50%;
-    background: var(--bs-body-bg);
-    border: 2px solid var(--bs-border-color);
-}
-.seguimiento li.hecho::before { background: #2f855a; border-color: #2f855a; }
 
 /* Las tarjetas y tablas se apoyan sobre el fondo gris de la página. */
 .card { border-color: rgba(0, 0, 0, .06); }
@@ -781,3 +761,34 @@ body:not(.pagina-ingreso) .btn { border-radius: 50rem; padding-inline: 1.1rem; }
 body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
 .ficha-cabecera.border-0 { border-bottom: 0; }
 .lista-avatar { width: 36px; height: 36px; font-size: .75rem; }
+
+/* ================================================================
+   Seguimiento del ticket: línea de tiempo con íconos y avatares
+   ================================================================ */
+.paso-abierto  { --p-fondo: #e8f0fb; --p-fuerte: #2f6fbf; }
+.paso-asignado { --p-fondo: #efe8f8; --p-fuerte: #6f42c1; }
+.paso-derivado { --p-fondo: #fdf5e6; --p-fuerte: #dd8a1c; }
+.paso-cerrado  { --p-fondo: #e6f4ea; --p-fuerte: #2f855a; }
+.linea-tiempo { list-style: none; margin: 0; padding: 0; }
+.paso { position: relative; display: flex; gap: .85rem; padding-bottom: 1.1rem; }
+.paso:last-child { padding-bottom: 0; }
+/* Línea que une cada paso con el siguiente (del color del paso hacia el gris). */
+.paso:not(:last-child)::before {
+    content: ""; position: absolute; left: 17px; top: 38px; bottom: 2px; width: 2px; background: #d3dde2;
+}
+.paso.hecho:not(:last-child)::before { background: linear-gradient(var(--p-fuerte), #d3dde2); }
+.paso-icono {
+    width: 36px; height: 36px; flex: none; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
+    background: var(--p-fondo); color: var(--p-fuerte); box-shadow: 0 0 0 3px #fff;
+}
+.paso.pendiente .paso-icono { background: #fff; color: #b8c6cc; border: 2px dashed #c9d5da; box-shadow: none; }
+.paso-titulo { font-weight: 700; line-height: 1.25; }
+.paso.pendiente .paso-titulo { color: #9aa8b0; font-weight: 600; }
+.paso-quien { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .88rem; margin-top: .15rem; }
+.paso-avatar {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--color-avatar); color: #fff;
+    font-size: .55rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+.paso-avatar.soporte { background: #6f42c1; }
+.paso-cuando { font-size: .78rem; color: #7a8a93; }
