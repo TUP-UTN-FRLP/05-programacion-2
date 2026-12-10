@@ -1,0 +1,162 @@
+{% extends "base_panel.html" %}
+{% load formato_moneda %}
+{% comment %}
+  PANTALLA OPERATIVA DE CONTRATOS Y CERTIFICACIÓN DE AVANCE (Iteración 3)
+  Permite elegir una unidad funcional activa, cerrar su contrato en USD y
+  certificar los porcentajes de avance físico por rubro.
+{% endcomment %}
+{% block title %}Contratos y Avances · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div>
+    <span class="label">Operación comercial y de obra</span>
+    <h1>Contratos y Certificación de Avances</h1>
+  </div>
+</div>
+
+<!-- Filtros por edificio, piso y unidad activa por GET -->
+<form method="get" action="{% url 'obras:cargar' %}" class="card" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+  <div style="flex:1;min-width:200px">
+    <label class="label">Filtrar por edificio</label>
+    <select name="edificio" onchange="this.form.piso.value='';this.form.unidad.value='';this.form.submit()">
+      <option value="">Todos los edificios</option>
+      {% for ed in edificios %}
+        <option value="{{ ed.id }}" {% if edificio_id == ed.id|stringformat:"s" %}selected{% endif %}>{{ ed.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="min-width:140px">
+    <label class="label">Filtrar por piso</label>
+    <select name="piso" onchange="this.form.unidad.value='';this.form.submit()">
+      <option value="">Todos los pisos</option>
+      {% for p in pisos_opciones %}
+        <option value="{{ p }}" {% if piso_param == p|stringformat:"s" %}selected{% endif %}>Piso {{ p }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:2;min-width:240px">
+    <label class="label">Seleccionar unidad</label>
+    <select name="unidad" onchange="this.form.submit()">
+      {% if unidades %}
+        <option value="" {% if not unidad %}selected{% endif %}>Seleccionar unidad...</option>
+      {% endif %}
+      {% for u in unidades %}
+        <option value="{{ u.id }}" {% if unidad and u.id == unidad.id %}selected{% endif %}>
+          {{ u.edificio.nombre }} · {{ u.identificador }} ({{ u.comprador.nombre|default:"Disponible" }} · {{ u.avance_obra }}%)
+        </option>
+      {% empty %}
+        <option value="">Sin unidades en este edificio</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+{% if unidad %}
+  <div class="grid-2">
+    <!-- Tarjeta izquierda: Contrato -->
+    <section class="card">
+      {% if not unidad.tiene_contrato %}
+        <h2>Adjudicar comprador y cerrar contrato</h2>
+        <p style="color:var(--muted);font-size:14px">
+          Unidad: <b>{{ unidad.edificio.nombre }} · {{ unidad.identificador }}</b>. Una vez cerrado, el titular y el plan quedan inmutables.
+        </p>
+        <p class="form-hint">Los campos marcados con <span>*</span> son obligatorios.</p>
+        <form method="post"
+              data-confirm-title="¿Confirmar cierre de contrato?"
+              data-confirm-msg="Al confirmar, la unidad quedará adjudicada de forma permanente al comprador elegido. Su Nombre y DNI, así como el precio, anticipo, cuotas y fecha de inicio de pagos de la unidad, pasarán a ser inmutables y el comprador ya no podrá eliminarse del padrón.">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="cerrar_contrato">
+          {{ contrato_form.as_p }}
+          <button type="submit" class="btn btn-primary">Cerrar contrato definitivo</button>
+        </form>
+      {% else %}
+        <span class="chip chip-pago" style="margin-bottom:10px">Contrato cerrado (Inmutable)</span>
+        <h2>{{ unidad.identificador }} · {{ unidad.edificio.nombre }}</h2>
+        <table>
+          <tbody>
+            <tr><th>Comprador titular</th><td><b>{{ unidad.comprador.nombre }}</b> (DNI {{ unidad.comprador.dni }})</td></tr>
+            <tr><th>Precio total pactado</th><td class="mono">USD {{ unidad.precio_usd|formato_usd }}</td></tr>
+            <tr><th>Anticipo inicial</th><td class="mono">{{ unidad.anticipo_pct }}% (USD {{ unidad.monto_anticipo_usd|formato_usd }})</td></tr>
+            <tr><th>Plan de cuotas</th><td class="mono">{{ unidad.cuotas_totales }} cuotas de USD {{ unidad.valor_cuota_usd|formato_usd }}</td></tr>
+            <tr><th>Inicio de pagos</th><td class="mono">{{ unidad.fecha_inicio_pagos|date:"d/m/Y"|default:"No informado" }}</td></tr>
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+
+    <!-- Tarjeta derecha: Certificación de avance -->
+    <section class="card">
+      <span class="chip chip-obra" style="margin-bottom:10px">Avance actual: {{ unidad.avance_obra }}%</span>
+      <h2>Certificar avance físico</h2>
+      <p style="color:var(--muted);font-size:14px">
+        Último certificado: <b class="mono">{{ unidad.ultimo_certificado|date:"d/m/Y"|default:"Sin certificados" }}</b> ·
+        Edificio: <b class="mono">{{ unidad.edificio.avance_total }}%</b>
+      </p>
+      <p class="form-hint">Los campos marcados con <span>*</span> son obligatorios.</p>
+      <form method="post"
+            data-confirm-title="¿Confirmar certificación de avance?"
+            data-confirm-msg="Al confirmar se guardarán los nuevos porcentajes y la fecha de certificado. Ningún rubro podrá retroceder por debajo del valor ya certificado.">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="certificar_avance">
+        {{ avance_form.as_p }}
+        <button type="submit" class="btn btn-obra">Certificar avance</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Tarjeta inferior: Registro de cuotas y comprobantes reales (Iteración 4) -->
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <div>
+        <span class="chip chip-pago">Pagos: {{ unidad.cuotas_pagadas }}/{{ unidad.cuotas_totales|default:"0" }} cuotas ({{ unidad.porcentaje_pagado }}%)</span>
+        <h2 style="margin-top:8px">Registro de cuotas y comprobantes</h2>
+      </div>
+      <a href="{% url 'portal:detalle_unidad' unidad.token_acceso %}" class="btn btn-sm">Ver portal del comprador ↗</a>
+    </div>
+
+    {% if unidad.tiene_contrato %}
+      {% if unidad.cuotas_pagadas < unidad.cuotas_totales %}
+        <p style="color:var(--muted);font-size:14px">
+          Próxima cuota a registrar: <b class="mono">#{{ unidad.cuotas_pagadas|add:1 }}</b> ·
+          Valor fijo: <b class="mono">USD {{ unidad.valor_cuota_usd|formato_usd }}</b>
+        </p>
+        <p class="form-hint">Los campos marcados con <span>*</span> son obligatorios.</p>
+        <form method="post" enctype="multipart/form-data"
+              data-confirm-title="¿Registrar pago de cuota?"
+              data-confirm-msg="Al confirmar se registrará la cuota #{{ unidad.cuotas_pagadas|add:1 }} por USD {{ unidad.valor_cuota_usd|formato_usd }} con su comprobante adjunto y quedará visible en el portal del comprador.">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="registrar_pago">
+          {{ pago_form.as_p }}
+          <button type="submit" class="btn btn-primary">Registrar cuota #{{ unidad.cuotas_pagadas|add:1 }}</button>
+        </form>
+      {% else %}
+        <div class="alert">El plan de cuotas de esta unidad ya está 100% cancelado.</div>
+      {% endif %}
+    {% else %}
+      <p style="color:var(--muted);font-size:14px">Primero cerrá el contrato de esta unidad para habilitar el cobro de cuotas.</p>
+    {% endif %}
+
+    <h3 style="margin-top:20px;margin-bottom:8px">Comprobantes registrados</h3>
+    <table>
+      <thead><tr><th>Cuota</th><th>Fecha de pago</th><th>Monto</th><th>Comprobante</th></tr></thead>
+      <tbody>
+        {% for p in pagos %}
+          <tr>
+            <td class="mono">#{{ p.numero_cuota }}</td>
+            <td class="mono">{{ p.fecha_pago|date:"d/m/Y" }}</td>
+            <td class="mono">USD {{ p.monto_usd|formato_usd }}</td>
+            <td><a href="{{ p.comprobante.url }}" target="_blank">Ver archivo ↗</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Todavía no hay pagos registrados para esta unidad.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% elif unidades %}
+  <div class="card" style="color:var(--muted)">Elegí una unidad en el desplegable superior para gestionar su contrato, certificar avances o registrar cuotas.</div>
+{% else %}
+  <div class="card">No hay unidades activas cargadas todavía. Creá primero un edificio y una unidad en <a href="{% url 'obras:panel' %}">Edificios y Unidades</a>.</div>
+{% endif %}
+{% endblock %}

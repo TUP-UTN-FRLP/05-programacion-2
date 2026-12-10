@@ -1,0 +1,210 @@
+{% extends "base_panel.html" %}
+{% load formato_moneda %}
+{% comment %}
+  PORTAL INDIVIDUAL DEL COMPRADOR (Iteración 4)
+  Accesible por enlace único UUID: muestra avance físico por rubro, plano con llenado
+  semitransparente según el avance del edificio (+ simulador), grilla de cuotas y recibos.
+{% endcomment %}
+{% block title %}{{ edificio.nombre }} · {{ unidad.identificador }}{% endblock %}
+
+{% block content %}
+{% if es_archivado %}
+  <div class="alert warning">Obra entregada · Documentación histórica en modo solo lectura.</div>
+{% endif %}
+
+<div class="page-hero">
+  <div>
+    <span class="label">{{ edificio.nombre }} · {{ unidad.comprador.nombre|default:"Unidad disponible" }}</span>
+    <h1>{{ unidad.identificador }}</h1>
+    <p style="color:var(--muted);margin:6px 0 0">
+      Superficie: <b class="mono">{{ unidad.superficie_texto }}</b> ·
+      Entrega: <b>{{ edificio.entrega_estimada_texto }}</b> ·
+      Últ. cert.: <b class="mono">{{ unidad.ultimo_certificado|date:"d/m/Y"|default:"Sin certificados" }}</b>
+    </p>
+  </div>
+  {% if user.is_authenticated %}
+    <a href="{% url 'portal:inicio' %}" class="btn">← Volver al portal</a>
+  {% endif %}
+</div>
+
+<section class="card">
+  <div>
+    <span class="label">Avance de tu unidad (Edificio: {{ edificio.avance_total }}%)</span>
+    <h2 class="mono" style="font-size:38px;color:var(--obra-ink);margin-top:6px">{{ unidad.avance_obra }}%</h2>
+    <div class="track obra"><i style="width:{{ unidad.avance_obra|stringformat:'f' }}%"></i></div>
+  </div>
+  <div style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)">
+    <span class="label">Pagado de tu unidad</span>
+    <h2 class="mono" style="font-size:38px;color:var(--pago-ink);margin-top:6px">{{ unidad.porcentaje_pagado }}%</h2>
+    <div class="track pago"><i style="width:{{ unidad.porcentaje_pagado|stringformat:'f' }}%"></i></div>
+    <small class="mono" style="color:var(--muted)">
+      USD {{ unidad.monto_pagado_usd|formato_usd }} de USD {{ unidad.precio_usd|formato_usd }} ·
+      {{ unidad.cuotas_pagadas }}/{{ unidad.cuotas_totales|default:"0" }} cuotas
+    </small>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 style="margin-bottom:6px">Plano de tu unidad</h2>
+    <p style="font-size:14px;color:var(--muted);margin-top:0">
+      El plano se llena con color semitransparente según el avance de tu unidad (<b class="mono">{{ unidad.avance_obra }}%</b>).
+    </p>
+    <div class="plan-box">
+      {% if unidad.plano_imagen %}
+        <img src="{{ unidad.plano_imagen.url }}" alt="Plano de {{ unidad.identificador }}" class="plan-img">
+      {% else %}
+        <div class="plan-placeholder"><b>{{ unidad.identificador }}</b><br><span>Aún no se cargó la imagen del plano.</span></div>
+      {% endif %}
+      <div class="plan-fill" id="planFill" style="height:{{ unidad.avance_obra|stringformat:'f' }}%"></div>
+      <span class="plan-badge mono" id="planBadge">{{ unidad.avance_obra }}% unidad</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom:10px">Plan de cuotas y recibos</h2>
+    <p class="mono" style="font-size:14px">
+      Precio: <b>USD {{ unidad.precio_usd|formato_usd }}</b> ·
+      Anticipo: <b>{{ unidad.anticipo_pct|default:"0" }}%</b> ·
+      Saldo: <b>USD {{ unidad.saldo_pendiente_usd|formato_usd }}</b>
+    </p>
+    {% if unidad.cuotas_totales %}
+      <div class="cgrid" id="cgrid"></div>
+    {% else %}
+      <p style="color:var(--muted);font-size:14px">El plan de cuotas se definirá al cerrar el contrato.</p>
+    {% endif %}
+    <h3 style="margin-top:18px;margin-bottom:8px">Comprobantes cargados</h3>
+    <table>
+      <thead><tr><th>Cuota</th><th>Fecha</th><th>Monto</th><th>Recibo</th></tr></thead>
+      <tbody>
+        {% for p in pagos %}
+          <tr>
+            <td class="mono">#{{ p.numero_cuota }}</td>
+            <td class="mono">{{ p.fecha_pago|date:"d/m/Y" }}</td>
+            <td class="mono">USD {{ p.monto_usd|formato_usd }}</td>
+            <td><a href="{{ p.comprobante.url }}" target="_blank">Ver archivo ↗</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">Todavía no hay recibos registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="card">
+    <h2 style="margin-bottom:14px">Avance por rubro de la unidad</h2>
+    <div id="stages"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <h2>Evolución temporal: avance de obra vs. avance de pago</h2>
+        <p style="font-size:13px;color:var(--muted);margin:4px 0 0">Comparación cronológica del progreso físico de tu unidad frente al porcentaje abonado.</p>
+      </div>
+      <div style="display:flex;gap:14px;font-size:13px;font-weight:600">
+        <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:3px;background:var(--obra);display:inline-block"></i> Avance de obra</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><i style="width:14px;height:3px;background:var(--pago);display:inline-block"></i> Avance de pago</span>
+      </div>
+    </div>
+    <div id="timelineWrap"></div>
+  </div>
+</section>
+
+{{ obra_data|json_script:"obra-data" }}
+{{ unidad_data|json_script:"unidad-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const OBRA = JSON.parse(document.getElementById('obra-data').textContent);
+const UNIDAD = JSON.parse(document.getElementById('unidad-data').textContent);
+
+document.getElementById('stages').innerHTML = OBRA.etapas.map(e => `
+  <div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;font-size:14px">
+      <span><b>${e.n}</b> <small style="color:var(--muted)">(${e.d} · peso ${e.peso}%)</small></span>
+      <span class="mono"><b>${e.av}%</b></span>
+    </div>
+    <div class="track obra"><i style="width:${e.av}%"></i></div>
+  </div>
+`).join('');
+
+(function renderCuotas() {
+  const grid = document.getElementById('cgrid');
+  if (!grid || !UNIDAD.cuotas) return;
+  const [a0, m0] = UNIDAD.primerMes;
+  const rows = Math.ceil((m0 + UNIDAD.cuotas) / 12);
+  let html = '';
+  for (let r = 0; r < rows; r++) {
+    html += `<span class="yr">${a0 + r}</span>`;
+    for (let c = 0; c < 12; c++) {
+      const k = r * 12 + c - m0;
+      if (k < 0 || k >= UNIDAD.cuotas) { html += '<span class="c empty"></span>'; continue; }
+      const cls = k < UNIDAD.pagadas ? 'ok' : (k === UNIDAD.pagadas ? 'next' : '');
+      html += `<span class="c ${cls}" title="Cuota #${k + 1}"></span>`;
+    }
+  }
+  grid.innerHTML = html;
+})();
+
+(function renderTimeline() {
+  const wrap = document.getElementById('timelineWrap');
+  const data = OBRA.timeline || [];
+  if (!data.length) {
+    wrap.innerHTML = '<p style="color:var(--muted);font-size:14px;margin:8px 0 0">Todavía no hay fechas de pagos ni certificados para graficar la evolución temporal.</p>';
+    return;
+  }
+
+  const W = 760, H = 250, padL = 44, padR = 24, padT = 18, padB = 38;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const n = data.length;
+  const xPos = i => n === 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW;
+  const yPos = v => padT + plotH - (Math.max(0, Math.min(100, v)) / 100) * plotH;
+
+  let svg = `<svg id="timelineChart" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Gráfico temporal de avance de obra y pagos">`;
+
+  [0, 25, 50, 75, 100].forEach(pct => {
+    const y = yPos(pct);
+    svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="${pct === 0 ? '' : '3 3'}"/>`;
+    svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${pct}%</text>`;
+  });
+
+  function drawSeries(key, color, label) {
+    const pts = [];
+    data.forEach((d, i) => {
+      if (d[key] !== null && d[key] !== undefined) {
+        pts.push({ x: xPos(i), y: yPos(d[key]), val: d[key], fecha: d.fecha });
+      }
+    });
+    if (!pts.length) return '';
+    let out = '';
+    if (pts.length > 1) {
+      const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      out += `<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>`;
+    }
+    pts.forEach(p => {
+      out += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${color}" stroke="#ffffff" stroke-width="1.5"><title>${p.fecha} · ${label}: ${p.val}%</title></circle>`;
+    });
+    return out;
+  }
+
+  svg += drawSeries('obra', 'var(--obra)', 'Avance de obra');
+  svg += drawSeries('pago', 'var(--pago)', 'Avance de pago');
+
+  const step = Math.max(1, Math.ceil(n / 6));
+  data.forEach((d, i) => {
+    if (i % step === 0 || i === n - 1) {
+      const x = xPos(i);
+      svg += `<text x="${x.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--f-mono)">${d.fecha}</text>`;
+    }
+  });
+
+  svg += '</svg>';
+  wrap.innerHTML = svg;
+})();
+</script>
+{% endblock %}

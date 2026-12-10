@@ -1,0 +1,27 @@
+{% extends "base_panel.html" %}
+{% comment %}
+  FORMULARIO DE ALTA / EDICIÓN DE COMPRADOR (Iteración 2)
+  Muestra un aviso cuando Nombre y DNI están bloqueados por tener contratos activos.
+{% endcomment %}
+{% block title %}{{ titulo }} · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <h1>{{ titulo }}</h1>
+  <a href="{% url 'usuarios:lista' %}" class="btn">← Volver al padrón</a>
+</div>
+
+<div class="card" style="max-width:600px">
+  {% if comprador and comprador.tiene_unidades %}
+    <div class="alert warning" style="margin-top:0;margin-bottom:16px">
+      Este comprador ya posee unidades adjudicadas: <b>Nombre</b> y <b>DNI/CUIT</b> son inmutables.
+    </div>
+  {% endif %}
+  <p class="form-hint">Los campos marcados con <span>*</span> son obligatorios.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Guardar comprador</button>
+  </form>
+</div>
+{% endblock %}
