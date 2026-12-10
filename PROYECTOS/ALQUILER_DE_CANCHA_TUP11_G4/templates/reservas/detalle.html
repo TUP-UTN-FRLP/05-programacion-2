@@ -43,8 +43,8 @@
             <dd class="col-sm-9">
                 {% if reserva.estado == "PAGADO" %}
                     <span class="badge bg-success">{{ reserva.get_estado_display }}</span>
-                {% elif reserva.estado == "IMPAGO" %}
-                    <span class="badge bg-danger">{{ reserva.get_estado_display }}</span>
+                {% elif reserva.estado == "RESERVADO_SENA" %}
+                    <span class="badge bg-info text-dark">{{ reserva.get_estado_display }}</span>
                 {% else %}
                     <span class="badge bg-warning text-dark">{{ reserva.get_estado_display }}</span>
                 {% endif %}

@@ -5,14 +5,18 @@ from clientes.models import Cliente
 
 
 class Reserva(models.Model):
-    ESTADO_RESERVADO = "RESERVADO"
+    ESTADO_PENDIENTE_SENA = "PENDIENTE_SENA"
+    ESTADO_RESERVADO_SENA = "RESERVADO_SENA"
     ESTADO_PAGADO = "PAGADO"
-    ESTADO_IMPAGO = "IMPAGO"
+
+    # Alias de compatibilidad con tests/referencias previas
+    ESTADO_RESERVADO = ESTADO_PENDIENTE_SENA
+    ESTADO_IMPAGO = ESTADO_RESERVADO_SENA
 
     ESTADOS_CHOICES = [
-        (ESTADO_RESERVADO, "Reservado"),
-        (ESTADO_PAGADO, "Pago completo"),
-        (ESTADO_IMPAGO, "Impago"),
+        (ESTADO_PENDIENTE_SENA, "Pendiente de seña"),
+        (ESTADO_RESERVADO_SENA, "Reservado con seña"),
+        (ESTADO_PAGADO, "Pago completado"),
     ]
 
     cliente = models.ForeignKey(
@@ -31,9 +35,9 @@ class Reserva(models.Model):
         help_text="Duración de la reserva en horas (entre 1 y 3)."
     )
     estado = models.CharField(
-        max_length=15,
+        max_length=20,
         choices=ESTADOS_CHOICES,
-        default=ESTADO_RESERVADO,
+        default=ESTADO_PENDIENTE_SENA,
     )
 
     class Meta:
