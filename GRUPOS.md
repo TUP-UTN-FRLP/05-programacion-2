@@ -163,6 +163,8 @@ UGARTE Matias - 935556 - MatiasUgarte
 
 ### TUP11 - Grupo 9  
 
+Proyecto: Tienda de ropa
+
 Integrantes:
 
 DE LA TORRE Magdalena Regina - 36863 - Magdlt
