@@ -1,5 +1,5 @@
-from django.core.exceptions import ValidationError
 from django.db import models
+from functools import partial
 from .validaciones import (validar_codigo_postal,
                            validar_extension_nombre,
                            validar_extension_texto,
@@ -11,7 +11,7 @@ class Sede(models.Model):
                               help_text="Campo obligatorio. Nombre de la sede",
                               validators=[validar_extension_nombre])
     direccion = models.CharField(max_length=200,
-                                 help_text="Campo obligatorio. Dirección de la sede",
+                                 help_text="Campo obligatorio. Dirección de la sede", 
                                  validators=[validar_extension_texto])
     ciudad = models.ForeignKey('Ciudad', on_delete=models.PROTECT, related_name='sedes')
 
@@ -68,19 +68,13 @@ class Provincia(models.Model):
 class Pais(models.Model):
     nombre = models.CharField(max_length=100, unique=True,
                               help_text="Campo obligatorio. Nombre del país",
-                              validators=[validar_extension_nombre])
+                              validators=[validar_extension_nombre,
+                                          partial(validar_nombre_no_se_repite, model_class='Pais')])
 
     class Meta:
         verbose_name = "País"
         verbose_name_plural = "Países"
         ordering = ['nombre']
-
-    def clean(self):
-        if self.nombre:
-            try:
-                validar_nombre_no_se_repite(self.nombre, Pais, excluir_pk=self.pk)
-            except ValidationError as e:
-                raise ValidationError({'nombre': e.messages})
 
     def __str__(self):
         return self.nombre
