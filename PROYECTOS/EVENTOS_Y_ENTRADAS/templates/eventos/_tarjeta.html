@@ -8,19 +8,22 @@
     <h3 class="tarjeta__nombre">{{ e.nombre }}</h3>
     <p class="tarjeta__lugar">{{ e.lugar }}</p>
     <p class="tarjeta__fecha-texto">{{ e.fecha|date:"l j \d\e F, Y" }}</p>
+    <p class="tarjeta__precio">
+      {% if e.precio == 0 %}Gratis{% else %}${{ e.precio|floatformat:"-2g" }}{% endif %}
+      {% if e.pocas_entradas and not e.agotado %}
+        <span class="etiqueta etiqueta--pocas">¡Quedan pocas entradas!</span>
+      {% endif %}
+    </p>
 
     <div class="tarjeta__pie">
-      {% if e.agotado %}
-        <span class="etiqueta etiqueta--agotado">Agotado</span>
-      {% else %}
-        <a class="boton boton--primario" href="{% url 'eventos:comprar' e.pk %}">Comprar entrada</a>
-        <span class="tarjeta__precio">
-          {% if e.precio == 0 %}Gratis{% else %}${{ e.precio|floatformat:"-2g" }}{% endif %}
-        </span>
-        {% if e.pocas_entradas %}
-          <span class="etiqueta etiqueta--pocas">¡Quedan pocas entradas!</span>
+      <div class="tarjeta__acciones">
+        {% if e.agotado %}
+          <span class="boton boton--deshabilitado" aria-disabled="true">Agotado</span>
+        {% else %}
+          <a class="boton boton--primario" href="{% url 'eventos:comprar' e.pk %}">Comprar entrada</a>
         {% endif %}
-      {% endif %}
+        <a class="boton boton--secundario" href="{% url 'eventos:evento_publico' e.pk %}">Info</a>
+      </div>
     </div>
   </div>
 </li>
