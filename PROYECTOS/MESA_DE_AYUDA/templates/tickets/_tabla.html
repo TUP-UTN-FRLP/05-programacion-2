@@ -11,7 +11,7 @@
             {% for ticket in tickets %}
                 <tr>
                     <td class="text-body-secondary">{{ ticket.pk }}</td>
-                    <td><a href="{{ ticket.get_absolute_url }}">{{ ticket.asunto }}</a></td>
+                    <td><a href="{{ ticket.get_absolute_url }}" data-modal>{{ ticket.asunto }}</a></td>
                     {% if perfil.es_interno %}<td>{{ ticket.usuario.nombre }}</td>{% endif %}
                     <td>{{ ticket.categoria.nombre }}</td>
                     <td><span class="badge rounded-pill estado-{{ ticket.estado }}">{{ ticket.get_estado_display }}</span></td>

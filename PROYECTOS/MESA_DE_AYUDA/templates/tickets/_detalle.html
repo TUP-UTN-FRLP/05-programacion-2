@@ -1,0 +1,112 @@
+{# Contenido del ticket: se usa en la página completa (detalle.html) y en el modal (modal_detalle.html). #}
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Solicitante</dt>
+                    <dd class="col-sm-9">{% if perfil.es_interno %}<a href="{{ ticket.usuario.get_absolute_url }}">{{ ticket.usuario }}</a>{% else %}{{ ticket.usuario }}{% endif %}</dd>
+                    <dt class="col-sm-3">Categoría</dt><dd class="col-sm-9">{{ ticket.categoria }}</dd>
+                    <dt class="col-sm-3">Descripción</dt><dd class="col-sm-9 mb-0">{{ ticket.descripcion|linebreaksbr }}</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-body-secondary">Seguimiento</h2>
+                <ul class="seguimiento list-unstyled mb-0">
+                    <li class="hecho">
+                        <strong>Abierto</strong> por {{ ticket.usuario.nombre }}<br>
+                        <small class="text-body-secondary">{{ ticket.fecha|date:"d/m/Y H:i" }}</small>
+                    </li>
+                    {% for asignacion in asignaciones %}
+                    <li class="hecho">
+                        <strong>{% if forloop.first %}Asignado{% else %}Derivado{% endif %}</strong> a {{ asignacion.asignado.nombre }}
+                        <span class="badge rounded-pill area-etiqueta">{{ asignacion.area }}</span><br>
+                        <small class="text-body-secondary">
+                            {{ asignacion.fecha|date:"d/m/Y H:i" }}{% if asignacion.por and asignacion.por != asignacion.asignado %} · por {{ asignacion.por.nombre }}{% endif %}
+                        </small>
+                    </li>
+                    {% empty %}
+                    <li>
+                        <strong>Asignado</strong><br>
+                        <small class="text-body-secondary">Todavía sin asignar</small>
+                    </li>
+                    {% endfor %}
+                    <li class="{% if ticket.fecha_cierre %}hecho{% endif %}">
+                        <strong>Resuelto</strong><br>
+                        <small class="text-body-secondary">{% if ticket.fecha_cierre %}{{ ticket.fecha_cierre|date:"d/m/Y H:i" }}{% else %}Pendiente{% endif %}</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if ticket.respuesta %}
+<div class="card border-success mb-4">
+    <div class="card-header bg-success-subtle text-success-emphasis fw-semibold">Solución</div>
+    <div class="card-body">{{ ticket.respuesta|linebreaksbr }}</div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="{% if form_asignar %}col-lg-8{% else %}col-12{% endif %}">
+        <h2 class="h5 mb-3">Comentarios</h2>
+        {% for comentario in comentarios %}
+        <div class="card mb-2 {% if comentario.autor.es_interno %}comentario-soporte{% endif %}">
+            <div class="card-body py-2">
+                <div class="small mb-1">
+                    <strong>{{ comentario.autor.nombre }}</strong>
+                    {% if comentario.autor.es_interno %}<span class="badge rounded-pill area-etiqueta">{{ comentario.autor.rol }}</span>{% endif %}
+                    <span class="text-body-secondary">· {{ comentario.fecha|date:"d/m/Y H:i" }}</span>
+                </div>
+                {{ comentario.texto|linebreaksbr }}
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-body-secondary">Todavía no hay comentarios.</p>
+        {% endfor %}
+
+        {% if form_comentario %}
+        <form method="post" action="{% url 'tickets:comentar' ticket.pk %}" class="card mt-3">
+            <div class="card-body">
+                {% csrf_token %}
+                {% include "includes/form.html" with form=form_comentario %}
+                <button type="submit" class="btn btn-outline-primary">Comentar</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-body-secondary small mt-3">El ticket está cerrado: ya no admite comentarios.</p>
+        {% endif %}
+    </div>
+
+    {% if form_asignar %}
+    <div class="col-lg-4">
+        <form method="post" action="{% url 'tickets:asignar' ticket.pk %}" class="card mb-3">
+            <div class="card-body">
+                {% csrf_token %}
+                <h2 class="h5 card-title">{% if ticket.asignado_a %}Derivar{% else %}Asignar{% endif %}</h2>
+                {% if ticket.asignado_a %}<p class="small text-body-secondary">Ahora lo tiene {{ ticket.asignado_a.nombre }} ({{ ticket.asignado_a.rol }}). Podés pasarlo a otra persona u otra área.</p>{% endif %}
+                {% include "includes/form.html" with form=form_asignar %}
+                <button type="submit" class="btn btn-primary">{% if ticket.asignado_a %}<i class="bi bi-arrow-left-right me-1"></i> Derivar{% else %}Asignar y pasar a “En curso”{% endif %}</button>
+            </div>
+        </form>
+
+        {% if form_resolver %}
+        <form method="post" action="{% url 'tickets:resolver' ticket.pk %}" class="card border-success">
+            <div class="card-body">
+                {% csrf_token %}
+                <h2 class="h5 card-title">Resolver</h2>
+                {% include "includes/form.html" with form=form_resolver %}
+                <button type="submit" class="btn btn-success">Resolver y cerrar</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-body-secondary small">Para resolverlo, primero hay que asignarlo (los estados siguen el orden abierto → en curso → cerrado).</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

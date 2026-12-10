@@ -90,7 +90,7 @@
                         </li>
                         {% else %}
                         <li class="nav-item">
-                            <a class="nav-link{% if app == 'tickets' and vista == 'alta' %} active{% endif %}" href="{% url 'tickets:alta' %}">
+                            <a class="nav-link{% if app == 'tickets' and vista == 'alta' %} active{% endif %}" href="{% url 'tickets:alta' %}" data-modal>
                                 <i class="bi bi-plus-circle me-1"></i> Generar ticket
                             </a>
                         </li>
@@ -141,6 +141,16 @@
 
     <footer class="text-center text-body-secondary small py-3">Programación II · TUP11 - Grupo 2 · UTN · Mesa de ayuda</footer>
 
+    {% if perfil %}
+    {# Modal donde se abren los tickets y el formulario de nuevo ticket (lo maneja js/modal-tickets.js). #}
+    <div class="modal fade" id="modalTicket" tabindex="-1" aria-label="Ticket" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
+            <div class="modal-content" id="modalTicketContenido"></div>
+        </div>
+    </div>
+    {% endif %}
+
     <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/modal-tickets.js' %}"></script>
 </body>
 </html>

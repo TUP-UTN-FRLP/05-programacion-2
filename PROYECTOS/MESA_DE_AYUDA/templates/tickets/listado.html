@@ -3,7 +3,7 @@
 {% block contenido %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">{% if perfil.es_interno %}Tickets{% else %}Mis tickets{% endif %}</h1>
-    {% if not perfil.es_interno %}<a class="btn btn-primary" href="{% url 'tickets:alta' %}">+ Nuevo ticket</a>{% endif %}
+    {% if not perfil.es_interno %}<a class="btn btn-primary" href="{% url 'tickets:alta' %}" data-modal>+ Nuevo ticket</a>{% endif %}
 </div>
 <div class="d-flex flex-wrap gap-3 mb-3">
     <ul class="nav nav-pills">

@@ -17,6 +17,11 @@ def _mostrar_errores(request, error):
         messages.error(request, mensaje)
 
 
+def _plantilla(request, completa, modal):
+    """Elige la plantilla: el modal (modal-tickets.js) manda el encabezado "X-Modal"."""
+    return modal if request.headers.get("X-Modal") else completa
+
+
 def _ticket_visible(request, pk):
     """Devuelve el ticket si el usuario puede verlo; si no, 404."""
     ticket = get_object_or_404(Ticket.objects.select_related("usuario", "categoria", "asignado_a__rol"), pk=pk)
@@ -65,7 +70,7 @@ def detalle(request, pk):
         contexto["form_asignar"] = AsignarForm(initial={"asignado": None if ticket.asignado_a_id else perfil.pk})
         if ticket.estado == Ticket.EN_CURSO:
             contexto["form_resolver"] = ResolverForm()
-    return render(request, "tickets/detalle.html", contexto)
+    return render(request, _plantilla(request, "tickets/detalle.html", "tickets/modal_detalle.html"), contexto)
 
 
 @perfil_requerido
@@ -86,7 +91,8 @@ def alta(request):
                 return redirect(ticket)
     else:
         form = TicketForm()
-    return render(request, "tickets/form.html", {"form": form, "titulo": "Nuevo ticket"})
+    plantilla = _plantilla(request, "tickets/form.html", "tickets/modal_form.html")
+    return render(request, plantilla, {"form": form, "titulo": "Nuevo ticket"})
 
 
 @require_POST

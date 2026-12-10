@@ -275,3 +275,20 @@ class TicketVistasTests(BaseTicketTests):
     def test_inicio_responde(self):
         self.ingresar(self.ana)
         self.assertEqual(self.client.get(reverse("inicio")).status_code, 200)
+
+    def test_el_detalle_se_puede_pedir_para_el_modal(self):
+        ticket = self.nuevo_ticket()
+        self.ingresar(self.ana)
+        respuesta = self.client.get(reverse("tickets:detalle", args=[ticket.pk]), HTTP_X_MODAL="1")
+        self.assertTemplateUsed(respuesta, "tickets/modal_detalle.html")
+        self.assertContains(respuesta, "data-modal-contenido")
+        self.assertNotContains(respuesta, "menu-pildora")  # sin el menú: es solo el contenido
+
+    def test_alta_desde_el_modal_muestra_el_ticket_creado(self):
+        self.ingresar(self.ana)
+        respuesta = self.client.post(reverse("tickets:alta"), {
+            "categoria": self.categoria.pk, "asunto": "Impresora",
+            "descripcion": "La impresora no imprime nada.",
+        }, HTTP_X_MODAL="1", follow=True)
+        self.assertTemplateUsed(respuesta, "tickets/modal_detalle.html")
+        self.assertContains(respuesta, "Se abrió el ticket")

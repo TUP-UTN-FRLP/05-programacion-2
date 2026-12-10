@@ -1,0 +1,18 @@
+{# Formulario de nuevo ticket dentro del modal. #}
+<div data-modal-contenido>
+    <form method="post" action="{% url 'tickets:alta' %}" novalidate>
+        <div class="modal-header">
+            <h1 class="modal-title h5"><i class="bi bi-plus-circle me-2"></i>{{ titulo }}</h1>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+            {% include "includes/mensajes.html" %}
+            {% csrf_token %}
+            {% include "includes/form.html" %}
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Abrir ticket</button>
+        </div>
+    </form>
+</div>

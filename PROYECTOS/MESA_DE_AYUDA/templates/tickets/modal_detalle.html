@@ -1,0 +1,12 @@
+{# Ticket dentro del modal: lo pide modal-tickets.js con el encabezado "X-Modal". #}
+<div data-modal-contenido>
+    <div class="modal-header">
+        <h1 class="modal-title h5 me-3">Ticket #{{ ticket.pk }}: {{ ticket.asunto }}</h1>
+        <span class="badge rounded-pill estado-{{ ticket.estado }} ms-auto">{{ ticket.get_estado_display }}</span>
+        <button type="button" class="btn-close ms-3" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+    </div>
+    <div class="modal-body">
+        {% include "includes/mensajes.html" %}
+        {% include "tickets/_detalle.html" %}
+    </div>
+</div>
