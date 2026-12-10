@@ -17,10 +17,16 @@ class Venta(models.Model):
         ordering = ["-fecha", "-id"]
 
     def clean(self):
+        errores = {}
         if self.cantidad is not None and self.cantidad <= 0:
-            raise ValidationError({"cantidad": "La cantidad debe ser mayor que cero."})
+            errores["cantidad"] = "La cantidad debe ser mayor que cero."
+        elif self._state.adding and self.producto_id and self.cantidad:
+            if self.cantidad > self.producto.stock:
+                errores["cantidad"] = f"No hay stock suficiente (quedan {self.producto.stock})."
         if self.fecha and self.fecha > timezone.localdate():
-            raise ValidationError({"fecha": "La fecha no puede ser futura."})
+            errores["fecha"] = "La fecha no puede ser futura."
+        if errores:
+            raise ValidationError(errores)
 
     def __str__(self):
         return f"Venta {self.pk}: {self.cliente} - {self.producto} x{self.cantidad}"

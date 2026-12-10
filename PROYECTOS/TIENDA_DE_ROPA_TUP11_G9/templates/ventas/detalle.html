@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Venta {{ venta.pk }} | Tienda de ropa{% endblock %}
+
+{% block contenido %}
+    <h2>Venta {{ venta.pk }}</h2>
+    <div class="caja">
+        <div class="dato"><span>Cliente</span><span>{{ venta.cliente }}</span></div>
+        <div class="dato"><span>Producto</span><span>{{ venta.producto }}</span></div>
+        <div class="dato"><span>Cantidad</span><span>{{ venta.cantidad }}</span></div>
+        <div class="dato"><span>Fecha</span><span>{{ venta.fecha|date:"d/m/Y" }}</span></div>
+        <p class="acciones"><a href="{% url 'ventas:listar' %}">Volver al listado</a></p>
+    </div>
+{% endblock %}
