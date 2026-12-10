@@ -23,11 +23,8 @@
       </div>
 
       <h2 class="slide__titulo">{{ e.nombre }}</h2>
-    
+
       <div class="slide__pie">
-        {% if not e.agotado %}
-          <a class="boton boton--primario" href="{% url 'eventos:comprar' e.pk %}">Comprar entrada</a>
-        {% endif %}
         <div class="slide__datos">
           <p class="slide__fecha">{{ e.fecha|date:"l j \d\e F" }}</p>
           <p class="slide__lugar">{{ e.lugar }}</p>
@@ -37,7 +34,13 @@
             </p>
           {% endif %}
         </div>
-        <a class="boton boton--contorno" href="{% url 'eventos:evento_publico' e.pk %}">Ver evento</a>
+
+        <div class="slide__acciones">
+          {% if not e.agotado %}
+            <a class="boton boton--primario" href="{% url 'eventos:comprar' e.pk %}">Comprar entrada</a>
+          {% endif %}
+          <a class="boton boton--contorno" href="{% url 'eventos:evento_publico' e.pk %}">Ver evento</a>
+        </div>
       </div>
     </article>
     {% endfor %}
