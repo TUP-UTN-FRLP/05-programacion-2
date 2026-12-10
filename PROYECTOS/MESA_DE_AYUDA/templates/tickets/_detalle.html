@@ -1,14 +1,27 @@
 {# Contenido del ticket: se usa en la página completa (detalle.html) y en el modal (modal_detalle.html). #}
 <div class="row g-3 mb-4">
     <div class="col-lg-8">
-        <div class="card h-100">
+        {# Ficha del ticket: quién lo pidió, categoría y prioridad, y la descripción destacada. #}
+        <div class="card h-100 ficha-ticket">
             <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-sm-3">Solicitante</dt>
-                    <dd class="col-sm-9">{% if perfil.es_interno %}<a href="{{ ticket.usuario.get_absolute_url }}">{{ ticket.usuario }}</a>{% else %}{{ ticket.usuario }}{% endif %}</dd>
-                    <dt class="col-sm-3">Categoría</dt><dd class="col-sm-9">{{ ticket.categoria }}</dd>
-                    <dt class="col-sm-3">Descripción</dt><dd class="col-sm-9 mb-0">{{ ticket.descripcion|linebreaksbr }}</dd>
-                </dl>
+                <div class="ficha-cabecera">
+                    <span class="ficha-avatar{% if ticket.usuario.es_interno %} soporte{% endif %}" aria-hidden="true">{{ ticket.usuario.iniciales }}</span>
+                    <div class="flex-grow-1">
+                        <div class="ficha-rotulo">Solicitante</div>
+                        {% if perfil.es_interno %}<a class="ficha-nombre" href="{{ ticket.usuario.get_absolute_url }}">{{ ticket.usuario.nombre }}</a>{% else %}<span class="ficha-nombre">{{ ticket.usuario.nombre }}</span>{% endif %}
+                        <div class="ficha-sub">Legajo {{ ticket.usuario.legajo }} · {{ ticket.usuario.rol }}</div>
+                    </div>
+                    <div class="ficha-fecha">
+                        <i class="bi bi-calendar3 me-1"></i>Abierto el<br>
+                        <strong>{{ ticket.fecha|date:"d/m/Y H:i" }}</strong>
+                    </div>
+                </div>
+                <div class="ficha-etiquetas">
+                    <span class="ficha-etiqueta categoria"><i class="bi bi-tag"></i>{{ ticket.categoria.nombre }}</span>
+                    <span class="ficha-etiqueta prioridad-{{ ticket.categoria.prioridad }}"><i class="bi bi-flag-fill"></i>Prioridad {{ ticket.categoria.get_prioridad_display|lower }}</span>
+                </div>
+                <div class="ficha-rotulo mb-2">Descripción del problema</div>
+                <div class="ficha-descripcion">{{ ticket.descripcion|linebreaksbr }}</div>
             </div>
         </div>
     </div>

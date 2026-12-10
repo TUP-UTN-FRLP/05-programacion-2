@@ -559,3 +559,41 @@ main .table .badge { padding: .5em .9em; }
     .chat-fila { max-width: 92%; }
     .chat-avatar { width: 30px; height: 30px; font-size: .68rem; }
 }
+
+/* ================================================================
+   Ficha del ticket (solicitante, categoría, prioridad y descripción)
+   ================================================================ */
+/* Mismo fondo que el chat de comentarios, para que todo el ticket se vea parejo. */
+.ficha-ticket { background: #f4f7f8; border: 0; border-radius: 1rem; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04); }
+.ficha-ticket .card-body { padding: 1.5rem; }
+.ficha-cabecera { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.1rem; border-bottom: 1px solid #e1e8eb; }
+.ficha-avatar {
+    width: 52px; height: 52px; flex: none; border-radius: 50%;
+    background: var(--color-avatar); color: #fff; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0, 0, 0, .15);
+}
+.ficha-avatar.soporte { background: #6f42c1; }
+.ficha-rotulo { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #7a8a93; }
+.ficha-nombre { font-size: 1.15rem; font-weight: 700; color: #0e3a4c; line-height: 1.2; text-decoration: none; }
+a.ficha-nombre { color: #1d6f80; }
+a.ficha-nombre:hover { color: var(--color-menu-oscuro); text-decoration: underline; }
+.ficha-sub { color: #5b6b73; font-size: .88rem; }
+.ficha-fecha { text-align: right; color: #5b6b73; font-size: .88rem; white-space: nowrap; }
+.ficha-fecha strong { color: #1b2a33; }
+.ficha-etiquetas { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.1rem; }
+.ficha-etiqueta {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .35rem .8rem; border-radius: 50rem; font-size: .85rem; font-weight: 600;
+}
+.ficha-etiqueta.categoria { background: #e3f4f8; color: #1d6f80; }
+/* La descripción en blanco, como las burbujas de los comentarios. */
+.ficha-descripcion {
+    background: #fff; border-left: 4px solid var(--color-menu); box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    border-radius: .3rem .8rem .8rem .3rem; padding: .9rem 1.1rem;
+    font-size: 1.02rem; color: #1b2a33; overflow-wrap: anywhere;
+}
+@media (max-width: 575.98px) {
+    .ficha-cabecera { flex-wrap: wrap; }
+    .ficha-fecha { text-align: left; width: 100%; padding-left: calc(52px + 1rem); }
+}
