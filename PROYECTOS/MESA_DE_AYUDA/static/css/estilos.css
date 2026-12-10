@@ -228,9 +228,6 @@ body { background-color: var(--fondo-pagina); }
 }
 .seguimiento li.hecho::before { background: #2f855a; border-color: #2f855a; }
 
-/* Comentarios del personal de soporte con un borde a la izquierda. */
-.comentario-soporte { border-left: 3px solid var(--color-menu); }
-
 /* Las tarjetas y tablas se apoyan sobre el fondo gris de la página. */
 .card { border-color: rgba(0, 0, 0, .06); }
 
@@ -495,3 +492,70 @@ main .table .badge { padding: .5em .9em; }
 #modalTicket [data-modal-contenido],
 #modalTicket [data-modal-contenido] > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 #modalTicket .modal-body { overflow-y: auto; }
+
+/* ================================================================
+   Comentarios en formato chat (burbujas con colita + avatar con iniciales)
+   ================================================================ */
+.chat {
+    background: #f4f7f8; border-radius: 1rem; padding: 1rem 1.2rem;
+    display: flex; flex-direction: column; gap: .6rem;
+    max-height: 430px; overflow-y: auto;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
+}
+.chat-vacio { align-self: center; color: var(--bs-secondary-color); margin: 1.5rem 0; }
+/* Separador de día: discreto, para que no compita con los mensajes. */
+.chat-dia {
+    display: flex; align-items: center; gap: .6rem;
+    color: #9aa8b0; font-size: .66rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .05em;
+    margin: .3rem 0 0;
+}
+.chat-dia::before, .chat-dia::after { content: ""; flex: 1; height: 1px; background: #e1e8eb; }
+.chat-fila { display: flex; gap: .7rem; align-items: flex-start; max-width: 80%; }
+.chat-fila.mio { align-self: flex-end; flex-direction: row-reverse; }
+.chat-avatar {
+    width: 36px; height: 36px; flex: none; border-radius: 50%;
+    background: var(--color-avatar); color: #fff; font-size: .75rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, .15);
+}
+.chat-avatar.soporte { background: #6f42c1; }
+.chat-tanda { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.mio .chat-tanda { align-items: flex-end; }
+.chat-burbuja {
+    position: relative; padding: .5rem .75rem .35rem; border-radius: .9rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08); line-height: 1.35; overflow-wrap: anywhere;
+}
+.chat-quien { font-size: .8rem; font-weight: 700; color: var(--color-avatar); margin-bottom: .1rem; }
+.chat-quien.soporte { color: #6f42c1; }
+.chat-hora { float: right; font-size: .7rem; margin: .35rem 0 0 .8rem; }
+.otro .chat-burbuja { background: #fff; color: #1b2a33; }
+.otro .chat-hora { color: #7a8a93; }
+.mio .chat-burbuja { background: var(--color-menu); color: #fff; }
+.mio .chat-hora { color: rgba(255, 255, 255, .85); }
+/* Colita en la primera burbuja de cada tanda, apuntando al avatar */
+.otro .chat-burbuja:first-child { border-top-left-radius: .2rem; }
+.mio .chat-burbuja:first-child { border-top-right-radius: .2rem; }
+.chat-burbuja:first-child::before { content: ""; position: absolute; top: 0; width: 10px; height: 12px; }
+.otro .chat-burbuja:first-child::before { left: -8px; background: #fff; clip-path: polygon(100% 0, 0 0, 100% 100%); }
+.mio .chat-burbuja:first-child::before { right: -8px; background: var(--color-menu); clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+/* Barra para escribir */
+.chat-barra { display: flex; gap: .6rem; align-items: flex-end; margin-top: .8rem; }
+.chat-barra .chat-avatar { margin-bottom: 5px; }
+.chat-barra .chat-texto {
+    border-radius: 1.4rem; padding: .6rem 1rem; resize: none; border-color: #d6e4e9;
+    min-height: 46px; max-height: 140px;
+}
+.chat-barra .chat-texto:focus { border-color: var(--color-menu); box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25); }
+.chat-enviar {
+    width: 46px; height: 46px; flex: none; border-radius: 50%; border: 0;
+    background: var(--color-menu); color: #fff; font-size: 1.2rem;
+    box-shadow: 0 4px 10px rgba(47, 151, 173, .35);
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.chat-enviar:hover { background: var(--color-menu-oscuro); }
+@media (max-width: 575.98px) {
+    .chat-fila { max-width: 92%; }
+    .chat-avatar { width: 30px; height: 30px; font-size: .68rem; }
+}

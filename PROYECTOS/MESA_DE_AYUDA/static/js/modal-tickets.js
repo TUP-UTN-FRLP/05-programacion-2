@@ -4,6 +4,29 @@
 //   y el modal muestra la respuesta (el ticket actualizado o el formulario con errores).
 // - Al cerrar el modal, si algo cambió, se recarga la página para actualizar listados y contadores.
 // Si algo falla (o el navegador no tiene JavaScript), los links funcionan como páginas normales.
+// ---------- Chat de comentarios (en la página del ticket y en el modal) ----------
+function prepararChat(raiz) {
+    // El chat arranca mostrando el último mensaje.
+    raiz.querySelectorAll(".chat").forEach(function (chat) { chat.scrollTop = chat.scrollHeight; });
+}
+document.addEventListener("keydown", function (evento) {
+    // Enter envía el comentario; Shift + Enter hace un salto de línea.
+    const caja = evento.target.closest ? evento.target.closest(".chat-texto") : null;
+    if (caja && evento.key === "Enter" && !evento.shiftKey && !evento.isComposing) {
+        evento.preventDefault();
+        if (caja.value.trim()) caja.form.requestSubmit();
+    }
+});
+document.addEventListener("input", function (evento) {
+    // La caja crece con el texto (hasta un máximo).
+    if (evento.target.classList && evento.target.classList.contains("chat-texto")) {
+        evento.target.style.height = "auto";
+        evento.target.style.height = evento.target.scrollHeight + 2 + "px";
+    }
+});
+document.addEventListener("DOMContentLoaded", function () { prepararChat(document); });
+
+// ---------- Modal de tickets ----------
 (function () {
     const elemento = document.getElementById("modalTicket");
     if (!elemento || !window.bootstrap) return;
@@ -23,6 +46,7 @@
                 return;
             }
             contenido.innerHTML = html;
+            prepararChat(contenido);
             const primerCampo = contenido.querySelector("[autofocus], .modal-body input, .modal-body select, .modal-body textarea");
             if (primerCampo && opciones.method !== "POST") primerCampo.focus();
             else elemento.focus();  // el botón que se apretó ya no existe: así Escape sigue cerrando el modal

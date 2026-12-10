@@ -17,7 +17,10 @@ class TicketForm(BootstrapFormMixin, forms.ModelForm):
 
 
 class ComentarioForm(BootstrapFormMixin, forms.Form):
-    texto = forms.CharField(label="Comentario", widget=forms.Textarea(attrs={"rows": 3}))
+    texto = forms.CharField(
+        label="Comentario",
+        widget=forms.Textarea(attrs={"rows": 1, "placeholder": "Escribí un comentario…", "class": "chat-texto"}),
+    )
 
 
 class InternoChoiceField(forms.ModelChoiceField):

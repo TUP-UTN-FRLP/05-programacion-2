@@ -292,3 +292,14 @@ class TicketVistasTests(BaseTicketTests):
         }, HTTP_X_MODAL="1", follow=True)
         self.assertTemplateUsed(respuesta, "tickets/modal_detalle.html")
         self.assertContains(respuesta, "Se abrió el ticket")
+
+    def test_los_comentarios_propios_se_marcan_como_mios(self):
+        ticket = self.ticket_en_curso()
+        servicios.comentar(ticket, self.laura, "Estamos revisando el router.")
+        servicios.comentar(ticket, self.ana, "Gracias, sigo sin conexión.")
+        servicios.comentar(ticket, self.ana, "Te aviso si vuelve.")
+        self.ingresar(self.ana)
+        hilo = self.client.get(reverse("tickets:detalle", args=[ticket.pk])).context["hilo"]
+        tandas = [t for t in hilo if "autor" in t]
+        self.assertEqual([(t["autor"], t["mio"], len(t["mensajes"])) for t in tandas],
+                         [(self.laura, False, 1), (self.ana, True, 2)])

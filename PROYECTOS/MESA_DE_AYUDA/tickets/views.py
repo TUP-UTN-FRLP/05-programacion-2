@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from mesaayuda.permisos import perfil_requerido
@@ -20,6 +21,24 @@ def _mostrar_errores(request, error):
 def _plantilla(request, completa, modal):
     """Elige la plantilla: el modal (modal-tickets.js) manda el encabezado "X-Modal"."""
     return modal if request.headers.get("X-Modal") else completa
+
+
+def _armar_hilo(comentarios, perfil):
+    """Agrupa los comentarios como en un chat: un separador por día y, dentro del día,
+    los mensajes seguidos de la misma persona en una sola tanda. Marca cuáles son míos."""
+    hilo = []
+    dia_anterior = None
+    for comentario in comentarios:
+        dia = timezone.localtime(comentario.fecha).date()
+        if dia != dia_anterior:
+            hilo.append({"dia": comentario.fecha})
+            dia_anterior = dia
+        ultimo = hilo[-1]
+        if ultimo.get("autor") == comentario.autor:
+            ultimo["mensajes"].append(comentario)
+        else:
+            hilo.append({"autor": comentario.autor, "mio": comentario.autor == perfil, "mensajes": [comentario]})
+    return hilo
 
 
 def _ticket_visible(request, pk):
@@ -62,7 +81,7 @@ def detalle(request, pk):
     abierto_o_en_curso = ticket.estado != Ticket.CERRADO
     contexto = {
         "ticket": ticket,
-        "comentarios": ticket.comentarios.select_related("autor__rol"),
+        "hilo": _armar_hilo(ticket.comentarios.select_related("autor__rol"), perfil),
         "asignaciones": ticket.asignaciones.select_related("asignado", "area", "por"),
         "form_comentario": ComentarioForm() if abierto_o_en_curso else None,
     }

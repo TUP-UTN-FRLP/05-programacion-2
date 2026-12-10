@@ -55,28 +55,40 @@
 <div class="row g-4">
     <div class="{% if form_asignar %}col-lg-8{% else %}col-12{% endif %}">
         <h2 class="h5 mb-3">Comentarios</h2>
-        {% for comentario in comentarios %}
-        <div class="card mb-2 {% if comentario.autor.es_interno %}comentario-soporte{% endif %}">
-            <div class="card-body py-2">
-                <div class="small mb-1">
-                    <strong>{{ comentario.autor.nombre }}</strong>
-                    {% if comentario.autor.es_interno %}<span class="badge rounded-pill area-etiqueta">{{ comentario.autor.rol }}</span>{% endif %}
-                    <span class="text-body-secondary">· {{ comentario.fecha|date:"d/m/Y H:i" }}</span>
+        {# Comentarios como chat: los míos a la derecha en turquesa, los de los demás a la izquierda. #}
+        <div class="chat">
+            {% for tanda in hilo %}
+            {% if tanda.dia %}
+            <div class="chat-dia">{{ tanda.dia|date:"l j \d\e F" }}</div>
+            {% else %}
+            <div class="chat-fila {% if tanda.mio %}mio{% else %}otro{% endif %}">
+                <span class="chat-avatar{% if tanda.autor.es_interno %} soporte{% endif %}" title="{{ tanda.autor.nombre }}">{{ tanda.autor.iniciales }}</span>
+                <div class="chat-tanda">
+                    {% for mensaje in tanda.mensajes %}
+                    <div class="chat-burbuja">
+                        {% if forloop.first and not tanda.mio %}
+                        <div class="chat-quien{% if tanda.autor.es_interno %} soporte{% endif %}">
+                            {{ tanda.autor.nombre }}{% if tanda.autor.es_interno %} <span class="badge rounded-pill area-etiqueta">{{ tanda.autor.rol }}</span>{% endif %}
+                        </div>
+                        {% endif %}
+                        {{ mensaje.texto|linebreaksbr }}<span class="chat-hora">{{ mensaje.fecha|date:"H:i" }}{% if tanda.mio %} <i class="bi bi-check2-all"></i>{% endif %}</span>
+                    </div>
+                    {% endfor %}
                 </div>
-                {{ comentario.texto|linebreaksbr }}
             </div>
+            {% endif %}
+            {% empty %}
+            <p class="chat-vacio">Todavía no hay comentarios.</p>
+            {% endfor %}
         </div>
-        {% empty %}
-        <p class="text-body-secondary">Todavía no hay comentarios.</p>
-        {% endfor %}
 
         {% if form_comentario %}
-        <form method="post" action="{% url 'tickets:comentar' ticket.pk %}" class="card mt-3">
-            <div class="card-body">
-                {% csrf_token %}
-                {% include "includes/form.html" with form=form_comentario %}
-                <button type="submit" class="btn btn-outline-primary">Comentar</button>
-            </div>
+        <form method="post" action="{% url 'tickets:comentar' ticket.pk %}" class="chat-barra">
+            {% csrf_token %}
+            <span class="chat-avatar{% if perfil.es_interno %} soporte{% endif %}" title="{{ perfil.nombre }}">{{ perfil.iniciales }}</span>
+            <label class="visually-hidden" for="{{ form_comentario.texto.id_for_label }}">Comentario</label>
+            {{ form_comentario.texto }}
+            <button type="submit" class="chat-enviar" aria-label="Enviar comentario" title="Enviar (Enter)"><i class="bi bi-send-fill"></i></button>
         </form>
         {% else %}
         <p class="text-body-secondary small mt-3">El ticket está cerrado: ya no admite comentarios.</p>
