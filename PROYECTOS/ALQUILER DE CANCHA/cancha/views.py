@@ -1,67 +1,64 @@
-from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.db.models import ProtectedError
-from django.shortcuts import redirect
-from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
-
-from .forms import CanchaForm
+from django.shortcuts import render
 from .models import Cancha
+from django.http import HttpResponse
+from .forms import CanchaForm
+from django.shortcuts import redirect
+from geografia.models import Ciudad, Sede
 
+def listar_canchas(req):
+    canchas = Cancha.objects.select_related('sede', 'sede__ciudad').all()
 
-class SoloAdminMixin(UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.is_staff or self.request.user.is_superuser
+    ciudad_id = req.GET.get('ciudad')
+    sede_id = req.GET.get('sede')
+    deporte = req.GET.get('deporte')
 
+    if ciudad_id:
+        canchas = canchas.filter(sede__ciudad_id=ciudad_id)
+    if sede_id:
+        canchas = canchas.filter(sede_id=sede_id)
+    if deporte:
+        canchas = canchas.filter(deporte=deporte)
 
-class CanchaList(LoginRequiredMixin, ListView):
-    model = Cancha
-    template_name = "cancha/lista.html"
+    ciudades = Ciudad.objects.all().order_by('nombre')
+    sedes = Sede.objects.all().order_by('nombre')
+    if ciudad_id:
+        sedes = sedes.filter(ciudad_id=ciudad_id)
+    deportes = Cancha.objects.order_by('deporte').values_list('deporte', flat=True).distinct()
 
-    def get_queryset(self):
-        return Cancha.objects.select_related("sede__ciudad")
+    return render(req, 'cancha/listar_canchas.html', {
+        'canchas': canchas,
+        'ciudades': ciudades,
+        'sedes': sedes,
+        'deportes': deportes,
+        'ciudad_seleccionada': ciudad_id,
+        'sede_seleccionada': sede_id,
+        'deporte_seleccionado': deporte,
+    })
 
+def crear_cancha(req):
+    if req.method == 'POST':
+        form = CanchaForm(req.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('cancha:lista')
+    else:
+        form = CanchaForm()
+    return render(req, 'cancha/crear_cancha.html', {'form': form})
 
-class CanchaDetail(LoginRequiredMixin, DetailView):
-    model = Cancha
-    template_name = "cancha/detalle.html"
+def editar_cancha(req, pk):
+    cancha = Cancha.objects.get(pk = pk)
+    if req.method == 'POST':
+        form = CanchaForm(req.POST, instance=cancha)
+        if form.is_valid():
+            form.save()
+            return redirect('cancha:lista')
+    else:
+        form = CanchaForm(instance=cancha)
+    return render(req, 'cancha/editar_cancha.html', {'form': form})
 
-    def get_queryset(self):
-        return Cancha.objects.select_related("sede__ciudad")
-
-
-class CanchaCreate(LoginRequiredMixin, SoloAdminMixin, CreateView):
-    model = Cancha
-    form_class = CanchaForm
-    template_name = "cancha/form.html"
-    success_url = reverse_lazy("cancha:lista")
-
-    def form_valid(self, form):
-        messages.success(self.request, "Cancha creada correctamente.")
-        return super().form_valid(form)
-
-
-class CanchaUpdate(LoginRequiredMixin, SoloAdminMixin, UpdateView):
-    model = Cancha
-    form_class = CanchaForm
-    template_name = "cancha/form.html"
-    success_url = reverse_lazy("cancha:lista")
-
-    def form_valid(self, form):
-        messages.success(self.request, "Cancha actualizada correctamente.")
-        return super().form_valid(form)
-
-
-class CanchaDelete(LoginRequiredMixin, SoloAdminMixin, DeleteView):
-    model = Cancha
-    template_name = "cancha/confirmar_eliminar.html"
-    success_url = reverse_lazy("cancha:lista")
-
-    def form_valid(self, form):
-        try:
-            response = super().form_valid(form)
-        except ProtectedError:
-            messages.error(self.request, "No se puede eliminar la cancha porque tiene datos asociados.")
-            return redirect("cancha:detalle", pk=self.object.pk)
-        messages.success(self.request, "Cancha eliminada correctamente.")
-        return response
+def eliminar_cancha(req, pk):
+    cancha = Cancha.objects.get(pk = pk)
+    if req.method == 'POST':
+        cancha.delete()
+        return redirect('cancha:lista')
+    return render(req, 'cancha/eliminar_cancha.html', {'cancha': cancha})
