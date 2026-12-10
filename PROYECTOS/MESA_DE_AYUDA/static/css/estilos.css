@@ -776,6 +776,8 @@ body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25r
    En el modal los botones van en el pie turquesa; en la página, en una fila.
    ================================================================ */
 .pie-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: 1.5rem; max-width: 100%; }
-#modalTicket .modal-footer .btn, .pie-acciones .btn { border-radius: 50rem; padding-inline: 1.1rem; }
+/* Todos los botones del portal en forma de píldora, como los del modal (el ingreso tiene los suyos). */
+body:not(.pagina-ingreso) .btn { border-radius: 50rem; padding-inline: 1.1rem; }
+body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
 .ficha-cabecera.border-0 { border-bottom: 0; }
 .lista-avatar { width: 36px; height: 36px; font-size: .75rem; }

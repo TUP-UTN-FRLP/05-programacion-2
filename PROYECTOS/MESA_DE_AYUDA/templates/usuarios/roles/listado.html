@@ -19,8 +19,8 @@
                     <td>{% if rol.interno %}<span class="badge rounded-pill area-etiqueta">Interno</span>{% else %}<span class="badge rounded-pill etiqueta-externo">Externo</span>{% endif %}</td>
                     <td>{{ rol.cantidad }}</td>
                     <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-primary" href="{% url 'usuarios:rol_editar' rol.pk %}" data-modal>Editar</a>
-                        <a class="btn btn-sm btn-outline-danger" href="{% url 'usuarios:rol_baja' rol.pk %}" data-modal>Eliminar</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'usuarios:rol_editar' rol.pk %}" data-modal><i class="bi bi-pencil-square me-1"></i>Editar</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'usuarios:rol_baja' rol.pk %}" data-modal><i class="bi bi-trash3 me-1"></i>Eliminar</a>
                     </td>
                 </tr>
             {% empty %}
