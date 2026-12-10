@@ -62,9 +62,13 @@
             boton.setAttribute("aria-expanded", "true");
             // La lista se posiciona sobre la ventana (position: fixed) para poder salir
             // por encima del borde del modal en lugar de quedar cortada adentro.
-            const caja = boton.getBoundingClientRect();
+            // Si la página tiene zoom por CSS, las medidas se pasan a la escala de la página.
+            const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+            const r = boton.getBoundingClientRect();
+            const caja = { left: r.left / z, top: r.top / z, bottom: r.bottom / z, width: r.width / z };
+            const altoVentana = window.innerHeight / z;
             const margen = 8;
-            const abajo = window.innerHeight - caja.bottom - margen * 2;
+            const abajo = altoVentana - caja.bottom - margen * 2;
             const arriba = caja.top - margen * 2;
             lista.style.maxHeight = "";
             const alto = Math.min(lista.scrollHeight, 280);
@@ -74,7 +78,7 @@
             lista.style.maxHeight = Math.min(280, haciaArriba ? arriba : abajo) + "px";
             if (haciaArriba) {
                 lista.style.top = "auto";
-                lista.style.bottom = (window.innerHeight - caja.top + margen) + "px";
+                lista.style.bottom = (altoVentana - caja.top + margen) + "px";
             } else {
                 lista.style.bottom = "auto";
                 lista.style.top = (caja.bottom + margen) + "px";
