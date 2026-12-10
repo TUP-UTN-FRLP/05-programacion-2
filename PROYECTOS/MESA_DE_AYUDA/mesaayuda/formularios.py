@@ -38,6 +38,8 @@ class IngresoForm(BootstrapFormMixin, AuthenticationForm):
         self.fields["username"].label = "Legajo"
         self.fields["password"].label = "Clave"
         self.error_messages["invalid_login"] = "Legajo o clave incorrectos."
+        self.fields["username"].widget.attrs.update({"placeholder": "Ej.: 10234", "inputmode": "numeric"})
+        self.fields["password"].widget.attrs["placeholder"] = "Tu clave"
 
 
 def sin_acentos(texto):

@@ -1,21 +1,75 @@
-{% extends "base.html" %}
-{% block titulo %}Ingresar{% endblock %}
-{% block contenido %}
-<div class="row justify-content-center">
-    <div class="col-sm-9 col-md-6 col-lg-4">
-        <div class="card shadow-sm mt-4">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-1">Ingresar</h1>
-                <p class="text-body-secondary mb-4">Usá tu legajo y tu clave.</p>
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    {% include "includes/form.html" %}
-                    <input type="hidden" name="next" value="{{ next }}">
-                    <button type="submit" class="btn btn-primary w-100">Ingresar</button>
-                </form>
-            </div>
-        </div>
-        <p class="text-center text-body-secondary small mt-3">¿No tenés usuario? Pedíselo al personal de soporte.</p>
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingresar | Mesa de ayuda</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+{# El ingreso tiene su propia página (sin el menú del sistema): los fondos de la portada a pantalla completa y el formulario encima. #}
+<body class="pagina-ingreso">
+
+    <div class="ingreso-fondos" aria-hidden="true">
+        <div style="background-image: url('{% static 'img/portada/fondo1.jpeg' %}');"></div>
+        <div style="background-image: url('{% static 'img/portada/fondo2.jpeg' %}');"></div>
+        <div style="background-image: url('{% static 'img/portada/fondo3.jpeg' %}');"></div>
     </div>
-</div>
-{% endblock %}
+    <div class="ingreso-velo" aria-hidden="true"></div>
+
+    <main class="ingreso-escena">
+        <div class="ingreso-tarjeta">
+            <div class="ingreso-logo" aria-hidden="true"><i class="bi bi-headset"></i></div>
+            <div class="text-center mb-4">
+                <h1 class="ingreso-titulo mb-1">Mesa de Ayuda</h1>
+                <p class="text-body-secondary mb-0">Ingresá con tu legajo y tu clave</p>
+            </div>
+
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} ingreso-aviso">{{ message }}</div>
+            {% endfor %}
+            {% for e in form.non_field_errors %}
+            <div class="alert alert-danger ingreso-aviso"><i class="bi bi-exclamation-circle me-1"></i>{{ e }}</div>
+            {% endfor %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                    <div class="ingreso-campo">
+                        <i class="bi bi-person-badge ingreso-icono"></i>
+                        {{ form.username }}
+                    </div>
+                    {% for e in form.username.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                    <div class="ingreso-campo">
+                        <i class="bi bi-lock ingreso-icono"></i>
+                        {{ form.password }}
+                        <button type="button" class="ingreso-ver-clave" id="verClave" aria-label="Mostrar clave" title="Mostrar clave">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    {% for e in form.password.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                </div>
+                <input type="hidden" name="next" value="{{ next }}">
+                <button type="submit" class="btn ingreso-boton w-100">Ingresar <i class="bi bi-arrow-right ms-1"></i></button>
+            </form>
+            <p class="text-center text-body-secondary small mt-4 mb-0">¿No tenés usuario? Pedíselo al personal de soporte.</p>
+        </div>
+    </main>
+
+    <script>
+        // Muestra u oculta la clave al tocar el ojito.
+        document.getElementById("verClave").addEventListener("click", function () {
+            const clave = document.getElementById("{{ form.password.id_for_label }}");
+            const visible = clave.type === "password";
+            clave.type = visible ? "text" : "password";
+            this.firstElementChild.className = visible ? "bi bi-eye-slash" : "bi bi-eye";
+            this.setAttribute("aria-label", visible ? "Ocultar clave" : "Mostrar clave");
+        });
+    </script>
+</body>
+</html>

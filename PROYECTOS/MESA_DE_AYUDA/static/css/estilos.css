@@ -361,3 +361,122 @@ main .table > tbody > tr:last-child > * { border-bottom: 0; }
 
 /* Píldoras de las tablas un poco más altas (mismo tamaño de texto). */
 main .table .badge { padding: .5em .9em; }
+
+/* ================================================================
+   INGRESO: página propia, sin el menú del sistema.
+   Los 3 fondos de la portada se funden a pantalla completa y el
+   formulario es una tarjeta de "vidrio" (translúcida con desenfoque).
+   ================================================================ */
+.pagina-ingreso { min-height: 100vh; overflow-x: hidden; color: #1b2a33; }
+
+.ingreso-fondos { position: fixed; inset: 0; z-index: 0; background: #0e3a4c; }
+.ingreso-fondos div {
+    position: absolute;
+    inset: -4%;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    animation: ingreso-fundido 18s infinite;
+}
+.ingreso-fondos div:nth-child(2) { animation-delay: 6s; }
+.ingreso-fondos div:nth-child(3) { animation-delay: 12s; }
+@keyframes ingreso-fundido {
+    0%   { opacity: 0; transform: scale(1); }
+    8%   { opacity: 1; }
+    33%  { opacity: 1; }
+    42%  { opacity: 0; transform: scale(1.08); }
+    100% { opacity: 0; }
+}
+.ingreso-velo {
+    position: fixed; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .05), rgba(0, 0, 0, .45));
+}
+
+.ingreso-escena {
+    position: relative; z-index: 2;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4rem 1rem 2rem;
+}
+.ingreso-tarjeta {
+    position: relative;
+    width: 100%; max-width: 460px;
+    background: rgba(255, 255, 255, .78);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, .6);
+    border-radius: 1.5rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+    padding: 3.2rem 2.2rem 2rem;
+}
+.ingreso-logo {
+    position: absolute; top: -44px; left: 50%; transform: translateX(-50%);
+    width: 88px; height: 88px; border-radius: 50%;
+    background: #fff; color: var(--color-menu-oscuro);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.6rem;
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, .35), 0 8px 20px rgba(0, 0, 0, .25);
+}
+.ingreso-titulo { font-size: 1.6rem; font-weight: 700; color: #0e3a4c; }
+.ingreso-tarjeta .form-label { font-weight: 600; font-size: .85rem; color: #1d6f80; }
+.ingreso-aviso { border-radius: 1rem; font-size: .9rem; padding: .6rem 1rem; }
+
+/* Campos tipo píldora con ícono adentro. */
+.ingreso-campo { position: relative; }
+.ingreso-icono { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #7a9aa5; z-index: 1; }
+.ingreso-campo .form-control {
+    border-radius: 50rem;
+    padding: .7rem 1rem .7rem 2.6rem;
+    border-color: #d6e4e9;
+    background-color: rgba(255, 255, 255, .9);
+}
+.ingreso-campo .form-control:focus { border-color: var(--color-menu); box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25); }
+.ingreso-campo .form-control.is-invalid { border-color: var(--bs-form-invalid-border-color); }
+.ingreso-campo input[type="password"],
+.ingreso-campo input[name="password"] { padding-right: 3rem; background-image: none; }
+.ingreso-ver-clave {
+    position: absolute; right: .5rem; top: 50%; transform: translateY(-50%);
+    border: 0; background: none; color: #7a9aa5; padding: .3rem .6rem;
+}
+.ingreso-ver-clave:hover { color: var(--color-menu-oscuro); }
+
+.ingreso-boton {
+    border: 0; border-radius: 50rem; padding: .75rem;
+    font-weight: 600; color: #fff;
+    background: linear-gradient(135deg, var(--color-menu), var(--color-menu-oscuro));
+    box-shadow: 0 6px 16px rgba(47, 151, 173, .4);
+    transition: transform .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.ingreso-boton:hover,
+.ingreso-boton:focus-visible { color: #fff; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(47, 151, 173, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+    .ingreso-fondos div { animation: none; }
+    .ingreso-fondos div:first-child { opacity: 1; }
+}
+
+/* Puntos de la clave: más grandes y con un aro alrededor.
+   La fuente "Puntos Clave" solo tiene el carácter del punto (•), así que
+   únicamente cambia cómo se dibuja la clave oculta; el resto del texto queda igual. */
+@font-face {
+    font-family: "Puntos Clave";
+    src: url("../fonts/puntos-clave.woff2") format("woff2");
+    unicode-range: U+2022, U+25CF;
+}
+.ingreso-campo input[type="password"] {
+    font-family: "Puntos Clave", var(--bs-body-font-family);
+    font-size: 1.25rem;
+    color: #1d6f80;
+    letter-spacing: .1em;
+    padding-top: .55rem;
+    padding-bottom: .55rem;
+}
+.ingreso-campo input[type="password"]::placeholder { font-size: 1rem; letter-spacing: normal; }
+
+/* Edge agrega su propio ojito en los campos de clave: lo ocultamos para dejar solo el nuestro. */
+.ingreso-campo input::-ms-reveal,
+.ingreso-campo input::-ms-clear { display: none; }
+
+/* Legajo con un tamaño acorde a los puntos de la clave. */
+.ingreso-campo input[name="username"] { font-size: 1.2rem; font-weight: 500; letter-spacing: .06em; color: #1d6f80; }
+.ingreso-campo input[name="username"]::placeholder { font-size: 1rem; font-weight: 400; letter-spacing: normal; }
