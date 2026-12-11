@@ -812,7 +812,7 @@ body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
 /* En el ingreso va el logo completo (la marca): el círculo es más grande y la tarjeta deja lugar arriba. */
 .ingreso-logo { width: 150px; height: 150px; top: -75px; }
 .ingreso-logo img { width: 74%; height: auto; margin-top: -4%; }
-.ingreso-tarjeta { padding-top: 5.2rem; }
+.ingreso-tarjeta { padding-top: 6.4rem; }
 .ingreso-escena { padding-top: 6rem; }
 
 /* En la portada, la marca «te.ayudo» reemplaza al título y al subtítulo, con el mismo alto que ocupaban los dos. */
