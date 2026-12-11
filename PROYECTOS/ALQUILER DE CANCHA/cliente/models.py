@@ -1,5 +1,6 @@
 from django.db import models
 from geografia.models import Ciudad
+from django.conf import settings
 
 from .validaciones import validar_cliente, validar_dni, validar_nombre, validar_telefono
 
@@ -9,6 +10,11 @@ class Cliente(models.Model):
     apellido = models.CharField(max_length=100, validators=[validar_nombre])
     telefono = models.CharField(max_length=20, validators=[validar_telefono])
     dni = models.CharField(max_length=8, validators=[validar_dni], unique=True)
+
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True,
+        related_name='cliente', verbose_name='usuario', help_text='Cuenta de acceso vinculada (opcional).',
+    )
 
     ciudad = models.ForeignKey(
         Ciudad, on_delete=models.PROTECT, null=True, blank=True,
