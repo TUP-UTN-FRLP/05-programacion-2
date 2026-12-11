@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Turnos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-calendar-check"></i> Turnos</h1>
+    <a href="{% url 'turnos:agenda' %}" class="btn btn-success">Reservar un turno</a>
+</div>
+
+<form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-3"><label class="form-label">Estado</label>{{ filtro.estado }}</div>
+    <div class="col-md-4"><label class="form-label">Veterinario</label>{{ filtro.veterinario }}</div>
+    <div class="col-md-3"><label class="form-label">Fecha</label>{{ filtro.fecha }}</div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-success w-100">Filtrar</button></div>
+</form>
+
+<table class="table table-hover align-middle">
+    <thead><tr><th>Fecha y hora</th><th>Mascota</th><th>Veterinario</th><th>Motivo</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    {% for turno in turnos %}
+        <tr>
+            <td>{{ turno.fecha_hora|date:"d/m/Y H:i" }}</td>
+            <td>{{ turno.mascota }}</td>
+            <td>{{ turno.veterinario }}</td>
+            <td>{{ turno.motivo }}</td>
+            <td>
+                {% if turno.estado == turno.Estado.PENDIENTE %}<span class="badge text-bg-warning">{{ turno.get_estado_display }}</span>
+                {% elif turno.estado == turno.Estado.ATENDIDO %}<span class="badge text-bg-success">{{ turno.get_estado_display }}</span>
+                {% else %}<span class="badge text-bg-secondary">{{ turno.get_estado_display }}</span>{% endif %}
+            </td>
+            <td><a href="{% url 'turnos:detalle' turno.pk %}">Ver</a></td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6" class="text-muted">No hay turnos con esos filtros.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+    <nav class="d-flex gap-2">
+        {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+        <span class="align-self-center">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+    </nav>
+{% endif %}
+{% endblock %}
