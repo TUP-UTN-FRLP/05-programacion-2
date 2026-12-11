@@ -1,5 +1,6 @@
 from datetime import time
 
+from django.conf import settings
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
@@ -46,17 +47,33 @@ class Clase(models.Model):
     cupo_maximo = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(20)],
     )
+    entrenador = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True, blank=True,
+        related_name='clases',
+        limit_choices_to={'groups__name': 'Entrenadores'},
+    )
 
     class Meta:
         verbose_name = 'Clase'
         verbose_name_plural = 'Clases'
         ordering = ['actividad', 'horario']
+        permissions = [
+            ('elegir_entrenador', 'Puede elegir el entrenador y manejar todas las clases'),
+        ]
 
     def get_dias_display(self):
         """Devuelve los días ordenados de lunes a domingo."""
         if not self.pk:
             return ''
         return ', '.join(str(dia) for dia in self.dias.all())
+
+    def nombre_entrenador(self):
+        """Nombre del entrenador para mostrar, o el usuario si no lo cargó."""
+        if not self.entrenador:
+            return 'Sin asignar'
+        return self.entrenador.get_full_name() or self.entrenador.username
 
     @property
     def inscriptos(self):

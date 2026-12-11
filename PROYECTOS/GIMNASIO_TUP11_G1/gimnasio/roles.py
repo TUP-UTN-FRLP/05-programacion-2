@@ -13,7 +13,7 @@ y se lo agrega al grupo.'''
 ROLES = {
     'Staff': [
         'socios.view_socio', 'socios.add_socio', 'socios.change_socio',
-        'clases.view_clase', 'clases.add_clase',
+        'clases.view_clase', 'clases.add_clase', 'clases.elegir_entrenador',
         'clases.change_clase', 'clases.delete_clase',
         'inscripciones.view_inscripcion', 'inscripciones.add_inscripcion',
         'inscripciones.delete_inscripcion',
@@ -21,6 +21,7 @@ ROLES = {
     ],
     'Entrenadores': [
         'clases.view_clase', 'clases.add_clase', 'clases.change_clase',
+        'clases.delete_clase',
         # Puede mandar avisos, pero solo del tipo "Mensaje"
         'avisos.add_aviso',
     ],
