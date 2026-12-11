@@ -1,0 +1,26 @@
+<header class="bg-dark py-3">
+    <div class="container d-flex flex-wrap align-items-center gap-3">
+        <span class="text-white fw-bold">CHINS</span>
+
+    <nav class="d-flex flex-wrap gap-2" aria-label="Navegación principal">
+        <a class="btn btn-outline-light btn-sm" href="{% url 'inicio' %}">
+            Inicio
+        </a>
+
+        {% url 'mesas:lista' as url_mesas %}
+        {% if url_mesas %}
+            <a class="btn btn-outline-light btn-sm" href="{{ url_mesas }}">Mesas</a>
+        {% endif %}
+
+        {% url 'platos:lista' as url_platos %}
+        {% if url_platos %}
+            <a class="btn btn-outline-light btn-sm" href="{{ url_platos }}">Platos</a>
+        {% endif %}
+
+        {% url 'pedidos:lista' as url_pedidos %}
+        {% if url_pedidos %}
+            <a class="btn btn-outline-light btn-sm" href="{{ url_pedidos }}">Pedidos</a>
+        {% endif %}
+    </nav>
+    </div>
+</header>
