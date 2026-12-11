@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Reservar turno{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-calendar-plus"></i> Reservar turno</h1>
+
+{% if veterinario and horario %}
+    <div class="card mb-4">
+        <div class="card-body">
+            <p class="mb-1"><strong>Veterinario:</strong> {{ veterinario }}</p>
+            <p class="mb-0"><strong>Día y hora:</strong> {{ horario|date:"d/m/Y" }} a las {{ horario|time:"H:i" }}</p>
+        </div>
+    </div>
+
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        {# Campos ocultos: vienen de la agenda. #}
+        {{ form.veterinario }}
+        {{ form.fecha_hora }}
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.mascota.id_for_label }}">Mascota</label>
+            {{ form.mascota }}
+            {{ form.mascota.errors }}
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="{{ form.motivo.id_for_label }}">Motivo</label>
+            {{ form.motivo }}
+            {{ form.motivo.errors }}
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-success">Reservar</button>
+            <a href="{% url 'turnos:agenda' %}" class="btn btn-outline-secondary">Volver a la agenda</a>
+        </div>
+    </form>
+{% else %}
+    <div class="alert alert-info">
+        Para reservar, primero elegí un horario libre en la agenda.
+    </div>
+    <a href="{% url 'turnos:agenda' %}" class="btn btn-success">Ir a la agenda</a>
+{% endif %}
+{% endblock %}
