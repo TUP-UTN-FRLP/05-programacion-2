@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Agenda de turnos{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-calendar-check"></i> Agenda de turnos</h1>
+
+{# Paso 1: elegir veterinario y día. El formulario es GET: la dirección queda compartible. #}
+<form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-5">
+        <label class="form-label" for="{{ formulario.veterinario.id_for_label }}">Veterinario</label>
+        {{ formulario.veterinario }}
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="{{ formulario.fecha.id_for_label }}">Fecha</label>
+        {{ formulario.fecha }}
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-success w-100">Ver horarios</button>
+    </div>
+</form>
+
+{% if formulario.is_bound and formulario.errors %}
+    <div class="alert alert-warning">Elegí un veterinario y una fecha válidos.</div>
+{% endif %}
+
+{% if veterinario %}
+    {# Paso 2: horarios libres. Cada botón lleva a reservar con el horario elegido. #}
+    <h2 class="h5">Horarios libres de {{ veterinario }} el {{ fecha|date:"d/m/Y" }}</h2>
+    <div class="mb-4">
+        {% for horario in libres %}
+            <a class="btn btn-outline-success m-1"
+               href="{% url 'turnos:reservar' %}?veterinario={{ veterinario.pk }}&fecha_hora={{ horario.iso }}">
+                {{ horario.hora|time:"H:i" }}
+            </a>
+        {% empty %}
+            <p class="text-muted">No hay horarios libres ese día.</p>
+        {% endfor %}
+    </div>
+
+    <h2 class="h5">Turnos del día</h2>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Hora</th><th>Mascota</th><th>Motivo</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        {% for turno in turnos_del_dia %}
+            <tr>
+                <td>{{ turno.fecha_hora|time:"H:i" }}</td>
+                <td>{{ turno.mascota }}</td>
+                <td>{{ turno.motivo }}</td>
+                <td>{{ turno.get_estado_display }}</td>
+                <td><a href="{% url 'turnos:detalle' turno.pk %}">Ver</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-muted">Todavía no hay turnos ese día.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}
