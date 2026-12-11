@@ -1,4 +1,4 @@
-# Pedidos de un restaurante
+# CornerUp!
 
 Proyecto final de Programación 2 · UTN FRLP · TUP13, Grupo 2 · Proyecto 17.
 
