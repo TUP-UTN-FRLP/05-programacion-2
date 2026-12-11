@@ -63,6 +63,8 @@
         </div>
     </main>
 
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/tooltips.js' %}"></script>
     <script>
         // Muestra u oculta la clave al tocar el ojito.
         document.getElementById("verClave").addEventListener("click", function () {
@@ -70,7 +72,11 @@
             const visible = clave.type === "password";
             clave.type = visible ? "text" : "password";
             this.firstElementChild.className = visible ? "bi bi-eye-slash" : "bi bi-eye";
-            this.setAttribute("aria-label", visible ? "Ocultar clave" : "Mostrar clave");
+            const texto = visible ? "Ocultar clave" : "Mostrar clave";
+            this.setAttribute("aria-label", texto);
+            // El tooltip de Bootstrap acompaña el cambio de texto.
+            const tooltip = bootstrap.Tooltip.getInstance(this);
+            if (tooltip) tooltip.setContent({ ".tooltip-inner": texto }); else this.setAttribute("title", texto);
         });
     </script>
 </body>

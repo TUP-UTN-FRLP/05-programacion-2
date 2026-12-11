@@ -861,3 +861,14 @@ body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
     .menu-pildora .dropdown:has(.tarjeta-usuario) { position: static; }
     .tarjeta-usuario.dropdown-menu-end { left: .75rem; right: .75rem; width: auto; }
 }
+
+/* ---------- Tooltips de Bootstrap con los colores del portal ---------- */
+.tooltip {
+    --bs-tooltip-bg: #1f3a44;
+    --bs-tooltip-color: #fff;
+    --bs-tooltip-border-radius: .5rem;
+    --bs-tooltip-padding-x: .7rem;
+    --bs-tooltip-padding-y: .35rem;
+    --bs-tooltip-font-size: .8rem;
+    --bs-tooltip-opacity: .95;
+}
