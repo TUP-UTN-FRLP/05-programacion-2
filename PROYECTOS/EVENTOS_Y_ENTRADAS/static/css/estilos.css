@@ -5,8 +5,17 @@
   --borde: #454757;
   --texto: #f3f3f6;
   --texto-suave: #a7a9ba;
-  --acento: #f0472f;
-  --acento-hover: #ff6347;
+  /* Paleta apta para daltonismo. El naranja del sitio se conserva como
+     acento; el celeste y el salmón señalan avisos y errores y se distinguen
+     del naranja con protanopía, deuteranopía y tritanopía. Además, ningún
+     estado depende solo del color: todos llevan texto y/o un símbolo. */
+  --acento: #C2540A;        /* naranja del sitio: botones, chip activo */
+  --acento-hover: #A94607;  /* hover de botones (texto blanco 5.9:1) */
+  --sobre-acento: #ffffff;  /* texto sobre el acento (4.6:1) */
+  --foco: #FF9A52;          /* naranja claro: foco, bordes y textos resaltados */
+  --aviso: #56B4E9;         /* celeste: "pocas entradas" */
+  --sobre-aviso: #0f1722;   /* contraste 7.8:1 */
+  --error: #F5AFA3;         /* salmón: errores de formulario */
   --ancho: 1180px;
   --ancho-slide: min(86vw, 1100px);
 }
@@ -37,7 +46,7 @@ h1, h2, h3, p { margin: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 
 :focus-visible {
-  outline: 3px solid var(--acento-hover);
+  outline: 3px solid var(--foco);
   outline-offset: 3px;
 }
 
@@ -56,7 +65,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   transition: background-color .15s, color .15s, border-color .15s;
 }
 
-.boton--primario { background: var(--acento); color: #fff; }
+.boton--primario { background: var(--acento); color: var(--sobre-acento); }
 .boton--primario:hover { background: var(--acento-hover); }
 
 .boton--contorno { border-color: var(--texto); color: var(--texto); }
@@ -99,8 +108,16 @@ ul { margin: 0; padding: 0; list-style: none; }
   line-height: 1.4;
 }
 
-.etiqueta--pocas { background: var(--acento); color: #fff; }
-.etiqueta--agotado { background: var(--superficie-2); color: var(--texto-suave); }
+.etiqueta--pocas { background: var(--aviso); color: var(--sobre-aviso); }
+.etiqueta--agotado {
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+  border: 1px solid var(--borde);
+}
+
+/* Símbolo delante del texto: el estado no depende solo del color. */
+.etiqueta--pocas::before { content: "▲ " / ""; }
+.etiqueta--agotado::before { content: "⊘ " / ""; }
 
 /* ---------- Carrusel ---------- */
 .carrusel {
@@ -130,7 +147,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   padding: 1.75rem 2.25rem 2rem;
   border-radius: 28px;
   background:
-    radial-gradient(120% 140% at 85% 0%, hsl(var(--matiz) 70% 38%) 0%, transparent 60%),
+    radial-gradient(120% 140% at 85% 0%, hsl(var(--matiz) 70% 30%) 0%, transparent 60%),
     linear-gradient(135deg, hsl(var(--matiz) 45% 22%), #1b1c23);
   transition: opacity .3s;
 }
@@ -179,7 +196,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   border: 0;
   border-radius: 50%;
   background: var(--acento);
-  color: #fff;
+  color: var(--sobre-acento);
   cursor: pointer;
   transform: translateY(-50%);
   transition: background-color .15s;
@@ -222,7 +239,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   background: var(--superficie);
 }
 
-.tarjeta:target { border-color: var(--acento); }
+.tarjeta:target { border-color: var(--foco); }
 
 .tarjeta__fecha {
   flex: 0 0 68px;
@@ -294,8 +311,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .boton--secundario:hover {
-  border-color: #f04e30;
-  color: #f04e30;
+  border-color: var(--foco);
+  color: var(--foco);
 }
 
 .boton--deshabilitado,
@@ -351,7 +368,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .panel--evento {
   background:
-    radial-gradient(120% 140% at 85% 0%, hsl(var(--matiz) 70% 38%) 0%, transparent 60%),
+    radial-gradient(120% 140% at 85% 0%, hsl(var(--matiz) 70% 30%) 0%, transparent 60%),
     linear-gradient(135deg, hsl(var(--matiz) 45% 22%), #1b1c23);
 }
 
@@ -424,7 +441,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .campo input:focus {
   outline: none;
-  border-color: var(--acento);
+  border-color: var(--foco);
 }
 
 .campo__ayuda {
@@ -433,17 +450,19 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .campo__error {
-  color: var(--acento-hover);
+  color: var(--error);
   font-size: .9rem;
 }
+.campo__error::before { content: "✕ " / ""; }
 
 .aviso {
   margin-bottom: 1rem;
   padding: .8rem 1rem;
-  border: 1px solid var(--acento);
+  border: 1px solid var(--error);
   border-radius: 12px;
-  color: var(--acento-hover);
+  color: var(--error);
 }
+.aviso::before { content: "✕ " / ""; }
 
 /* ---------- Resumen de compra ---------- */
 .resumen__ticket {
@@ -508,7 +527,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .pie a { color: var(--texto); }
-.pie a:hover { color: var(--acento-hover); }
+.pie a:hover { color: var(--foco); }
 
 .chips {
   display: flex;
@@ -531,4 +550,4 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .chip:hover { background: var(--superficie-2); }
 .chip--activo,
-.chip--activo:hover { background: var(--acento); color: #fff; }
+.chip--activo:hover { background: var(--acento); color: var(--sobre-acento); }

@@ -37,7 +37,7 @@
 .buscador__campo input:focus,
 .buscador__campo select:focus {
   outline: none;
-  border-color: var(--acento);
+  border-color: var(--foco);
 }
 
 .buscador__boton { height: 3rem; padding-inline: 2rem; }
@@ -63,7 +63,7 @@
 
 .chip:hover { background: var(--superficie-2); }
 .chip--activo,
-.chip--activo:hover { background: var(--acento); color: #fff; }
+.chip--activo:hover { background: var(--acento); color: var(--sobre-acento); }
 
 @media (max-width: 800px) {
   .buscador__form { grid-template-columns: 1fr 1fr; }

@@ -18,6 +18,10 @@ from .models import Evento
 UMBRAL_POCAS_ENTRADAS = 0.10
 MAX_EN_CARRUSEL = 8
 
+# Tonos de los degradados de cada evento (azul, naranja, violeta, ámbar,
+# rosa, verde azulado): se distinguen bien con cualquier tipo de daltonismo.
+MATICES = [205, 35, 265, 50, 325, 180]
+
 
 def preparar_evento(evento):
     """Agrega al evento los datos que necesita el template."""
@@ -30,7 +34,7 @@ def preparar_evento(evento):
         0 < evento.disponibles < evento.capacidad * UMBRAL_POCAS_ENTRADAS
     )
     # Color propio para cada evento (no tienen imagen todavía).
-    evento.matiz = (evento.pk * 67) % 360
+    evento.matiz = MATICES[evento.pk % len(MATICES)]
     return evento
 
 
