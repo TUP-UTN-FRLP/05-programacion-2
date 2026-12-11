@@ -1,0 +1,6 @@
+{% extends 'confirmar_borrado.html' %}
+
+{% block titulo %}Eliminar cliente{% endblock %}
+{% block encabezado %}Eliminar cliente{% endblock %}
+{% block aviso %}<p class="small text-muted">Si el cliente tiene turnos registrados no se podrá eliminar.</p>{% endblock %}
+{% block url_cancelar %}{% url 'clientes:detalle' object.pk %}{% endblock %}

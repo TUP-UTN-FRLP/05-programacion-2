@@ -1,0 +1,67 @@
+{% load static %}
+{% with seccion=request.resolver_match.app_name %}
+<nav class="navbar navbar-expand-lg navbar-dark barra-principal shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'inicio' %}">
+      <img src="{% static 'img/logo.svg' %}" alt="" width="34" height="34">
+      <span class="fw-semibold">PeluClick</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+            aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menuPrincipal">
+      <ul class="navbar-nav me-auto">
+        {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link {% if seccion == 'turnos' %}active{% endif %}" href="{% url 'turnos:lista' %}">
+              <i class="bi bi-calendar-check"></i> Turnos
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if seccion == 'clientes' %}active{% endif %}" href="{% url 'clientes:lista' %}">
+              <i class="bi bi-people"></i> Clientes
+            </a>
+          </li>
+        {% endif %}
+        <li class="nav-item">
+          <a class="nav-link {% if seccion == 'servicios' and 'estilista' not in request.resolver_match.url_name %}active{% endif %}" href="{% url 'servicios:lista' %}">
+            <i class="bi bi-scissors"></i> Servicios
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if 'estilista' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'servicios:estilistas' %}">
+            <i class="bi bi-person-badge"></i> Estilistas
+          </a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav align-items-lg-center gap-lg-2">
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Admin</a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <span class="navbar-text"><i class="bi bi-person-circle"></i> {{ user.username }}</span>
+          </li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-light ms-lg-2">
+                <i class="bi bi-box-arrow-right"></i> Salir
+              </button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="btn btn-sm btn-light" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Ingresar</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+{% endwith %}

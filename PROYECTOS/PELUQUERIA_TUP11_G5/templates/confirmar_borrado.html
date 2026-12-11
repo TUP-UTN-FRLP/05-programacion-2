@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% comment %}
+  Plantilla común para confirmar una baja. Cada *_confirm_delete.html la
+  extiende y define qué se borra y a dónde vuelve "Cancelar".
+{% endcomment %}
+
+{% block contenido %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="tarjeta p-4 text-center">
+        <i class="bi bi-trash3 display-5 text-danger"></i>
+        <h1 class="h4 mt-2">{% block encabezado %}Eliminar{% endblock %}</h1>
+        <p>¿Seguro que querés eliminar <strong>{{ object }}</strong>? Esta acción no se puede deshacer.</p>
+        {% block aviso %}{% endblock %}
+        <form method="post" class="d-flex justify-content-center gap-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+          <a href="{% block url_cancelar %}{% url 'inicio' %}{% endblock %}" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'formulario.html' %}
+
+{% block titulo %}{% if object %}Editar cliente{% else %}Nuevo cliente{% endif %}{% endblock %}
+{% block encabezado %}<i class="bi bi-person"></i> {% if object %}Editar cliente{% else %}Nuevo cliente{% endif %}{% endblock %}
+{% block url_cancelar %}{% if object %}{% url 'clientes:detalle' object.pk %}{% else %}{% url 'clientes:lista' %}{% endif %}{% endblock %}
