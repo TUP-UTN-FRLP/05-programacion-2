@@ -3,6 +3,8 @@ from django.db import models
 from canchas.models import Cancha
 from clientes.models import Cliente
 
+from django.core.exceptions import ValidationError
+
 
 class Reserva(models.Model):
     ESTADO_PENDIENTE_SENA = "PENDIENTE_SENA"
@@ -111,7 +113,12 @@ class ConfiguracionHorario(models.Model):
 
     @classmethod
     def obtener_activa(cls):
-        config = cls.objects.first()
-        if config is None:
-            config = cls.objects.create()
+        config, _ = cls.objects.get_or_create(pk=1)
         return config
+
+    def save(self, *args, **kwargs):
+        if not self.pk and ConfiguracionHorario.objects.exists():
+            raise ValidationError(
+                "Solo puede existir una configuración horaria activa."
+            )
+        super().save(*args, **kwargs)
