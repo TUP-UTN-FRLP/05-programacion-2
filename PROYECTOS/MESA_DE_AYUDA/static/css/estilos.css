@@ -811,7 +811,7 @@ body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
 .menu-marca-texto { height: 1.9rem; width: auto; display: block; transform: translateY(9%); }
 /* En el ingreso va el logo completo (la marca): el círculo es más grande y la tarjeta deja lugar arriba. */
 .ingreso-logo { width: 150px; height: 150px; top: -75px; }
-.ingreso-logo img { width: 74%; height: auto; margin-top: 4%; }
+.ingreso-logo img { width: 74%; height: auto; margin-top: -4%; }
 .ingreso-tarjeta { padding-top: 5.2rem; }
 .ingreso-escena { padding-top: 6rem; }
 
