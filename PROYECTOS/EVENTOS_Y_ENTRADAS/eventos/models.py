@@ -14,11 +14,11 @@ class Evento(models.Model):
 
     nombre = models.CharField(max_length=100, unique=True)
     descripcion = models.TextField(blank=True, default='')
-    lugar = models.CharField(max_length=50)
+    lugar = models.CharField(max_length=100)
     categoria = models.CharField(max_length=20, choices=CATEGORIAS, default='otros')
     fecha = models.DateField()
     capacidad = models.IntegerField(validators=[MinValueValidator(1)])
-    precio = models.DecimalField(max_digits=7, decimal_places=2,
+    precio = models.DecimalField(max_digits=10, decimal_places=2,
         default=0, validators=[MinValueValidator(0)])
 
     def __str__(self):
