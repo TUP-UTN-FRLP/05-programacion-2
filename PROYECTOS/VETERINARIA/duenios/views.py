@@ -9,7 +9,7 @@ from .forms import PersonaFisicaForm, PersonaJuridicaForm
 #listado con buscador
 class DuenioListView(ListView):
     model = Duenio
-    template_name = 'duienios/duenio_list.html'
+    template_name = 'duenios/duenio_list.html'
     context_object_name = 'duenios'
 
     def get_queryset(self):

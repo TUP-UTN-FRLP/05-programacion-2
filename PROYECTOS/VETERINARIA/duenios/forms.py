@@ -24,7 +24,7 @@ class PersonaFisicaForm(forms.ModelForm):
 
     def clean_dni(self):
         dni = self.cleaned_data.get('dni', '').strip()
-        if not re.fullmatch(r'\d{7.8}', dni):
+        if not re.fullmatch(r'\d{7,8}', dni):
             raise forms.ValidationError('El DNI debe contener entre 7 y 8 dígitos numéricos, sin puntos ni espacios')
         return dni 
 

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ duenio }}</h1>
+
+<p>Nombre: {{ duenio.nombre }}</p>
+
+{% if duenio.personafisica %}
+    <p>Apellido: {{ duenio.personafisica.apellido }}</p>
+    <p>DNI: {{ duenio.personafisica.dni }}</p>
+    <a href="{% url 'duenios:editar_fisica' duenio.pk %}" class="btn btn-primary">Editar</a>
+{% elif duenio.personajuridica %}
+    <p>CUIT: {{ duenio.personajuridica.cuit }}</p>
+    <a href="{% url 'duenios:editar_juridica' duenio.pk %}" class="btn btn-primary">Editar</a>
+{% endif %}
+
+<a href="{% url 'duenios:lista' %}">Volver</a>
+{% endblock %}
