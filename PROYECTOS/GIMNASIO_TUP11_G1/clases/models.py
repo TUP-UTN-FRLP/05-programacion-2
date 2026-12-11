@@ -7,6 +7,23 @@ from django.core.exceptions import ValidationError
 
 HORA_MIN = time(6, 0)
 HORA_MAX = time(22, 0)
+DURACION_MINUTOS = 60
+
+
+def _minutos(hora):
+    """Pasa una hora a minutos desde las 00:00 (10:30 -> 630)."""
+    return hora.hour * 60 + hora.minute
+
+
+def se_pisan(horario_a, horario_b):
+    """True si dos clases que empiezan a esas horas se superponen."""
+    return abs(_minutos(horario_a) - _minutos(horario_b)) < DURACION_MINUTOS
+
+
+def clases_superpuestas(clases, dias, horario):
+    """De las clases dadas, devuelve las que se pisan con esos días y horario."""
+    candidatas = clases.filter(dias__in=dias).distinct().prefetch_related('dias')
+    return [clase for clase in candidatas if se_pisan(clase.horario, horario)]
 
 
 class DiaSemana(models.IntegerChoices):
