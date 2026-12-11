@@ -126,6 +126,10 @@ body > main { position: relative; z-index: 1; }
 
 .menu-pildora .nav-link { border-radius: 50rem; padding-inline: .8rem !important; }
 .menu-pildora .nav-link.active:not(.menu-inicio) { background-color: rgba(255, 255, 255, .18); }
+/* Al pasar el mouse, cada opción se ilumina con la misma píldora que el nombre del usuario, de a poco. */
+.menu-pildora .nav-link { transition: background-color .3s ease, color .3s ease, opacity .3s ease; }
+.menu-pildora .nav-link:not(.menu-inicio):hover,
+.menu-pildora .nav-link.dropdown-toggle.show { background-color: rgba(255, 255, 255, .18); }
 
 /* Botón de inicio con degradado, como en el modelo. */
 .menu-inicio {
@@ -150,6 +154,7 @@ body > main { position: relative; z-index: 1; }
     font-size: 1.1rem;
     text-decoration: none;
 }
+.menu-circulo { transition: background-color .3s ease; }
 .menu-circulo:hover { background: rgba(255, 255, 255, .35); color: #fff; }
 .menu-saludo { color: #fff; white-space: nowrap; }
 .menu-avatar {
@@ -816,3 +821,43 @@ body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
 
 /* Marca en el pie: misma altura de letra que el texto de al lado, apoyada en la misma línea base. */
 .pie-marca { height: .92em; width: auto; vertical-align: -.23em; }
+
+/* ---------- Tarjeta con los datos del usuario (clic en el nombre o el avatar del menú) ---------- */
+.menu-usuario {
+    display: inline-flex; align-items: center; gap: .75rem;
+    background: none; border: 0; padding: .2rem .2rem .2rem .75rem; border-radius: 50rem;
+    transition: background-color .3s ease;
+}
+.menu-usuario:hover, .menu-usuario[aria-expanded="true"] { background: rgba(255, 255, 255, .18); }
+.menu-usuario:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tarjeta-usuario { width: 20rem; padding: 0; overflow: hidden; border-radius: 1rem; margin-top: .75rem !important; }
+.tarjeta-usuario-cab {
+    display: flex; align-items: center; gap: .85rem;
+    padding: 1rem 1.1rem; background: #cde8ef;
+}
+.tarjeta-usuario-avatar { width: 3rem; height: 3rem; font-size: 1rem; flex-shrink: 0; box-shadow: 0 0 0 3px #fff; }
+.tarjeta-usuario-nombre { font-weight: 600; color: #1f3a44; line-height: 1.2; margin-bottom: .3rem; }
+.tarjeta-usuario-rol { background: #fff; color: var(--color-menu-oscuro); font-weight: 600; }
+/* Cada dato: ícono a la izquierda, el rótulo chiquito arriba y el valor abajo. */
+.tarjeta-usuario-datos {
+    display: grid; grid-template-columns: 2rem 1fr; column-gap: .6rem;
+    margin: 0; padding: .9rem 1.1rem .4rem;
+}
+.tarjeta-usuario-datos dt {
+    grid-column: 2; font-size: .72rem; font-weight: 600; letter-spacing: .03em;
+    text-transform: uppercase; color: #8a989e; position: relative;
+}
+.tarjeta-usuario-datos dt .bi {
+    position: absolute; left: -2.6rem; top: .2rem;
+    width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+    background: #eaf5f8; color: var(--color-menu-oscuro); font-size: .95rem;
+}
+.tarjeta-usuario-datos dd { grid-column: 2; margin: 0 0 .7rem; font-size: .9rem; color: #24343a; overflow-wrap: anywhere; }
+/* El botón de salir queda pegado al nombre y el avatar (el resto del grupo mantiene su separación). */
+.menu-salir { margin-left: -.85rem !important; }
+.tarjeta-usuario-pie { padding: .75rem 1.1rem 1rem; border-top: 1px solid #eef1f3; }
+/* En el menú desplegado del celular la tarjeta ocupa el ancho del menú, sin salirse de la pantalla. */
+@media (max-width: 991.98px) {
+    .menu-pildora .dropdown:has(.tarjeta-usuario) { position: static; }
+    .tarjeta-usuario.dropdown-menu-end { left: .75rem; right: .75rem; width: auto; }
+}
