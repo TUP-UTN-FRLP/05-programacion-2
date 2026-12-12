@@ -35,7 +35,7 @@
                 {# TODO: reemplazar los "#" por {% url 'nombre' %} a medida que existan las urls de cada app #}
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-people"></i> Duenios</a>
+                        <a class="nav-link" href="{% url 'duenios:lista' %}"><i class="bi bi-people"></i> Dueños</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#"><i class="bi bi-balloon-heart"></i> Mascotas</a>
@@ -44,8 +44,8 @@
                         <a class="nav-link" href="#"><i class="bi bi-person-badge"></i> Veterinarios</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-calendar-check"></i> Turnos</a>
-                    </li>
+    <a class="nav-link" href="{% url 'turnos:lista' %}"><i class="bi bi-calendar-check"></i> Turnos</a>
+</li>
                     <li class="nav-item">
                         <a class="nav-link" href="#"><i class="bi bi-clipboard2-pulse"></i> Consultas</a>
                     </li>
@@ -113,4 +113,4 @@
     <script src="{% static 'js/mostrar-clave.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
-</html>
+</html> 

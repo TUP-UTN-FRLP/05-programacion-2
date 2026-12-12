@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Turno{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Turno del {{ turno.fecha_hora|date:"d/m/Y" }} a las {{ turno.fecha_hora|time:"H:i" }}</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p><strong>Mascota:</strong> {{ turno.mascota }}</p>
+        <p><strong>Veterinario:</strong> {{ turno.veterinario }}</p>
+        <p><strong>Motivo:</strong> {{ turno.motivo }}</p>
+        <p class="mb-0"><strong>Estado:</strong>
+            {% if turno.estado == turno.Estado.PENDIENTE %}<span class="badge text-bg-warning">{{ turno.get_estado_display }}</span>
+            {% elif turno.estado == turno.Estado.ATENDIDO %}<span class="badge text-bg-success">{{ turno.get_estado_display }}</span>
+            {% else %}<span class="badge text-bg-secondary">{{ turno.get_estado_display }}</span>{% endif %}
+        </p>
+    </div>
+</div>
+
+{% if turno.estado == turno.Estado.PENDIENTE %}
+    {# Más adelante: acá va el botón "Registrar consulta" (sesión 3). #}
+    <a href="{% url 'turnos:cancelar' turno.pk %}" class="btn btn-outline-danger">Cancelar turno</a>
+{% endif %}
+<a href="{% url 'turnos:lista' %}" class="btn btn-outline-secondary">Volver al listado</a>
+{% endblock %}

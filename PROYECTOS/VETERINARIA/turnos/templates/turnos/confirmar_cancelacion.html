@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancelar turno{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Cancelar turno</h1>
+
+<div class="alert alert-warning">
+    ¿Seguro que querés cancelar el turno de <strong>{{ turno.mascota }}</strong>
+    del {{ turno.fecha_hora|date:"d/m/Y" }} a las {{ turno.fecha_hora|time:"H:i" }}?
+</div>
+
+{# Cancelar cambia datos, por eso se envía con POST y lleva csrf_token. #}
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, cancelar</button>
+    <a href="{% url 'turnos:detalle' turno.pk %}" class="btn btn-outline-secondary">No, volver</a>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ duenio }}</h1>
+
+<p>Nombre: {{ duenio.nombre }}</p>
+
+{% if duenio.personafisica %}
+    <p>Apellido: {{ duenio.personafisica.apellido }}</p>
+    <p>DNI: {{ duenio.personafisica.dni }}</p>
+    <a href="{% url 'duenios:editar_fisica' duenio.pk %}" class="btn btn-primary">Editar</a>
+{% elif duenio.personajuridica %}
+    <p>CUIT: {{ duenio.cuit_cuil }}</p>
+    <a href="{% url 'duenios:editar_juridica' duenio.pk %}" class="btn btn-primary">Editar</a>
+{% endif %}
+
+<h2>Mascotas</h2>
+{% if duenio.mascotas.all %}
+    <ul>
+        {% for mascota in duenio.mascotas.all %}
+            <li>{{ mascota.nombre }} ({{ mascota.raza.nombre }})</li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Este dueño no tiene mascotas cargadas.</p>
+{% endif %}
+
+<a href="{% url 'duenios:lista' %}">Volver</a>
+{% endblock %}
