@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CHECKPOINT">
+  <!-- Pin blanco (el punto de encuentro) con tilde navy (el checkpoint) y un punto de acento -->
+  <path fill="#FFFFFF" d="M32 6C21.200 6 12.500 14.700 12.500 25.500c0 13.500 15.500 28.500 19.500 32 4-3.500 19.500-18.500 19.500-32C51.500 14.700 42.800 6 32 6z"/>
+  <path fill="none" stroke="#0F1B3D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M22.500 26l6.500 6.500 12-13.500"/>
+  <circle cx="51" cy="52" r="5" fill="#8FB8FF"/>
+</svg>

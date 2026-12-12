@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block titulo %}Huéspedes{% endblock %}
+
+{% block contenido %}
+<div class="cp-cabecera">
+  <div>
+    <h1>Huéspedes</h1>
+    <p class="cp-sub">Quiénes pasaron, quiénes están y quiénes vuelven.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a href="{% url 'huespedes:crear_huesped' %}" class="btn btn-primary">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo huésped
+    </a>
+  </div>
+</div>
+
+<form method="get" action="{% url 'huespedes:listar_huespedes' %}" class="cp-filtros mb-4" role="search">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-5">
+      <label for="id_q" class="form-label">Buscar por nombre o documento</label>
+      <input type="search" name="q" id="id_q" value="{{ q }}" class="form-control" placeholder="Ej.: Lucía o AB123456">
+    </div>
+    <div class="col-12 col-sm-6 col-md-3">
+      <label for="id_estado" class="form-label">Estado</label>
+      <select name="estado" id="id_estado" class="form-select">
+        <option value="activos"{% if estado == "activos" %} selected{% endif %}>Activos</option>
+        <option value="inactivos"{% if estado == "inactivos" %} selected{% endif %}>Inactivos</option>
+        <option value="todos"{% if estado == "todos" %} selected{% endif %}>Todos</option>
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-fill">
+        <i class="bi bi-search" aria-hidden="true"></i> Buscar
+      </button>
+      <a href="{% url 'huespedes:listar_huespedes' %}" class="btn btn-secondary flex-fill">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+{% if page_obj %}
+  <div class="cp-tabla-envoltorio">
+    <table class="table cp-tabla cp-tabla--apilable align-middle">
+      <caption class="visually-hidden">Listado de huéspedes</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Documento</th>
+          <th scope="col">País</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="cp-acciones">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for huesped in page_obj %}
+        <tr>
+          <td data-label="Nombre">
+            <span class="cp-persona"><span class="cp-avatar" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span><a href="{% url 'huespedes:detalle_huesped' huesped.pk %}" class="fw-semibold">{{ huesped.nombre }}</a></span>
+          </td>
+          <td data-label="Documento">{{ huesped.documento }}</td>
+          <td data-label="País">{{ huesped.pais }}</td>
+          <td data-label="Estado">
+            {% if huesped.activo %}
+              <span class="cp-badge cp-badge--activo">Activo</span>
+            {% else %}
+              <span class="cp-badge cp-badge--inactivo">Inactivo</span>
+            {% endif %}
+          </td>
+          <td data-label="Acciones" class="cp-acciones">
+            <a href="{% url 'huespedes:detalle_huesped' huesped.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-eye" aria-hidden="true"></i> Ver<span class="visually-hidden"> a {{ huesped.nombre }}</span>
+            </a>
+            <a href="{% url 'huespedes:editar_huesped' huesped.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> a {{ huesped.nombre }}</span>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "_paginacion.html" with page_obj=page_obj %}
+{% elif q or estado != "activos" %}
+  {% url 'huespedes:listar_huespedes' as url_todos %}
+  {% include "_estado_vacio.html" with icono="bi-search" titulo="No hay huéspedes con esos filtros" texto="Probá con otro nombre o documento, o cambiá el estado." url=url_todos accion="Ver todos los activos" %}
+{% else %}
+  {% url 'huespedes:crear_huesped' as url_nuevo %}
+  {% include "_estado_vacio.html" with icono="bi-people" titulo="Todavía no hay huéspedes" texto="Cargá el primer huésped y aparece acá." url=url_nuevo accion="Nuevo huésped" %}
+{% endif %}
+{% endblock %}

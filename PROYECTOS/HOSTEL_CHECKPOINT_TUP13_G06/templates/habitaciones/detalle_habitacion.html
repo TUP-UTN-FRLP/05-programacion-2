@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Habitación {{ habitacion.numero }}{% endblock %}
+{% block contenido %}
+<nav aria-label="Migas de pan" class="mb-3">
+  {% if user.is_authenticated %}<a href="{% url 'habitaciones:listar_habitaciones' %}">{% else %}<a href="{% url 'habitaciones:catalogo' %}">{% endif %}<i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a las habitaciones</a>
+</nav>
+<div class="cp-foto-detalle">
+  {% if habitacion.camas >= 3 %}<img src="{% static 'img/fotos/dormitorio.jpg' %}" alt="Dormitorio compartido con cuchetas de madera">
+  {% elif habitacion.camas == 2 %}<img src="{% static 'img/fotos/habitacion_doble.jpg' %}" alt="Habitación con dos camas">
+  {% else %}<img src="{% static 'img/fotos/habitacion_privada.jpg' %}" alt="Habitación privada con una cama">{% endif %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <h1 class="mb-2 d-flex flex-wrap align-items-center gap-2">Habitación {{ habitacion.numero }}
+      {% if user.is_authenticated and not habitacion.activo %}<span class="cp-badge cp-badge--inactivo">Inactiva</span>{% endif %}
+    </h1>
+    <p class="cp-precio fs-3">$ {{ habitacion.precio_noche|floatformat:"2g" }} <small>/ noche</small></p>
+    <ul class="cp-datos">
+      <li><i class="bi bi-people" aria-hidden="true"></i> {{ habitacion.camas }} cama{{ habitacion.camas|pluralize }}</li>
+    </ul>
+    <h2 class="h5">Comodidades</h2>
+    {% if habitacion.comodidades.all %}
+    <ul class="cp-chips mb-3">{% for c in habitacion.comodidades.all %}<li class="cp-chip">{{ c.nombre }}</li>{% endfor %}</ul>
+    {% else %}
+    <p class="text-secondary">Esta habitación no tiene comodidades cargadas.</p>
+    {% endif %}
+    {% if habitacion.descripcion %}<p>{{ habitacion.descripcion|linebreaksbr }}</p>{% endif %}
+
+    {% if user.is_authenticated %}
+    <hr>
+    <div class="d-flex flex-wrap gap-2">
+      {% if habitacion.activo %}
+      <a class="btn cp-btn-cta" href="{% url 'reservas:crear_reserva' %}?habitacion={{ habitacion.pk }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva reserva con esta habitación</a>
+      {% endif %}
+      <a class="btn btn-outline-primary" href="{% url 'reservas:listar_reservas' %}?habitacion={{ habitacion.pk }}"><i class="bi bi-calendar3" aria-hidden="true"></i> Ver reservas</a>
+      <a class="btn btn-outline-primary" href="{% url 'habitaciones:editar_habitacion' habitacion.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+      {% if habitacion.activo %}
+      <a class="btn btn-outline-danger" href="{% url 'habitaciones:dar_de_baja_habitacion' habitacion.pk %}"><i class="bi bi-trash" aria-hidden="true"></i> Dar de baja</a>
+      {% else %}
+      <form method="post" action="{% url 'habitaciones:reactivar_habitacion' habitacion.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reactivar</button>
+      </form>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="cp-panel mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i> Consultá disponibilidad en recepción.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

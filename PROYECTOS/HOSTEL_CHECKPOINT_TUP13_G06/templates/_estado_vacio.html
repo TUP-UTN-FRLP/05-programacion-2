@@ -1,0 +1,7 @@
+{% comment %}Uso: {% include "_estado_vacio.html" with icono="bi-calendar-x" titulo="..." texto="..." url=... accion="..." %} (url y accion opcionales){% endcomment %}
+<div class="cp-vacio">
+  <i class="bi {{ icono|default:'bi-inbox' }}" aria-hidden="true"></i>
+  <h2>{{ titulo }}</h2>
+  {% if texto %}<p>{{ texto }}</p>{% endif %}
+  {% if url and accion %}<a class="btn btn-primary" href="{{ url }}">{{ accion }}</a>{% endif %}
+</div>

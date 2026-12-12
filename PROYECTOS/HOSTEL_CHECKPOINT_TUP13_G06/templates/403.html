@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso denegado{% endblock %}
+{% block contenido %}
+<section class="cp-error-pagina">
+  <p class="cp-error-pagina__num" aria-hidden="true">403</p>
+  <span class="cp-sello">ACCESO RESTRINGIDO</span>
+  <h1>No tenés permiso para entrar acá</h1>
+  <p class="cp-lead">Tu usuario no tiene los permisos necesarios para esta acción. Si creés que es un error, consultá con el administrador.</p>
+  <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+    <a class="btn btn-primary btn-lg" href="{% url 'habitaciones:portada' %}"><i class="bi bi-house" aria-hidden="true"></i> Volver a la portada</a>
+    <a class="btn btn-secondary btn-lg" href="{% url 'habitaciones:catalogo' %}">Ver habitaciones</a>
+  </div>
+</section>
+{% endblock %}

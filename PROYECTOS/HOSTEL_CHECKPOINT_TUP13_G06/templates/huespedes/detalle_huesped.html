@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ huesped.nombre }}{% endblock %}
+
+{% block contenido %}
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <a href="{% url 'huespedes:listar_huespedes' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Huéspedes</a>
+</nav>
+
+<article class="cp-ficha">
+  <div class="cp-ficha__cabecera">
+    <span class="cp-avatar cp-avatar--lg" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span>
+    <h1>{{ huesped.nombre }}</h1>
+    {% if huesped.activo %}
+      <span class="cp-badge cp-badge--activo">Activo</span>
+    {% else %}
+      <span class="cp-badge cp-badge--inactivo">Inactivo</span>
+    {% endif %}
+  </div>
+  <div class="cp-ficha__cuerpo">
+    <dl class="cp-ficha__datos">
+      <div class="cp-ficha__item"><dt>Documento</dt><dd>{{ huesped.documento }}</dd></div>
+      <div class="cp-ficha__item"><dt>País</dt><dd>{{ huesped.pais }}</dd></div>
+      <div class="cp-ficha__item"><dt>Email</dt>
+      <dd>{% if huesped.email %}<a href="mailto:{{ huesped.email }}">{{ huesped.email }}</a>{% else %}<span class="text-muted">No informado</span>{% endif %}</dd></div>
+    </dl>
+
+    {% if not huesped.activo %}
+      <p class="text-muted">Este huésped está dado de baja: no aparece al cargar reservas nuevas, pero su historial se conserva.</p>
+    {% endif %}
+
+    <div class="cp-ficha__acciones">
+      {% if huesped.activo %}
+        <a href="{% url 'reservas:crear_reserva' %}?huesped={{ huesped.pk }}" class="btn cp-btn-cta">
+          <i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva reserva
+        </a>
+      {% endif %}
+      <a href="{% url 'reservas:listar_reservas' %}?huesped={{ huesped.pk }}" class="btn btn-outline-primary">
+        <i class="bi bi-journal-text" aria-hidden="true"></i> Ver reservas
+      </a>
+      <a href="{% url 'huespedes:editar_huesped' huesped.pk %}" class="btn btn-outline-primary">
+        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+      </a>
+      {% if huesped.activo %}
+        <a href="{% url 'huespedes:dar_de_baja_huesped' huesped.pk %}" class="btn btn-outline-danger">
+          <i class="bi bi-person-dash" aria-hidden="true"></i> Dar de baja
+        </a>
+      {% else %}
+        <form method="post" action="{% url 'huespedes:reactivar_huesped' huesped.pk %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reactivar
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endblock %}

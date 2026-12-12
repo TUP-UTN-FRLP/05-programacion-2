@@ -1,0 +1,21 @@
+{% comment %}Uso: {% include "_campo_formulario.html" with campo=form.nombre %}{% endcomment %}
+<div class="cp-campo mb-3{% if campo.errors %} cp-campo--error{% endif %}">
+  {% if campo.widget_type == "checkboxselectmultiple" or campo.widget_type == "radioselect" %}
+  <fieldset>
+    <legend class="form-label fs-6 fw-semibold">{{ campo.label }}{% if campo.field.required %} <span class="cp-obligatorio" aria-hidden="true">*</span><span class="visually-hidden">obligatorio</span>{% endif %}</legend>
+    {{ campo }}
+  </fieldset>
+  {% elif campo.widget_type == "checkbox" %}
+  <div class="form-check">
+    {{ campo }}
+    <label for="{{ campo.id_for_label }}" class="form-check-label">{{ campo.label }}</label>
+  </div>
+  {% else %}
+  <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}{% if campo.field.required %} <span class="cp-obligatorio" aria-hidden="true">*</span><span class="visually-hidden">obligatorio</span>{% endif %}</label>
+  {{ campo }}
+  {% endif %}
+  {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+  {% for error in campo.errors %}
+  <div class="cp-campo__error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>
+  {% endfor %}
+</div>

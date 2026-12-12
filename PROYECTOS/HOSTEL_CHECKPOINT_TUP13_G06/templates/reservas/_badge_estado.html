@@ -1,0 +1,6 @@
+{# Uso: {% include "reservas/_badge_estado.html" with reserva=reserva %} #}
+{# El punto de color lo dibuja el CSS (.cp-badge::before) #}
+<span class="cp-badge cp-badge--{{ reserva.estado }}">{{ reserva.get_estado_display }}</span>
+{% if reserva.estado == "confirmada" %}
+<span class="cp-badge cp-etapa--{{ reserva.etapa|slugify }}">{{ reserva.etapa }}</span>
+{% endif %}

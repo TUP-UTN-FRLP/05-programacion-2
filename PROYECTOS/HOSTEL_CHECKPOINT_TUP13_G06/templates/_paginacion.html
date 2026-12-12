@@ -1,0 +1,27 @@
+{% comment %}Uso: {% include "_paginacion.html" with page_obj=page_obj %}. Conserva los filtros con querystring.{% endcomment %}
+{% if page_obj.has_other_pages %}
+<div class="cp-paginacion">
+  <nav aria-label="Paginación">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+      <li class="page-item cp-pag-nav"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}"><i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</a></li>
+      {% else %}
+      <li class="page-item cp-pag-nav disabled"><span class="page-link" aria-disabled="true"><i class="bi bi-chevron-left" aria-hidden="true"></i> Anterior</span></li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        {% if num == page_obj.number %}
+        <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+        <li class="page-item"><a class="page-link" href="{% querystring page=num %}"><span class="visually-hidden">Página </span>{{ num }}</a></li>
+        {% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}
+      <li class="page-item cp-pag-nav"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Siguiente <i class="bi bi-chevron-right" aria-hidden="true"></i></a></li>
+      {% else %}
+      <li class="page-item cp-pag-nav disabled"><span class="page-link" aria-disabled="true">Siguiente <i class="bi bi-chevron-right" aria-hidden="true"></i></span></li>
+      {% endif %}
+    </ul>
+  </nav>
+  <p class="text-secondary small mb-0">Mostrando {{ page_obj.start_index }}-{{ page_obj.end_index }} de {{ page_obj.paginator.count }}</p>
+</div>
+{% endif %}
