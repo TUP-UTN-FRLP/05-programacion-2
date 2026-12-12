@@ -51,9 +51,8 @@
                             <a href="{% url 'clases:editar' clase.pk %}" data-modal>Editar</a>
                             {% if clase.ocupados %}
                             <a href="{% url 'clases:inscriptos' clase.pk %}" data-modal>Ver inscriptos</a>
-                            {% else %}
-                            <a href="{% url 'clases:eliminar' clase.pk %}" class="peligro" data-modal>Eliminar</a>
                             {% endif %}
+                            <a href="{% url 'clases:cancelar' clase.pk %}" class="peligro" data-modal>Cancelar</a>
                             {% else %}
                             <span class="text-muted">—</span>
                             {% endif %}

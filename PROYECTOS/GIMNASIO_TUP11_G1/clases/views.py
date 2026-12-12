@@ -7,6 +7,7 @@ from django.db.models.functions import Collate, Length
 
 from gimnasio.paginacion import ordenar, paginar
 from gimnasio.permisos import permiso_requerido, puede_manejar
+from inscripciones.servicios import cancelar_clase
 from .forms import ClaseForm
 from .models import Clase, Actividad, DiaSemana
 
@@ -114,24 +115,27 @@ def editar(request, pk):
 
 
 @permiso_requerido('clases.delete_clase')
-def eliminar(request, pk):
+def cancelar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
     if not puede_manejar(request.user, clase):
         raise PermissionDenied
     if request.method == "POST":
-        try:
-            clase.delete()
-            messages.success(request, "Clase eliminada correctamente.")
-        except (ValidationError, ProtectedError):
-            messages.error(request, f'No se puede eliminar la clase, '
-                           f'tiene {clase.inscriptos} inscripto(s). '
-                           f'Primero debés dar de baja sus inscripciones.')
+        motivo = request.POST.get('motivo', '').strip()[:200]
+        avisados = cancelar_clase(clase, motivo)
+        messages.success(
+            request,
+            f'Se canceló {clase.actividad}. Se avisó a {avisados} socio(s).'
+        )
         return redirect("clases:lista")
 
-    return render(request, "crud/confirmar_eliminacion.html", {
-        'titulo': f"Eliminar clase: {clase}",
-        'objeto': clase,
-        'advertencia': "Esta acción no se puede deshacer.",
-        'boton': 'Eliminar',
+    return render(request, 'inscripciones/baja_clase.html', {
+        'titulo': f'Cancelar clase: {clase.actividad}',
+        'objeto': (
+            f'{clase.actividad} - {clase.get_dias_display()} '
+            f'{clase.horario:%H:%M} ({clase.inscriptos} inscripto/s)'
+        ),
+        'advertencia': 'La clase se borra y se avisa a sus inscriptos. '
+                       'Esta acción no se puede deshacer.',
+        'boton': 'Cancelar clase',
         'cancelar_url': reverse('clases:lista'),
     })
