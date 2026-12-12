@@ -40,7 +40,9 @@
 }
 
 /* ---------- 2. Base ---------- */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
@@ -56,7 +58,12 @@ body {
     accent-color: var(--oliva);
 }
 
-h1, h2, p, dl, dd, ul {
+h1,
+h2,
+p,
+dl,
+dd,
+ul {
     margin: 0;
 }
 
@@ -120,7 +127,9 @@ a {
     transform: skew(-7deg);
 }
 
-.menu a, .sesion a, .sesion button {
+.menu a,
+.sesion a,
+.sesion button {
     display: block;
     width: 100%;
     padding: 0.6rem 1.25rem;
@@ -133,7 +142,9 @@ a {
     cursor: pointer;
 }
 
-.menu a:hover, .sesion a:hover, .sesion button:hover {
+.menu a:hover,
+.sesion a:hover,
+.sesion button:hover {
     color: #fff;
 }
 
@@ -264,7 +275,8 @@ a {
     gap: 0.5rem;
 }
 
-.filtros input, .filtros select {
+.filtros input,
+.filtros select {
     width: auto;
 }
 
@@ -285,7 +297,7 @@ a {
     text-decoration: none;
 }
 
-.pestanas a + a {
+.pestanas a+a {
     border-left: 0;
 }
 
@@ -404,7 +416,8 @@ th button:focus-visible {
     gap: 1rem;
 }
 
-.fila-acciones a, .fila-acciones button {
+.fila-acciones a,
+.fila-acciones button {
     padding: 0.2rem 0;
     border: 0;
     background: none;
@@ -416,7 +429,8 @@ th button:focus-visible {
     cursor: pointer;
 }
 
-.fila-acciones a:hover, .fila-acciones button:hover {
+.fila-acciones a:hover,
+.fila-acciones button:hover {
     text-decoration-color: currentColor;
 }
 
@@ -487,7 +501,7 @@ th button:focus-visible {
     margin-left: auto;
 }
 
-.numeros > * {
+.numeros>* {
     display: grid;
     place-items: center;
     min-width: 2rem;
@@ -536,11 +550,14 @@ th button:focus-visible {
     margin-bottom: 1.25rem;
 }
 
-.ancho, .campo-textarea, .campo-checkboxselectmultiple {
+.ancho,
+.campo-textarea,
+.campo-checkboxselectmultiple {
     grid-column: 1 / -1;
 }
 
-.formulario label, .formulario legend {
+.formulario label,
+.formulario legend {
     display: block;
     margin-bottom: 0.25rem;
     padding: 0;
@@ -552,7 +569,9 @@ th button:focus-visible {
     font-weight: 400;
 }
 
-input:not([type="checkbox"]), select, textarea {
+input:not([type="checkbox"]),
+select,
+textarea {
     width: 100%;
     min-height: 2.25rem;
     padding: 0.4rem 0.65rem;
@@ -594,13 +613,14 @@ input:disabled {
     padding-left: 1.1rem;
 }
 
-.campo-checkboxselectmultiple > div {
+.campo-checkboxselectmultiple>div {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
 }
 
-.campo-checkboxselectmultiple label label, .campo-checkboxselectmultiple > div label {
+.campo-checkboxselectmultiple label label,
+.campo-checkboxselectmultiple>div label {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -612,7 +632,7 @@ input:disabled {
     cursor: pointer;
 }
 
-.campo-checkboxselectmultiple > div label:has(:checked) {
+.campo-checkboxselectmultiple>div label:has(:checked) {
     border-color: var(--tinta);
     background: var(--acido);
 }
@@ -698,7 +718,8 @@ input:disabled {
     overflow-y: auto;
 }
 
-.ts-dropdown .option, .ts-dropdown .no-results {
+.ts-dropdown .option,
+.ts-dropdown .no-results {
     padding: 0.45rem 0.65rem;
 }
 
@@ -739,7 +760,7 @@ input:disabled {
     gap: 1.25rem;
 }
 
-.tablero section > p {
+.tablero section>p {
     margin-top: 0.5rem;
 }
 
@@ -793,22 +814,22 @@ input:disabled {
     background: rgb(12 14 14 / 60%);
 }
 
-#modal > .encabezado {
+#modal>.encabezado {
     padding: 0.5rem 0.75rem 0.5rem 1.5rem;
     background: var(--tinta);
     color: #fff;
 }
 
-#modal > .encabezado h1 {
+#modal>.encabezado h1 {
     font-size: 1.25rem;
 }
 
-#modal > .encabezado .btn {
+#modal>.encabezado .btn {
     border-color: transparent;
     color: #fff;
 }
 
-#modal > .encabezado :focus-visible {
+#modal>.encabezado :focus-visible {
     outline-color: var(--acido);
 }
 
@@ -836,7 +857,8 @@ input:disabled {
 }
 
 /* Deja salir la lista del buscador fuera de la ventana */
-#modal:has(.ts-wrapper), #modal:has(.ts-wrapper) .modal-contenido {
+#modal:has(.ts-wrapper),
+#modal:has(.ts-wrapper) .modal-contenido {
     overflow: visible;
 }
 
@@ -894,10 +916,21 @@ input:disabled {
     color: var(--tinta);
 }
 
-.globo-tour .driver-popover-arrow-side-left { border-left-color: var(--tinta); }
-.globo-tour .driver-popover-arrow-side-right { border-right-color: var(--tinta); }
-.globo-tour .driver-popover-arrow-side-top { border-top-color: var(--tinta); }
-.globo-tour .driver-popover-arrow-side-bottom { border-bottom-color: var(--tinta); }
+.globo-tour .driver-popover-arrow-side-left {
+    border-left-color: var(--tinta);
+}
+
+.globo-tour .driver-popover-arrow-side-right {
+    border-right-color: var(--tinta);
+}
+
+.globo-tour .driver-popover-arrow-side-top {
+    border-top-color: var(--tinta);
+}
+
+.globo-tour .driver-popover-arrow-side-bottom {
+    border-bottom-color: var(--tinta);
+}
 
 /* ---------- 12. Ingresar y activar la cuenta ---------- */
 .acceso {
@@ -935,7 +968,7 @@ input:disabled {
 }
 
 /* ---------- 13. Pantallas angostas ---------- */
-@media (900px <= width < 1200px) {
+@media (900px <=width < 1200px) {
     .con-secundaria :is(col, th, td):nth-child(2) {
         display: none;
     }
@@ -958,7 +991,8 @@ input:disabled {
         font-size: 0;
     }
 
-    .menu, .sesion {
+    .menu,
+    .sesion {
         display: flex;
         margin: 0;
         padding: 0;
@@ -966,7 +1000,9 @@ input:disabled {
         white-space: nowrap;
     }
 
-    .menu a, .sesion a, .sesion button {
+    .menu a,
+    .sesion a,
+    .sesion button {
         padding-inline: 0.75rem;
     }
 
@@ -982,7 +1018,8 @@ input:disabled {
         padding-inline: 0.75rem;
     }
 
-    .encabezado, .filtros {
+    .encabezado,
+    .filtros {
         flex-wrap: wrap;
     }
 
@@ -994,11 +1031,21 @@ input:disabled {
         display: none;
     }
 
-    .tablero, .campos {
+    .tablero,
+    .campos {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .cifras {
         display: none;
     }
+}
+
+/* Clases del entrenador que inició sesión */
+tbody tr.mia {
+    background: color-mix(in srgb, var(--acido) 10%, white);
+}
+
+tbody tr.mia td:first-child {
+    box-shadow: inset 4px 0 0 var(--acido);
 }

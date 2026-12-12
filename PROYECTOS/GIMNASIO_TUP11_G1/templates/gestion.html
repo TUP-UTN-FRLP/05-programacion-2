@@ -20,11 +20,11 @@
                 </thead>
                 <tbody>
                     {% for clase in clases %}
-                    <tr>
+                    <tr {% if clase.entrenador_id == user.pk %}class="mia"{% endif %}>
                         <td>{{ clase.horario|time:"H:i" }}</td>
                         <td>{{ clase.actividad }}</td>
                         <td>{% include 'gestion/ocupacion.html' %}</td>
-                        <td><div class="fila-acciones"><a href="{% url 'clases:inscriptos' clase.pk %}" data-modal>Ver inscriptos</a></div></td>
+                        <td><div class="fila-acciones">{% if perms.clases.elegir_entrenador or clase.entrenador_id == user.pk %}<a href="{% url 'clases:inscriptos' clase.pk %}" data-modal>Ver inscriptos</a>{% else %}<span class="text-muted">—</span>{% endif %}</div></td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="4">Hoy no hay clases.</td></tr>

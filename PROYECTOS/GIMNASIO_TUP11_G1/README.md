@@ -1,10 +1,12 @@
-# UTN Fitness - Proyecto Gimnasio - TUP 11 - Grupo 1
+# GymControl - Sistema de gestión integral para gimnasios
+
+Desarrollado por **Pochina Labs** (TUP 11 - Grupo 1) para **UTN Fitness**.
 
 Proyecto integrador de Programación 2 (UTN FRLP).
 
-Sistema web en Django para administrar un gimnasio: socios, clases semanales, inscripciones y avisos. Tiene dos partes:
+Sistema web en Django para administrar un gimnasio: socios, clases semanales con su entrenador, inscripciones y avisos. Tiene dos partes:
 
-- **Gestión**, para el personal del gimnasio.
+- **Gestión**, para el personal del gimnasio (staff y entrenadores).
 - **Sistema del socio**, donde cada socio ve su semana y se inscribe a clases.
 
 ## Integrantes y roles
@@ -20,15 +22,14 @@ Sistema web en Django para administrar un gimnasio: socios, clases semanales, in
 
 **Gestión (personal)**
 - Socios: alta, modificación, baja y reactivación. Búsqueda por DNI, apellido o teléfono, y filtro de activos e inactivos.
-- Clases: alta, modificación y eliminación. Cada clase tiene actividad, horario, cupo y uno o más días.
-- Inscripciones: alta y baja de socios en clases, controlando el cupo y que el socio esté activo.
-  También se puede dar de baja a todos los inscriptos de una clase, avisándoles el motivo.
+- Clases: alta, modificación y cancelación. Cada clase tiene actividad, horario, cupo, uno o más días y un entrenador a cargo. Al cancelar una clase o cambiarle el día o el horario, se avisa automáticamente a sus inscriptos. Un entrenador no puede tener dos clases que se superpongan (todas duran una hora).
+- Inscripciones: alta y baja de socios en clases, controlando el cupo y que el socio esté activo y que no tenga otra clase en el mismo horario. También se puede dar de baja a todos los inscriptos de una clase, avisándoles el motivo.
 - Avisos: se envían mensajes a todos los socios o a los de una clase. Llegan a las notificaciones del socio.
 - Listas paginadas de a 10, con columnas que se ordenan.
 
 **Sistema del socio**
 - Mi semana: sus clases de lunes a domingo y cuál es la próxima.
-- Inscribirme: elige un día, ve las clases con lugar y se inscribe.
+- Inscribirme: elige un día y, con "Ver clase", ve los días, el horario y el profesor antes de inscribirse.
 - Puede cancelar su inscripción.
 - Notificaciones que llegan sin recargar la página.
 - Mi cuenta: cambiar usuario y contraseña.
@@ -38,8 +39,8 @@ Sistema web en Django para administrar un gimnasio: socios, clases semanales, in
 | Rol | Qué puede hacer |
 |---|---|
 | Administrador | Todo. Desde `/admin/` crea usuarios, los asigna a un grupo y puede cambiar los permisos de cada grupo |
-| Staff | Socios, clases, inscripciones y avisos de cualquier tipo |
-| Entrenadores | Crear y editar clases, ver inscriptos y mandar avisos del tipo "Mensaje" |
+| Staff | Socios, clases (de cualquier entrenador), inscripciones y avisos de cualquier tipo |
+| Entrenadores | Ven todas las clases, pero solo crean, editan, cancelan y ven inscriptos de las suyas. Mandan avisos del tipo "Mensaje" a los inscriptos de sus clases|
 | Socio | Su propio sistema: Mi semana, Inscribirme y Mi cuenta |
 
 Staff y Entrenadores son grupos de Django con sus permisos (`gimnasio/roles.py`).
@@ -52,7 +53,7 @@ menú muestra solo lo que cada usuario puede usar.
 |---|---|---|
 | `Socio` | socios | Uno a uno con `User` de Django |
 | `Dia` | clases | Días de la semana, de lunes a domingo |
-| `Clase` | clases | Muchos a muchos con `Dia` |
+| `Clase` | clases | Muchos a muchos con `Dia` y clave foránea a `User` (el entrenador a cargo) |
 | `Inscripcion` | inscripciones | Clave foránea a `Socio` y a `Clase`: une socios y clases en una relación muchos a muchos. Un socio no se puede inscribir dos veces a la misma clase |
 | `Aviso` | avisos | El mensaje que escribe el personal |
 | `Notificacion` | avisos | Clave foránea a `Aviso` y a `Socio`: cada socio recibe su copia del aviso y se guarda si la leyó |
@@ -133,6 +134,7 @@ borrar `db.sqlite3` y correr `migrate`, `createsuperuser` y `cargar_demo`.
 |---|---|---|
 | `recepcion` | `Gimnasio.2026` | Staff |
 | `entrenador` | `Gimnasio.2026` | Entrenador |
+| `entrenadora` | `Gimnasio.2026` | Entrenadora |
 | `30111222` | `Gimnasio.2026` | Socia con clases y notificaciones (Lucía Fernández) |
 | `31222333` | `31222333` | Socio nuevo: al entrar, el sistema le pide cambiar la contraseña (Martín Gómez) |
 | `32333444` | `Gimnasio.2026` | Socio dado de baja: no puede ingresar (Diego Ruiz) |
