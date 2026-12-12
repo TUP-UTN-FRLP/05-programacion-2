@@ -18,9 +18,9 @@ class DuenioListView(ListView):
         if q:
             queryset = queryset.filter(
                 Q(nombre__icontains=q) |
+                Q(cuit_cuil__icontains=q) |
                 Q(personafisica__apellido__icontains=q) |
-                Q(personafisica__dni__icontains=q) |
-                Q(personajuridica__cuit__icontains=q)
+                Q(personafisica__dni__icontains=q) 
             ).distinct()
         return queryset
 
