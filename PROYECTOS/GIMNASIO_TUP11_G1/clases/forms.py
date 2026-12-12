@@ -3,7 +3,7 @@ from datetime import time
 from django.core.exceptions import ValidationError
 
 from gimnasio.formularios import EstiloBootstrapMixin, ayudar
-from .models import Actividad, Clase, HORA_MIN, HORA_MAX, Dia, DiaSemana
+from .models import Actividad, Clase, HORA_MIN, HORA_MAX, Dia, DiaSemana, clases_superpuestas
 
 INTERVALO_MINUTOS = 30
 
@@ -33,18 +33,19 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
         error_messages={'required': 'Seleccioná al menos un día.'},
     )
 
-    fields_order = ['actividad', 'dias', 'horario', 'cupo_maximo']
+    fields_order = ['actividad', 'dias', 'horario', 'cupo_maximo', 'entrenador']
 
     class Meta:
         model = Clase
-        fields = ['actividad', 'dias','horario', 'cupo_maximo']
+        fields = ['actividad', 'dias', 'horario', 'cupo_maximo', 'entrenador']
         labels = {
             'actividad': 'Actividad',
             'cupo_maximo': 'Cupo máximo',
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.usuario = usuario
         self.fields['dias'].widget.attrs['class'] = 'd-flex flex-wrap gap-3 border rounded p-2 bg-white'
         self.fields['actividad'].choices = [
             ('', 'Elegí una actividad'), *Actividad.choices
@@ -59,6 +60,15 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
 
         if self.instance.pk and self.instance.horario:
             self.initial['horario'] = f'{self.instance.horario:%H:%M}'
+         # El staff elige el entrenador; el entrenador no ve el campo
+        puede_elegir = usuario is None or usuario.has_perm('clases.elegir_entrenador')
+        if puede_elegir:
+            campo = self.fields['entrenador']
+            campo.required = True
+            campo.empty_label = 'Elegí un entrenador'
+            campo.label_from_instance = lambda u: u.get_full_name() or u.username
+        else:
+            del self.fields['entrenador']       
 
     def clean_horario(self):
         valor = self.cleaned_data['horario']
@@ -85,6 +95,26 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
                 raise ValidationError(
                     f'Ya existe {actividad} a las {horario:%H:%M}'
                     f' los días: {duplicados}.'
+                )
+        # Si el campo no está (es un entrenador), la clase es suya
+        entrenador = cleaned_data.get(
+            'entrenador', self.instance.entrenador or self.usuario
+        )
+        if 'entrenador' not in self.fields:
+            self.instance.entrenador = entrenador
+
+        if entrenador and dias and horario:
+            otras = Clase.objects.filter(entrenador=entrenador)
+            if self.instance.pk:
+                otras = otras.exclude(pk=self.instance.pk)
+            choques = clases_superpuestas(otras, dias, horario)
+            if choques:
+                otra = choques[0]
+                nombre = entrenador.get_full_name() or entrenador.username
+                raise ValidationError(
+                    f'{nombre} ya tiene {otra.actividad} los '
+                    f'{otra.get_dias_display()} a las {otra.horario:%H:%M}. '
+                    f'Las clases duran una hora y se superponen.'
                 )
 
         return cleaned_data
