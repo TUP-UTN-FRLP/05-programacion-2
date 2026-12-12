@@ -61,3 +61,15 @@ def dar_baja_todos_clase(clase, motivo=''):
     enviar_aviso(aviso, Socio.objects.filter(inscripciones__clase=clase))
     clase.inscripciones.all().delete()
     return cantidad
+
+
+@transaction.atomic
+def cancelar_clase(clase, motivo=''):
+    '''Avisa a los inscriptos (si hay), borra sus inscripciones y la clase.
+
+    Devuelve la cantidad de socios avisados.'''
+    cantidad = clase.inscriptos
+    if cantidad:
+        dar_baja_todos_clase(clase, motivo)
+    clase.delete()
+    return cantidad

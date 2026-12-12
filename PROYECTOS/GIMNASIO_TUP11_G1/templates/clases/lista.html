@@ -24,10 +24,11 @@
 <div id="resultados" tabindex="-1">
     <div class="marco-tabla" data-tour="En negro, los días que se dicta. La barra muestra los lugares ocupados. Una clase con inscriptos no se puede eliminar.">
         <table>
-            <colgroup><col><col style="width: 14.5rem"><col style="width: 7rem"><col style="width: 11rem"><col style="width: 15rem"></colgroup>
+            <colgroup><col><col style="width: 10rem"><col style="width: 14.5rem"><col style="width: 7rem"><col style="width: 11rem"><col style="width: 15rem"></colgroup>
             <thead>
                 <tr>
                     {% include 'gestion/columna.html' with campo='actividad' texto='Actividad' %}
+                    <th scope="col">Entrenador</th>
                     {% include 'gestion/columna.html' with campo='dias' texto='Días' %}
                     {% include 'gestion/columna.html' with campo='horario' texto='Horario' %}
                     {% include 'gestion/columna.html' with campo='ocupados' texto='Ocupación' %}
@@ -38,6 +39,7 @@
                 {% for clase in clases %}
                 <tr>
                     <td>{{ clase.actividad }}</td>
+                    <td>{{ clase.nombre_entrenador }}</td>
                     <td>
                         {% include 'gestion/semana.html' %}
                     </td>
@@ -45,17 +47,20 @@
                     <td>{% include 'gestion/ocupacion.html' %}</td>
                     <td>
                         <div class="fila-acciones">
-                            {% if perms.clases.change_clase %}<a href="{% url 'clases:editar' clase.pk %}" data-modal>Editar</a>{% endif %}
+                            {% if perms.clases.elegir_entrenador or clase.entrenador_id == user.pk %}
+                            <a href="{% url 'clases:editar' clase.pk %}" data-modal>Editar</a>
                             {% if clase.ocupados %}
                             <a href="{% url 'clases:inscriptos' clase.pk %}" data-modal>Ver inscriptos</a>
+                            {% endif %}
+                            <a href="{% url 'clases:cancelar' clase.pk %}" class="peligro" data-modal>Cancelar</a>
                             {% else %}
-                            {% if perms.clases.delete_clase %}<a href="{% url 'clases:eliminar' clase.pk %}" class="peligro" data-modal>Eliminar</a>{% endif %}
+                            <span class="text-muted">—</span>
                             {% endif %}
                         </div>
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="5">No hay clases para mostrar.</td></tr>
+                <tr><td colspan="6">No hay clases para mostrar.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
