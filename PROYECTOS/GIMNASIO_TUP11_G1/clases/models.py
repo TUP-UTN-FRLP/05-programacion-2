@@ -1,11 +1,29 @@
 from datetime import time
 
+from django.conf import settings
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
 
 HORA_MIN = time(6, 0)
 HORA_MAX = time(22, 0)
+DURACION_MINUTOS = 60
+
+
+def _minutos(hora):
+    """Pasa una hora a minutos desde las 00:00 (10:30 -> 630)."""
+    return hora.hour * 60 + hora.minute
+
+
+def se_pisan(horario_a, horario_b):
+    """True si dos clases que empiezan a esas horas se superponen."""
+    return abs(_minutos(horario_a) - _minutos(horario_b)) < DURACION_MINUTOS
+
+
+def clases_superpuestas(clases, dias, horario):
+    """De las clases dadas, devuelve las que se pisan con esos días y horario."""
+    candidatas = clases.filter(dias__in=dias).distinct().prefetch_related('dias')
+    return [clase for clase in candidatas if se_pisan(clase.horario, horario)]
 
 
 class DiaSemana(models.IntegerChoices):
@@ -46,17 +64,33 @@ class Clase(models.Model):
     cupo_maximo = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(20)],
     )
+    entrenador = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True, blank=True,
+        related_name='clases',
+        limit_choices_to={'groups__name': 'Entrenadores'},
+    )
 
     class Meta:
         verbose_name = 'Clase'
         verbose_name_plural = 'Clases'
         ordering = ['actividad', 'horario']
+        permissions = [
+            ('elegir_entrenador', 'Puede elegir el entrenador y manejar todas las clases'),
+        ]
 
     def get_dias_display(self):
         """Devuelve los días ordenados de lunes a domingo."""
         if not self.pk:
             return ''
         return ', '.join(str(dia) for dia in self.dias.all())
+
+    def nombre_entrenador(self):
+        """Nombre del entrenador para mostrar, o el usuario si no lo cargó."""
+        if not self.entrenador:
+            return 'Sin asignar'
+        return self.entrenador.get_full_name() or self.entrenador.username
 
     @property
     def inscriptos(self):
