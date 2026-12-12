@@ -20,6 +20,15 @@ class Aviso(models.Model):
     mensaje = models.TextField(max_length=500)
     fecha = models.DateTimeField(auto_now_add=True)
 
+
+class Tipo(models.TextChoices):
+    MENSAJE = 'mensaje', 'Mensaje'
+    CLASE_NUEVA = 'clase_nueva', 'Clase nueva'
+    PROMOCION = 'promocion', 'Promoción'
+    DESCUENTO = 'descuento', 'Descuento'
+    CANCELACION = 'cancelacion', 'Clase cancelada'
+    CAMBIO = 'cambio', 'Cambio de clase'
+
     class Meta:
         ordering = ['-fecha', '-pk']
         # Permiso propio: sin él, solo se pueden mandar mensajes comunes
