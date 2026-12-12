@@ -1,9 +1,11 @@
-from django.urls import reverse_lazy
+from django.db import transaction
+from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, FormView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Q
+from mascotas.models import MascotaDuenio, Raza
 from .models import Duenio, PersonaFisica, PersonaJuridica
-from .forms import PersonaFisicaForm, PersonaJuridicaForm, SuspensionForm
+from .forms import MascotaDelDuenioForm, PersonaFisicaForm, PersonaJuridicaForm, SuspensionForm
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
@@ -39,6 +41,47 @@ class DuenioDetailView(DetailView):
     model = Duenio
     template_name = 'duenios/duenios_detail.html'
     context_object_name = 'duenio'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Las mascotas del dueño, con si es el responsable principal (MascotaDuenio).
+        context['mascota_duenios'] = (
+            self.object.mascota_duenios
+            .select_related('mascota__raza__especie')
+            .order_by('mascota__nombre')
+        )
+        return context
+
+
+#Alta de una mascota desde la ficha del dueño
+class MascotaDelDuenioCreateView(SuccessMessageMixin, CreateView):
+    form_class = MascotaDelDuenioForm
+    template_name = 'duenios/mascota_form.html'
+    success_message = 'La mascota fue agregada al dueño.'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.duenio = get_object_or_404(Duenio, pk=kwargs['pk'])
+        # Un dueño suspendido (baja, fallecimiento, duplicado) no recibe mascotas nuevas.
+        if not self.duenio.activo:
+            messages.warning(request, 'El dueño está suspendido: reactivalo para agregarle mascotas.')
+            return redirect('duenios:detalle', pk=self.duenio.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+    @transaction.atomic
+    def form_valid(self, form):
+        respuesta = super().form_valid(form)
+        # Una mascota nueva tiene un solo dueño: queda como responsable principal.
+        MascotaDuenio.objects.create(mascota=self.object, duenio=self.duenio, es_principal=True)
+        return respuesta
+
+    def get_success_url(self):
+        return reverse('duenios:detalle', args=[self.duenio.pk])
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['duenio'] = self.duenio
+        context['hay_razas'] = Raza.objects.exists()
+        return context
 
 #Persona fisica alta y edición
 class PersonaFisicaCreateView(SuccessMessageMixin, CreateView):

@@ -17,6 +17,7 @@ urlpatterns = [
     # Persona Jurídica
     path('crear/juridica/', views.PersonaJuridicaCreateView.as_view(), name='crear_juridica'),
     path('editar/juridica/<int:pk>/', views.PersonaJuridicaUpdateView.as_view(), name='editar_juridica'),
+    path('<int:pk>/mascotas/agregar/', views.MascotaDelDuenioCreateView.as_view(), name='agregar_mascota'),
     path('suspender/<int:pk>/', views.DuenioSuspenderView.as_view(), name='suspender'),
     path('reactivar/<int:pk>/', views.DuenioReactivarView.as_view(), name='reactivar'),
 ]

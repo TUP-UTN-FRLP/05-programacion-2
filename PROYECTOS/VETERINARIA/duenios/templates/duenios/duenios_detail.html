@@ -26,15 +26,58 @@
     <a href="{% url 'duenios:editar_juridica' duenio.pk %}" class="btn btn-primary">Editar</a>
 {% endif %}
 
-<h2>Mascotas</h2>
-{% if duenio.mascotas.all %}
-    <ul>
-        {% for mascota in duenio.mascotas.all %}
-            <li>{{ mascota.nombre }} ({{ mascota.raza.nombre }})</li>
-        {% endfor %}
-    </ul>
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h2 class="mb-0">Mascotas</h2>
+    {% if duenio.activo %}
+        <a href="{% url 'duenios:agregar_mascota' duenio.pk %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Agregar mascota
+        </a>
+    {% else %}
+        <span class="d-inline-block" title="Reactivá al dueño para agregarle mascotas">
+            <button type="button" class="btn btn-success" disabled>
+                <i class="bi bi-plus-circle"></i> Agregar mascota
+            </button>
+        </span>
+    {% endif %}
+</div>
+
+{% if mascota_duenios %}
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Especie / raza</th>
+                <th>Sexo</th>
+                <th>Responsable</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for relacion in mascota_duenios %}
+                <tr>
+                    <td class="fw-semibold">{{ relacion.mascota.nombre }}</td>
+                    <td>{{ relacion.mascota.raza.especie.nombre }} &middot; {{ relacion.mascota.raza.nombre }}</td>
+                    <td>{{ relacion.mascota.get_sexo_display }}{% if relacion.mascota.castrado %} (castrado){% endif %}</td>
+                    <td>
+                        {% if relacion.es_principal %}
+                            <span class="badge text-bg-success">Principal</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Co-dueño</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if relacion.mascota.activa %}
+                            <span class="badge bg-success-subtle text-success-emphasis">Activa</span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger-emphasis">Inactiva</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 {% else %}
-    <p>Este dueño no tiene mascotas cargadas.</p>
+    <p class="text-secondary">Este dueño no tiene mascotas cargadas.</p>
 {% endif %}
 
 <a href="{% url 'duenios:lista' %}">Volver</a>

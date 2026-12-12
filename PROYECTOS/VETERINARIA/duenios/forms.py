@@ -1,5 +1,6 @@
 import re
 from django import forms
+from mascotas.models import Mascota, Raza
 from .models import Duenio, PersonaFisica, PersonaJuridica
 
 
@@ -62,8 +63,36 @@ class SuspensionForm(forms.Form):
         label='Motivo de la suspensión',
         choices=Duenio.MotivoSuspension.choices,
         widget=forms.Select(attrs={'class': 'form-select'}),
-    )    
+    )
 
 
-    
-    
+class MascotaDelDuenioForm(forms.ModelForm):
+    """Alta de una mascota desde la ficha de su dueño.
+
+    El dueño no se elige acá: lo pone la vista (queda como responsable principal).
+    """
+
+    class Meta:
+        model = Mascota
+        fields = ['nombre', 'raza', 'sexo', 'fecha_nacimiento', 'peso', 'color', 'microchip', 'castrado']
+        labels = {
+            'fecha_nacimiento': 'Fecha de nacimiento',
+            'peso': 'Peso (kg)',
+        }
+        widgets = {
+            'fecha_nacimiento': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
+            'peso': forms.NumberInput(attrs={'step': '0.01', 'min': '0.01'}),
+            'microchip': forms.TextInput(attrs={'inputmode': 'numeric'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['raza'].queryset = Raza.objects.select_related('especie')
+        self.fields['raza'].empty_label = 'Elegí una raza'
+        for campo in self.fields.values():
+            if isinstance(campo.widget, forms.CheckboxInput):
+                campo.widget.attrs['class'] = 'form-check-input'
+            elif isinstance(campo.widget, forms.Select):
+                campo.widget.attrs['class'] = 'form-select'
+            else:
+                campo.widget.attrs['class'] = 'form-control'
