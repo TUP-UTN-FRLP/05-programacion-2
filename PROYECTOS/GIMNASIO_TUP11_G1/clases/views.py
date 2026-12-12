@@ -1,12 +1,12 @@
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Count, Min, ProtectedError
 from django.db.models.functions import Collate, Length
 
 from gimnasio.paginacion import ordenar, paginar
-from gimnasio.permisos import permiso_requerido
+from gimnasio.permisos import permiso_requerido, puede_manejar
 from .forms import ClaseForm
 from .models import Clase, Actividad, DiaSemana
 
@@ -62,6 +62,8 @@ def lista(request):
 @permiso_requerido('clases.view_clase')
 def inscriptos(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
+    if not puede_manejar(request.user, clase):
+        raise PermissionDenied
     return render(request, "clases/inscriptos.html", {
         "clase": clase,
         "inscripciones": paginar(
@@ -77,13 +79,13 @@ def inscriptos(request, pk):
 @permiso_requerido('clases.add_clase')
 def crear(request):
     if request.method == "POST":
-        form = ClaseForm(request.POST)
+        form = ClaseForm(request.POST, usuario=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, "La clase se creó correctamente.")
             return redirect("clases:lista")
     else:
-        form = ClaseForm()
+        form = ClaseForm(usuario=request.user)
     return render(request, "crud/formulario.html", {
         'titulo': "Registrar nueva clase",
         "form": form,
@@ -94,14 +96,16 @@ def crear(request):
 @permiso_requerido('clases.change_clase')
 def editar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
+    if not puede_manejar(request.user, clase):
+        raise PermissionDenied
     if request.method == "POST":
-        form = ClaseForm(request.POST, instance=clase)
+        form = ClaseForm(request.POST, instance=clase, usuario=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, "Clase actualizada correctamente.")
             return redirect("clases:lista")
     else:
-        form = ClaseForm(instance=clase)
+        form = ClaseForm(instance=clase, usuario=request.user)
     return render(request, "crud/formulario.html", {
         'titulo': f"Editar clase: {clase}",
         "form": form,
@@ -112,6 +116,8 @@ def editar(request, pk):
 @permiso_requerido('clases.delete_clase')
 def eliminar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
+    if not puede_manejar(request.user, clase):
+        raise PermissionDenied
     if request.method == "POST":
         try:
             clase.delete()

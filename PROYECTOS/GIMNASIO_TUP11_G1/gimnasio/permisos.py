@@ -57,3 +57,11 @@ def socio_requerido(vista):
             return redirect('inicio')
         return vista(request, *args, **kwargs)
     return revisar
+
+
+def puede_manejar(user, clase):
+    '''El staff maneja todas las clases; el entrenador, solo las suyas.'''
+    return (
+        user.has_perm('clases.elegir_entrenador')
+        or clase.entrenador_id == user.pk
+    )
