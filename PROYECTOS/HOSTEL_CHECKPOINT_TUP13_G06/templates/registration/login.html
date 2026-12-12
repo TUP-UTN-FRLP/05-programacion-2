@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Ingresar{% endblock %}
+
+{% block contenido %}
+{# Pantalla dividida: panel de marca a un lado y formulario al otro (apilado en móvil) #}
+<div class="cp-split">
+  <aside class="cp-split__panel" aria-label="CHECKPOINT">
+    <img class="cp-split__foto" src="{% static 'img/fotos/ciudad_noche.jpg' %}" alt="">
+    <div class="cp-split__velo" aria-hidden="true"></div>
+    <div class="cp-split__texto">
+    <img src="{% static 'img/isotipo.svg' %}" alt="" width="48" height="48">
+    <h2>Tu punto de encuentro en el viaje</h2>
+    <p>Gestioná reservas, huéspedes y habitaciones desde un solo lugar.</p>
+    </div>
+  </aside>
+  <div class="cp-split__form">
+    <h1>Ingresá a CHECKPOINT</h1>
+    <p class="text-body-secondary">Acceso para el personal del hostel.</p>
+    <form method="post" action="{% url 'login' %}" novalidate>
+      {% csrf_token %}
+      {% include "_errores_formulario.html" with form=form %}
+      {% include "_campo_formulario.html" with campo=form.username %}
+      {% include "_campo_formulario.html" with campo=form.password %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn cp-btn-cta btn-lg w-100"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Ingresar</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

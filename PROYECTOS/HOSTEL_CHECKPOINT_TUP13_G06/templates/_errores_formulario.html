@@ -1,0 +1,10 @@
+{% comment %}Uso: {% include "_errores_formulario.html" with form=form %}. Muestra los errores generales del form y del login (non_field_errors). Las reglas de negocio llegan por messages.error.{% endcomment %}
+{% if form.non_field_errors %}
+<div class="cp-alerta-regla" role="alert">
+  <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+  <div>
+    <strong>Revisá el formulario</strong>
+    <ul>{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reservas{% endblock %}
+
+{% block contenido %}
+<div class="cp-cabecera">
+  <div>
+    <h1>Reservas</h1>
+    <p class="cp-sub">Todas las estadías del hostel, a un clic.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a href="{% url 'reservas:crear_reserva' %}" class="btn cp-btn-cta">
+      <i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva reserva
+    </a>
+  </div>
+</div>
+
+<form method="get" action="{% url 'reservas:listar_reservas' %}" class="cp-filtros mb-4" role="search">
+  {{ form.huesped }}
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label for="{{ form.estado.id_for_label }}" class="form-label">Estado</label>
+      {{ form.estado }}
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label for="{{ form.habitacion.id_for_label }}" class="form-label">Habitación</label>
+      {{ form.habitacion }}
+    </div>
+    <div class="col-12 col-md-8 col-lg-3">
+      <label for="{{ form.q.id_for_label }}" class="form-label">Buscar huésped o documento</label>
+      {{ form.q }}
+    </div>
+    <div class="col-12 col-md-4 col-lg-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-fill">
+        <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
+      </button>
+      <a href="{% url 'reservas:listar_reservas' %}" class="btn btn-secondary flex-fill">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+{% if huesped_filtrado %}
+<p class="mb-3">
+  <span class="cp-chip">
+    <i class="bi bi-person" aria-hidden="true"></i>
+    Reservas de {{ huesped_filtrado.nombre }}
+    · <a href="{% querystring huesped=None page=None %}">quitar<span class="visually-hidden"> filtro de huésped</span></a>
+  </span>
+</p>
+{% endif %}
+
+{% if page_obj %}
+  <div class="cp-tabla-envoltorio">
+    <table class="table cp-tabla cp-tabla--apilable align-middle">
+      <caption class="visually-hidden">Listado de reservas</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="cp-num">#</th>
+          <th scope="col">Huésped</th>
+          <th scope="col">Hab.</th>
+          <th scope="col">Ingreso</th>
+          <th scope="col">Egreso</th>
+          <th scope="col" class="cp-num">Noches</th>
+          <th scope="col" class="cp-num">Total</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="cp-acciones">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reserva in page_obj %}
+        <tr>
+          <td data-label="#" class="cp-num">{{ reserva.pk }}</td>
+          <td data-label="Huésped"><span class="cp-persona"><span class="cp-avatar" aria-hidden="true">{{ reserva.huesped.nombre|slice:":1" }}</span><a href="{% url 'huespedes:detalle_huesped' reserva.huesped.pk %}" class="fw-semibold">{{ reserva.huesped.nombre }}</a></span></td>
+          <td data-label="Hab.">{{ reserva.habitacion }}</td>
+          <td data-label="Ingreso">{{ reserva.ingreso|date:"d/m/Y" }}</td>
+          <td data-label="Egreso">{{ reserva.egreso|date:"d/m/Y" }}</td>
+          <td data-label="Noches" class="cp-num">{{ reserva.noches }}</td>
+          <td data-label="Total" class="cp-num">$ {{ reserva.total|floatformat:"2g" }}</td>
+          <td data-label="Estado">{% include "reservas/_badge_estado.html" with reserva=reserva %}</td>
+          <td data-label="Acciones" class="cp-acciones">
+            <a href="{% url 'reservas:detalle_reserva' reserva.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-eye" aria-hidden="true"></i> Ver<span class="visually-hidden"> la reserva {{ reserva.pk }}</span>
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "_paginacion.html" with page_obj=page_obj %}
+{% elif filtrando %}
+  {% url 'reservas:listar_reservas' as url_todas %}
+  {% include "_estado_vacio.html" with icono="bi-search" titulo="No hay reservas con esos filtros" texto="Probá con otro estado, habitación o nombre." url=url_todas accion="Quitar filtros" %}
+{% else %}
+  {% url 'reservas:crear_reserva' as url_nueva %}
+  {% include "_estado_vacio.html" with icono="bi-journal-text" titulo="Todavía no hay reservas" texto="Cargá la primera reserva y aparece acá." url=url_nueva accion="Nueva reserva" %}
+{% endif %}
+{% endblock %}

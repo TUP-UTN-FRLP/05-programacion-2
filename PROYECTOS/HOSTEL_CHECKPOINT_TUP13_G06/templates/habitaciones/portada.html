@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Tu punto de encuentro en el viaje{% endblock %}
+{% block contenido %}
+<section class="cp-hero" aria-labelledby="hero-titulo">
+  <div class="cp-hero__marco">
+    <img class="cp-hero__foto" src="{% static 'img/fotos/hero.jpg' %}" alt="Edificio del hostel iluminado al anochecer, con el cielo azul de fondo">
+    <div class="cp-hero__velo" aria-hidden="true"></div>
+    <div class="cp-hero__texto">
+      <span class="cp-sello">HOSTEL · LA PLATA</span>
+      <h1 id="hero-titulo">Tu punto de encuentro en el <span class="cp-acento">viaje</span></h1>
+      <p class="cp-lead">Dormís, conocés gente y seguís la ruta. Habitaciones compartidas y privadas, con todo lo que necesitás para hacer una pausa.</p>
+      <div class="cp-hero__acciones">
+        <a class="btn btn-primary btn-lg" href="{% url 'habitaciones:catalogo' %}"><i class="bi bi-door-open" aria-hidden="true"></i> Ver habitaciones</a>
+        {% if user.is_authenticated %}
+        <a class="btn cp-btn-claro btn-lg" href="{% url 'reservas:crear_reserva' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva reserva</a>
+        {% else %}
+        <a class="btn cp-btn-claro btn-lg" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Ingresar</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# Buscador de vidrio superpuesto al borde inferior del hero: GET al catálogo, sin JavaScript #}
+  <form class="cp-buscador" method="get" action="{% url 'habitaciones:catalogo' %}" aria-label="Buscar habitaciones">
+    <div class="cp-buscador__campo">
+      <label for="{{ filtro.comodidad.id_for_label }}">Comodidad</label>
+      {{ filtro.comodidad }}
+    </div>
+    <div class="cp-buscador__campo">
+      <label for="{{ filtro.personas.id_for_label }}">Personas</label>
+      <div class="cp-buscador__valor">{{ filtro.personas }}<span>viajeros</span></div>
+    </div>
+    <button type="submit" class="cp-buscador__boton"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Buscar habitaciones</span></button>
+  </form>
+
+  <aside class="cp-cifras" aria-label="El hostel en números">
+    <h2>Ticket de llegada</h2>
+    <dl>
+      <div><dt>{{ cantidad_habitaciones }}</dt><dd>habitaciones</dd></div>
+      <div><dt>{{ cantidad_camas }}</dt><dd>camas</dd></div>
+      <div><dt>{{ cantidad_comodidades }}</dt><dd>comodidades</dd></div>
+    </dl>
+  </aside>
+</section>
+
+<section class="cp-seccion" aria-labelledby="espacios-titulo">
+  <div class="cp-titulo-centrado">
+    <h2 id="espacios-titulo">Espacios para compartir</h2>
+    <p class="cp-sub">Todo lo que hace falta para una buena pausa.</p>
+  </div>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-4">
+    <div class="col"><article class="cp-espacio">
+      <div class="cp-espacio__media cp-espacio__media--icono"><i class="bi bi-geo-alt" aria-hidden="true"></i></div>
+      <div class="cp-espacio__cuerpo"><h3>Ubicación</h3><p>Frente a la UTN Facultad Regional La Plata, en 60 y 124.</p><a class="cp-espacio__link" href="#ubicacion">Ver en el mapa <i class="bi bi-arrow-down" aria-hidden="true"></i></a></div>
+    </article></div>
+    <div class="col"><article class="cp-espacio">
+      <div class="cp-espacio__media"><img src="{% static 'img/fotos/living.jpg' %}" alt="Sala común con bancos tapizados, plantas y un cuadro de montañas" loading="lazy"></div>
+      <div class="cp-espacio__cuerpo"><h3>Para compartir</h3><p>Espacios pensados para conocer viajeros.</p></div>
+    </article></div>
+    <div class="col"><article class="cp-espacio">
+      <div class="cp-espacio__media"><img src="{% static 'img/fotos/comedor.jpg' %}" alt="Comedor amplio con ventanales y vista a la ciudad" loading="lazy"></div>
+      <div class="cp-espacio__cuerpo"><h3>Todo incluido</h3><p>Wifi y lo básico en cada habitación.</p></div>
+    </article></div>
+    <div class="col"><article class="cp-espacio">
+      <div class="cp-espacio__media"><img src="{% static 'img/fotos/pileta.jpg' %}" alt="Viajeros junto a la pileta" loading="lazy"></div>
+      <div class="cp-espacio__cuerpo"><h3>Recepción 24 h</h3><p>Llegá cuando llegues, siempre hay alguien esperándote.</p></div>
+    </article></div>
+  </div>
+</section>
+
+<section class="cp-seccion" aria-labelledby="destacadas-titulo">
+  <div class="cp-titulo-centrado">
+    <h2 id="destacadas-titulo">Habitaciones destacadas</h2>
+    <p class="cp-sub">Las favoritas de quienes pasan por acá.</p>
+  </div>
+  {% if destacadas %}
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+    {% for habitacion in destacadas %}
+    <div class="col">{% include "habitaciones/_tarjeta_habitacion.html" with habitacion=habitacion %}</div>
+    {% endfor %}
+  </div>
+  {% else %}
+  {% include "_estado_vacio.html" with icono="bi-door-open" titulo="Pronto vamos a mostrar nuestras habitaciones" texto="Todavía no hay habitaciones cargadas. Volvé a pasar en unos días." %}
+  {% endif %}
+  <p class="text-center mt-4 mb-0"><a class="cp-link-flecha" href="{% url 'habitaciones:catalogo' %}">Ver todas <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+</section>
+
+{% comment %}Mapa: iframe de Google Maps sin clave de API (no es JavaScript propio). [EXTERNO] en TRAZABILIDAD.
+   Pin por coordenadas (latitud, longitud) de la UTN FRLP, como la Coordenada del manual (cap. 13){% endcomment %}
+<section class="cp-seccion cp-ubicacion" id="ubicacion" aria-labelledby="ubicacion-titulo">
+  <div class="cp-ubicacion__tarjeta">
+    <div class="cp-ubicacion__info">
+      <span class="cp-sello">Dónde estamos</span>
+      <h2 id="ubicacion-titulo">En la puerta de la UTN</h2>
+      <p class="cp-sub">Universidad Tecnológica Nacional, Facultad Regional La Plata.</p>
+      <address class="cp-ubicacion__datos">
+        <p><i class="bi bi-signpost-split" aria-hidden="true"></i> Av. 60 esq. 124 s/n, Berisso, Buenos Aires</p>
+        <p><i class="bi bi-crosshair" aria-hidden="true"></i> <span><span class="visually-hidden">Coordenadas: </span>34°54′17″ S · 57°55′33″ O <small class="d-block">-34.9047694, -57.9258639</small></span></p>
+        <p><i class="bi bi-clock" aria-hidden="true"></i> Recepción 24 h</p>
+        <p><i class="bi bi-envelope" aria-hidden="true"></i> hola@checkpoint.example</p>
+      </address>
+      <a class="btn cp-btn-cta" href="https://www.google.com/maps/dir/?api=1&amp;destination=-34.9047694,-57.9258639" target="_blank" rel="noopener noreferrer"><i class="bi bi-sign-turn-right" aria-hidden="true"></i> Cómo llegar<span class="visually-hidden"> (se abre en Google Maps, en una pestaña nueva)</span></a>
+    </div>
+    <div class="cp-ubicacion__mapa">
+      <iframe title="Mapa: UTN Facultad Regional La Plata, Av. 60 esq. 124"
+              src="https://www.google.com/maps?q=-34.9047694,-57.9258639&amp;z=17&amp;output=embed"
+              loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+{% endblock %}

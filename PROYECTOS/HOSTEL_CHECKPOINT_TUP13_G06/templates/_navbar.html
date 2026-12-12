@@ -1,0 +1,38 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg cp-navbar" aria-label="Navegación principal">
+  <div class="container">
+    <a class="cp-marca" href="{% url 'habitaciones:portada' %}">
+      <img src="{% static 'img/isotipo.svg' %}" alt="" width="28" height="28">
+      <span>CHECKPOINT</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+            aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir el menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu-principal">
+      <ul class="navbar-nav ms-auto me-lg-3 mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link{% if request.resolver_match.view_name == 'habitaciones:catalogo' %} active" aria-current="page{% endif %}" href="{% url 'habitaciones:catalogo' %}">Habitaciones</a></li>
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link{% if request.resolver_match.view_name == 'reservas:listar_reservas' %} active" aria-current="page{% endif %}" href="{% url 'reservas:listar_reservas' %}">Reservas</a></li>
+        <li class="nav-item"><a class="nav-link{% if request.resolver_match.view_name == 'huespedes:listar_huespedes' %} active" aria-current="page{% endif %}" href="{% url 'huespedes:listar_huespedes' %}">Huéspedes</a></li>
+        <li class="nav-item"><a class="nav-link{% if request.resolver_match.view_name == 'habitaciones:listar_habitaciones' %} active" aria-current="page{% endif %}" href="{% url 'habitaciones:listar_habitaciones' %}">Gestión</a></li>
+        {% if user.is_staff %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Admin</a></li>
+        {% endif %}
+        {% endif %}
+      </ul>
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 pb-2 pb-lg-0">
+        {% if user.is_authenticated %}
+        <a class="btn cp-btn-cta" href="{% url 'reservas:crear_reserva' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva reserva</a>
+        <span class="cp-saludo px-lg-2">Hola, {{ user.get_username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="d-flex">
+          {% csrf_token %}
+          <button type="submit" class="btn cp-btn-claro w-100"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Salir</button>
+        </form>
+        {% else %}
+        <a class="btn cp-btn-claro" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Ingresar</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

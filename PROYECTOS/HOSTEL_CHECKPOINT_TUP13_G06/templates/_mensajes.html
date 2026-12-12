@@ -1,0 +1,13 @@
+{% if messages %}
+<div class="cp-mensajes" aria-label="Avisos">
+  {% for mensaje in messages %}
+  <div class="alert alert-{{ mensaje.tags }}" role="{% if mensaje.level >= 40 %}alert{% else %}status{% endif %}">
+    {% if mensaje.level_tag == "success" %}<i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+    {% elif mensaje.level_tag == "error" or mensaje.level_tag == "danger" %}<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+    {% elif mensaje.level_tag == "warning" %}<i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+    {% else %}<i class="bi bi-info-circle-fill" aria-hidden="true"></i>{% endif %}
+    <div>{{ mensaje }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

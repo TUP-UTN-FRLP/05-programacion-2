@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-label="CHECKPOINT, hostel">
+  <rect width="260" height="64" rx="14" fill="#0F1B3D"/>
+  <path fill="#FFFFFF" d="M32 8C23 8 15.500 15.500 15.500 24.500c0 11.500 13 24 16.500 27 3.500-3 16.500-15.500 16.500-27C48.500 15.500 41 8 32 8z"/>
+  <path fill="none" stroke="#0F1B3D" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" d="M24 25l5.500 5.500 10-11.500"/>
+  <circle cx="48" cy="48" r="4.500" fill="#8FB8FF"/>
+  <text x="68" y="35" font-family="Outfit, 'Segoe UI', Arial, sans-serif" font-size="25" font-weight="600" letter-spacing="3" fill="#FFFFFF">CHECKPOINT</text>
+  <text x="69" y="51" font-family="Outfit, Arial, sans-serif" font-size="10.500" font-weight="500" letter-spacing="5" fill="#A7B2CF">HOSTEL</text>
+</svg>
