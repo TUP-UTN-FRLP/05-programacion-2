@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Exists, F, OuterRef
@@ -6,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from clases.models import Actividad, Clase, DiaSemana
+from clases.models import Actividad, Clase, DiaSemana, DURACION_MINUTOS
 from gimnasio.paginacion import paginar
 from gimnasio.permisos import socio_requerido
 from .models import Inscripcion
@@ -123,4 +124,23 @@ def cancelar(request, pk):
         'boton': 'Cancelar clase',
         'volver': 'Conservar mi lugar',
         'cancelar_url': reverse('mi_semana'),
+    })
+
+
+@socio_requerido
+def ver_clase(request, pk):
+    clase = get_object_or_404(
+        Clase.objects.select_related('entrenador').prefetch_related('dias'),
+        pk=pk,
+    )
+    inicio = datetime.combine(timezone.localdate(), clase.horario)
+    return render(request, 'inscripciones/ver_clase.html', {
+        'clase': clase,
+        'fin': (inicio + timedelta(minutes=DURACION_MINUTOS)).time(),
+        'libres': clase.cupos_disponibles(),
+        'es_mia': clase.inscripciones.filter(socio=request.socio).exists(),
+        'volver_url': (
+            f'{reverse("clases_disponibles")}'
+            f'?{request.GET.urlencode()}'
+        ),
     })

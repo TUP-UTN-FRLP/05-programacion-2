@@ -37,6 +37,7 @@ urlpatterns = [
         vistas_socio.clases_disponibles,
         name='clases_disponibles',
     ),
+    path('clases/<int:pk>/', vistas_socio.ver_clase, name='ver_clase'),
     path(
         'clases/<int:pk>/anotarme/',
         vistas_socio.anotarme,

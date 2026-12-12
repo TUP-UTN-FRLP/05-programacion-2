@@ -21,8 +21,10 @@ def se_pisan(horario_a, horario_b):
 
 
 def clases_superpuestas(clases, dias, horario):
-    """De las clases dadas, devuelve las que se pisan con esos días y horario."""
-    candidatas = clases.filter(dias__in=dias).distinct().prefetch_related('dias')
+    """Devuelve las clases que se pisan con esos días y horario."""
+    candidatas = (
+        clases.filter(dias__in=dias).distinct().prefetch_related('dias')
+    )
     return [clase for clase in candidatas if se_pisan(clase.horario, horario)]
 
 
@@ -58,8 +60,12 @@ class Dia(models.Model):
 
 
 class Clase(models.Model):
-    actividad = models.CharField('actividad', max_length=20, choices=Actividad.choices)
-    dias = models.ManyToManyField(Dia, related_name='clases', verbose_name='días')
+    actividad = models.CharField(
+        'actividad', max_length=20, choices=Actividad.choices
+    )
+    dias = models.ManyToManyField(
+        Dia, related_name='clases', verbose_name='días'
+    )
     horario = models.TimeField()
     cupo_maximo = models.PositiveIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(20)],
@@ -77,7 +83,8 @@ class Clase(models.Model):
         verbose_name_plural = 'Clases'
         ordering = ['actividad', 'horario']
         permissions = [
-            ('elegir_entrenador', 'Puede elegir el entrenador y manejar todas las clases'),
+            ('elegir_entrenador',
+             'Puede elegir el entrenador y manejar todas las clases'),
         ]
 
     def get_dias_display(self):
@@ -109,9 +116,15 @@ class Clase(models.Model):
                 'horario': f'El horario debe estar entre {HORA_MIN:%H:%M}'
                            f' y {HORA_MAX:%H:%M}.'
             })
-        if self.pk and self.cupo_maximo is not None and self.cupo_maximo < self.inscriptos:
+        if (
+            self.pk
+            and self.cupo_maximo is not None
+            and self.cupo_maximo < self.inscriptos
+        ):
             raise ValidationError({
-                'cupo_maximo': f'Ya hay {self.inscriptos} inscriptos a la clase,'
+                'cupo_maximo': f'Ya hay {self.inscriptos} inscriptos a la '
+                f'clase, no se puede reducir el cupo máximo a '
+                f'{self.cupo_maximo}.'
                 f'no se puede reducir el cupo máximo a {self.cupo_maximo}.'
             })
 

@@ -9,6 +9,7 @@ class Tipo(models.TextChoices):
     PROMOCION = 'promocion', 'Promoción'
     DESCUENTO = 'descuento', 'Descuento'
     CANCELACION = 'cancelacion', 'Clase cancelada'
+    CAMBIO = 'cambio', 'Cambio de clase'
 
 
 class Aviso(models.Model):

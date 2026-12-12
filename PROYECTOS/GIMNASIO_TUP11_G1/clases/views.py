@@ -8,6 +8,7 @@ from django.db.models.functions import Collate, Length
 from gimnasio.paginacion import ordenar, paginar
 from gimnasio.permisos import permiso_requerido, puede_manejar
 from inscripciones.servicios import cancelar_clase
+from .servicios import avisar_cambio, describir
 from .forms import ClaseForm
 from .models import Clase, Actividad, DiaSemana
 
@@ -36,9 +37,14 @@ COLUMNAS_INSCRIPTOS = {
 
 @permiso_requerido('clases.view_clase')
 def lista(request):
-    clases = Clase.objects.select_related('entrenador').prefetch_related('dias').annotate(
-        ocupados=Count('inscripciones', distinct=True),
-        primer_dia=Min('dias__numero'),
+    clases = (
+        Clase.objects
+        .select_related('entrenador')
+        .prefetch_related('dias')
+        .annotate(
+            ocupados=Count('inscripciones', distinct=True),
+            primer_dia=Min('dias__numero'),
+        )
     )
 
     actividad_sel = request.GET.get('actividad', '')
@@ -99,11 +105,16 @@ def editar(request, pk):
     clase = get_object_or_404(Clase, pk=pk)
     if not puede_manejar(request.user, clase):
         raise PermissionDenied
+    antes = describir(clase)
     if request.method == "POST":
         form = ClaseForm(request.POST, instance=clase, usuario=request.user)
         if form.is_valid():
             form.save()
-            messages.success(request, "Clase actualizada correctamente.")
+            avisados = avisar_cambio(clase, antes)
+            mensaje = "Clase actualizada correctamente."
+            if avisados:
+                mensaje += f" Se avisó del cambio a {avisados} socio(s)."
+            messages.success(request, mensaje)
             return redirect("clases:lista")
     else:
         form = ClaseForm(instance=clase, usuario=request.user)

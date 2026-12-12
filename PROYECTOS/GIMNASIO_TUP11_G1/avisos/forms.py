@@ -19,7 +19,7 @@ class AvisoForm(EstiloBootstrapMixin, forms.ModelForm):
         fields = ['tipo', 'titulo', 'mensaje']
         widgets = {'mensaje': forms.Textarea(attrs={'rows': 4})}
 
-    def __init__(self, *args, solo_mensaje=False, **kwargs):
+    def __init__(self, *args, solo_mensaje=False, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
         if solo_mensaje:
             self.fields['tipo'].disabled = True
@@ -31,6 +31,14 @@ class AvisoForm(EstiloBootstrapMixin, forms.ModelForm):
             'clase': 'Elegí una clase para avisar solo a sus inscriptos, o '
                      'dejalo así para avisar a todos.',
         })
+        # El entrenador solo avisa a los inscriptos de sus clases
+        if usuario and not usuario.has_perm('clases.elegir_entrenador'):
+            campo = self.fields['clase']
+            campo.queryset = Clase.objects.filter(
+                entrenador=usuario
+            ).prefetch_related('dias')
+            campo.required = True
+            campo.empty_label = 'Elegí una de tus clases'
 
     def clean(self):
         datos = super().clean()

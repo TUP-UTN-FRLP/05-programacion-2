@@ -140,7 +140,7 @@ class PermisosTests(BaseTests):
                 ('socios:editar', socio), ('socios:baja', socio),
                 ('socios:alta', socio), ('clases:lista', []),
                 ('clases:crear', []), ('clases:editar', clase),
-                ('clases:eliminar', clase), ('clases:inscriptos', clase),
+                ('clases:cancelar', clase), ('clases:inscriptos', clase),
                 ('inscripciones:lista', []), ('inscripciones:crear', []),
                 ('inscripciones:detalle', inscripcion),
                 ('inscripciones:baja', inscripcion),
@@ -167,10 +167,13 @@ class PermisosTests(BaseTests):
         self.assertTrue(self.socio.activo)
 
     def test_entrenador_maneja_clases_y_manda_mensajes(self):
+        self.clase.entrenador = self.entrenador
+        self.clase.save()
         self.client.force_login(self.entrenador)
         puede = {
             '/gestion/', reverse('clases:lista'), reverse('clases:crear'),
             reverse('clases:editar', args=[self.clase.pk]),
+            reverse('clases:cancelar', args=[self.clase.pk]),
             reverse('clases:inscriptos', args=[self.clase.pk]),
             reverse('avisos:crear'),
         }
@@ -180,9 +183,12 @@ class PermisosTests(BaseTests):
                 self.assertEqual(self.client.get(ruta).status_code, esperado)
 
     def test_entrenador_solo_manda_mensajes_comunes(self):
+        self.clase.entrenador = self.entrenador
+        self.clase.save()
         self.client.force_login(self.entrenador)
         self.client.post(reverse('avisos:crear'), {
             'tipo': 'promocion', 'titulo': 'Hola', 'mensaje': 'Clase extra',
+            'clase': self.clase.pk,
         })
         self.assertEqual(Aviso.objects.get().tipo, 'mensaje')
 
@@ -203,7 +209,9 @@ class PermisosTests(BaseTests):
 
     def test_sin_cambiar_la_clave_no_usa_su_cuenta(self):
         self.client.force_login(self.socios[1].usuario)
-        for nombre in ('mi_semana', 'clases_disponibles', 'mi_cuenta', 'cambiar_usuario'):
+        for nombre in (
+            'mi_semana', 'clases_disponibles', 'mi_cuenta', 'cambiar_usuario',
+        ):
             with self.subTest(nombre):
                 self.assertRedirects(
                     self.client.get(reverse(nombre)), reverse('cambiar_clave')
