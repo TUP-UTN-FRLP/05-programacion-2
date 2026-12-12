@@ -1,10 +1,10 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from clientes.forms import ClienteForm
 from clientes.models import Cliente
-
-from django.contrib.auth.decorators import login_required
 
 
 @login_required
@@ -81,15 +81,30 @@ def cliente_editar(request, pk):
 @login_required
 def cliente_eliminar(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
+    reservas_asociadas = cliente.reservas.select_related("cancha").order_by(
+        "fecha", "hora_inicio"
+    )
+    cantidad_reservas = reservas_asociadas.count()
 
     if request.method == "POST":
         nombre_cliente = cliente.nombre
-        cliente.delete()
+        with transaction.atomic():
+            cliente.reservas.all().delete()
+            cliente.delete()
+
         messages.success(
             request,
-            f"Cliente '{nombre_cliente}' eliminado correctamente.")
+            f"Cliente '{nombre_cliente}' y sus {cantidad_reservas} "
+            "reserva(s) asociada(s) fueron eliminados correctamente.",
+        )
         return redirect("clientes:lista")
 
     return render(
         request,
-        "clientes/confirmar_eliminar.html", {"cliente": cliente})
+        "clientes/confirmar_eliminar.html",
+        {
+            "cliente": cliente,
+            "reservas_asociadas": reservas_asociadas,
+            "cantidad_reservas": cantidad_reservas,
+        },
+    )

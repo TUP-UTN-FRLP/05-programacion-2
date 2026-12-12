@@ -1,11 +1,20 @@
+from datetime import date, timedelta
+from decimal import Decimal
+from django.utils.dateparse import parse_date
+
+from reservas.servicios import construir_grilla_diaria
+
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from canchas.models import Cancha
-from reservas.forms import ReservaForm, ReservaPublicaForm
-from reservas.models import Reserva
-
-from django.contrib.auth.decorators import login_required
+from reservas.forms import (
+    ConfiguracionHorarioForm,
+    ReservaForm,
+    ReservaPublicaForm,
+)
+from reservas.models import ConfiguracionHorario, Reserva
 
 
 @login_required
@@ -16,7 +25,45 @@ def reserva_lista(request):
         "cancha__canchabasquet",
         "cancha__canchafutbol",
     ).all()
-    return render(request, "reservas/lista.html", {"reservas": reservas})
+    config_horario = ConfiguracionHorario.obtener_activa()
+    return render(
+        request,
+        "reservas/lista.html",
+        {
+            "reservas": reservas,
+            "config_horario": config_horario,
+        },
+    )
+
+
+@login_required
+def configurar_horarios(request):
+    config = ConfiguracionHorario.obtener_activa()
+
+    if request.method == "POST":
+        form = ConfiguracionHorarioForm(request.POST, instance=config)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                "Configuración de horarios actualizada correctamente.",
+            )
+            return redirect("reservas:horarios")
+        messages.error(
+            request,
+            "Por favor corregí los errores en la configuración horaria.",
+        )
+    else:
+        form = ConfiguracionHorarioForm(instance=config)
+
+    return render(
+        request,
+        "reservas/horarios.html",
+        {
+            "form": form,
+            "config_horario": config,
+        },
+    )
 
 
 @login_required
@@ -50,7 +97,17 @@ def reserva_crear(request):
             "Por favor corregí los errores del formulario.",
         )
     else:
-        form = ReservaForm()
+        initial_data = {}
+        if request.GET.get("cancha"):
+            initial_data["cancha"] = request.GET.get("cancha")
+        if request.GET.get("fecha"):
+            initial_data["fecha"] = request.GET.get("fecha")
+        if request.GET.get("hora_inicio"):
+            initial_data["hora_inicio"] = request.GET.get("hora_inicio")
+
+        form = ReservaForm(initial=initial_data)
+        if initial_data.get("hora_inicio") and "hora_inicio" in form.fields:
+            form.fields["hora_inicio"].initial = initial_data["hora_inicio"]
 
     return render(
         request,
@@ -123,10 +180,31 @@ def reserva_eliminar(request, pk):
 
 
 def reserva_publica(request):
+    fecha_str = request.GET.get("fecha")
+    fecha_grilla = date.today()
+    if fecha_str:
+        parsed = parse_date(fecha_str)
+        if parsed:
+            fecha_grilla = parsed
+
+    if request.method == "POST":
+        fecha_post = parse_date(request.POST.get("fecha") or "")
+        if fecha_post:
+            fecha_grilla = fecha_post
+
+    fecha_anterior = fecha_grilla - timedelta(days=1)
+    fecha_siguiente = fecha_grilla + timedelta(days=1)
+
     canchas_disponibles = Cancha.objects.select_related(
         "canchabasquet",
         "canchafutbol",
     ).filter(estado=True)
+    config_horario = ConfiguracionHorario.obtener_activa()
+    datos_grilla = construir_grilla_diaria(
+        fecha_grilla,
+        canchas=canchas_disponibles,
+        config=config_horario,
+    )
 
     reserva_confirmada = None
 
@@ -138,14 +216,20 @@ def reserva_publica(request):
                 request,
                 "¡Tu reserva fue registrada correctamente!",
             )
-            form = ReservaPublicaForm()
+            form = ReservaPublicaForm(initial={"fecha": fecha_grilla})
         else:
             messages.error(
                 request,
-                "No pudimos confirmar la reserva. Revisá los datos ingresados",
+                "No pudimos confirmar la reserva. Revisá los datos "
+                "ingresados.",
             )
     else:
-        form = ReservaPublicaForm()
+        initial_data = {"fecha": fecha_grilla}
+        if request.GET.get("cancha"):
+            initial_data["cancha"] = request.GET.get("cancha")
+        form = ReservaPublicaForm(initial=initial_data)
+        if request.GET.get("hora_inicio") and "hora_inicio" in form.fields:
+            form.fields["hora_inicio"].initial = request.GET.get("hora_inicio")
 
     return render(
         request,
@@ -154,5 +238,47 @@ def reserva_publica(request):
             "form": form,
             "canchas_disponibles": canchas_disponibles,
             "reserva_confirmada": reserva_confirmada,
+            "config_horario": config_horario,
+            "fecha_grilla": fecha_grilla,
+            "fecha_anterior": fecha_anterior,
+            "fecha_siguiente": fecha_siguiente,
+            "filas_grilla": datos_grilla["filas_grilla"],
+        },
+    )
+
+
+@login_required
+def reserva_grilla(request):
+    fecha_str = request.GET.get("fecha")
+    fecha_actual = date.today()
+    if fecha_str:
+        parsed = parse_date(fecha_str)
+        if parsed:
+            fecha_actual = parsed
+
+    fecha_anterior = fecha_actual - timedelta(days=1)
+    fecha_siguiente = fecha_actual + timedelta(days=1)
+
+    config = ConfiguracionHorario.obtener_activa()
+    datos_grilla = construir_grilla_diaria(fecha_actual, config=config)
+    reservas_del_dia = datos_grilla["reservas_del_dia"]
+
+    total_recaudado = sum(
+        (res.monto_total for res in reservas_del_dia), Decimal("0.00")
+    )
+    total_reservas = len(reservas_del_dia)
+
+    return render(
+        request,
+        "reservas/grilla.html",
+        {
+            "fecha_actual": fecha_actual,
+            "fecha_anterior": fecha_anterior,
+            "fecha_siguiente": fecha_siguiente,
+            "canchas": datos_grilla["canchas"],
+            "filas_grilla": datos_grilla["filas_grilla"],
+            "config_horario": config,
+            "total_reservas": total_reservas,
+            "total_recaudado": total_recaudado,
         },
     )

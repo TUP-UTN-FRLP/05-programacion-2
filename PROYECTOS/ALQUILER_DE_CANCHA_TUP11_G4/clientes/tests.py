@@ -9,6 +9,10 @@ from clientes.validaciones import validar_dni, validar_nombre, validar_telefono
 
 from django.contrib.auth import get_user_model
 
+from reservas.models import Reserva
+from datetime import date, time
+from canchas.models import CanchaBasquet
+
 
 class ValidacionesClienteTest(TestCase):
     """Pruebas de las funciones de validación en clientes.validaciones."""
@@ -169,3 +173,33 @@ class ClienteCrudViewsTest(TestCase):
         self.assertEqual(response_post.status_code, 302)
         self.assertEqual(Cliente.objects.count(), 0)
         self.assertRedirects(response_post, reverse("clientes:lista"))
+
+    def test_acceso_sin_login_redirige_a_iniciar_sesion(self):
+        self.client.logout()
+        response = self.client.get(reverse("clientes:lista"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("iniciar_sesion"), response["Location"])
+
+    def test_eliminar_cliente_con_reservas_asociadas(self):
+        cancha = CanchaBasquet.objects.create(
+            nombre="Cancha Básquet Test",
+            precio_hora=15000,
+            estado=True,
+            es_techada=True,
+        )
+        Reserva.objects.create(
+            cliente=self.cliente,
+            cancha=cancha,
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(10, 0),
+            horas=1,
+            estado=Reserva.ESTADO_RESERVADO,
+        )
+
+        url = reverse("clientes:eliminar", kwargs={"pk": self.cliente.pk})
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse("clientes:lista"))
+        self.assertFalse(Cliente.objects.filter(pk=self.cliente.pk).exists())
+        self.assertEqual(Reserva.objects.count(), 0)

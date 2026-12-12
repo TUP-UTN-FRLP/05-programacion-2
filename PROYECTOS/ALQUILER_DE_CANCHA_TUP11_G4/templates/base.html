@@ -11,21 +11,39 @@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand" href="/">Canchas UTN</a>
-            <div class="navbar-nav align-items-lg-center gap-lg-2">
-                {% if user.is_authenticated %}
-                    <a class="nav-link" href="{% url 'clientes:lista' %}">Clientes</a>
-                    <a class="nav-link" href="{% url 'canchas:lista' %}">Canchas</a>
-                    <a class="nav-link" href="{% url 'reservas:lista' %}">Reservas</a>
-                    {% block nav_links %}{% endblock %}
-                    <form method="post" action="{% url 'cerrar_sesion' %}" class="d-inline ms-lg-2">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-                    </form>
-                {% else %}
-                    <a class="nav-link" href="{% url 'reservas:publica' %}">Reservar cancha</a>
-                    {% block nav_links_public %}{% endblock %}
-                    <a class="btn btn-outline-light btn-sm" href="{% url 'iniciar_sesion' %}">Iniciar sesión</a>
-                {% endif %}
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal"
+                aria-expanded="false"
+                aria-label="Alternar navegación"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <div class="navbar-nav ms-auto align-items-lg-center gap-lg-2 pt-2 pt-lg-0">
+                    {% if user.is_authenticated %}
+                        <a class="nav-link" href="{% url 'clientes:lista' %}">Clientes</a>
+                        <a class="nav-link" href="{% url 'canchas:lista' %}">Canchas</a>
+                        <a class="nav-link" href="{% url 'reservas:lista' %}">Reservas</a>
+                        <a class="nav-link fw-semibold text-warning" href="{% url 'reservas:grilla' %}">Grilla Horaria</a>
+                        {% block nav_links %}{% endblock %}
+                        <form method="post" action="{% url 'cerrar_sesion' %}" class="d-inline ms-lg-2 mt-2 mt-lg-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-light btn-sm w-100 w-lg-auto">Cerrar sesión</button>
+                        </form>
+                    {% else %}
+                        <a class="nav-link" href="{% url 'reservas:publica' %}">Reservar cancha</a>
+                        {% block nav_links_public %}{% endblock %}
+                        <div class="mt-2 mt-lg-0">
+                            <a class="btn btn-outline-light btn-sm w-100 w-lg-auto" href="{% url 'iniciar_sesion' %}">Iniciar sesión</a>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
