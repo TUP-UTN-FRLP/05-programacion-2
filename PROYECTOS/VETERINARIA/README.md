@@ -1,5 +1,5 @@
-Nubia Solutions
-PatitasVet
+TUP13 - Nubia Solutions
+Proyecto: PatitasVet
 
 Integrantes:
 
