@@ -298,6 +298,8 @@ VELOSO Brian - 36619 - braianveloso-byte
 ### TUP13 - Grupo 10
 
 Proyecto: Consorcio
+Nombre del proyecto: Consorcio Sur
+Nombre del equipo de desarrollo: x64
 
 Integrantes:
 
