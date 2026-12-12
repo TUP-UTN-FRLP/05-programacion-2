@@ -1,5 +1,11 @@
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Sum
+
+PORCENTAJE_MAXIMO = Decimal('100')
 
 
 class Unidad(models.Model):
@@ -23,6 +29,28 @@ class Unidad(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['piso', 'depto'], name='unidad_unica'),
         ]
+
+    @classmethod
+    def porcentaje_asignado(cls, excluir_pk=None):
+        """Suma de los porcentajes de todas las unidades (menos la excluida)."""
+        unidades = cls.objects.all()
+        if excluir_pk is not None:
+            unidades = unidades.exclude(pk=excluir_pk)
+        return unidades.aggregate(total=Sum('porcentaje'))['total'] or Decimal('0')
+
+    def clean(self):
+        """Regla: la suma de los porcentajes de todas las unidades no puede superar el 100%."""
+        if self.porcentaje is None:
+            return  # el error de campo obligatorio ya lo informa el propio campo
+        asignado = Unidad.porcentaje_asignado(excluir_pk=self.pk)
+        if asignado + self.porcentaje > PORCENTAJE_MAXIMO:
+            disponible = PORCENTAJE_MAXIMO - asignado
+            raise ValidationError({
+                'porcentaje': (
+                    f'Las unidades ya suman {asignado:.2f}%. '
+                    f'Como máximo podés asignar {disponible:.2f}%.'
+                )
+            })
 
     def __str__(self):
         piso = 'PB' if self.piso == 0 else f'{self.piso}°'
