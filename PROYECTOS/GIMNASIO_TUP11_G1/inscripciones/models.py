@@ -33,16 +33,27 @@ class Inscripcion(models.Model):
 
     def clean(self):
         super().clean()
-        if self.fecha_inscripcion and self.fecha_inscripcion > timezone.localdate():
+        if (
+            self.fecha_inscripcion
+            and self.fecha_inscripcion > timezone.localdate()
+        ):
             raise ValidationError({
-                'fecha_inscripcion': 'La fecha de inscripción no puede ser posterior a la fecha actual.'
+                'fecha_inscripcion': 'La fecha de inscripción no puede '
+                                     'ser posterior a la fecha actual.'
             })
-        if self.socio_id and self.fecha_inscripcion and self.fecha_inscripcion < self.socio.fecha_alta:
+        if (
+            self.socio_id
+            and self.fecha_inscripcion
+            and self.fecha_inscripcion < self.socio.fecha_alta
+        ):
             raise ValidationError({
-                'fecha_inscripcion': 'La fecha de inscripción no puede ser anterior a la fecha de alta del socio.'
+                'fecha_inscripcion': 'La fecha de inscripción no puede '
+                                     'ser anterior a la fecha de alta '
+                                     'del socio.'
             })
         if self.clase_id:
-            if self.clase.inscripciones.exclude(pk=self.pk).count() >= self.clase.cupo_maximo:
+            ocupados = self.clase.inscripciones.exclude(pk=self.pk).count()
+            if ocupados >= self.clase.cupo_maximo:
                 raise ValidationError({
                     'clase': 'La clase no tiene cupos disponibles.'
                 })
@@ -70,4 +81,7 @@ class Inscripcion(models.Model):
                 })
 
     def __str__(self):
-        return f"{self.socio} - {self.clase} - {self.fecha_inscripcion:%d/%m/%Y}"
+        return (
+            f'{self.socio} - {self.clase} - '
+            f'{self.fecha_inscripcion:%d/%m/%Y}'
+        )

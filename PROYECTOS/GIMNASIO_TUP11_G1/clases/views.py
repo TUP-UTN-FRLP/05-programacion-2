@@ -37,9 +37,14 @@ COLUMNAS_INSCRIPTOS = {
 
 @permiso_requerido('clases.view_clase')
 def lista(request):
-    clases = Clase.objects.select_related('entrenador').prefetch_related('dias').annotate(
-        ocupados=Count('inscripciones', distinct=True),
-        primer_dia=Min('dias__numero'),
+    clases = (
+        Clase.objects
+        .select_related('entrenador')
+        .prefetch_related('dias')
+        .annotate(
+            ocupados=Count('inscripciones', distinct=True),
+            primer_dia=Min('dias__numero'),
+        )
     )
 
     actividad_sel = request.GET.get('actividad', '')
@@ -118,6 +123,7 @@ def editar(request, pk):
         "form": form,
         'cancelar_url': reverse('clases:lista'),
     })
+
 
 @permiso_requerido('clases.delete_clase')
 def cancelar(request, pk):
