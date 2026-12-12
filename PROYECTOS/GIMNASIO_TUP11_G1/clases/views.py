@@ -35,7 +35,7 @@ COLUMNAS_INSCRIPTOS = {
 
 @permiso_requerido('clases.view_clase')
 def lista(request):
-    clases = Clase.objects.prefetch_related('dias').annotate(
+    clases = Clase.objects.select_related('entrenador').prefetch_related('dias').annotate(
         ocupados=Count('inscripciones', distinct=True),
         primer_dia=Min('dias__numero'),
     )
