@@ -29,7 +29,13 @@
                 {% elif turno.estado == turno.Estado.ATENDIDO %}<span class="badge text-bg-success">{{ turno.get_estado_display }}</span>
                 {% else %}<span class="badge text-bg-secondary">{{ turno.get_estado_display }}</span>{% endif %}
             </td>
-            <td><a href="{% url 'turnos:detalle' turno.pk %}">Ver</a></td>
+            <td class="text-end text-nowrap">
+                <a href="{% url 'turnos:detalle' turno.pk %}" class="me-2">Ver</a>
+                <a href="{% url 'portal:historia_clinica' turno.mascota_id %}" target="_blank" rel="noopener"
+                   class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-journal-medical"></i> Historia clínica
+                </a>
+            </td>
         </tr>
     {% empty %}
         <tr><td colspan="6" class="text-muted">No hay turnos con esos filtros.</td></tr>

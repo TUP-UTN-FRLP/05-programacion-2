@@ -50,6 +50,7 @@
                 <th>Sexo</th>
                 <th>Responsable</th>
                 <th>Estado</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -71,6 +72,12 @@
                         {% else %}
                             <span class="badge bg-danger-subtle text-danger-emphasis">Inactiva</span>
                         {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'portal:historia_clinica' relacion.mascota.pk %}" target="_blank" rel="noopener"
+                           class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-journal-medical"></i> Historia clínica
+                        </a>
                     </td>
                 </tr>
             {% endfor %}

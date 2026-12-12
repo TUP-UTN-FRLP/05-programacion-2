@@ -19,6 +19,11 @@ from django.urls import include, path
 from django.views.generic import TemplateView
 from .views import HomeView
 
+# Textos del panel de administración (los colores están en static/css/admin.css).
+admin.site.site_header = 'Administración de PatitasVet'
+admin.site.site_title = 'PatitasVet'
+admin.site.index_title = 'Panel de administración'
+
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
     path('admin/', admin.site.urls),

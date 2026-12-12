@@ -22,5 +22,8 @@
     {# Más adelante: acá va el botón "Registrar consulta" (sesión 3). #}
     <a href="{% url 'turnos:cancelar' turno.pk %}" class="btn btn-outline-danger">Cancelar turno</a>
 {% endif %}
+<a href="{% url 'portal:historia_clinica' turno.mascota_id %}" target="_blank" rel="noopener" class="btn btn-outline-success">
+    <i class="bi bi-journal-medical"></i> Historia clínica
+</a>
 <a href="{% url 'turnos:lista' %}" class="btn btn-outline-secondary">Volver al listado</a>
 {% endblock %}
