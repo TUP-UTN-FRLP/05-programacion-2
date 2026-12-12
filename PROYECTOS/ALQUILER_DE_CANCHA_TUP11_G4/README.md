@@ -1,9 +1,10 @@
-# Sistema de Alquiler de Canchas — Programación 2 (TUP - UTN)
+# Canchero — Sistema de Alquiler de Canchas (Programación 2 - TUP - UTN)
 
-Aplicación web desarrollada con **Django 5.2**, **Python 3** y **SQLite** para la gestión integral de alquiler de canchas, estructurada siguiendo el patrón MVT, dividida en aplicaciones por dominio y respetando el estándar de estilo **PEP 8**.
+Aplicación web desarrollada por el equipo **CraftCode** con **Django 5.2**, **Python 3** y **SQLite** para la gestión integral de alquiler de canchas, estructurada siguiendo el patrón MVT, dividida en aplicaciones por dominio y respetando el estándar de estilo **PEP 8**.
 
-## Comisión y grupo
-- **Proyecto:** Alquiler de canchas
+## Comisión y equipo de desarrollo
+- **Nombre del proyecto:** Canchero (Alquiler de canchas)
+- **Equipo de desarrollo:** CraftCode
 - **Comisión y grupo:** TUP 11 — Grupo 4
 - **Integrantes:**
   - Ascacibar Franco
@@ -52,7 +53,10 @@ python manage.py migrate
 python manage.py createsuperuser
 python manage.py test
 python manage.py runserver
+```
 
+## Estructura del proyecto
+```text
 ALQUILER_DE_CANCHA_TUP11_G4/
 ├── alquiler_canchas/
 │   ├── asgi.py
