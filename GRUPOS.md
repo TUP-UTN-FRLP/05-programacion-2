@@ -108,6 +108,7 @@ CALISTRO Dylan - 36849 - dylancalistro
 Proyecto: Alquiler de canchas
 
 Nombre del proyecto: Canchero
+
 Nombre del equipo de desarrollo: CraftCode
 
 Integrantes:
