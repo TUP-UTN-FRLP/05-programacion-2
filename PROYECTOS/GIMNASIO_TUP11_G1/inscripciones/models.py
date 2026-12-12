@@ -2,7 +2,7 @@ from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from clases.models import Clase
+from clases.models import Clase, clases_superpuestas
 from socios.models import Socio
 
 
@@ -50,6 +50,24 @@ class Inscripcion(models.Model):
             raise ValidationError({
                 'socio': 'El socio está dado de baja.'
             })
+        if self.socio_id and self.clase_id:
+            otras = Clase.objects.filter(
+                inscripciones__socio=self.socio
+            ).exclude(pk=self.clase_id)
+            choques = clases_superpuestas(
+                otras, self.clase.dias.all(), self.clase.horario
+            )
+            if choques:
+                otra = choques[0]
+                dias_choque = ', '.join(
+                    str(dia) for dia in otra.dias.all()
+                    if dia in self.clase.dias.all()
+                )
+                raise ValidationError({
+                    'clase': f'El {dias_choque.lower()} se superpone con '
+                             f'{otra.actividad} de las {otra.horario:%H:%M}, '
+                             f'a la que ya está inscripto.'
+                })
 
     def __str__(self):
         return f"{self.socio} - {self.clase} - {self.fecha_inscripcion:%d/%m/%Y}"
