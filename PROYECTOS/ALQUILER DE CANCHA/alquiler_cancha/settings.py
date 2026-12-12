@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     "cliente",
     "cancha",
     "reserva",
-
+    "cuentas",
 ]
 
 MIDDLEWARE = [

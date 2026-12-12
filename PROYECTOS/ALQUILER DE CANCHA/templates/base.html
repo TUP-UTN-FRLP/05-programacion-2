@@ -71,6 +71,9 @@
     {% url 'geografia:ciudad_lista' as u_ciudad %}
     {% url 'geografia:sede_lista' as u_sede %}
     {% firstof u_ciudad u_pais u_provincia u_sede as u_geografia %}
+    {% url 'login' as u_login %}
+    {% url 'logout' as u_logout %}
+    {% url 'cuentas:registro' as u_registro %}
     {% with app=request.resolver_match.app_name %}
 
     <nav class="principal">
@@ -79,6 +82,13 @@
         {% if u_cancha %}<a class="enlace{% if app == 'cancha' %} activo{% endif %}" href="{{ u_cancha }}">Canchas</a>{% endif %}
         {% if u_reserva %}<a class="enlace{% if app == 'reserva' %} activo{% endif %}" href="{{ u_reserva }}">Reservas</a>{% endif %}
         {% if u_geografia %}<a class="enlace{% if app == 'geografia' %} activo{% endif %}" href="{{ u_geografia }}">Geografía</a>{% endif %}
+        {% if request.user.is_authenticated %}
+            <span class="enlace">Hola, {{ request.user.username }}</span>
+            {% if u_logout %}<a class="enlace" href="{{ u_logout }}">Salir</a>{% endif %}
+        {% else %}
+            {% if u_login %}<a class="enlace" href="{{ u_login }}">Entrar</a>{% endif %}
+            {% if u_registro %}<a class="enlace" href="{{ u_registro }}">Registrarme</a>{% endif %}
+        {% endif %}
     </nav>
     {% if app == 'geografia' %}
     <nav class="sub">

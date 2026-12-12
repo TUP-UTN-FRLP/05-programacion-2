@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>Iniciar sesión</h1>
+</div>
+
+{% if form.errors %}
+<ul class="errorlist">
+    <li>Usuario o contraseña incorrectos.</li>
+</ul>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn">Entrar</button>
+    <input type="hidden" name="next" value="{{ next }}">
+</form>
+
+<p>¿No tenés cuenta? <a href="{% url 'cuentas:registro' %}">Registrate</a></p>
+{% endblock %}
