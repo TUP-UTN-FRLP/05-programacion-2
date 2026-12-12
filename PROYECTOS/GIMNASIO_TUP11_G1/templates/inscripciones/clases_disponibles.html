@@ -38,10 +38,7 @@
             <a href="{% url 'cancelar' clase.pk %}" class="btn btn-mia" data-modal>Cancelar</a>
             {% elif clase.libres > 0 %}
             <span>Queda{{ clase.libres|pluralize:"n" }} {{ clase.libres }} lugar{{ clase.libres|pluralize:"es" }}</span>
-            <form method="post" action="{% url 'anotarme' clase.pk %}?{{ request.GET.urlencode }}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-primary">Inscribirme</button>
-            </form>
+            <a href="{% url 'ver_clase' clase.pk %}?{{ request.GET.urlencode }}" class="btn btn-primary" data-modal>Ver clase</a>
             {% else %}
             <span>Está llena</span>
             {% endif %}

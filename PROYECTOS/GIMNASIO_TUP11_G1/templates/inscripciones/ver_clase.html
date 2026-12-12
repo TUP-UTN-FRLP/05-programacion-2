@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ clase.actividad }}{% endblock %}
+{% block encabezado %}{{ clase.actividad }}{% endblock %}
+
+{% block contenido %}
+<div class="formulario panel">
+    <p><strong>Días:</strong> {{ clase.get_dias_display }}</p>
+    <p><strong>Horario:</strong> {{ clase.horario|time:"H:i" }} a {{ fin|time:"H:i" }}</p>
+    <p><strong>Profesor:</strong> {{ clase.nombre_entrenador }}</p>
+    <p><strong>Lugares libres:</strong> {{ libres }} de {{ clase.cupo_maximo }}</p>
+    <p class="advertencia">Al inscribirte, tenés tu lugar todos esos días.</p>
+
+    {% if es_mia %}
+    <p>Ya estás inscripto en esta clase.</p>
+    {% elif libres > 0 %}
+    <form method="post" action="{% url 'anotarme' clase.pk %}?{{ request.GET.urlencode }}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Inscribirme</button>
+        <a href="{{ volver_url }}" class="btn" data-cerrar>Cerrar</a>
+    </form>
+    {% else %}
+    <p>La clase está llena.</p>
+    {% endif %}
+
+    {% if es_mia or libres <= 0 %}
+    <a href="{{ volver_url }}" class="btn" data-cerrar>Cerrar</a>
+    {% endif %}
+</div>
+{% endblock %}
