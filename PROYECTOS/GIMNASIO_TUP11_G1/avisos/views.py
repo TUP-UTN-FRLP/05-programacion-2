@@ -40,6 +40,7 @@ def crear(request):
     form = AvisoForm(
         request.POST or None, initial={'clase': request.GET.get('clase')},
         solo_mensaje=not request.user.has_perm('avisos.elegir_tipo'),
+        usuario=request.user,
     )
     # El entrenador no ve la lista de avisos: vuelve al inicio de Gestión
     volver = 'avisos:lista'
