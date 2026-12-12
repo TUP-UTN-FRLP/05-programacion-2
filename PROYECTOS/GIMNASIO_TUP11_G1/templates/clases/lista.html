@@ -37,7 +37,7 @@
             </thead>
             <tbody>
                 {% for clase in clases %}
-                <tr>
+                <tr {% if clase.entrenador_id == user.pk %}class="mia"{% endif %}>
                     <td>{{ clase.actividad }}</td>
                     <td>{{ clase.nombre_entrenador }}</td>
                     <td>
