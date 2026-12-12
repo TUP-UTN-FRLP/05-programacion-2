@@ -5,7 +5,10 @@
 {% block contenido %}
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h1 class="m-0">Expensas</h1>
-    <a href="{% url 'expensas:crear' %}" class="btn btn-success">Nueva expensa</a>
+    <div class="d-flex gap-2">
+      <a href="{% url 'expensas:generar' %}" class="btn btn-primary">Generar expensas del mes</a>
+      <a href="{% url 'expensas:crear' %}" class="btn btn-success">Nueva expensa</a>
+    </div>
   </div>
 
   <div class="btn-group mb-3" role="group">
