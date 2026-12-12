@@ -31,7 +31,7 @@ class ValidacionesTests(TestCase):
         validar_dni('1234567')
 
     def test_dni_invalido(self):
-        for malo in ('123456', '123456789', '12.345.678', '12ab5678', ''):
+        for malo in ('123456', '123456789', '12.345.678', '12ab5678', ' '):
             with self.assertRaises(ValidationError, msg=malo):
                 validar_dni(malo)
 
@@ -208,3 +208,41 @@ class ClienteVistasTests(TestCase):
 
     def test_cliente_inexistente_da_404(self):
         self.assertEqual(self.client.get(reverse('cliente:detalle', args=[999])).status_code, 404)
+
+
+class ClienteUsuarioTests(TestCase):
+    """Vínculo opcional Cliente <-> cuenta de usuario (para el futuro login)."""
+
+    def crear(self, **extra):
+        datos = {'nombre': 'Ana', 'apellido': 'Ruiz', 'telefono': '2215551234', 'dni': '30111222'}
+        datos.update(extra)
+        return Cliente.objects.create(**datos)
+
+    def test_el_usuario_es_opcional(self):
+        cliente = self.crear()
+        self.assertIsNone(cliente.usuario)
+
+    def test_se_vincula_con_una_cuenta_y_se_accede_desde_el_usuario(self):
+        from django.contrib.auth import get_user_model
+        user = get_user_model().objects.create_user('ana', password='x')
+        cliente = self.crear(usuario=user)
+        self.assertEqual(user.cliente, cliente)
+
+    def test_una_cuenta_no_puede_tener_dos_clientes(self):
+        from django.contrib.auth import get_user_model
+        from django.db import IntegrityError, transaction
+        user = get_user_model().objects.create_user('ana', password='x')
+        self.crear(usuario=user)
+        with self.assertRaises((ValidationError, IntegrityError)):
+            with transaction.atomic():
+                self.crear(dni='30999888', usuario=user)
+
+    def test_el_formulario_publico_no_expone_el_usuario(self):
+        self.assertNotIn('usuario', ClienteForm().fields)
+
+    def test_eliminar_la_cuenta_elimina_al_cliente(self):
+        from django.contrib.auth import get_user_model
+        user = get_user_model().objects.create_user('ana', password='x')
+        self.crear(usuario=user)
+        user.delete()
+        self.assertFalse(Cliente.objects.exists())
