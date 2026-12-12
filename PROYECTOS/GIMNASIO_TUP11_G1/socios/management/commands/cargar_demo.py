@@ -22,6 +22,7 @@ PERSONAL = [
     # usuario, nombre, grupo
     ('recepcion', 'Carla', 'Staff'),
     ('entrenador', 'Tomás', 'Entrenadores'),
+    ('entrenadora', 'Laura', 'Entrenadores'),
 ]
 
 SOCIOS = [
@@ -110,14 +111,22 @@ class Command(BaseCommand):
         return socios
 
     def crear_clases(self):
+        entrenadores = [
+            User.objects.get(username=usuario)
+            for usuario, _, grupo in PERSONAL if grupo == 'Entrenadores'
+        ]
         clases = []
-        for actividad, hora, minutos, dias, cupo in CLASES:
+        for n, (actividad, hora, minutos, dias, cupo) in enumerate(CLASES):
             clase, creada = Clase.objects.get_or_create(
                 actividad=actividad, horario=time(hora, minutos),
                 defaults={'cupo_maximo': cupo},
             )
             if creada:
                 clase.dias.set(Dia.objects.filter(numero__in=dias))
+            if clase.entrenador is None:
+                # Se reparten las clases entre los entrenadores
+                clase.entrenador = entrenadores[n % len(entrenadores)]
+                clase.save()
             clases.append(clase)
         return clases
 
@@ -165,6 +174,7 @@ class Command(BaseCommand):
 Usuarios para la demo (contraseña: {CLAVE}):
   recepcion     Staff
   entrenador    Entrenador
+  entrenadora   Entrenadora
   {LUCIA}      Socia con clases (Lucía Fernández)
   {DIEGO}      Socio dado de baja (Diego Ruiz)
   {MARTIN}      Socio nuevo: usuario y contraseña son su DNI
