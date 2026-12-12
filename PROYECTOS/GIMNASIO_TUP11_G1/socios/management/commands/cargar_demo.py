@@ -135,7 +135,8 @@ class Command(BaseCommand):
         pedidos = [(socios[LUCIA], clases[i]) for i in CLASES_DE_LUCIA]
         otros = [s for dni, s in socios.items() if dni not in (LUCIA, MARTIN)]
         for clase in clases:
-            for socio in azar.sample(otros, min(len(otros), clase.cupo_maximo)):
+            cupo = min(len(otros), clase.cupo_maximo)
+            for socio in azar.sample(otros, cupo):
                 if azar.random() < 0.55 or clase.cupo_maximo <= 5:
                     pedidos.append((socio, clase))
         for socio, clase in pedidos:

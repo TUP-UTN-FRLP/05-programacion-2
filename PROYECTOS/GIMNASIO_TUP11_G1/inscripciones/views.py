@@ -41,7 +41,9 @@ def lista(request):
         inscripciones = inscripciones.filter(clase_id=clase_sel)
 
     if dia_sel.isdecimal():
-        inscripciones = inscripciones.filter(clase__dias__numero=dia_sel).distinct()
+        inscripciones = inscripciones.filter(
+            clase__dias__numero=dia_sel
+        ).distinct()
 
     if busqueda:
         inscripciones = inscripciones.filter(

@@ -3,13 +3,14 @@ from datetime import time
 from django.core.exceptions import ValidationError
 
 from gimnasio.formularios import EstiloBootstrapMixin, ayudar
-from .models import Actividad, Clase, HORA_MIN, HORA_MAX, Dia, DiaSemana, clases_superpuestas
-
+from .models import (
+    Actividad, Clase, HORA_MIN, HORA_MAX, Dia, DiaSemana, clases_superpuestas,
+)
 INTERVALO_MINUTOS = 30
 
 
 def _opciones_horarios(paso_minutos=INTERVALO_MINUTOS):
-    '''Genera horarios predefinidos con un intervalo de tempo preestablecido.'''
+    '''Genera horarios predefinidos con un intervalo de tiempo fijo.'''
     inicio_min = HORA_MIN.hour * 60 + HORA_MIN.minute
     fin_min = HORA_MAX.hour * 60 + HORA_MAX.minute
     horarios = []
@@ -33,7 +34,9 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
         error_messages={'required': 'Seleccioná al menos un día.'},
     )
 
-    fields_order = ['actividad', 'dias', 'horario', 'cupo_maximo', 'entrenador']
+    fields_order = [
+        'actividad', 'dias', 'horario', 'cupo_maximo', 'entrenador',
+    ]
 
     class Meta:
         model = Clase
@@ -46,7 +49,9 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
     def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.usuario = usuario
-        self.fields['dias'].widget.attrs['class'] = 'd-flex flex-wrap gap-3 border rounded p-2 bg-white'
+        self.fields['dias'].widget.attrs['class'] = (
+            'd-flex flex-wrap gap-3 border rounded p-2 bg-white'
+        )
         self.fields['actividad'].choices = [
             ('', 'Elegí una actividad'), *Actividad.choices
         ]
@@ -60,15 +65,19 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
 
         if self.instance.pk and self.instance.horario:
             self.initial['horario'] = f'{self.instance.horario:%H:%M}'
-         # El staff elige el entrenador; el entrenador no ve el campo
-        puede_elegir = usuario is None or usuario.has_perm('clases.elegir_entrenador')
+        # El staff elige el entrenador; el entrenador no ve el campo
+        puede_elegir = (
+            usuario is None or usuario.has_perm('clases.elegir_entrenador')
+        )
         if puede_elegir:
             campo = self.fields['entrenador']
             campo.required = True
             campo.empty_label = 'Elegí un entrenador'
-            campo.label_from_instance = lambda u: u.get_full_name() or u.username
+            campo.label_from_instance = (
+                lambda u: u.get_full_name() or u.username
+            )
         else:
-            del self.fields['entrenador']       
+            del self.fields['entrenador']
 
     def clean_horario(self):
         valor = self.cleaned_data['horario']
@@ -90,7 +99,9 @@ class ClaseForm(EstiloBootstrapMixin, forms.ModelForm):
             if self.instance.pk:
                 qs = qs.exclude(pk=self.instance.pk)
             if qs.exists():
-                dias_superpuestos = Dia.objects.filter(clases__in=qs, pk__in=dias).distinct()
+                dias_superpuestos = Dia.objects.filter(
+                    clases__in=qs, pk__in=dias
+                ).distinct()
                 duplicados = ', '.join(str(d) for d in dias_superpuestos)
                 raise ValidationError(
                     f'Ya existe {actividad} a las {horario:%H:%M}'

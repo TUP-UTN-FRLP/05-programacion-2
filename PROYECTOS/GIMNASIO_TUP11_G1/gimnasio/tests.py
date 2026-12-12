@@ -209,7 +209,9 @@ class PermisosTests(BaseTests):
 
     def test_sin_cambiar_la_clave_no_usa_su_cuenta(self):
         self.client.force_login(self.socios[1].usuario)
-        for nombre in ('mi_semana', 'clases_disponibles', 'mi_cuenta', 'cambiar_usuario'):
+        for nombre in (
+            'mi_semana', 'clases_disponibles', 'mi_cuenta', 'cambiar_usuario',
+        ):
             with self.subTest(nombre):
                 self.assertRedirects(
                     self.client.get(reverse(nombre)), reverse('cambiar_clave')
