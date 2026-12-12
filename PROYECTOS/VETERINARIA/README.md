@@ -1,5 +1,5 @@
-TUP13 - Grupo 5
-Proyecto: Veterinaria
+TUP13  -  Nubia Solutions
+Proyecto:  PatitasVet
 
 Integrantes:
 
