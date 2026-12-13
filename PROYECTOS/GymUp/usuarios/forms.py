@@ -89,7 +89,7 @@ class CuotaForm(forms.ModelForm):
             'socio': forms.Select(attrs={'class': 'form-select'}),
             'periodo': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: 12/2026 o Diciembre 2026',
+                'placeholder': 'Ej: 12/2026',
             }),
             'monto': forms.NumberInput(attrs={
                 'class': 'form-control',

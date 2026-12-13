@@ -41,6 +41,14 @@ def validar_monto(valor):
         raise ValidationError(f"El monto {valor!r} debe ser mayor a cero")
     return valor
 
+def validar_periodo(valor):
+    """
+    Validación del período con formato MM/AAAA (mes de 01 a 12), por ejemplo 12/2026
+    """
+    if not isinstance(valor, str) or not re.fullmatch(r"(0[1-9]|1[0-2])/[0-9]{4}", valor):
+        raise ValidationError(f"Período inválido: {valor!r} (formato MM/AAAA, por ejemplo 12/2026)")
+    return valor
+
 #VALIDACIONES GENERALES
 def _es_numero(valor):
     """
@@ -53,7 +61,7 @@ def validar_fecha(valor):
     Validación de la fecha para asegurar que sea un date, descartando subclase datetime y que no sea futura
     """
     if not isinstance(valor, date) or isinstance(valor, datetime):
-        raise TypeError("El valor debe ser un tipo fecha(date)")
+        raise ValidationError("El valor debe ser un tipo fecha(date)")
     if not valor <= date.today():
         raise ValidationError(f"La fecha {valor!r} no puede ser futura")
     return valor

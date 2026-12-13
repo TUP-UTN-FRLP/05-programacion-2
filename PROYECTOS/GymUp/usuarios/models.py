@@ -1,8 +1,10 @@
 from datetime import date
 from decimal import Decimal
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
+from .validaciones import validar_dni, validar_fecha, validar_nombre, validar_periodo
 # Create your models here.
 
 class Socio(models.Model):
@@ -12,11 +14,12 @@ class Socio(models.Model):
     dni = models.CharField(
         max_length=10,
         unique=True,
+        validators=[validar_dni],
         verbose_name="DNI"
     )
 
-    nombre = models.CharField(max_length=50, verbose_name="Nombre")
-    apellido = models.CharField(max_length=50, verbose_name="Apellido")
+    nombre = models.CharField(max_length=50, validators=[validar_nombre], verbose_name="Nombre")
+    apellido = models.CharField(max_length=50, validators=[validar_nombre], verbose_name="Apellido")
     email = models.EmailField(unique=True, verbose_name="Correo Electrónico")
     telefono = models.CharField(
         max_length=15,
@@ -25,7 +28,7 @@ class Socio(models.Model):
         verbose_name="Teléfono"
     )
 
-    fecha_nacimiento = models.DateField(verbose_name="Fecha de Nacimiento")
+    fecha_nacimiento = models.DateField(validators=[validar_fecha], verbose_name="Fecha de Nacimiento")
     fecha_alta = models.DateField(
         default=timezone.now, 
         verbose_name="Fecha de Alta"
@@ -72,7 +75,8 @@ class Cuota(models.Model):
 
     periodo = models.CharField(
         max_length=7,
-        verbose_name="Periodo (MM-YYYY)",
+        validators=[validar_periodo],
+        verbose_name="Período (MM/AAAA)",
         help_text="Ejemplo: 12/2026"
     )
 
@@ -88,6 +92,7 @@ class Cuota(models.Model):
     fecha_pago = models.DateField(
         null=True,
         blank=True,
+        validators=[validar_fecha],
         verbose_name="Fecha de Pago"
     )
 
@@ -99,9 +104,19 @@ class Cuota(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=['socio', 'periodo'],
-                name='unique_cuota_por_socio_y_periodo'
+                name='unique_cuota_por_socio_y_periodo',
+                violation_error_message="Este socio ya tiene una cuota para ese período."
             )
         ]
+
+    def clean(self):
+        """
+        Validación cruzada: una cuota pagada tiene fecha de pago y viceversa.
+        """
+        if self.pagada and not self.fecha_pago:
+            raise ValidationError({'fecha_pago': "Si la cuota está pagada, hay que ingresar la fecha de pago"})
+        if self.fecha_pago and not self.pagada:
+            raise ValidationError({'pagada': "Si se ingresa fecha de pago, debe marcarse la cuota como pagada"})
 
     def __str__(self):
         estado = "Pagada" if self.pagada else "Impaga"
