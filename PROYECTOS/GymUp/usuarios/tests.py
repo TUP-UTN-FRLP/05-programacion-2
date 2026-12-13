@@ -1,5 +1,6 @@
 """
-Pruebas de los modelos y de las reglas de negocio de la app usuarios.
+Pruebas de los modelos, de las reglas de negocio y del comando cargar_demo
+de la app usuarios.
 
 Cada validación se prueba con un caso válido y uno inválido, y cada regla
 de servicios.py con el caso que se permite y el que se rechaza.
@@ -7,8 +8,10 @@ Las pruebas de vistas y plantillas están en test_vistas.py.
 """
 from datetime import date, timedelta
 from decimal import Decimal
+from io import StringIO
 
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.db.models import ProtectedError
 from django.test import TestCase
 from django.utils import timezone
@@ -187,3 +190,20 @@ class ServiciosTest(TestCase):
         servicios.registrar_pago(cuota)
         with self.assertRaises(ValidationError):
             servicios.registrar_pago(cuota)
+
+
+class CargarDemoTest(TestCase):
+
+    def test_carga_socios_y_cuotas_validos(self):
+        call_command('cargar_demo', stdout=StringIO())
+        self.assertEqual(Socio.objects.count(), 10)
+        self.assertTrue(Cuota.objects.filter(pagada=False).exists())
+        for cuota in Cuota.objects.all():
+            cuota.full_clean()
+
+    def test_correrlo_dos_veces_no_duplica_datos(self):
+        call_command('cargar_demo', stdout=StringIO())
+        cuotas = Cuota.objects.count()
+        call_command('cargar_demo', stdout=StringIO())
+        self.assertEqual(Socio.objects.count(), 10)
+        self.assertEqual(Cuota.objects.count(), cuotas)
