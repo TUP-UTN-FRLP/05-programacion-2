@@ -52,7 +52,7 @@ class Socio(models.Model):
         )
 
     @property
-    def es_dudor(self):
+    def es_deudor(self):
         """
         Devuelve True si el socio tiene al menos una cuota impaga y vencida
         """
