@@ -7,7 +7,9 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import DetailView, ListView
 
+from datetime import timedelta
 from turnos.models import Turno
+from .models import Consulta, VacunaAplicada
 
 from . import servicios
 from .forms import ConsultaForm, TratamientoFormSet, VacunaFormSet
@@ -144,3 +146,22 @@ class RegistrarConsultaView(LoginRequiredMixin, View):
                 return redirect('consultas:detalle', pk=consulta.pk)
 
         return self._mostrar(request, turno, formulario, vacunas, tratamientos)
+
+class VacunasPorVencerView(LoginRequiredMixin, ListView):
+    """Lista los refuerzos de vacunas que caen en los próximos 30 días."""
+    template_name = 'consultas/vacunas_por_vencer.html'
+    context_object_name = 'vacunas'
+
+    def get_queryset(self):
+        hoy = timezone.localdate()
+        limite = hoy + timedelta(days=30)
+        return (
+            VacunaAplicada.objects.filter(
+                fecha_refuerzo__gte=hoy,
+                fecha_refuerzo__lte=limite,
+                consulta__turno__mascota__activa=True,
+            )
+            .select_related('vacuna', 'consulta__turno__mascota')
+            .prefetch_related('consulta__turno__mascota__duenios')
+            .order_by('fecha_refuerzo')
+        )
