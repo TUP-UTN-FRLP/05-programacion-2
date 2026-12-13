@@ -1,5 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import login
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import get_object_or_404 as obtener_o_404
 from django.shortcuts import redirect as redirigir
 from django.shortcuts import render as renderizar
@@ -19,8 +21,38 @@ def es_ultimo_staff_activo(usuario):
 @staff_required(login_url='/admin/login/')
 def lista_usuarios(solicitud):
     usuarios = Usuario.objects.all()
+    filtros = {
+        'nombre': solicitud.GET.get('nombre', '').strip(),
+        'email': solicitud.GET.get('email', '').strip(),
+        'estado': solicitud.GET.get('estado', ''),
+        'rol': solicitud.GET.get('rol', ''),
+    }
+    if filtros['nombre']:
+        usuarios = usuarios.filter(
+            Q(nombre__icontains=filtros['nombre']) | Q(apellido__icontains=filtros['nombre'])
+        )
+    if filtros['email']:
+        usuarios = usuarios.filter(email__icontains=filtros['email'])
+    if filtros['estado'] == 'activo':
+        usuarios = usuarios.filter(is_active=True)
+    elif filtros['estado'] == 'inactivo':
+        usuarios = usuarios.filter(is_active=False)
+    if filtros['rol'] == 'staff':
+        usuarios = usuarios.filter(is_staff=True)
+    elif filtros['rol'] == 'cliente':
+        usuarios = usuarios.filter(is_staff=False)
+
+    pagina = Paginator(usuarios.order_by('apellido', 'nombre'), 10).get_page(solicitud.GET.get('page'))
     return renderizar(solicitud, 'usuarios/lista_usuarios.html', {
-        'usuarios': usuarios,
+        'usuarios': pagina,
+        'page_obj': pagina,
+        'filtros': filtros,
+        'estadisticas': [
+            {'etiqueta': 'Total de usuarios', 'valor': Usuario.objects.count(), 'clase': ''},
+            {'etiqueta': 'Usuarios activos', 'valor': Usuario.objects.filter(is_active=True).count(), 'clase': 'enabled'},
+            {'etiqueta': 'Usuarios inactivos', 'valor': Usuario.objects.filter(is_active=False).count(), 'clase': 'disabled'},
+            {'etiqueta': 'Personal administrativo', 'valor': Usuario.objects.filter(is_staff=True).count(), 'clase': ''},
+        ],
     })
 
 

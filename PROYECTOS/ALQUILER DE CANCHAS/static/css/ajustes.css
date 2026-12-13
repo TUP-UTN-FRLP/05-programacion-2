@@ -60,3 +60,141 @@ body.theme-staff { --verde: #345C91; --oscuro: #172D4B; --tinta: #172D4B; --clar
 .hero.bienvenido { grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: clamp(1.5rem, 4vw, 3rem); }.bienvenido .mensaje-reserva { margin: 0 0 1rem; color: #d6eadf; font-size: .93rem; font-weight: 500; }.bienvenido .hero-acciones { gap: .75rem; }.bienvenido .boton-secundario { border-color: rgba(255, 255, 255, .35); background: transparent !important; color: var(--blanco) !important; box-shadow: none; }.bienvenido .boton-secundario:hover { border-color: var(--lima); background: rgba(255, 255, 255, .1) !important; color: var(--blanco) !important; }.bienvenido .hero-imagen { display: grid; min-height: 285px; place-items: center; border: 1px solid rgba(214, 250, 84, .18); border-radius: 16px; background: linear-gradient(135deg, rgba(24, 163, 110, .9), var(--oscuro)); }.bienvenido .cancha-dibujo { position: relative; width: 78%; height: 68%; border: 4px solid rgba(255, 255, 255, .76); border-radius: 8px; }.bienvenido .circulo-central { position: absolute; top: 50%; left: 50%; width: 82px; height: 82px; border: 3px solid rgba(255, 255, 255, .76); border-radius: 50%; transform: translate(-50%, -50%); }.bienvenido .arco-izq, .bienvenido .arco-der { position: absolute; top: 50%; width: 30px; height: 92px; border: 3px solid rgba(255, 255, 255, .76); transform: translateY(-50%); }.bienvenido .arco-izq { left: -3px; border-left: 0; }.bienvenido .arco-der { right: -3px; border-right: 0; }.theme-staff .bienvenido .hero-imagen { border-color: rgba(185, 210, 241, .25); background: linear-gradient(135deg, var(--verde), var(--oscuro)); }.theme-staff .bienvenido .mensaje-reserva { color: #dce8f7; }.theme-staff .bienvenido .boton-secundario:hover { border-color: #B9D2F1; }
 @media (max-width: 800px) { .hero.bienvenido { grid-template-columns: 1fr; }.bienvenido .hero-imagen { min-height: 190px; }.bienvenido .cancha-dibujo { width: 68%; height: 72%; } }
 @media (max-width: 600px) { .bienvenido .hero-imagen { display: none; }.bienvenido .hero-acciones { align-items: stretch; flex-direction: column; }.bienvenido .hero-acciones .boton { width: 100%; }.bienvenido .mensaje-reserva { margin-bottom: .85rem; } }
+
+/* Gestión de canchas: resumen, filtros y acciones administrativas */
+.gestion-listado { margin-top: 1rem; }.pagina-cabecera > div > .eyebrow { margin-bottom: .3rem; }.pagina-cabecera > div > h1 { font-size: clamp(1.9rem, 3.5vw, 2.45rem); letter-spacing: -.04em; }.titulo-con-icono { display: flex; align-items: center; gap: .55rem; }.titulo-con-icono svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }.panel-resumen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-top: 1.35rem; padding: 0; border: 0; background: transparent; box-shadow: none; }.tarjeta-resumen { padding: 1rem 1.1rem; border: 1px solid var(--borde); border-radius: 12px; background: var(--blanco); box-shadow: 0 6px 18px rgba(23, 45, 75, .05); }.tarjeta-resumen span { display: block; color: var(--gris); font-size: .78rem; font-weight: 600; }.tarjeta-resumen strong { display: block; margin-top: .18rem; color: var(--tinta); font-family: var(--titulos); font-size: 1.65rem; line-height: 1.1; }.filtros-acciones { display: flex; align-items: end; gap: .55rem; }.filtros-acciones .boton { min-height: 38px; white-space: nowrap; }.resultados-encontrados { margin: -.55rem 0 1rem; color: var(--gris); font-size: .84rem; }.acciones { justify-content: flex-end; gap: .35rem; }.accion-icono { display: inline-flex; align-items: center; justify-content: center; width: 32px; min-height: 32px; padding: .32rem; border: 1px solid var(--borde); border-radius: 7px; color: var(--oscuro); text-decoration: none; transition: .16s ease; }.accion-icono svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }.accion-icono:hover { border-color: var(--verde); background: var(--claro); }.accion-peligrosa { color: var(--peligro); }.accion-peligrosa:hover { border-color: var(--peligro); background: #fff4f3; }.requerido { color: var(--peligro); }.paginacion { display: flex; align-items: center; justify-content: flex-end; gap: .85rem; margin-top: 1.2rem; color: var(--gris); font-size: .84rem; }.paginacion a { padding: .38rem .65rem; border: 1px solid var(--borde); border-radius: 7px; text-decoration: none; }.paginacion a:hover { background: var(--claro); }.confirmacion .advertencia { margin-bottom: 0; }
+/* Correcciones de la tabla administrativa: preserva la semántica de tabla. */
+.gestion-listado .formulario-filtros { grid-template-columns: minmax(180px, 1.25fr) minmax(150px, 1fr) minmax(150px, 1fr) auto; margin-bottom: 1.15rem; }
+.gestion-cabecera { margin-top: -1.5rem; }
+.gestion-cabecera h1 { font-size: clamp(1.75rem, 3vw, 2rem); }
+.gestion-listado .filtros-acciones { display: flex; align-items: end; gap: .55rem; }
+.gestion-listado .filtros-acciones .boton { min-height: 38px; }
+.gestion-listado .tabla-contenedor { overflow-x: auto; }
+.gestion-listado .tabla-contenedor table { width: 100%; min-width: 760px; border-collapse: collapse; white-space: normal; }
+.gestion-listado .tabla-contenedor th,
+.gestion-listado .tabla-contenedor td { display: table-cell; padding: .95rem .8rem; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+.gestion-listado .tabla-contenedor th { color: var(--gris); font-size: .73rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.gestion-listado .tabla-contenedor tbody tr { display: table-row; }
+.gestion-listado .tabla-contenedor tbody tr:hover { background: #f4f7fb; }
+.gestion-listado .tabla-contenedor .columna-precio { text-align: right; }
+.gestion-listado .tabla-contenedor td:last-child { width: 1%; white-space: nowrap; }
+.gestion-listado .acciones { display: flex; align-items: center; justify-content: flex-end; gap: .45rem; }
+.gestion-listado .accion { display: inline-flex; align-items: center; min-height: 32px; padding: .3rem .52rem; border: 1px solid var(--borde); border-radius: 7px; color: var(--oscuro); font-size: .78rem; font-weight: 700; line-height: 1; text-decoration: none; }
+.gestion-listado .accion:hover { border-color: var(--verde); background: var(--claro); }
+.gestion-listado .accion-peligrosa { color: var(--peligro); }
+.gestion-listado .accion-peligrosa:hover { border-color: var(--peligro); background: #fff4f3; }
+.gestion-listado .estado.activo { background: #e5f7ee; color: #0d5c3d; }
+.gestion-listado .estado.inactivo { background: #edf0ee; color: #48534e; }
+.gestion-listado .boton-secundario { background: var(--blanco) !important; border-color: var(--borde); color: var(--oscuro) !important; box-shadow: none; }
+.gestion-listado .boton-secundario:hover { background: var(--claro) !important; border-color: var(--verde); }
+
+@media (max-width: 800px) {
+    .panel-resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gestion-listado .formulario-filtros { grid-template-columns: 1fr 1fr; }
+    .gestion-listado .filtros-acciones { grid-column: span 2; }
+}
+
+@media (max-width: 600px) {
+    .panel-resumen { grid-template-columns: 1fr; }
+    .gestion-listado .formulario-filtros { grid-template-columns: 1fr; }
+    .gestion-listado .filtros-acciones { grid-column: auto; }
+    .gestion-listado .filtros-acciones .boton { flex: 1; }
+    .gestion-listado .tabla-contenedor { overflow-x: auto; }
+    .gestion-listado .tabla-contenedor table { display: table; min-width: 720px; }
+    .gestion-listado .tabla-contenedor tbody { display: table-row-group; }
+    .gestion-listado .tabla-contenedor tr { display: table-row; margin: 0; padding: 0; border: 0; }
+    .gestion-listado .tabla-contenedor td { display: table-cell; padding: .85rem .7rem; text-align: left; }
+    .gestion-listado .tabla-contenedor td::before { content: none; }
+    .gestion-listado .tabla-contenedor .columna-precio { text-align: right; }
+}
+
+/* Tarjetas de estadísticas de Canchas: aisladas del resto de la gestión. */
+.court-stats-section { display: block; margin: 1.35rem 0 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.court-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.court-stat-card { display: flex; min-width: 0; min-height: 132px; flex-direction: column; justify-content: center; gap: 10px; padding: 20px; border: 1px solid #dce3ec; border-radius: 12px; background-color: #ffffff; box-sizing: border-box; }
+.court-stat-label { display: block; color: #64748b; font-size: 14px; font-weight: 500; line-height: 1.2; }
+.court-stat-value { display: block; color: #192649; font-family: var(--titulos); font-size: 32px; font-weight: 700; line-height: 1.2; }
+.court-stat-value--enabled { color: #218653; }
+.court-stat-value--disabled { color: #b45309; }
+.court-stat-value--pending { color: #b45309; }
+@media (max-width: 900px) { .court-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .court-stats-grid { grid-template-columns: 1fr; } }
+
+/* Variantes reutilizables para los listados administrativos. */
+.admin-listado .admin-filtros { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
+.admin-listado .admin-filtros .filtros-acciones { grid-column: auto; }
+.admin-listado .admin-filtros-reservas { grid-template-columns: repeat(3, minmax(150px, 1fr)); }
+.admin-listado .estado.pendiente { background: #fff1dc; color: #9a580d; }
+@media (max-width: 800px) { .admin-listado .admin-filtros, .admin-listado .admin-filtros-reservas { grid-template-columns: repeat(2, minmax(0, 1fr)); }.admin-listado .admin-filtros .filtros-acciones { grid-column: span 2; } }
+@media (max-width: 600px) { .admin-listado .admin-filtros, .admin-listado .admin-filtros-reservas { grid-template-columns: 1fr; }.admin-listado .admin-filtros .filtros-acciones { grid-column: auto; } }
+
+/* Estados minimalistas de navegación. */
+.barra-superior .nav-central > a,
+.barra-superior .menu-desplegable > summary,
+.barra-superior .acceso-link { position: relative; background: transparent; color: #ffffff; box-shadow: none; transition: color .18s ease; }
+.barra-superior .nav-central > a:hover,
+.barra-superior .menu-desplegable > summary:hover,
+.barra-superior .menu-usuario > summary:hover { background: transparent; color: #bfd7ff; box-shadow: none; }
+.barra-superior .nav-central > a.activo,
+.barra-superior .menu-desplegable.activo > summary,
+.barra-superior .menu-desplegable[open] > summary { background: transparent; color: #bfd7ff; box-shadow: none; }
+.barra-superior .nav-central > a.activo::after,
+.barra-superior .menu-desplegable.activo > summary::after,
+.barra-superior .menu-desplegable[open] > summary::after { position: absolute; right: .65rem; bottom: .1rem; left: .65rem; height: 2px; border-radius: 2px; background: #bfd7ff; content: ""; }
+.barra-superior .menu-desplegable > summary span:last-child,
+.barra-superior .perfil-chevron { color: inherit; }
+.barra-superior .nav-central > a:focus-visible,
+.barra-superior .menu-desplegable > summary:focus-visible,
+.barra-superior .acceso-link:focus-visible,
+.barra-superior .menu-flotante a:focus-visible { outline: 2px solid #bfd7ff; outline-offset: 2px; }
+.barra-superior .menu-flotante { background: #ffffff; border-color: #dce3ec; }
+.barra-superior .menu-flotante a { color: #192649; }
+.barra-superior .menu-flotante a:hover { background: #eaf0f7; color: #192649; }
+.barra-superior .menu-flotante a.activo { background: #dbe5f2; color: #192649; }
+.barra-superior .menu-flotante a:focus-visible { outline-color: #304c85; }
+.barra-superior .menu-usuario > summary { color: #ffffff; }
+.barra-superior .perfil-info small { color: #ffffff; }
+
+@media (max-width: 760px) {
+    .barra-superior .nav-central > a,
+    .barra-superior .nav-central .menu-desplegable > summary { color: #192649; }
+    .barra-superior .nav-central > a:hover,
+    .barra-superior .nav-central .menu-desplegable > summary:hover,
+    .barra-superior .nav-central > a.activo,
+    .barra-superior .nav-central .menu-desplegable.activo > summary,
+    .barra-superior .nav-central .menu-desplegable[open] > summary { background: transparent; color: #192649; }
+    .barra-superior .nav-central > a.activo::after,
+    .barra-superior .nav-central .menu-desplegable.activo > summary::after,
+    .barra-superior .nav-central .menu-desplegable[open] > summary::after { background: #304c85; }
+    .barra-superior .nav-central > a:focus-visible,
+    .barra-superior .nav-central .menu-desplegable > summary:focus-visible { outline-color: #304c85; }
+}
+
+/* Catálogo público de canchas. */
+.public-courts-header { max-width: 660px; margin: 0 0 1.35rem; }.public-courts-header .eyebrow { margin-bottom: .45rem; color: #304c85; }.public-courts-header h1 { margin-bottom: .45rem; color: #192649; font-size: clamp(2rem, 4vw, 2.8rem); }.public-courts-header > p:last-child { margin: 0; color: #64748b; }
+.public-courts-filters { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.5rem; }.public-courts-filters .public-courts-filter { display: inline-flex; align-items: center; min-height: 36px; padding: .38rem .8rem; border: 1px solid #cfdbe9; border-radius: 999px; background: #ffffff; color: #192649; font-size: .84rem; font-weight: 600; text-decoration: none; }.public-courts-filters .public-courts-filter:hover { border-color: #304c85; background: #eaf0f7; color: #192649; }.public-courts-filters .public-courts-filter.activo { border-color: #192649; background: #192649; color: #ffffff; }
+.public-courts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }.public-court-card { display: flex; min-width: 0; min-height: 100%; flex-direction: column; overflow: hidden; border: 1px solid #dce3ec; border-radius: 14px; background: #ffffff; box-shadow: 0 8px 20px rgba(25, 38, 73, .08); }.public-court-image { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #eaf0f7; }.public-court-image-placeholder { display: grid; place-items: center; color: #64748b; font-size: .84rem; font-weight: 600; }.public-court-content { display: flex; flex: 1; flex-direction: column; padding: 20px; }.public-court-sport { margin: 0 0 .38rem; color: #304c85; font-size: .77rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }.public-court-name { margin: 0 0 .35rem; color: #192649; font-size: 1.35rem; letter-spacing: -.025em; }.public-court-type { margin: 0; color: #64748b; font-size: .9rem; }.public-court-price { margin: 1.15rem 0; color: #192649; font-family: var(--titulos); font-size: 1.35rem; font-weight: 800; }.public-court-price span { color: #64748b; font-family: var(--texto-f); font-size: .82rem; font-weight: 500; }.public-court-action { width: 100%; margin-top: auto; border-color: #192649; background: #192649; box-shadow: none; }.public-court-action:hover { border-color: #304c85; background: #304c85; }
+.public-courts-empty { margin: 0; padding: 1.5rem; border: 1px solid #dce3ec; border-radius: 14px; background: #ffffff; color: #64748b; text-align: center; }
+@media (max-width: 900px) { .public-courts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .public-courts-grid { grid-template-columns: 1fr; }.public-courts-filters { gap: .45rem; }.public-courts-filters .public-courts-filter { font-size: .8rem; } }
+
+/* Carga de fotografías de canchas. */
+.carga-imagen { padding: 1rem; border: 1px dashed var(--borde); border-radius: 10px; background: var(--fondo); transition: border-color .15s ease, background .15s ease; }.carga-imagen.arrastrando { border-color: #304c85; background: #eaf0f7; }.carga-imagen input[type="file"] { width: 100%; min-height: auto; height: auto; padding: 0; border: 0; background: transparent; }.carga-imagen-ayuda, .carga-imagen-nombre { margin: .55rem 0 0; color: var(--gris); font-size: .8rem; }.carga-imagen-nombre { color: var(--texto); font-weight: 600; }.detalle-cancha-imagen { display: block; width: 100%; max-width: 560px; aspect-ratio: 16 / 10; margin-bottom: 1.25rem; border-radius: 12px; object-fit: cover; }
+
+/* Escala tipográfica global y compacta. */
+:root { --font-size-xs: 11px; --font-size-sm: 12px; --font-size-base: 14px; --font-size-md: 16px; --font-size-lg: 18px; --font-size-xl: 20px; --font-size-2xl: 24px; --font-size-3xl: 30px; --font-size-kpi: 28px; --font-weight-normal: 400; --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700; --line-height-tight: 1.2; --line-height-normal: 1.5; }
+body { font-size: var(--font-size-base); line-height: var(--line-height-normal); }
+h1 { font-size: var(--font-size-3xl); line-height: var(--line-height-tight); letter-spacing: -.04em; }
+h2 { font-size: var(--font-size-2xl); line-height: var(--line-height-tight); }
+h3 { font-size: var(--font-size-lg); line-height: var(--line-height-tight); }
+main { padding-top: 2.5rem; padding-bottom: 3.5rem; }
+section { padding: 1.4rem; }
+.barra-superior .nav-central > a, .barra-superior .menu-desplegable > summary, .barra-superior .acceso-link { font-size: var(--font-size-base); }
+.boton { min-height: 38px; padding: .48rem .8rem; font-size: 13px; }
+.campo label { font-size: 13px; }.formulario input:not([type="checkbox"]), .formulario select, .formulario textarea { min-height: 38px; height: 38px; font-size: var(--font-size-base); }
+.tabla-contenedor th { font-size: var(--font-size-sm); }.tabla-contenedor td { font-size: 13px; }.estado { font-size: var(--font-size-xs); }
+.court-stat-value { font-size: var(--font-size-kpi); }.court-stat-label { font-size: 13px; }
+.form-cabecera h1, .auth-cabecera h1, .gestion-cabecera h1 { font-size: var(--font-size-3xl); }.form-seccion-titulo h2 { font-size: var(--font-size-md); }.form-seccion-titulo p, .form-cabecera p, .auth-cabecera > p:last-child { font-size: var(--font-size-base); }
+footer { font-size: var(--font-size-sm); }.marca-footer { font-size: var(--font-size-base); }
+.public-courts-header h1 { font-size: var(--font-size-3xl); }.public-courts-header > p:last-child { font-size: var(--font-size-base); }.public-court-content { padding: 16px; }.public-court-sport { font-size: var(--font-size-sm); }.public-court-name { font-size: var(--font-size-lg); }.public-court-type { font-size: 13px; }.public-court-price { font-size: var(--font-size-xl); }.public-court-price span { font-size: var(--font-size-sm); }.public-court-action { font-size: 13px; }
+@media (max-width: 600px) { main { padding-top: 1.5rem; padding-bottom: 2.5rem; } section { padding: 1.15rem; } h1, .form-cabecera h1, .auth-cabecera h1, .gestion-cabecera h1, .public-courts-header h1 { font-size: var(--font-size-2xl); } h2 { font-size: var(--font-size-xl); } }

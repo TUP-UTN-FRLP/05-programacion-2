@@ -62,10 +62,16 @@ class Cancha(models.Model):
     tipo = models.CharField(max_length=50)
     nombre = models.CharField(max_length=80)
 
-    imagen = models.URLField(
-        'Imagen de la cancha',
+    imagen_url_legacy = models.URLField(
+        'URL de imagen anterior',
         blank=True,
-        help_text='URL pública de la fotografía de la cancha.',
+        help_text='Se conserva para no perder fotografías registradas anteriormente.',
+    )
+
+    imagen = models.ImageField(
+        'Fotografía de la cancha',
+        upload_to='canchas/',
+        blank=True,
     )
 
     precio_hora = models.DecimalField(
@@ -113,8 +119,16 @@ class Cancha(models.Model):
             raise ValidationError(str(exc)) from exc
 
     def save(self, *args, **kwargs):
+        imagen_anterior = None
+        if self.pk:
+            imagen_anterior = Cancha.objects.filter(pk=self.pk).values_list(
+                "imagen", flat=True
+            ).first()
         self.full_clean()
         super().save(*args, **kwargs)
+        imagen_actual = self.imagen.name if self.imagen else ""
+        if imagen_anterior and imagen_anterior != imagen_actual:
+            self._meta.get_field("imagen").storage.delete(imagen_anterior)
 
     def __str__(self):
         return f"{self.nombre} ({self.tipo})"

@@ -1,54 +1,18 @@
 {% extends 'base.html' %}
-
 {% block titulo %}Usuarios | Alquiler de Canchas{% endblock %}
-
 {% block contenido %}
-<div class="pagina-cabecera">
-    <div>
-        <h1>Usuarios</h1>
-        <p>Administrá las personas que realizan reservas.</p>
-    </div>
-    <a class="boton" href="{% url 'usuarios:crear' %}">+ Nuevo usuario</a>
-</div>
-
-<section>
-    {% if usuarios %}
-        <div class="tabla-contenedor">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Usuario</th>
-                        <th>DNI</th>
-                        <th>Teléfono</th>
-                        <th>Email</th>
-                        <th>Fecha de nacimiento</th>
-                        <th>Estado</th>
-                        <th>Rol</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for usuario in usuarios %}
-                    <tr>
-                        <td data-etiqueta="Usuario">{{ usuario.apellido }}, {{ usuario.nombre }}</td>
-                        <td data-etiqueta="DNI">{{ usuario.dni }}</td>
-                        <td data-etiqueta="Teléfono">{{ usuario.telefono }}</td>
-                        <td data-etiqueta="Email">{{ usuario.email }}</td>
-                        <td data-etiqueta="Fecha de nacimiento">{{ usuario.fecha_nacimiento|date:'d/m/Y' }}</td>
-                        <td data-etiqueta="Estado">{% if usuario.is_active %}<span class="estado activo">Activo</span>{% else %}<span class="estado inactivo">Inactivo</span>{% endif %}</td>
-                        <td data-etiqueta="Rol">{% for grupo in usuario.groups.all %}{{ grupo.name }}{% empty %}Sin rol{% endfor %}</td>
-                        <td class="acciones" data-etiqueta="Acciones">
-                            <a href="{% url 'reservas:todas' %}?usuario={{ usuario.id }}">Reservas</a>
-                            <a href="{% url 'usuarios:editar' usuario.id %}">Editar</a>
-                            <a class="peligro" href="{% url 'usuarios:eliminar' usuario.id %}">Eliminar</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <p class="estado-vacio">Todavía no hay usuarios registrados.</p>
-    {% endif %}
+<div class="pagina-cabecera gestion-cabecera"><div><p class="eyebrow">Gestión administrativa</p><h1>Usuarios</h1><p>Administrá los usuarios registrados y sus permisos.</p></div><a class="boton" href="{% url 'usuarios:crear' %}">Nuevo usuario</a></div>
+{% include 'partials/admin_stats.html' with estadisticas=estadisticas %}
+<section class="gestion-listado admin-listado">
+    <form method="get" class="formulario formulario-filtros admin-filtros">
+        <div class="campo"><label for="nombre">Nombre o apellido</label><input id="nombre" name="nombre" value="{{ filtros.nombre }}" placeholder="Buscar usuario"></div>
+        <div class="campo"><label for="email">Correo electrónico</label><input id="email" name="email" value="{{ filtros.email }}" placeholder="correo@ejemplo.com"></div>
+        <div class="campo"><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option><option value="activo" {% if filtros.estado == 'activo' %}selected{% endif %}>Activo</option><option value="inactivo" {% if filtros.estado == 'inactivo' %}selected{% endif %}>Inactivo</option></select></div>
+        <div class="campo"><label for="rol">Rol</label><select id="rol" name="rol"><option value="">Todos</option><option value="staff" {% if filtros.rol == 'staff' %}selected{% endif %}>Staff</option><option value="cliente" {% if filtros.rol == 'cliente' %}selected{% endif %}>Cliente</option></select></div>
+        <div class="filtros-acciones"><button class="boton" type="submit">Filtrar</button><a class="boton boton-secundario" href="{% url 'usuarios:lista' %}">Limpiar filtros</a></div>
+    </form>
+    <p class="resultados-encontrados">{{ page_obj.paginator.count }} usuario{{ page_obj.paginator.count|pluralize:"s" }} encontrado{{ page_obj.paginator.count|pluralize:"s" }}.</p>
+    {% if usuarios %}<div class="tabla-contenedor"><table><thead><tr><th>Nombre y apellido</th><th>Correo electrónico</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{% for usuario in usuarios %}<tr><td data-etiqueta="Nombre y apellido">{{ usuario.apellido }}, {{ usuario.nombre }}</td><td data-etiqueta="Correo electrónico">{{ usuario.email }}</td><td data-etiqueta="Rol"><span class="estado {% if usuario.is_staff %}activo{% else %}inactivo{% endif %}">{% if usuario.is_staff %}Staff{% else %}Cliente{% endif %}</span></td><td data-etiqueta="Estado"><span class="estado {% if usuario.is_active %}activo{% else %}inactivo{% endif %}">{% if usuario.is_active %}Activo{% else %}Inactivo{% endif %}</span></td><td data-etiqueta="Acciones"><div class="acciones"><a class="accion" href="{% url 'reservas:todas' %}?usuario={{ usuario.id }}">Reservas</a><a class="accion" href="{% url 'usuarios:editar' usuario.id %}">Editar</a><a class="accion accion-peligrosa" href="{% url 'usuarios:eliminar' usuario.id %}">Eliminar</a></div></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="estado-vacio">No se encontraron usuarios con los filtros aplicados.</p>{% endif %}
+    {% include 'partials/pagination.html' with page_obj=page_obj %}
 </section>
 {% endblock %}

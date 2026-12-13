@@ -1,23 +1,54 @@
 {% extends 'base.html' %}
+{% load cancha_extras %}
+
 {% block titulo %}Nuestras canchas | Cancha Libre{% endblock %}
+
 {% block contenido %}
-<div class="pagina-cabecera">
-    <div><p class="eyebrow">Espacios disponibles</p><h1>Nuestras canchas</h1><p>Conocé las instalaciones antes de iniciar sesión.</p></div>
-</div>
-<section class="catalogo-canchas">
-    {% for cancha in canchas %}
-    <article class="tarjeta-cancha">
-        {% if cancha.imagen %}<img src="{{ cancha.imagen }}" alt="{{ cancha.nombre }}" class="cancha-imagen">{% else %}<div class="cancha-imagen cancha-imagen-placeholder">{{ cancha.deporte.nombre|first }}</div>{% endif %}
-        <div class="tarjeta-contenido">
-            <p class="eyebrow">{{ cancha.deporte.nombre }}</p>
-            <h2>{{ cancha.nombre }}</h2>
-            <p><strong>Tipo:</strong> {{ cancha.tipo }}</p>
-            <p class="precio">${{ cancha.precio_hora }} <span>/ hora</span></p>
-            <a class="boton" href="{% url 'reservas:crear' %}?cancha={{ cancha.pk }}&deporte={{ cancha.deporte.pk }}">Reservá tu cancha</a>
-        </div>
-    </article>
-    {% empty %}
-    <p class="estado-vacio">Actualmente no hay canchas habilitadas.</p>
+<header class="public-courts-header">
+    <p class="eyebrow">Encontrá tu próximo partido</p>
+    <h1>Nuestras canchas</h1>
+    <p>Elegí tu deporte favorito y encontrá el espacio ideal para jugar.</p>
+</header>
+
+<nav class="public-courts-filters" aria-label="Filtrar canchas por deporte">
+    <a class="public-courts-filter{% if not deporte_seleccionado %} activo{% endif %}" href="{% url 'canchas:list' %}">Todas las canchas</a>
+    {% for deporte in deportes %}
+        <a class="public-courts-filter{% if deporte_seleccionado == deporte.pk|stringformat:'s' %} activo{% endif %}" href="{% url 'canchas:list' %}?deporte={{ deporte.pk }}">{{ deporte.nombre }}</a>
     {% endfor %}
-</section>
+</nav>
+
+{% if canchas %}
+    <section class="public-courts-grid">
+        {% for cancha in canchas %}
+            <article class="public-court-card">
+                {% if cancha.imagen %}
+                    <img src="{{ cancha.imagen.url }}" alt="{{ cancha.nombre }}" class="public-court-image">
+                {% elif cancha.imagen_url_legacy %}
+                    <img src="{{ cancha.imagen_url_legacy }}" alt="{{ cancha.nombre }}" class="public-court-image">
+                {% else %}
+                    <div class="public-court-image public-court-image-placeholder" role="img" aria-label="Fotografía no disponible para {{ cancha.nombre }}">Fotografía no disponible</div>
+                {% endif %}
+                <div class="public-court-content">
+                    <p class="public-court-sport">{{ cancha.deporte.nombre }}</p>
+                    <h2 class="public-court-name">{{ cancha.nombre }}</h2>
+                    <p class="public-court-type">{{ cancha.tipo }}</p>
+                    <p class="public-court-price">{{ cancha.precio_hora|ars }} <span>/ hora</span></p>
+                    {% if user.is_authenticated %}
+                        <a class="boton public-court-action" href="{% url 'reservas:crear' %}?cancha={{ cancha.pk }}&deporte={{ cancha.deporte.pk }}">Reservá tu cancha</a>
+                    {% else %}
+                        <a class="boton public-court-action" href="{% url 'ingresar' %}">Iniciá sesión para reservar</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="public-courts-empty">
+        {% if deporte_seleccionado %}
+            No hay canchas habilitadas para el deporte seleccionado.
+        {% else %}
+            Actualmente no hay canchas habilitadas para reservar.
+        {% endif %}
+    </section>
+{% endif %}
 {% endblock %}

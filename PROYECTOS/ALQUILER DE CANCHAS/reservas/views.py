@@ -1,8 +1,10 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
 from canchas.models import Cancha, Deporte, Reserva
+from usuarios.models import Usuario
 from core.auth import staff_required
 from .forms import ReservaForm
 
@@ -79,11 +81,43 @@ def cancelar_reserva(request, pk):
 
 @staff_required
 def todas_reservas(request):
-    reservas = Reserva.objects.select_related('usuario', 'cancha', 'cancha__deporte').all()
-    usuario_id = request.GET.get('usuario')
+    reservas = Reserva.objects.select_related('usuario', 'cancha', 'cancha__deporte')
+    usuario_id = request.GET.get('usuario', '')
+    cancha_id = request.GET.get('cancha', '')
+    deporte_id = request.GET.get('deporte', '')
+    fecha_desde = request.GET.get('fecha_desde', '')
+    fecha_hasta = request.GET.get('fecha_hasta', '')
+    estado = request.GET.get('estado', '')
     if usuario_id:
         reservas = reservas.filter(usuario_id=usuario_id)
+    if cancha_id:
+        reservas = reservas.filter(cancha_id=cancha_id)
+    if deporte_id:
+        reservas = reservas.filter(cancha__deporte_id=deporte_id)
+    if fecha_desde:
+        reservas = reservas.filter(fecha__gte=fecha_desde)
+    if fecha_hasta:
+        reservas = reservas.filter(fecha__lte=fecha_hasta)
+    if estado in Reserva.Estado.values:
+        reservas = reservas.filter(estado=estado)
+
+    pagina = Paginator(reservas, 10).get_page(request.GET.get('page'))
     return render(request, 'reservas/todas_reservas.html', {
-        'reservas': reservas,
+        'reservas': pagina,
+        'page_obj': pagina,
         'usuario_filtrado': usuario_id,
+        'canchas': Cancha.objects.select_related('deporte'),
+        'deportes': Deporte.objects.all(),
+        'usuarios': Usuario.objects.order_by('apellido', 'nombre'),
+        'estados': Reserva.Estado.choices,
+        'filtros': {
+            'usuario': usuario_id, 'cancha': cancha_id, 'deporte': deporte_id,
+            'fecha_desde': fecha_desde, 'fecha_hasta': fecha_hasta, 'estado': estado,
+        },
+        'estadisticas': [
+            {'etiqueta': 'Total de reservas', 'valor': Reserva.objects.count(), 'clase': ''},
+            {'etiqueta': 'Reservas pendientes', 'valor': Reserva.objects.filter(estado=Reserva.Estado.PENDIENTE).count(), 'clase': 'pending'},
+            {'etiqueta': 'Reservas confirmadas', 'valor': Reserva.objects.filter(estado=Reserva.Estado.CONFIRMADA).count(), 'clase': 'enabled'},
+            {'etiqueta': 'Reservas canceladas', 'valor': Reserva.objects.filter(estado=Reserva.Estado.CANCELADA).count(), 'clase': 'disabled'},
+        ],
     })

@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import ProtectedError
+from django.db.models import Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
@@ -12,14 +12,24 @@ from core.auth import StaffRequiredMixin, staff_required
 
 
 def canchas_publicas(request):
-    canchas = Cancha.objects.filter(estado=Cancha.Estado.HABILITADA).select_related('deporte')
-    return render(request, 'canchas/canchas_publicas.html', {'canchas': canchas})
+    deporte_id = request.GET.get('deporte', '')
+    canchas = Cancha.objects.filter(
+        estado=Cancha.Estado.HABILITADA
+    ).select_related('deporte')
+    if deporte_id:
+        canchas = canchas.filter(deporte_id=deporte_id)
+    return render(request, 'canchas/canchas_publicas.html', {
+        'canchas': canchas,
+        'deportes': Deporte.objects.all(),
+        'deporte_seleccionado': deporte_id,
+    })
 
 
 class CanchaListView(StaffRequiredMixin, ListView):
     model = Cancha
     template_name = "canchas/cancha_list.html"
     context_object_name = "canchas"
+    paginate_by = 10
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related("deporte")
@@ -45,6 +55,17 @@ class CanchaListView(StaffRequiredMixin, ListView):
             "deporte": self.request.GET.get("deporte", ""),
             "estado": self.request.GET.get("estado", ""),
         }
+        resumen = {
+            "total": Cancha.objects.count(),
+            "habilitadas": Cancha.objects.filter(
+                estado=Cancha.Estado.HABILITADA
+            ).count(),
+            "deshabilitadas": Cancha.objects.filter(
+                estado=Cancha.Estado.DESHABILITADA
+            ).count(),
+            "deportes": Cancha.objects.values("deporte_id").distinct().count(),
+        }
+        context["resumen"] = resumen
         return context
 
 
@@ -58,7 +79,7 @@ class CanchaCreateView(StaffRequiredMixin, CreateView):
     model = Cancha
     form_class = CanchaForm
     template_name = "canchas/cancha_form.html"
-    success_url = reverse_lazy("canchas:list")
+    success_url = reverse_lazy("canchas:gestion")
 
     def form_valid(self, form):
         messages.success(self.request, "Cancha registrada correctamente.")
@@ -73,7 +94,7 @@ class CanchaUpdateView(StaffRequiredMixin, UpdateView):
     model = Cancha
     form_class = CanchaForm
     template_name = "canchas/cancha_form.html"
-    success_url = reverse_lazy("canchas:list")
+    success_url = reverse_lazy("canchas:gestion")
 
     def form_valid(self, form):
         messages.success(self.request, "Cancha actualizada correctamente.")
@@ -97,7 +118,7 @@ def cancha_toggle_estado(request, pk):
 
     cancha.save(update_fields=["estado"])
     messages.success(request, msg)
-    return redirect("canchas:list")
+    return redirect("canchas:gestion")
 
 
 @staff_required
@@ -108,7 +129,7 @@ def cancha_delete(request, pk):
             nombre = cancha.nombre
             cancha.delete()
             messages.success(request, f"Cancha '{nombre}' eliminada.")
-            return redirect("canchas:list")
+            return redirect("canchas:gestion")
         except ProtectedError:
             messages.error(request, "No se puede eliminar la cancha porque tiene reservas asociadas.")
             return redirect("canchas:detail", pk=cancha.pk)
@@ -117,8 +138,31 @@ def cancha_delete(request, pk):
 
 @staff_required
 def deporte_lista(request):
-    deportes = Deporte.objects.all()
-    return render(request, 'canchas/deporte_lista.html', {'deportes': deportes})
+    nombre = request.GET.get('nombre', '').strip()
+    disponibilidad = request.GET.get('disponibilidad', '')
+    deportes = Deporte.objects.annotate(
+        canchas_count=Count('canchas', distinct=True),
+        canchas_habilitadas=Count(
+            'canchas', filter=Q(canchas__estado=Cancha.Estado.HABILITADA), distinct=True
+        ),
+    )
+    if nombre:
+        deportes = deportes.filter(nombre__icontains=nombre)
+    if disponibilidad == 'con_canchas':
+        deportes = deportes.filter(canchas_count__gt=0)
+    elif disponibilidad == 'sin_canchas':
+        deportes = deportes.filter(canchas_count=0)
+    deportes = deportes.order_by('nombre')
+    return render(request, 'canchas/deporte_lista.html', {
+        'deportes': deportes,
+        'filtros': {'nombre': nombre, 'disponibilidad': disponibilidad},
+        'estadisticas': [
+            {'etiqueta': 'Total de deportes', 'valor': Deporte.objects.count(), 'clase': ''},
+            {'etiqueta': 'Con canchas asociadas', 'valor': Deporte.objects.filter(canchas__isnull=False).distinct().count(), 'clase': 'enabled'},
+            {'etiqueta': 'Sin canchas asociadas', 'valor': Deporte.objects.filter(canchas__isnull=True).count(), 'clase': 'disabled'},
+            {'etiqueta': 'Canchas asociadas', 'valor': Cancha.objects.count(), 'clase': ''},
+        ],
+    })
 
 
 @staff_required

@@ -3,9 +3,10 @@
 {% block titulo %}Eliminar cancha | Alquiler de Canchas{% endblock %}
 
 {% block contenido %}
-<h1>Eliminar cancha</h1>
-<section class="contenedor">
+<div class="pagina-cabecera form-cabecera"><div><h1>Eliminar cancha</h1><p>Esta acción no se puede deshacer.</p></div></div>
+<section class="contenedor confirmacion">
     <p>¿Querés eliminar la cancha “{{ cancha.nombre }}”?</p>
+    <p class="advertencia">Si tiene reservas asociadas, la cancha se conservará para proteger el historial de reservas.</p>
     <form method="post" class="formulario-acciones">
         {% csrf_token %}
         <button class="boton boton-peligro" type="submit">Confirmar eliminación</button>
