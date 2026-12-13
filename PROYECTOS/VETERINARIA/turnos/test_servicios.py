@@ -46,8 +46,10 @@ def crear_veterinario(matricula="MP-1"):
 
 
 def dia_futuro(dias=3, hora=10):
-    """Un instante futuro, en punto, dentro del horario de atención."""
+    """Un instante futuro (lunes a sábado), en punto, dentro del horario de atención."""
     base = timezone.localtime(timezone.now()) + timedelta(days=dias)
+    if base.weekday() == 6:
+        base += timedelta(days=1)
     return base.replace(hour=hora, minute=0, second=0, microsecond=0)
 
 

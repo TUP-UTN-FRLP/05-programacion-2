@@ -34,6 +34,9 @@ def horarios_libres(veterinario, fecha, ahora=None):
     Un bloque no está libre si ya tiene un turno (aunque esté cancelado, porque
     la base impide repetir veterinario y hora) o si ya pasó.
     """
+    if fecha.weekday() == 6:  # 6 = domingo
+        return []
+    
     ahora = ahora or timezone.now()
     apertura, cierre, duracion = _horario()
     zona = timezone.get_current_timezone()
@@ -59,6 +62,9 @@ def reservar_turno(*, mascota, veterinario, fecha_hora, motivo, creado_por=None)
     """Reserva un turno validando el horario de atención y que el bloque esté libre."""
     apertura, cierre, duracion = _horario()
     local = _hora_local(fecha_hora)
+    if local.weekday() == 6:  # 6 = domingo
+        raise ValidationError('La veterinaria no atiende los domingos.')
+
     inicio_min = local.hour * 60 + local.minute
     if inicio_min < apertura * 60 or inicio_min + duracion > cierre * 60:
         raise ValidationError(

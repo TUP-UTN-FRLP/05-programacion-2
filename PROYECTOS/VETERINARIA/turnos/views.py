@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import DetailView, FormView, ListView, TemplateView
 
+from datetime import timedelta
 from . import servicios
 from .forms import AgendaForm, FiltroTurnosForm, ReservaForm
 from veterinarios.models import Veterinario
@@ -174,3 +175,22 @@ class CancelarTurnoView(LoginRequiredMixin, View):
         else:
             messages.success(request, 'El turno fue cancelado.')
         return redirect('turnos:detalle', pk=turno.pk)
+    
+    
+class AgendaSemanaView(LoginRequiredMixin, TemplateView):
+    template_name = 'turnos/semana.html'
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        hoy = timezone.localdate()
+        dias = []
+        for i in range(7):
+            fecha = hoy + timedelta(days=i)
+            turnos_dia = (
+                Turno.objects.filter(fecha_hora__date=fecha)
+                .select_related('mascota', 'veterinario')
+                .order_by('fecha_hora')
+            )
+            dias.append({'fecha': fecha, 'turnos': turnos_dia})
+        contexto['dias'] = dias
+        return contexto
