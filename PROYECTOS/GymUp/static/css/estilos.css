@@ -85,6 +85,15 @@ main {
     line-height: 1;
 }
 
+/* Filtro por estado del listado de cuotas */
+.filtro-estado .nav-link {
+    color: var(--gym-oscuro);
+}
+
+.filtro-estado .nav-link.active {
+    background-color: var(--gym-oscuro);
+}
+
 /* Títulos de columnas de las tablas */
 .table thead th {
     font-size: 0.8rem;
