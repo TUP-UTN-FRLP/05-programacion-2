@@ -121,6 +121,7 @@ class BotonHistoriaClinicaTests(HistoriaClinicaBase):
         self.assertContains(respuesta, f'href="{self.url}" target="_blank"')
 
     def test_en_la_ficha_del_duenio(self):
+        self.client.force_login(self.personal)
         self.assert_boton(reverse('duenios:detalle', args=[self.duenio.pk]))
 
     def test_en_el_listado_y_el_detalle_de_turnos(self):
