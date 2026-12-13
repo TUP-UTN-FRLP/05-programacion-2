@@ -74,6 +74,8 @@ class Reserva(models.Model):
 
         inicio = datetime.combine(self.fecha, self.hora_inicio)
         fin = inicio + timedelta(hours=self.duracion_horas)
+                    # calculo de la hora de fin de la reserva sumando la 
+                    # duracion en horas a la hora de inicio
 
         if fin.date() > self.fecha:
             raise ValidationError(
@@ -87,15 +89,20 @@ class Reserva(models.Model):
             cancha_id=self.cancha_id,
             fecha=self.fecha,
         ).exclude(estado=self.Estado.CANCELADA)
+                #excluye las reservas canceladas de la validación
 
         if self.pk:
             reservas_dia = reservas_dia.exclude(pk=self.pk)
+                    #excluye la reserva actual de la validación 
+                    #  para evitar conflictos consigo misma
 
         for reserva in reservas_dia:
             inicio_existente = datetime.combine(
                 reserva.fecha, reserva.hora_inicio)
             fin_existente = inicio_existente + timedelta(
                 hours=reserva.duracion_horas)
+                    # calculo de la hora de fin de la reserva existente sumando 
+                    # la duracion en horas a la hora de inicio
 
             if inicio < fin_existente and fin > inicio_existente:
                 raise ValidationError(
@@ -112,13 +119,17 @@ class Reserva(models.Model):
     def hora_fin(self):
         inicio = datetime.combine(self.fecha, self.hora_inicio)
         return (inicio + timedelta(hours=self.duracion_horas)).time()
+            # calculo de la hora de fin de la reserva sumando la 
+            # duracion en horas a la hora de inicio
 
     @property
     def monto_total(self):
         return self.cancha.precio_hora * self.duracion_horas
+            #calculo del monto total de la reserva multiplicando el
+            #precio por hora de la cancha por la duracion en horas de la reserva
 
     def __str__(self):
         return (
             f"{self.cancha.nombre} - {self.usuario.username} - {self.fecha} {self.hora_inicio} - {self.estado}"
-        )
+        ) # representación de la reserva con cancha, usuario, fecha, hora de inicio y estado
     
