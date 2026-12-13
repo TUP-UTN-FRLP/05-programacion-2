@@ -1,14 +1,15 @@
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Q, Sum
+from django.db.models import Exists, OuterRef, Q, Sum
 from django.utils import timezone
 
+from consorcio.permisos import puede_pagar_en_el_portal
 from unidades.models import Unidad
 
-from .models import Expensa
+from .models import CuponPago, Expensa, generar_codigo_cupon
 
 CENTAVO = Decimal('0.01')
 
@@ -36,9 +37,27 @@ def validar_modificable(expensa):
         raise ValidationError(MENSAJE_PAGADA)
 
 
+@transaction.atomic
 def eliminar_expensa(expensa):
+    """
+    Una expensa impaga solo puede tener cupones pendientes o anulados (nunca uno
+    pagado): se borran antes, porque CuponPago.expensa es PROTECT.
+    """
     validar_modificable(expensa)
+    expensa.cupones.all().delete()
     expensa.delete()
+
+
+@transaction.atomic
+def actualizar_expensa(expensa):
+    """
+    Guarda los cambios de una expensa impaga. Sus cupones pendientes se anulan:
+    llevan copiado el monto y el período viejos.
+    """
+    validar_modificable(expensa)
+    expensa.save()
+    anular_cupones_pendientes(expensa)
+    return expensa
 
 
 def crear_expensa(unidad, mes, anio, monto):
@@ -49,12 +68,106 @@ def crear_expensa(unidad, mes, anio, monto):
     return expensa
 
 
+@transaction.atomic
 def registrar_pago(expensa):
-    """Regla: una expensa no se puede pagar dos veces."""
+    """
+    Regla: una expensa no se puede pagar dos veces. Es el ÚNICO camino del pago
+    (administración, admin de Django y cupones): al pagarse, los cupones que
+    quedaban pendientes se anulan, así nadie paga dos veces la misma expensa.
+    """
     if expensa.pagada:
         raise ValidationError('La expensa ya está pagada.')
     expensa.registrar_pago()
+    anular_cupones_pendientes(expensa)
     return expensa
+
+
+# ---------------------------------------------------------------------------
+# Cupones de pago (simulados)
+# ---------------------------------------------------------------------------
+
+def anular_cupones_pendientes(expensa):
+    return expensa.cupones.filter(estado=CuponPago.Estado.PENDIENTE).update(
+        estado=CuponPago.Estado.ANULADO
+    )
+
+
+def codigo_de_cupon_libre():
+    """Hay 10^10 códigos: repetir es casi imposible, pero si pasa se sortea otro."""
+    while True:
+        codigo = generar_codigo_cupon()
+        if not CuponPago.objects.filter(codigo=codigo).exists():
+            return codigo
+
+
+@transaction.atomic
+def generar_cupon(expensa, usuario):
+    """
+    Devuelve el cupón para pagar la expensa: el pendiente y vigente si ya hay uno
+    (apretar dos veces no genera dos); si el pendiente venció, lo anula y crea otro.
+    """
+    if not puede_pagar_en_el_portal(usuario, expensa):
+        raise PermissionDenied('No podés pagar expensas de esta unidad.')
+    if expensa.pagada:
+        raise ValidationError('La expensa ya está pagada: no hace falta un cupón.')
+    pendiente = expensa.cupones.select_for_update().filter(estado=CuponPago.Estado.PENDIENTE).first()
+    if pendiente is not None:
+        if pendiente.vigente:
+            return pendiente
+        pendiente.estado = CuponPago.Estado.ANULADO
+        pendiente.save(update_fields=['estado'])
+    return CuponPago.objects.create(
+        expensa=expensa, monto=expensa.monto, generado_por=usuario, codigo=codigo_de_cupon_libre(),
+    )
+
+
+@transaction.atomic
+def pagar_cupon(cupon, usuario):
+    """
+    Pago simulado: marca el cupón pagado y registra el pago de la expensa con la
+    fecha de hoy (vía registrar_pago). Si algo falla, no queda ninguno de los dos.
+    """
+    # select_for_update: un doble clic en "Pagar" no paga dos veces; el segundo
+    # request espera y encuentra el cupón ya pagado.
+    cupon = CuponPago.objects.select_for_update().select_related('expensa').get(pk=cupon.pk)
+    if not puede_pagar_en_el_portal(usuario, cupon.expensa):
+        raise PermissionDenied('No podés pagar expensas de esta unidad.')
+    if cupon.estado == CuponPago.Estado.PAGADO:
+        raise ValidationError('Este cupón ya fue pagado.')
+    if cupon.estado == CuponPago.Estado.ANULADO:
+        raise ValidationError('Este cupón fue anulado. Generá uno nuevo desde la expensa.')
+    if cupon.vencido:
+        raise ValidationError('El cupón venció. Generá uno nuevo desde la expensa.')
+
+    # Primero el cupón (deja de estar pendiente) y después la expensa: así
+    # registrar_pago anula los pendientes sin tocar a este.
+    cupon.estado = CuponPago.Estado.PAGADO
+    cupon.pagado_en = timezone.now()
+    cupon.pagado_por = usuario
+    cupon.save(update_fields=['estado', 'pagado_en', 'pagado_por'])
+    registrar_pago(cupon.expensa)
+    return cupon
+
+
+def con_cupon_vigente(expensas):
+    """Marca cada expensa con `tiene_cupon_vigente` (para el badge de Mis expensas)."""
+    vigentes = CuponPago.objects.filter(
+        expensa=OuterRef('pk'), estado=CuponPago.Estado.PENDIENTE, vence__gt=timezone.now(),
+    )
+    return expensas.annotate(tiene_cupon_vigente=Exists(vigentes))
+
+
+def nombre_de_usuario(usuario):
+    """Cómo mostrar quién generó o pagó un cupón: su nombre según el rol."""
+    if usuario is None:
+        return '—'
+    propietario = getattr(usuario, 'propietario', None)
+    if propietario is not None:
+        return propietario.nombre
+    inquilino = usuario.inquilinos.order_by('-fecha_alta', '-pk').first()
+    if inquilino is not None:
+        return inquilino.nombre
+    return usuario.get_full_name() or usuario.username
 
 
 def deuda_de_unidad(unidad):

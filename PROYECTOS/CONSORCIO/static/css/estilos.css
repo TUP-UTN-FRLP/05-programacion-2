@@ -497,3 +497,42 @@ body {
   color: var(--cs-texto-suave);
 }
 .historial li + li { margin-top: .6rem; }
+
+/* ---------- 13. Cupones de pago (simulados) ----------------------------- */
+.badge-anulada { background: var(--bs-secondary-bg); color: var(--cs-texto-suave); }
+.badge-cupon {
+  margin-left: .25rem;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--cs-primario);
+  text-decoration: none;
+}
+.codigo-cupon {
+  margin: 0 0 1.25rem;
+  padding: .75rem 1rem;
+  border: 2px dashed var(--bs-primary-border-subtle);
+  border-radius: .5rem;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--cs-primario);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-align: center;
+  word-break: break-all;
+}
+.codigo-cupon-chico {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Impresión: solo el cupón. Sin menú, topbar, mensajes ni botones. */
+@media print {
+  .sidebar, .topbar, .alert, .encabezado-acciones, .no-imprimir, .btn { display: none !important; }
+  .contenido { margin-left: 0 !important; }
+  .contenido-interno { padding: 0 !important; }
+  body { background: #fff !important; }
+  .card { border: 1px solid #999 !important; box-shadow: none !important; break-inside: avoid; }
+  .pagina-cupon .col-lg-8 { flex: 0 0 100%; max-width: 100%; }
+  .codigo-cupon { background: #fff !important; border-color: #000 !important; color: #000 !important; }
+}

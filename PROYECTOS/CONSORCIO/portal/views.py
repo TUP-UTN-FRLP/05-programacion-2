@@ -17,6 +17,7 @@ from consorcio.permisos import (
 )
 from expensas import servicios
 from inquilinos import servicios as servicios_inquilinos
+from expensas.models import CuponPago
 from inquilinos.models import Inquilino
 from unidades.models import Unidad
 
@@ -55,7 +56,7 @@ class MisExpensasView(SoloPortalMixin, ListView):
     context_object_name = 'expensas'
 
     def get_queryset(self):
-        expensas = servicios.expensas_de_unidades(self.unidades)
+        expensas = servicios.con_cupon_vigente(servicios.expensas_de_unidades(self.unidades))
         return servicios.filtrar_por_estado(expensas, self.request.GET.get('estado'))
 
     def get_context_data(self, **kwargs):
@@ -75,7 +76,54 @@ class MiExpensaView(SoloPortalMixin, DetailView):
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         contexto['deuda_unidad'] = servicios.deuda_de_unidad(self.object.unidad)
+        cupones = self.object.cupones.select_related('pagado_por__propietario')
+        contexto['cupon_pago'] = cupones.filter(estado=CuponPago.Estado.PAGADO).first()
+        contexto['cupon_pendiente'] = next((c for c in cupones if c.vigente), None)
         return contexto
+
+
+class CuponesDelPortalMixin(SoloPortalMixin):
+    """Los cupones de las expensas de SUS unidades; cualquier otro da 404."""
+
+    def cupones(self):
+        return CuponPago.objects.filter(expensa__unidad__in=self.unidades).select_related('expensa__unidad')
+
+
+class GenerarCuponView(SoloPortalMixin, View):
+    """POST: genera (o reutiliza) el cupón de una expensa impaga y lo muestra."""
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        expensa = get_object_or_404(servicios.expensas_de_unidades(self.unidades), pk=pk)
+        try:
+            cupon = servicios.generar_cupon(expensa, request.user)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            return redirect('portal:mi_expensa', pk=expensa.pk)
+        return redirect('portal:cupon', pk=cupon.pk)
+
+
+class CuponView(CuponesDelPortalMixin, DetailView):
+    template_name = 'portal/cupon.html'
+    context_object_name = 'cupon'
+
+    def get_queryset(self):
+        return self.cupones()
+
+
+class PagarCuponView(CuponesDelPortalMixin, View):
+    """POST: pago SIMULADO del cupón (no hay pasarela real)."""
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        cupon = get_object_or_404(self.cupones(), pk=pk)
+        try:
+            servicios.pagar_cupon(cupon, request.user)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            return redirect('portal:cupon', pk=cupon.pk)
+        messages.success(request, f'Pago registrado: la expensa {cupon.expensa} quedó pagada con el cupón {cupon.codigo}.')
+        return redirect('portal:mi_expensa', pk=cupon.expensa_id)
 
 
 class GenerarInvitacionView(SoloPropietarioMixin, View):

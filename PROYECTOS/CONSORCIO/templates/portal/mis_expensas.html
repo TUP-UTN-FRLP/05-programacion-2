@@ -29,7 +29,10 @@
                 </td>
                 <td class="d-none d-md-table-cell">{{ expensa.unidad }}</td>
                 <td class="monto">${{ expensa.monto }}</td>
-                <td>{% include 'includes/badge_estado.html' %}</td>
+                <td>
+                  {% include 'includes/badge_estado.html' %}
+                  {% if expensa.tiene_cupon_vigente and not expensa.pagada %}<a href="{% url 'portal:mi_expensa' expensa.pk %}" class="badge-estado badge-cupon"><i class="bi bi-upc-scan"></i>Cupón pendiente</a>{% endif %}
+                </td>
                 <td class="d-none d-md-table-cell">{{ expensa.fecha_pago|date:"d/m/Y"|default:"—" }}</td>
               </tr>
             {% endfor %}

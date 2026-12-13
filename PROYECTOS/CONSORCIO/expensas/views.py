@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect
 from django.utils import timezone
@@ -34,6 +33,9 @@ class ExpensaDetailView(SoloStaffMixin, DetailView):
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         contexto['deuda_unidad'] = servicios.deuda_de_unidad(self.object.unidad)
+        contexto['cupones'] = self.object.cupones.select_related(
+            'generado_por__propietario', 'pagado_por__propietario',
+        )
         return contexto
 
 
@@ -72,11 +74,16 @@ class SoloImpagaMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-class ExpensaUpdateView(SoloStaffMixin, SoloImpagaMixin, SuccessMessageMixin, UpdateView):
+class ExpensaUpdateView(SoloStaffMixin, SoloImpagaMixin, UpdateView):
     """Cambia unidad, período y monto. El pago se registra aparte (RegistrarPagoView)."""
     model = Expensa
     form_class = ExpensaForm          # sus campos no incluyen pagada ni fecha_pago
-    success_message = 'Expensa actualizada.'
+
+    def form_valid(self, form):
+        # El servicio guarda y anula los cupones pendientes (tenían el monto viejo).
+        self.object = servicios.actualizar_expensa(form.save(commit=False))
+        messages.success(self.request, 'Expensa actualizada.')
+        return redirect(self.get_success_url())
 
     def get_success_url(self):
         return reverse('expensas:detalle', kwargs={'pk': self.object.pk})

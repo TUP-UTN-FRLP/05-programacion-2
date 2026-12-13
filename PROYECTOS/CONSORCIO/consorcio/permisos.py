@@ -59,6 +59,11 @@ def unidades_visibles(usuario):
     return Unidad.objects.filter(filtro)
 
 
+def puede_pagar_en_el_portal(usuario, expensa):
+    """Generar o pagar cupones: solo sobre expensas de sus unidades visibles (staff no)."""
+    return es_usuario_portal(usuario) and unidades_visibles(usuario).filter(pk=expensa.unidad_id).exists()
+
+
 def puede_gestionar_inquilinos(usuario, unidad):
     """Invitar o dar de baja inquilinos: el titular de la unidad o un staff."""
     if es_staff(usuario):

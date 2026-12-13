@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load expensas_extras %}
 
 {% block titulo %}Expensa {{ expensa }}{% endblock %}
 {% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Expensa</p>{% endblock %}
@@ -38,4 +39,34 @@
       </div>
     </div>
   </div></div>
+
+  <div class="card mt-3">
+    <div class="card-header"><h2 class="card-titulo">Cupones de pago</h2></div>
+    {% if cupones %}
+      <div class="table-responsive">
+        <table class="table tabla table-hover">
+          <thead>
+            <tr><th>Código</th><th>Estado</th><th class="text-end d-none d-md-table-cell">Monto</th><th class="d-none d-md-table-cell">Generado</th><th class="d-none d-lg-table-cell">Vence</th><th class="d-none d-md-table-cell">Pagado</th></tr>
+          </thead>
+          <tbody>
+            {% for cupon in cupones %}
+              <tr>
+                <td>
+                  <span class="codigo-cupon-chico">{{ cupon.codigo }}</span>
+                  <div class="dato-secundario d-md-none">{{ cupon.generado_por|nombre_usuario }} · {{ cupon.creado|date:"d/m/Y H:i" }}</div>
+                </td>
+                <td>{% include 'includes/badge_cupon.html' %}</td>
+                <td class="monto d-none d-md-table-cell">${{ cupon.monto }}</td>
+                <td class="d-none d-md-table-cell">{{ cupon.generado_por|nombre_usuario }}<div class="dato-secundario">{{ cupon.creado|date:"d/m/Y H:i" }}</div></td>
+                <td class="d-none d-lg-table-cell">{{ cupon.vence|date:"d/m/Y H:i" }}</td>
+                <td class="d-none d-md-table-cell">{% if cupon.pagado_por_id %}{{ cupon.pagado_por|nombre_usuario }}<div class="dato-secundario">{{ cupon.pagado_en|date:"d/m/Y H:i" }}</div>{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include 'includes/vacio.html' with icono='upc-scan' titulo='Sin cupones' texto='Nadie generó un cupón de pago para esta expensa desde el portal.' %}
+    {% endif %}
+  </div>
 {% endblock %}
