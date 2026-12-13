@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Consulta{% endblock %}
+
+{% block content %}
+{% with turno=consulta.turno %}
+<h1 class="h3 mb-4">Consulta de {{ turno.mascota }} · {{ turno.fecha_hora|date:"d/m/Y" }}</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="mb-1"><strong>Mascota:</strong> {{ turno.mascota }}</p>
+        <p class="mb-1"><strong>Veterinario:</strong> {{ turno.veterinario }}</p>
+        <p class="mb-1"><strong>Fecha y hora:</strong> {{ turno.fecha_hora|date:"d/m/Y H:i" }}</p>
+        <p class="mb-1"><strong>Motivo del turno:</strong> {{ turno.motivo }}</p>
+        <p class="mb-1"><strong>Diagnóstico:</strong> {{ consulta.diagnostico|default:"Sin diagnóstico cargado" }}</p>
+        <p class="mb-0"><strong>Importe:</strong> $ {{ consulta.importe|floatformat:2 }}</p>
+    </div>
+</div>
+
+<h2 class="h5">Vacunas aplicadas</h2>
+<table class="table table-sm mb-4">
+    <thead><tr><th>Vacuna</th><th>Fecha de refuerzo</th></tr></thead>
+    <tbody>
+    {% for aplicada in consulta.vacunas_aplicadas.all %}
+        <tr>
+            <td>{{ aplicada.vacuna }}</td>
+            <td>{{ aplicada.fecha_refuerzo|date:"d/m/Y"|default:"—" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="2" class="text-muted">No se aplicaron vacunas.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2 class="h5">Tratamientos</h2>
+<table class="table table-sm mb-4">
+    <thead><tr><th>Medicamento</th><th>Dosis</th><th>Duración</th></tr></thead>
+    <tbody>
+    {% for tratamiento in consulta.tratamientos.all %}
+        <tr>
+            <td>{{ tratamiento.medicamento }}</td>
+            <td>{{ tratamiento.dosis }}</td>
+            <td>{{ tratamiento.duracion_dias }} días</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="3" class="text-muted">No se indicaron tratamientos.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'turnos:detalle' turno.pk %}" class="btn btn-outline-secondary">Ver turno</a>
+<a href="{% url 'consultas:lista' %}" class="btn btn-outline-secondary">Volver al listado</a>
+{% endwith %}
+{% endblock %}

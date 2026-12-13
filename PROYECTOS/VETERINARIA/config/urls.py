@@ -26,5 +26,6 @@ urlpatterns = [
     path('duenios/', include('duenios.urls')), 
     path('accesos/', include('accesos.urls')),
     path('turnos/', include('turnos.urls')),
+    path('consultas/', include('consultas.urls')),
 
 ]

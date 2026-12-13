@@ -18,8 +18,13 @@
     </div>
 </div>
 
+{% if turno.consulta %}
+    <a href="{% url 'consultas:detalle' turno.consulta.pk %}" class="btn btn-success">Ver consulta</a>
+{% endif %}
+{% if listo_para_atender %}
+    <a href="{% url 'consultas:registrar' turno.pk %}" class="btn btn-success">Registrar consulta</a>
+{% endif %}
 {% if turno.estado == turno.Estado.PENDIENTE %}
-    {# Más adelante: acá va el botón "Registrar consulta" (sesión 3). #}
     <a href="{% url 'turnos:cancelar' turno.pk %}" class="btn btn-outline-danger">Cancelar turno</a>
 {% endif %}
 <a href="{% url 'turnos:lista' %}" class="btn btn-outline-secondary">Volver al listado</a>
