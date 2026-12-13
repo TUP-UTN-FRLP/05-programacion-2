@@ -8,6 +8,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from expensas.models import Expensa
+from inquilinos.models import Inquilino
 from propietarios.models import Propietario
 from unidades.models import PORCENTAJE_MAXIMO, Unidad
 
@@ -30,6 +31,11 @@ UNIDADES = [
 PORCENTAJE = Decimal('12.50')
 GASTO_BASE_EDIFICIO = Decimal('800000')
 CLAVE_DEMO = 'consorcio123'   # solo para la demo: cada vecino entra a "Mi cuenta" con esta clave
+# Inquilino de ejemplo: alquila el 1° B (titular: Diego Fernández)
+INQUILINO_DEMO = {
+    'username': 'gaston', 'nombre': 'Gastón Ríos', 'dni': '33444555',
+    'email': 'gaston.rios@mail.com', 'telefono': '221 555-0101', 'piso': 1, 'depto': 'B',
+}
 
 
 def periodos_recientes(cantidad=3):
@@ -92,6 +98,31 @@ def usuario_demo(propietario):
     return usuario, None
 
 
+def inquilino_demo(unidades):
+    """
+    Crea el inquilino de ejemplo sin tocar lo existente. Devuelve un aviso si no lo
+    crea. Se saltea si "gaston" ya es inquilino, si es staff o propietario, o si la
+    unidad ya tiene otro inquilino activo.
+    """
+    datos = INQUILINO_DEMO
+    unidad = next(u for u in unidades if (u.piso, u.depto) == (datos['piso'], datos['depto']))
+    User = get_user_model()
+    usuario = User.objects.filter(username=datos['username']).first()
+    if usuario is not None and usuario.inquilinos.exists():
+        return None                                    # ya estaba cargado
+    if usuario is not None and (usuario.is_staff or getattr(usuario, 'propietario', None)):
+        return f'"{datos["username"]}" ya es staff o propietario: no se crea el inquilino de ejemplo.'
+    if unidad.inquilinos.filter(activo=True).exists():
+        return f'La unidad {unidad} ya tiene un inquilino activo: no se crea el de ejemplo.'
+    if usuario is None:
+        usuario = User.objects.create_user(datos['username'], email=datos['email'], password=CLAVE_DEMO)
+    Inquilino.objects.create(
+        usuario=usuario, unidad=unidad, nombre=datos['nombre'], dni=datos['dni'],
+        email=datos['email'], telefono=datos['telefono'],
+    )
+    return None
+
+
 class Command(BaseCommand):
     help = 'Carga propietarios, unidades y expensas de ejemplo.'
 
@@ -106,6 +137,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if options['borrar']:
             Expensa.objects.all().delete()
+            Inquilino.objects.all().delete()   # PROTECT: antes que las unidades
             Unidad.objects.all().delete()
             Propietario.objects.all().delete()
             self.stdout.write('Datos anteriores borrados.')
@@ -129,6 +161,10 @@ class Command(BaseCommand):
             obtener_o_crear_unidad(piso, depto, PORCENTAJE, propietarios[titular])
             for piso, depto, titular in UNIDADES
         ]
+
+        aviso = inquilino_demo(unidades)
+        if aviso:
+            self.stdout.write(self.style.WARNING(aviso))
 
         hoy = timezone.localdate()
         periodos = periodos_recientes()
@@ -161,5 +197,6 @@ class Command(BaseCommand):
             f'{Unidad.objects.count()} unidades, {Expensa.objects.count()} expensas.'
         ))
         self.stdout.write(
-            f'Usuarios del portal: {", ".join(usuarios)} (contraseña: {CLAVE_DEMO}).'
+            f'Usuarios del portal: {", ".join(usuarios)} e inquilino '
+            f'{INQUILINO_DEMO["username"]} (contraseña: {CLAVE_DEMO}).'
         )

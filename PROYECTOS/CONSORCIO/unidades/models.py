@@ -38,6 +38,17 @@ class Unidad(models.Model):
             unidades = unidades.exclude(pk=excluir_pk)
         return unidades.aggregate(total=Sum('porcentaje'))['total'] or Decimal('0')
 
+    @property
+    def inquilino_activo(self):
+        """
+        El inquilino activo o None. Si la consulta vino con
+        inquilinos.servicios.con_inquilino_activo() usa lo ya cargado (sin una
+        consulta por fila en los listados).
+        """
+        if hasattr(self, 'inquilinos_activos'):
+            return self.inquilinos_activos[0] if self.inquilinos_activos else None
+        return self.inquilinos.filter(activo=True).first()
+
     def clean(self):
         """Regla: la suma de los porcentajes de todas las unidades no puede superar el 100%."""
         if self.porcentaje is None:

@@ -71,10 +71,10 @@ def sumar_montos(expensas):
     return total.quantize(CENTAVO)
 
 
-def expensas_de_propietario(propietario):
-    """Todas las expensas de las unidades de un propietario (y solo esas)."""
+def expensas_de_unidades(unidades):
+    """Las expensas de esas unidades (y solo esas). El portal le pasa unidades_visibles()."""
     return (
-        Expensa.objects.filter(unidad__titular=propietario)
+        Expensa.objects.filter(unidad__in=unidades)
         .select_related('unidad')
         .order_by('-anio', '-mes', 'unidad__piso', 'unidad__depto')
     )
@@ -138,6 +138,7 @@ class ResumenGeneral:
     cantidad_impagas: int
     unidades_al_dia: int
     total_unidades: int
+    unidades_alquiladas: int            # con un inquilino activo
     impagas_antiguas: list
 
 
@@ -171,6 +172,7 @@ def resumen_general(hoy=None):
         cantidad_impagas=impagas.count(),
         unidades_al_dia=total_unidades - unidades_con_deuda,
         total_unidades=total_unidades,
+        unidades_alquiladas=Unidad.objects.filter(inquilinos__activo=True).distinct().count(),
         impagas_antiguas=list(
             impagas.select_related('unidad__titular')
             .order_by('anio', 'mes', 'unidad__piso', 'unidad__depto')[:5]

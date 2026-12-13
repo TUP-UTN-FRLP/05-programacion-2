@@ -13,16 +13,17 @@
       <div class="table-responsive">
         <table class="table tabla table-hover">
           <thead>
-            <tr><th>Unidad</th><th class="d-none d-md-table-cell">Titular</th><th class="text-end">Porcentaje</th><th class="text-end d-none d-md-table-cell">Expensas</th><th class="text-end"><span class="oculto-en-movil">Acciones</span></th></tr>
+            <tr><th>Unidad</th><th class="d-none d-md-table-cell">Titular</th><th class="d-none d-md-table-cell">Inquilino</th><th class="text-end">Porcentaje</th><th class="text-end d-none d-md-table-cell">Expensas</th><th class="text-end"><span class="oculto-en-movil">Acciones</span></th></tr>
           </thead>
           <tbody>
             {% for unidad in unidad_list %}
               <tr>
                 <td>
                   <a href="{% url 'unidades:detalle' unidad.pk %}">{{ unidad }}</a>
-                  <div class="dato-secundario d-md-none">{{ unidad.titular.nombre }}</div>
+                  <div class="dato-secundario d-md-none">{{ unidad.titular.nombre }}{% if unidad.inquilino_activo %} · Alquila: {{ unidad.inquilino_activo.nombre }}{% endif %}</div>
                 </td>
                 <td class="d-none d-md-table-cell"><a href="{% url 'propietarios:detalle' unidad.titular.pk %}">{{ unidad.titular.nombre }}</a></td>
+                <td class="d-none d-md-table-cell">{{ unidad.inquilino_activo.nombre|default:"—" }}</td>
                 <td class="monto">{{ unidad.porcentaje }}%</td>
                 <td class="monto d-none d-md-table-cell">{{ unidad.expensas.count }}</td>
                 <td class="acciones">

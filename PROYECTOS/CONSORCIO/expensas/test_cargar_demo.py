@@ -84,7 +84,7 @@ class CargarDemoUsuariosTests(TestCase):
         ana.set_password('otra-clave-propia')
         ana.save()
         cargar()
-        self.assertEqual(User.objects.count(), 6)
+        self.assertEqual(User.objects.count(), 7)  # 6 propietarios + el inquilino gaston
         ana.refresh_from_db()
         self.assertTrue(ana.check_password('otra-clave-propia'))
 
@@ -97,7 +97,7 @@ class CargarDemoUsuariosTests(TestCase):
     def test_borrar_conserva_los_usuarios_y_los_vuelve_a_asociar(self):
         cargar()
         cargar('--borrar')
-        self.assertEqual(User.objects.count(), 6)
+        self.assertEqual(User.objects.count(), 7)  # 6 propietarios + el inquilino gaston
         self.assertEqual(Propietario.objects.filter(usuario__isnull=False).count(), 6)
 
     def test_el_vecino_de_la_demo_entra_a_mi_cuenta(self):

@@ -59,7 +59,7 @@
             <span class="avatar">{{ user.username|first|upper }}</span>
             <div class="lh-sm">
               <div class="fw-semibold">{{ user.username }}</div>
-              <small>{% if user.is_superuser %}Administrador{% elif user.is_staff %}Operador{% else %}Propietario{% endif %}</small>
+              <small>{% if user.is_superuser %}Administrador{% elif user.is_staff %}Operador{% elif user.propietario %}Propietario{% else %}Inquilino{% endif %}</small>
             </div>
           </div>
           {# Desde Django 5 el logout solo acepta POST (con CSRF), no un link GET #}

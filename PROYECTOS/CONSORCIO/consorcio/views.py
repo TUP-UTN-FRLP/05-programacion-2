@@ -6,13 +6,13 @@ from django.views.generic import TemplateView
 from expensas.servicios import resumen_general
 
 from .formularios import FormularioLogin
-from .permisos import SoloStaffMixin, es_staff, propietario_de
+from .permisos import SoloStaffMixin, es_staff, es_usuario_portal
 
 
 class IngresoView(LoginView):
     """
     Login con destino según el rol:
-    staff -> panel de administración; propietario -> "Mi cuenta".
+    staff -> panel de administración; propietario o inquilino -> "Mi cuenta".
     (Los usuarios sin rol ya los frena FormularioLogin.)
     """
     authentication_form = FormularioLogin
@@ -37,7 +37,7 @@ class InicioView(SoloStaffMixin, TemplateView):
 
     def handle_no_permission(self):
         # La raíz del sitio no le da 403 a un vecino: lo lleva a su cuenta.
-        if propietario_de(self.request.user) is not None:
+        if es_usuario_portal(self.request.user):
             return redirect('portal:mi_cuenta')
         return super().handle_no_permission()
 

@@ -12,8 +12,8 @@
 
 {% block contenido %}
   <div class="row g-3">
-    <div class="col-12 col-lg-4">
-      <div class="card h-100">
+    <div class="col-12 col-lg-4 d-flex flex-column gap-3">
+      <div class="card">
         <div class="card-header"><h2 class="card-titulo">Datos</h2></div>
         <div class="card-body">
           <dl class="datos mb-0">
@@ -23,6 +23,35 @@
             <dd class="mb-0">{{ unidad.porcentaje }}%</dd>
           </dl>
         </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2 class="card-titulo">Inquilino</h2></div>
+        {% if inquilino_activo %}
+          <div class="card-body">
+            <dl class="datos mb-0">
+              <dt>Nombre</dt><dd>{{ inquilino_activo.nombre }}</dd>
+              <dt>DNI</dt><dd>{{ inquilino_activo.dni }}</dd>
+              <dt>Email</dt><dd><a href="mailto:{{ inquilino_activo.email }}">{{ inquilino_activo.email }}</a></dd>
+              <dt>Teléfono</dt><dd>{{ inquilino_activo.telefono|default:"—" }}</dd>
+              <dt>Fecha de alta</dt><dd class="mb-0">{{ inquilino_activo.fecha_alta|date:"d/m/Y" }}</dd>
+            </dl>
+          </div>
+        {% else %}
+          {% include 'includes/vacio.html' with icono='person-dash' titulo='Sin inquilino' texto='La unidad no tiene un inquilino activo.' %}
+        {% endif %}
+        {% if inquilinos_anteriores %}
+          <div class="card-body border-top">
+            <h3 class="historial-titulo">Inquilinos anteriores</h3>
+            <ul class="list-unstyled mb-0 historial">
+              {% for anterior in inquilinos_anteriores %}
+                <li>
+                  {{ anterior.nombre }} <span class="badge text-bg-light">De baja</span>
+                  <div class="dato-secundario">DNI {{ anterior.dni }} · alta {{ anterior.fecha_alta|date:"d/m/Y" }}</div>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
       </div>
     </div>
     <div class="col-12 col-lg-8">

@@ -26,15 +26,15 @@
     <div class="col-12 col-lg-8">
       <div class="card h-100">
         <div class="card-header"><h2 class="card-titulo">Unidades</h2></div>
-        {% with unidades=propietario.unidades.all %}
           {% if unidades %}
             <div class="table-responsive">
               <table class="table tabla table-hover">
-                <thead><tr><th>Unidad</th><th class="text-end">Porcentaje</th></tr></thead>
+                <thead><tr><th>Unidad</th><th>Inquilino</th><th class="text-end">Porcentaje</th></tr></thead>
                 <tbody>
                   {% for unidad in unidades %}
                     <tr>
                       <td><a href="{% url 'unidades:detalle' unidad.pk %}">{{ unidad }}</a></td>
+                      <td>{{ unidad.inquilino_activo.nombre|default:"—" }}</td>
                       <td class="monto">{{ unidad.porcentaje }}%</td>
                     </tr>
                   {% endfor %}
@@ -44,7 +44,6 @@
           {% else %}
             {% include 'includes/vacio.html' with icono='door-closed' titulo='Sin unidades' texto='No tiene unidades a su nombre.' %}
           {% endif %}
-        {% endwith %}
       </div>
     </div>
   </div>

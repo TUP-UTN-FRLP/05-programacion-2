@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'unidades',
     'expensas',
     'portal',
+    'inquilinos',
 ]
 
 MIDDLEWARE = [
