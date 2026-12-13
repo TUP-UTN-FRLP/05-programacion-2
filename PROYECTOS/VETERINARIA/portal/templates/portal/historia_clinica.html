@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Historia clínica de {{ mascota.nombre }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ficha-avatar { width: 3rem; height: 3rem; }
+    .ficha-etiqueta { font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado de la página -->
+<div class="mb-4">
+    <div class="ficha-etiqueta text-success mb-1">
+        <i class="bi bi-circle-fill" style="font-size:.5rem"></i> Historia clínica
+    </div>
+    <h1 class="mb-1">Historia clínica de {{ mascota.nombre }}</h1>
+    <p class="text-secondary mb-0">Consultas, vacunas y tratamientos registrados para esta mascota.</p>
+</div>
+
+<!-- Ficha de la mascota -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light d-flex flex-column flex-sm-row align-items-sm-center gap-3 py-3">
+        <div class="ficha-avatar rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center flex-shrink-0">
+            <i class="bi bi-balloon-heart-fill fs-4"></i>
+        </div>
+        <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="h3 mb-0">{{ mascota.nombre }}</span>
+                <span class="badge text-bg-success">{{ mascota.raza.especie.nombre }}</span>
+                <span class="badge text-bg-secondary">Ficha N° {{ mascota.pk }}</span>
+                {% if not mascota.activa %}
+                    <span class="badge text-bg-danger"><i class="bi bi-slash-circle"></i> Inactiva</span>
+                {% endif %}
+                {% if vacunacion_al_dia %}
+                    <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">
+                        <i class="bi bi-patch-check"></i> Vacunación al día
+                    </span>
+                {% elif vacunas %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                        <i class="bi bi-exclamation-triangle"></i> Refuerzo vencido
+                    </span>
+                {% endif %}
+            </div>
+            <div class="small text-secondary mt-1">
+                {{ mascota.raza.nombre }} &middot; {{ mascota.get_sexo_display }}{% if mascota.castrado %} (castrado){% endif %}
+                {% if mascota.microchip %}&middot; Microchip: <span class="font-monospace text-body">{{ mascota.microchip }}</span>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="row g-4">
+
+            <!-- Datos de la mascota -->
+            <div class="col-lg-4">
+                <div class="ficha-etiqueta text-success mb-2"><i class="bi bi-info-circle"></i> Datos de la mascota</div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="bg-light rounded p-2 h-100">
+                            <div class="small text-secondary"><i class="bi bi-speedometer2"></i> Peso</div>
+                            <div class="h5 mb-0 tabular-nums">
+                                {% if mascota.peso %}{{ mascota.peso|floatformat:1 }} kg{% else %}&mdash;{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-light rounded p-2 h-100">
+                            <div class="small text-secondary"><i class="bi bi-cake2"></i> Edad</div>
+                            <div class="h5 mb-0">{% if mascota.fecha_nacimiento %}{{ edad }}{% else %}&mdash;{% endif %}</div>
+                            {% if mascota.fecha_nacimiento %}
+                                <div class="small text-secondary">Nac.: {{ mascota.fecha_nacimiento|date:"d/m/Y" }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-secondary">Especie</span><span class="fw-semibold">{{ mascota.raza.especie.nombre }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-secondary">Raza</span><span class="fw-semibold">{{ mascota.raza.nombre }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-secondary">Sexo</span><span class="fw-semibold">{{ mascota.get_sexo_display }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-secondary">Color</span><span class="fw-semibold">{{ mascota.color|default:"—" }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-secondary">Castrado</span><span class="fw-semibold">{{ mascota.castrado|yesno:"Sí,No" }}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Vacunas y próximo turno -->
+            <div class="col-lg-4">
+                <div class="bg-light rounded p-3 h-100 d-flex flex-column">
+                    <div class="ficha-etiqueta text-success mb-2"><i class="bi bi-shield-check"></i> Vacunas y refuerzos</div>
+                    {% if vacunas %}
+                        <ul class="list-unstyled small mb-0">
+                            {% for v in vacunas %}
+                                <li class="d-flex justify-content-between align-items-center bg-white rounded px-2 py-2 mb-2">
+                                    <div>
+                                        <div class="fw-semibold">{{ v.vacuna.nombre }}</div>
+                                        <div class="text-secondary">Aplicada el {{ v.aplicada_el|date:"d/m/Y" }}</div>
+                                    </div>
+                                    {% if v.fecha_refuerzo %}
+                                        <span class="badge {% if v.vencida %}bg-danger-subtle text-danger-emphasis{% else %}bg-success-subtle text-success-emphasis{% endif %}">
+                                            Refuerzo {{ v.fecha_refuerzo|date:"d/m/Y" }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Sin refuerzo</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="small text-secondary mb-0">Todavía no tiene vacunas registradas.</p>
+                    {% endif %}
+
+                    <div class="mt-auto pt-3 border-top small">
+                        <div class="ficha-etiqueta text-success mb-1"><i class="bi bi-calendar-check"></i> Próximo turno</div>
+                        {% if proximo_turno %}
+                            <div class="fw-semibold">
+                                {{ proximo_turno.fecha_hora|date:"d/m/Y" }} &middot; {{ proximo_turno.fecha_hora|date:"H:i" }} hs
+                                <span class="badge bg-warning-subtle text-warning-emphasis ms-1">{{ proximo_turno.get_estado_display }}</span>
+                            </div>
+                            <div class="text-secondary">
+                                {{ proximo_turno.motivo }} &middot; con {{ proximo_turno.veterinario.nombre }} {{ proximo_turno.veterinario.apellido }}
+                            </div>
+                        {% else %}
+                            <span class="text-secondary">Sin turnos pendientes.</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dueños -->
+            <div class="col-lg-4">
+                <div class="bg-light rounded p-3 h-100">
+                    <div class="ficha-etiqueta text-success mb-2"><i class="bi bi-people"></i> Dueños / responsables</div>
+                    {% for relacion in mascota.mascota_duenios.all %}
+                        <div class="bg-white rounded p-2 mb-2 small">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="fw-semibold fs-6">{{ relacion.duenio.nombre }} {{ relacion.duenio.personafisica.apellido }}</div>
+                                {% if relacion.es_principal %}
+                                    <span class="badge text-bg-success">Principal</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-secondary mb-1">
+                                {% if relacion.duenio.personafisica %}DNI {{ relacion.duenio.personafisica.dni }}{% else %}CUIT {{ relacion.duenio.cuit_cuil }}{% endif %}
+                            </div>
+                            {% if relacion.duenio.telefono %}
+                                <div><i class="bi bi-telephone text-success"></i>
+                                    <a href="tel:{{ relacion.duenio.telefono }}" class="text-decoration-none">{{ relacion.duenio.telefono }}</a></div>
+                            {% endif %}
+                            {% if relacion.duenio.email %}
+                                <div><i class="bi bi-envelope text-success"></i>
+                                    <a href="mailto:{{ relacion.duenio.email }}" class="text-decoration-none">{{ relacion.duenio.email }}</a></div>
+                            {% endif %}
+                            {% if relacion.duenio.direccion %}
+                                <div class="text-secondary"><i class="bi bi-house text-success"></i> {{ relacion.duenio.direccion }}</div>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p class="small text-secondary mb-0">Sin dueños cargados.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Historial cronológico -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 py-3">
+        <div>
+            <h2 class="h5 mb-0"><i class="bi bi-journal-medical text-success"></i> Historial médico</h2>
+            <div class="small text-secondary">Consultas de la más reciente a la más antigua.</div>
+        </div>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis fs-6 fw-semibold">
+            {{ consultas|length }} consulta{{ consultas|length|pluralize }}
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-top mb-0">
+            <thead class="table-light">
+                <tr class="ficha-etiqueta text-secondary">
+                    <th scope="col" class="ps-3" style="width:8rem">Fecha</th>
+                    <th scope="col" style="width:13rem">Veterinario</th>
+                    <th scope="col" style="width:13rem">Motivo</th>
+                    <th scope="col">Diagnóstico</th>
+                    <th scope="col">Tratamiento y vacunas</th>
+                    <th scope="col" class="text-end pe-3" style="width:7rem">Importe</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for consulta in consultas %}
+                    <tr>
+                        <td class="ps-3">
+                            <div class="fw-semibold">{{ consulta.turno.fecha_hora|date:"d/m/Y" }}</div>
+                            <div class="small text-secondary">{{ consulta.turno.fecha_hora|date:"H:i" }} hs</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ consulta.turno.veterinario.nombre }} {{ consulta.turno.veterinario.apellido }}</div>
+                            {% if consulta.turno.veterinario.especialidad %}
+                                <div class="small text-success">{{ consulta.turno.veterinario.especialidad }}</div>
+                            {% endif %}
+                            <div class="small text-secondary font-monospace">{{ consulta.turno.veterinario.matricula }}</div>
+                        </td>
+                        <td class="fw-semibold">{{ consulta.turno.motivo }}</td>
+                        <td>{{ consulta.diagnostico|default:"—" }}</td>
+                        <td>
+                            {% for aplicada in consulta.vacunas_aplicadas.all %}
+                                <div class="small mb-1">
+                                    <i class="bi bi-shield-check text-success"></i>
+                                    <span class="fw-semibold">{{ aplicada.vacuna.nombre }}</span>
+                                    {% if aplicada.fecha_refuerzo %}
+                                        <span class="text-secondary">&middot; refuerzo {{ aplicada.fecha_refuerzo|date:"d/m/Y" }}</span>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                            {% for tratamiento in consulta.tratamientos.all %}
+                                <div class="small mb-1">
+                                    <i class="bi bi-capsule text-success"></i>
+                                    <span class="fw-semibold">{{ tratamiento.medicamento.nombre }}</span>
+                                    <span class="text-secondary">
+                                        &middot; {{ tratamiento.dosis }}
+                                        &middot; {{ tratamiento.duracion_dias }} día{{ tratamiento.duracion_dias|pluralize }}
+                                    </span>
+                                </div>
+                            {% empty %}
+                                {% if not consulta.vacunas_aplicadas.all %}
+                                    <span class="small text-secondary">Sin tratamiento indicado.</span>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                        <td class="text-end pe-3 tabular-nums">$&nbsp;{{ consulta.importe|floatformat:"2g" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-5">
+                            <i class="bi bi-journal-x fs-3 d-block mb-2"></i>
+                            Esta mascota todavía no tiene consultas registradas.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            {% if consultas %}
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="5" class="text-end ps-3 fw-semibold">Total facturado</td>
+                        <td class="text-end pe-3 fw-semibold tabular-nums">$&nbsp;{{ total_facturado|floatformat:"2g" }}</td>
+                    </tr>
+                </tfoot>
+            {% endif %}
+        </table>
+    </div>
+</div>
+
+{% endblock %}

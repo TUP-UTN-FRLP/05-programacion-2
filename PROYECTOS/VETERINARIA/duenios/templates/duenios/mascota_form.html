@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Agregar mascota{% endblock %}
+
+{% block content %}
+<h1>Agregar mascota</h1>
+<p class="text-secondary">Dueño: <strong>{{ duenio }}</strong>. Va a quedar como responsable principal.</p>
+
+{% if not hay_razas %}
+    <div class="alert alert-warning">
+        Todavía no hay razas cargadas, y la mascota necesita una.
+        <a href="{% url 'mascotas:raza_crear' %}" class="alert-link">Cargar una raza</a>
+        (primero hace falta la <a href="{% url 'mascotas:especie_crear' %}" class="alert-link">especie</a>).
+    </div>
+{% endif %}
+
+<form method="post" class="row g-3" style="max-width: 48rem">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="col-12"><div class="alert alert-danger mb-0">{{ form.non_field_errors }}</div></div>
+    {% endif %}
+
+    {% for campo in form %}
+        {% if campo.field.widget.input_type == 'checkbox' %}
+            <div class="col-12">
+                <div class="form-check">
+                    {{ campo }}
+                    <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                </div>
+                {% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+        {% else %}
+            <div class="col-md-6">
+                {{ campo.label_tag }}
+                {{ campo }}
+                {% for error in campo.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-success">Guardar mascota</button>
+        <a href="{% url 'duenios:detalle' duenio.pk %}" class="ms-2">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

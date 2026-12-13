@@ -17,13 +17,19 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import TemplateView
+from .views import HomeView
+
+# Textos del panel de administración (los colores están en static/css/admin.css).
+admin.site.site_header = 'Administración de PatitasVet'
+admin.site.site_title = 'PatitasVet'
+admin.site.index_title = 'Panel de administración'
 
 urlpatterns = [
-    # Inicio provisorio: lo completa la tarea "Vista de inicio (home.html)".
-    path('', TemplateView.as_view(template_name='home.html'), name='home'),
+    path('', HomeView.as_view(), name='home'),
     path('admin/', admin.site.urls),
     path('portal/', include('portal.urls')),
     path('duenios/', include('duenios.urls')), 
+    path('mascotas/', include('mascotas.urls')),
     path('accesos/', include('accesos.urls')),
     path('turnos/', include('turnos.urls')),
     path('consultas/', include('consultas.urls')),
