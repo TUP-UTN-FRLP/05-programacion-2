@@ -8,7 +8,7 @@ _PATRON_NOMBRE = re.compile(r"^[^\d\W\d_]+(?:[ '\-][^\d\W\d_]+)*$", re.UNICODE)
 
 #VALIDACIONES PARA SOCIOS
 def validar_nombre(valor):
-    """"
+    """
     Normaliza un nombre o apellido quitando espacios y aplicando title()
     """
     if not isinstance(valor, str):
@@ -21,7 +21,7 @@ def validar_nombre(valor):
     return limpio.title()
 
 def validar_dni(valor):
-    """"
+    """
     Validación del dni para segurar tipo STR con 7 u 8 caracteres y se devuelve tal cual
     """
     if not isinstance(valor, str):
