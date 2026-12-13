@@ -1,7 +1,9 @@
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from . import servicios
 from .forms import CuotaForm, SocioForm
 from .models import Cuota, Socio
 # Create your views here.
@@ -151,9 +153,13 @@ def crear_cuota(request):
     if request.method == 'POST':
         form = CuotaForm(request.POST)
         if form.is_valid():
-            cuota = form.save()
-            messages.success(request, f"Cuota '{cuota.periodo}' generada para {cuota.socio}.")
-            return redirect('usuarios:detalle_socio', pk=cuota.socio.pk)
+            try:
+                cuota = servicios.generar_cuota(form.save(commit=False))
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                messages.success(request, f"Cuota '{cuota.periodo}' generada para {cuota.socio}.")
+                return redirect('usuarios:detalle_socio', pk=cuota.socio.pk)
     else:
         form = CuotaForm(initial=initial)
 
@@ -190,14 +196,14 @@ def editar_cuota(request, pk):
 @require_POST
 def registrar_pago_cuota(request, pk):
     """
-    Marca una cuota pendiente como pagada usando el método del modelo.
+    Marca una cuota pendiente como pagada usando la capa de servicios.
     """
     cuota = get_object_or_404(Cuota, pk=pk)
-    if not cuota.pagada:
-        cuota.registrar_pago()
+    try:
+        servicios.registrar_pago(cuota)
         messages.success(request, f"Pago registrado para la cuota '{cuota.periodo}'.")
-    else:
-        messages.warning(request, f"La cuota '{cuota.periodo}' ya figuraba como pagada.")
+    except ValidationError as error:
+        messages.warning(request, " ".join(error.messages))
 
     return redirect('usuarios:detalle_socio', pk=cuota.socio.pk)
 
