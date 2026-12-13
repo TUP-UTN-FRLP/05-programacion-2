@@ -49,4 +49,63 @@ class Reserva(models.Model):
     fecha_hora_creacion = models.DateTimeField(
         auto_now_add=True) #fecha y hora de creación de reserva
 
+
+    class Meta:
+        verbose_name = "Reserva"
+        verbose_name_plural = "Reservas"
+        ordering = ["-fecha", "-hora_inicio"] #orden de reserva por fecha y hora de inicio
+
+    def clean(self):
+        super().clean()
+
+        if not self.fecha or not self.hora_inicio or not self.cancha_id:
+            return  # no se puede validar si faltan datos 
+
+        if self.cancha.estado != self.cancha.Estado.HABILITADA:
+            raise ValidationError(
+                "La cancha no está habilitada para reservas.")
+                    #mensaje de error
+        
+        if not self.duracion_horas or self.duracion_horas < 1:
+            raise ValidationError(
+                "La duración de la reserva debe ser al menos 1 hora.")
+                    #mensaje de error
+        
+
+        inicio = datetime.combine(self.fecha, self.hora_inicio)
+        fin = inicio + timedelta(hours=self.duracion_horas)
+
+        if fin.date() > self.fecha:
+            raise ValidationError(
+                "La reserva no puede extenderse a otro día.")
+                    #mensaje de error
+
+        if self.estado == self.Estado.CANCELADA:
+            return  # no se valida si la reserva está cancelada xq no ocupa horario
+
+        reservas_dia = Reserva.objects.filter(
+            cancha_id=self.cancha_id,
+            fecha=self.fecha,
+        ).exclude(estado=self.Estado.CANCELADA)
+
+        if self.pk:
+            reservas_dia = reservas_dia.exclude(pk=self.pk)
+
+        for reserva in reservas_dia:
+            inicio_existente = datetime.combine(
+                reserva.fecha, reserva.hora_inicio)
+            fin_existente = inicio_existente + timedelta(
+                hours=reserva.duracion_horas)
+
+            if inicio < fin_existente and fin > inicio_existente:
+                raise ValidationError(
+                    "La reserva se superpone con otra reserva existente.")
+                        #mensaje de error
+
+
+    def save(self, *args, **kwargs):
+        self.full_clean()  # validar antes de guardar
+        super().save(*args, **kwargs)
+
+    
     
