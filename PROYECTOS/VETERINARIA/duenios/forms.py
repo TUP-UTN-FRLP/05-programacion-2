@@ -4,7 +4,7 @@ from mascotas.models import Mascota, Raza
 from .models import Duenio, PersonaFisica, PersonaJuridica
 from .validators import (
     validar_cuit_cuil, validar_dni, validar_nombre_persona, 
-    validar_razon_social, validar_telefono
+    validar_razon_social, limpiar_telefono
 )
 
 
@@ -18,13 +18,7 @@ class LimpiezaDuenioMixin:
         return cuit_limpio
 
     def clean_telefono(self):
-        tel_raw = self.cleaned_data.get('telefono', '').strip()
-        if not tel_raw:
-            return ''  # El teléfono es opcional en el modelo Duenio
-        tel_limpio = re.sub(r'\D', '', tel_raw)
-        validar_telefono(tel_limpio)
-        return tel_limpio
-
+           return limpiar_telefono(self.cleaned_data.get('telefono'))
 
 class PersonaFisicaForm(LimpiezaDuenioMixin, forms.ModelForm):
     class Meta:
