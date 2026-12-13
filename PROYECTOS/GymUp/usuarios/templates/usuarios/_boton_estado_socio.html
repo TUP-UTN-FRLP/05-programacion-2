@@ -1,0 +1,9 @@
+<!-- Fragmento reutilizable: botón para dar de baja o reactivar un socio (la vista solo acepta POST) -->
+<form method="post" action="{% url 'usuarios:cambiar_estado_socio' socio.pk %}" class="d-inline">
+    {% csrf_token %}
+    {% if socio.activo %}
+        <button type="submit" class="btn btn-outline-danger{% if chico %} btn-sm{% endif %}">Dar de baja</button>
+    {% else %}
+        <button type="submit" class="btn btn-outline-success{% if chico %} btn-sm{% endif %}">Reactivar</button>
+    {% endif %}
+</form>
