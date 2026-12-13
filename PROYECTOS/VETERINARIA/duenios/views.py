@@ -26,13 +26,20 @@ class DuenioListView(ListView):
                 Q(nombre__icontains=q) |
                 Q(cuit_cuil__icontains=q) |
                 Q(personafisica__apellido__icontains=q) |
-                Q(personafisica__dni__icontains=q) 
+                Q(personafisica__dni__icontains=q)
             ).distinct()
+
+        estado = self.request.GET.get('estado', '')
+        if estado == 'activos':
+            queryset = queryset.filter(activo=True)
+        elif estado == 'suspendidos':
+            queryset = queryset.filter(activo=False)
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['q'] = self.request.GET.get('q', '')
+        context['estado'] = self.request.GET.get('estado', '')
         return context
 
 
