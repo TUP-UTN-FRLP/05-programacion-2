@@ -1,1 +1,45 @@
-<!--Pantalla de inicio / bienvenida-->
+<!-- templates/index.html -->
+{% extends 'base.html' %}
+
+{% block titulo %}Inicio - GymUp{% endblock %}
+
+{% block contenido %}
+    <section class="portada mb-4">
+        <h1 class="display-6 fw-bold mb-2">Bienvenido a Gym<span class="marca-acento">Up</span></h1>
+        <p class="mb-4">Los socios del gimnasio y sus cuotas, en un solo lugar.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-gym" href="{% url 'usuarios:crear_socio' %}">Nuevo socio</a>
+            <a class="btn btn-outline-light" href="{% url 'usuarios:crear_cuota' %}">Nueva cuota</a>
+        </div>
+    </section>
+
+    <div class="row g-3">
+        <div class="col-12 col-md-4">
+            <div class="card tarjeta-resumen shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary mb-2">Socios activos</p>
+                    <p class="numero mb-3">{{ total_socios }}</p>
+                    <a href="{% url 'usuarios:lista_socios' %}">Ver socios</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card tarjeta-resumen tarjeta-alerta shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary mb-2">Socios con cuotas vencidas</p>
+                    <p class="numero mb-3">{{ cantidad_deudores }}</p>
+                    <a href="{% url 'usuarios:lista_socios' %}">Ver socios</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card tarjeta-resumen tarjeta-pendiente shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary mb-2">Cuotas sin pagar</p>
+                    <p class="numero mb-3">{{ cuotas_pendientes }}</p>
+                    <a href="{% url 'usuarios:lista_cuotas' %}?estado=pendientes">Ver cuotas pendientes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
