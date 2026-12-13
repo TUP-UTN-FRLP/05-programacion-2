@@ -27,7 +27,6 @@ class Socio(models.Model):
 
     fecha_nacimiento = models.DateField(verbose_name="Fecha de Nacimiento")
     fecha_alta = models.DateField(
-        auto_now_add=True, 
         default=timezone.now, 
         verbose_name="Fecha de Alta"
     )
@@ -97,7 +96,7 @@ class Cuota(models.Model):
         verbose_name_plural = "Cuotas"
         ordering = ['-fecha_vencimiento']
         #Evitamos que se cargue 2 veces el mismo pediodo al mismo socio
-        contraints = [
+        constraints = [
             models.UniqueConstraint(
                 fields=['socio', 'periodo'],
                 name='unique_cuota_por_socio_y_periodo'
