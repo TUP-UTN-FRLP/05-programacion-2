@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.urls import Resolver404, resolve
 
@@ -33,3 +35,25 @@ class CambioDeClaveObligatorioMiddleware:
             return resolve(request.path_info).view_name in self.PERMITIDAS
         except Resolver404:
             return False
+
+
+class SoloPersonalMiddleware:
+    """Las pantallas de gestión son solo para el personal (is_staff).
+
+    Se controla por app (el namespace de la URL): una vista nueva queda protegida sola.
+    """
+
+    APPS = {'duenios', 'mascotas', 'consultas', 'veterinarios'}
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        if request.resolver_match.app_name not in self.APPS or request.user.is_staff:
+            return None
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        raise PermissionDenied

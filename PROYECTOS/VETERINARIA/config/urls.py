@@ -23,11 +23,13 @@ from .views import HomeView
 admin.site.site_header = 'Administración de PatitasVet'
 admin.site.site_title = 'PatitasVet'
 admin.site.index_title = 'Panel de administración'
+# Al admin entran solo los superusuarios (por defecto Django deja pasar a cualquier staff).
+admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser
 
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
     path('admin/', admin.site.urls),
-    path('portal/', include('portal.urls')),
+    path('', include('portal.urls')),
     path('duenios/', include('duenios.urls')), 
     path('mascotas/', include('mascotas.urls')),
     path('accesos/', include('accesos.urls')),

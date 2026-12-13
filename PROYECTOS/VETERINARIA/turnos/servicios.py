@@ -28,6 +28,13 @@ def _hora_local(fecha_hora):
     return fecha_hora
 
 
+def turnos_visibles(usuario):
+    """El personal ve todos los turnos; un dueño, solo los de sus mascotas."""
+    if usuario.is_staff:
+        return Turno.objects.all()
+    return Turno.objects.filter(mascota__duenios__personafisica__user=usuario)
+
+
 def horarios_libres(veterinario, fecha, ahora=None):
     """Lista los inicios de bloque libres de un veterinario en una fecha.
 
