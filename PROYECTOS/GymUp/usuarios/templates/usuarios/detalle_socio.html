@@ -70,7 +70,7 @@
                             {% for cuota in cuotas %}
                                 <tr>
                                     <td>{{ cuota.periodo }}</td>
-                                    <td>$ {{ cuota.monto|floatformat:'2g' }}</td>
+                                    <td class="text-nowrap">$ {{ cuota.monto|floatformat:'2g' }}</td>
                                     <td>{{ cuota.fecha_vencimiento|date:'d/m/Y' }}</td>
                                     <td>{% include 'usuarios/_estado_cuota.html' %}</td>
                                     <td class="text-end">
