@@ -1,11 +1,11 @@
-from django.contrib.auth import get_user_model
 from datetime import date
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Duenio, PersonaFisica
+from .models import Duenio, PersonaFisica, PersonaJuridica
 
 
 class ListadoDueniosTests(TestCase):
@@ -105,3 +105,67 @@ class SuspensionDueniosTests(TestCase):
     def test_reactivar_por_get_no_esta_permitido(self):
         respuesta = self.client.get(self.url_reactivar)
         self.assertEqual(respuesta.status_code, 405)    
+
+class AltaYEdicionDueniosTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.staff = get_user_model().objects.create_user(
+            username='staff', password='1234', is_staff=True
+        )
+
+    def setUp(self):
+        self.client.force_login(self.staff)
+
+    def datos_fisica(self, **extra):
+        datos = {
+            'nombre': 'Romina',
+            'apellido': 'Gaitani',
+            'dni': '12345678',
+            'cuit_cuil': '20123456786',
+            'fecha_nacimiento': '1990-01-01',
+            'telefono': '1123456789',
+            'email': 'romina@mail.com',
+        }
+        datos.update(extra)
+        return datos
+
+    def test_alta_persona_fisica(self):
+        respuesta = self.client.post(reverse('duenios:crear_fisica'), self.datos_fisica())
+        self.assertRedirects(respuesta, reverse('duenios:lista'))
+        self.assertTrue(PersonaFisica.objects.filter(dni='12345678').exists())
+
+    def test_alta_con_dni_repetido_no_guarda(self):
+        self.client.post(reverse('duenios:crear_fisica'), self.datos_fisica())
+        respuesta = self.client.post(reverse('duenios:crear_fisica'), self.datos_fisica())
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn('dni', respuesta.context['form'].errors)
+        self.assertEqual(PersonaFisica.objects.count(), 1)
+
+    def test_alta_con_cuit_incorrecto_no_guarda(self):
+        respuesta = self.client.post(
+            reverse('duenios:crear_fisica'), self.datos_fisica(cuit_cuil='20123456787')
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn('cuit_cuil', respuesta.context['form'].errors)
+        self.assertFalse(PersonaFisica.objects.exists())
+
+    def test_alta_persona_juridica(self):
+        respuesta = self.client.post(reverse('duenios:crear_juridica'), {
+            'nombre': 'Veterinaria Sur SA',
+            'cuit_cuil': '30712345671',
+            'telefono': '1123456789',
+            'email': 'sur@mail.com',
+        })
+        self.assertRedirects(respuesta, reverse('duenios:lista'))
+        self.assertTrue(PersonaJuridica.objects.filter(nombre='Veterinaria Sur SA').exists())
+
+    def test_editar_persona_fisica(self):
+        self.client.post(reverse('duenios:crear_fisica'), self.datos_fisica())
+        persona = PersonaFisica.objects.get(dni='12345678')
+        respuesta = self.client.post(
+            reverse('duenios:editar_fisica', args=[persona.pk]),
+            self.datos_fisica(nombre='Romina Belen'),
+        )
+        self.assertRedirects(respuesta, reverse('duenios:lista'))
+        persona.refresh_from_db()
+        self.assertEqual(persona.nombre, 'Romina Belen')        
