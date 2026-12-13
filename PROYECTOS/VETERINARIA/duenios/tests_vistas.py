@@ -169,3 +169,13 @@ class AltaYEdicionDueniosTests(TestCase):
         self.assertRedirects(respuesta, reverse('duenios:lista'))
         persona.refresh_from_db()
         self.assertEqual(persona.nombre, 'Romina Belen')        
+
+    def test_alta_con_cuit_que_no_corresponde_al_dni_no_guarda(self):
+        # CUIT válido (verificador correcto) pero con otro DNI adentro
+        respuesta = self.client.post(
+            reverse('duenios:crear_fisica'),
+            self.datos_fisica(dni='11111111', cuit_cuil='20123456786'),
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn('cuit_cuil', respuesta.context['form'].errors)
+        self.assertFalse(PersonaFisica.objects.exists())        
