@@ -1,33 +1,120 @@
 {% extends 'base.html' %}
+{% load l10n %}
+
+{% block titulo %}Panel{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Resumen general</p>{% endblock %}
+{% block encabezado_titulo %}Panel{% endblock %}
+{% block encabezado_subtitulo %}Estado de las expensas al {% now "d/m/Y" %}{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'expensas:generar' %}" class="btn btn-acento"><i class="bi bi-lightning-charge"></i>Generar expensas del mes</a>
+{% endblock %}
 
 {% block contenido %}
-  <h1 class="mb-4">Gestión de expensas</h1>
+  {# ---- Tarjetas KPI ---- #}
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono kpi-peligro"><i class="bi bi-cash-stack"></i></span>
+        <div>
+          <p class="kpi-etiqueta">Deuda total</p>
+          <p class="kpi-valor">${{ resumen.deuda_total }}</p>
+          <p class="kpi-detalle">Suma de expensas impagas</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono kpi-exito"><i class="bi bi-graph-up-arrow"></i></span>
+        <div>
+          <p class="kpi-etiqueta">Cobrado del mes</p>
+          <p class="kpi-valor">{% if resumen.porcentaje_cobrado is not None %}{{ resumen.porcentaje_cobrado }}%{% else %}—{% endif %}</p>
+          <p class="kpi-detalle">{{ resumen.mes|stringformat:"02d" }}/{{ resumen.anio|unlocalize }}</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono kpi-alerta"><i class="bi bi-exclamation-circle"></i></span>
+        <div>
+          <p class="kpi-etiqueta">Expensas impagas</p>
+          <p class="kpi-valor">{{ resumen.cantidad_impagas }}</p>
+          <p class="kpi-detalle">De todos los períodos</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono kpi-primario"><i class="bi bi-house-check"></i></span>
+        <div>
+          <p class="kpi-etiqueta">Unidades al día</p>
+          <p class="kpi-valor">{{ resumen.unidades_al_dia }} / {{ resumen.total_unidades }}</p>
+          <p class="kpi-detalle">Sin ninguna expensa impaga</p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
   <div class="row g-3">
-    <div class="col-12 col-md-4">
+    {# ---- Cobranza del mes ---- #}
+    <div class="col-12 col-xl-4">
       <div class="card h-100">
+        <div class="card-header"><h2 class="card-titulo">Cobranza de {{ resumen.mes|stringformat:"02d" }}/{{ resumen.anio|unlocalize }}</h2></div>
         <div class="card-body">
-          <h5 class="card-title">Propietarios</h5>
-          <p class="card-text">Titulares de las unidades del edificio.</p>
-          <a href="{% url 'propietarios:lista' %}" class="btn btn-primary">Ver propietarios</a>
+          {% if resumen.porcentaje_cobrado is not None %}
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+              <span class="kpi-valor">{{ resumen.porcentaje_cobrado }}%</span>
+              <span class="text-secondary small">cobrado</span>
+            </div>
+            {# unlocalize: el ancho CSS necesita "45.5", no "45,5" #}
+            <div class="progress mb-3" role="progressbar" aria-label="Porcentaje cobrado del mes"
+                 aria-valuenow="{{ resumen.porcentaje_cobrado|unlocalize }}" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" style="width: {{ resumen.porcentaje_cobrado|unlocalize }}%"></div>
+            </div>
+            <dl class="row mb-0 small">
+              <dt class="col-6 fw-normal text-secondary">Emitido</dt>
+              <dd class="col-6 text-end mb-1 monto">${{ resumen.emitido_mes }}</dd>
+              <dt class="col-6 fw-normal text-secondary">Cobrado</dt>
+              <dd class="col-6 text-end mb-1 monto">${{ resumen.cobrado_mes }}</dd>
+            </dl>
+          {% else %}
+            {% url 'expensas:generar' as url_generar %}
+            {% include 'includes/vacio.html' with icono='calendar-x' titulo='Sin expensas este mes' texto='Todavía no se emitieron las expensas del mes.' url=url_generar accion='Generar expensas' %}
+          {% endif %}
         </div>
       </div>
     </div>
-    <div class="col-12 col-md-4">
+
+    {# ---- Impagas más antiguas ---- #}
+    <div class="col-12 col-xl-8">
       <div class="card h-100">
-        <div class="card-body">
-          <h5 class="card-title">Unidades</h5>
-          <p class="card-text">Departamentos con su titular y porcentaje de expensas.</p>
-          <a href="{% url 'unidades:lista' %}" class="btn btn-primary">Ver unidades</a>
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="card-titulo">Impagas más antiguas</h2>
+          <a href="{% url 'expensas:lista' %}?estado=impagas" class="small">Ver todas</a>
         </div>
-      </div>
-    </div>
-    <div class="col-12 col-md-4">
-      <div class="card h-100">
-        <div class="card-body">
-          <h5 class="card-title">Expensas</h5>
-          <p class="card-text">Expensas mensuales por unidad y control de pagos.</p>
-          <a href="{% url 'expensas:lista' %}" class="btn btn-primary">Ver expensas</a>
-        </div>
+        {% if resumen.impagas_antiguas %}
+          <div class="table-responsive">
+            <table class="table tabla table-hover">
+              <thead>
+                <tr><th>Período</th><th>Unidad</th><th class="d-none d-md-table-cell">Titular</th><th class="text-end">Monto</th><th></th></tr>
+              </thead>
+              <tbody>
+                {% for expensa in resumen.impagas_antiguas %}
+                  <tr>
+                    <td>{{ expensa.periodo }}</td>
+                    <td><a href="{% url 'unidades:detalle' expensa.unidad.pk %}">{{ expensa.unidad }}</a></td>
+                    <td class="d-none d-md-table-cell">{{ expensa.unidad.titular.nombre }}</td>
+                    <td class="monto">${{ expensa.monto }}</td>
+                    <td class="acciones">
+                      <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-sm btn-success" title="Cobrar"><i class="bi bi-cash-coin"></i><span class="oculto-en-movil">Cobrar</span></a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {% include 'includes/vacio.html' with icono='emoji-smile' titulo='No hay expensas impagas' texto='Todas las unidades están al día.' %}
+        {% endif %}
       </div>
     </div>
   </div>

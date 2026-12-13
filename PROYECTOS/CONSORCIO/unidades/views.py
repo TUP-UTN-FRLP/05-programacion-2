@@ -5,34 +5,36 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
+from consorcio.permisos import SoloStaffMixin
+
 from .forms import UnidadForm
 from .models import Unidad
 
 
-class UnidadListView(ListView):
+class UnidadListView(SoloStaffMixin, ListView):
     model = Unidad
     queryset = Unidad.objects.select_related('titular')
 
 
-class UnidadDetailView(DetailView):
+class UnidadDetailView(SoloStaffMixin, DetailView):
     model = Unidad
 
 
-class UnidadCreateView(SuccessMessageMixin, CreateView):
+class UnidadCreateView(SoloStaffMixin, SuccessMessageMixin, CreateView):
     model = Unidad
     form_class = UnidadForm
     success_url = reverse_lazy('unidades:lista')
     success_message = 'Unidad creada.'
 
 
-class UnidadUpdateView(SuccessMessageMixin, UpdateView):
+class UnidadUpdateView(SoloStaffMixin, SuccessMessageMixin, UpdateView):
     model = Unidad
     form_class = UnidadForm
     success_url = reverse_lazy('unidades:lista')
     success_message = 'Unidad actualizada.'
 
 
-class UnidadDeleteView(DeleteView):
+class UnidadDeleteView(SoloStaffMixin, DeleteView):
     model = Unidad
     success_url = reverse_lazy('unidades:lista')
 

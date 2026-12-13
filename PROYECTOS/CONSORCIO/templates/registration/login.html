@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block clase_body %}pagina-login{% endblock %}
+
+{# Sin sidebar ni topbar: se reemplaza el cuerpo entero del layout #}
+{% block cuerpo %}
+  <main class="login">
+    <div class="login-marca">
+      <img class="login-logo" src="{% static 'images/logo.svg' %}" alt="" width="98" height="63">
+      <span class="marca">Consorcio Sur</span>
+      <p>Gestión de expensas</p>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <h1 class="h5 fw-semibold mb-1">Iniciar sesión</h1>
+        <p class="text-secondary small mb-4">Ingresá con tu usuario y contraseña.</p>
+        {% include 'includes/mensajes.html' %}
+        {% if next and not user.is_authenticated %}
+          <div class="alert alert-info"><i class="bi bi-lock-fill"></i><div>Iniciá sesión para ver esa página.</div></div>
+        {% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include 'includes/campos_form.html' %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i>Ingresar</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="equipo">Equipo x64 · TUP13 Grupo 10</p>
+  </main>
+{% endblock %}

@@ -3,7 +3,8 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
+from django.utils import timezone
 
 from unidades.models import Unidad
 
@@ -34,8 +35,34 @@ def registrar_pago(expensa):
 
 def deuda_de_unidad(unidad):
     """Suma de las expensas impagas de una unidad."""
-    total = unidad.expensas.filter(pagada=False).aggregate(total=Sum('monto'))['total']
-    return total or 0
+    return sumar_montos(unidad.expensas.filter(pagada=False))
+
+
+def sumar_montos(expensas):
+    """
+    Suma los montos con 2 decimales siempre. SQLite devuelve la suma sin la escala
+    del campo (850000 en vez de 850000.00) y en pantalla saldría sin centavos.
+    """
+    total = expensas.aggregate(total=Sum('monto'))['total'] or Decimal('0')
+    return total.quantize(CENTAVO)
+
+
+def expensas_de_propietario(propietario):
+    """Todas las expensas de las unidades de un propietario (y solo esas)."""
+    return (
+        Expensa.objects.filter(unidad__titular=propietario)
+        .select_related('unidad')
+        .order_by('-anio', '-mes', 'unidad__piso', 'unidad__depto')
+    )
+
+
+def filtrar_por_estado(expensas, estado):
+    """Filtro del listado: 'pagadas', 'impagas' o cualquier otra cosa = todas."""
+    if estado == 'pagadas':
+        return expensas.filter(pagada=True)
+    if estado == 'impagas':
+        return expensas.filter(pagada=False)
+    return expensas
 
 
 def calcular_monto(gasto_total, porcentaje):
@@ -74,3 +101,54 @@ def generar_expensas_del_mes(mes, anio, gasto_total):
             continue
         resultado.creadas.append(crear_expensa(unidad, mes, anio, monto))
     return resultado
+
+
+@dataclass
+class ResumenGeneral:
+    mes: int
+    anio: int
+    deuda_total: Decimal
+    emitido_mes: Decimal
+    cobrado_mes: Decimal
+    porcentaje_cobrado: Decimal | None  # None si en el mes no se emitieron expensas
+    cantidad_impagas: int
+    unidades_al_dia: int
+    total_unidades: int
+    impagas_antiguas: list
+
+
+def resumen_general(hoy=None):
+    """
+    Indicadores del panel de inicio.
+    - Cobranza del mes: por monto (no por cantidad), sobre las expensas del mes de `hoy`.
+    - Unidad al día: no tiene ninguna expensa impaga, de ningún período.
+    """
+    hoy = hoy or timezone.localdate()
+    impagas = Expensa.objects.filter(pagada=False)
+
+    del_mes = Expensa.objects.filter(mes=hoy.month, anio=hoy.year).aggregate(
+        emitido=Sum('monto'),
+        cobrado=Sum('monto', filter=Q(pagada=True)),
+    )
+    emitido = (del_mes['emitido'] or Decimal('0')).quantize(CENTAVO)
+    cobrado = (del_mes['cobrado'] or Decimal('0')).quantize(CENTAVO)
+    porcentaje = (cobrado * 100 / emitido).quantize(Decimal('0.1')) if emitido else None
+
+    total_unidades = Unidad.objects.count()
+    unidades_con_deuda = impagas.values('unidad').distinct().count()
+
+    return ResumenGeneral(
+        mes=hoy.month,
+        anio=hoy.year,
+        deuda_total=sumar_montos(impagas),
+        emitido_mes=emitido,
+        cobrado_mes=cobrado,
+        porcentaje_cobrado=porcentaje,
+        cantidad_impagas=impagas.count(),
+        unidades_al_dia=total_unidades - unidades_con_deuda,
+        total_unidades=total_unidades,
+        impagas_antiguas=list(
+            impagas.select_related('unidad__titular')
+            .order_by('anio', 'mes', 'unidad__piso', 'unidad__depto')[:5]
+        ),
+    )

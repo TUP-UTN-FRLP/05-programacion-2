@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -28,6 +29,7 @@ UNIDADES = [
 ]
 PORCENTAJE = Decimal('12.50')
 GASTO_BASE_EDIFICIO = Decimal('800000')
+CLAVE_DEMO = 'consorcio123'   # solo para la demo: cada vecino entra a "Mi cuenta" con esta clave
 
 
 def periodos_recientes(cantidad=3):
@@ -63,6 +65,33 @@ def obtener_o_crear_unidad(piso, depto, porcentaje, titular):
     return unidad
 
 
+def usuario_demo(propietario):
+    """
+    Usuario del portal para un propietario de la demo: el primer nombre en minúscula
+    ("Ana García" -> "ana") con la clave CLAVE_DEMO. Idempotente:
+    - si el propietario ya tiene usuario, no se toca;
+    - si el usuario ya existe, se reusa (no se le cambia la clave).
+    Devuelve (usuario, aviso); el aviso explica por qué no se asoció, si pasó.
+    """
+    if propietario.usuario_id:
+        return propietario.usuario, None
+    User = get_user_model()
+    nombre_usuario = propietario.nombre.split()[0].lower()
+    usuario = User.objects.filter(username=nombre_usuario).first()
+    if usuario is None:
+        usuario = User.objects.create_user(
+            nombre_usuario, email=propietario.email, password=CLAVE_DEMO
+        )
+    elif usuario.is_staff:
+        # Nunca convertir una cuenta de la administración en usuario de un vecino.
+        return None, f'"{nombre_usuario}" es un usuario staff: no se asocia a {propietario.nombre}.'
+    elif getattr(usuario, 'propietario', None) is not None:
+        return None, f'"{nombre_usuario}" ya pertenece a otro propietario: no se asocia a {propietario.nombre}.'
+    propietario.usuario = usuario
+    propietario.save(update_fields=['usuario'])
+    return usuario, None
+
+
 class Command(BaseCommand):
     help = 'Carga propietarios, unidades y expensas de ejemplo.'
 
@@ -87,6 +116,14 @@ class Command(BaseCommand):
             )[0]
             for nombre, dni, email in PROPIETARIOS
         ]
+
+        usuarios = []
+        for propietario in propietarios:
+            usuario, aviso = usuario_demo(propietario)
+            if aviso:
+                self.stdout.write(self.style.WARNING(aviso))
+            elif usuario:
+                usuarios.append(usuario.username)
 
         unidades = [
             obtener_o_crear_unidad(piso, depto, PORCENTAJE, propietarios[titular])
@@ -123,3 +160,6 @@ class Command(BaseCommand):
             f'Demo cargada: {Propietario.objects.count()} propietarios, '
             f'{Unidad.objects.count()} unidades, {Expensa.objects.count()} expensas.'
         ))
+        self.stdout.write(
+            f'Usuarios del portal: {", ".join(usuarios)} (contraseña: {CLAVE_DEMO}).'
+        )

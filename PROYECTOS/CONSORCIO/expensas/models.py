@@ -51,6 +51,11 @@ class Expensa(models.Model):
             raise ValidationError({'fecha_pago': 'La fecha de pago no puede ser futura.'})
 
     @property
+    def periodo(self):
+        """'03/2026'. Se arma acá porque con separador de miles el año saldría '2.026'."""
+        return f'{self.mes:02d}/{self.anio}'
+
+    @property
     def estado(self):
         return 'Pagada' if self.pagada else 'Impaga'
 
@@ -60,4 +65,4 @@ class Expensa(models.Model):
         self.save()
 
     def __str__(self):
-        return f'{self.unidad} - {self.mes:02d}/{self.anio}'
+        return f'{self.unidad} - {self.periodo}'

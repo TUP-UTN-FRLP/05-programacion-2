@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi cuenta{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Mi cuenta</p>{% endblock %}
+{% block encabezado_titulo %}Hola, {{ propietario.nombre }}{% endblock %}
+{% block encabezado_subtitulo %}Tus unidades y el estado de tus expensas{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'portal:mis_expensas' %}" class="btn btn-primary"><i class="bi bi-receipt"></i>Ver mis expensas</a>
+{% endblock %}
+
+{% block contenido %}
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono {% if deuda_total %}kpi-peligro{% else %}kpi-exito{% endif %}"><i class="bi bi-cash-stack"></i></span>
+        <div>
+          <p class="kpi-etiqueta">Deuda total</p>
+          <p class="kpi-valor">${{ deuda_total }}</p>
+          <p class="kpi-detalle">{% if deuda_total %}Suma de tus expensas impagas{% else %}Estás al día{% endif %}</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono kpi-alerta"><i class="bi bi-exclamation-circle"></i></span>
+        <div>
+          <p class="kpi-etiqueta">Expensas impagas</p>
+          <p class="kpi-valor">{{ cantidad_impagas }}</p>
+          <p class="kpi-detalle"><a href="{% url 'portal:mis_expensas' %}?estado=impagas">Ver cuáles</a></p>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono kpi-primario"><i class="bi bi-door-open"></i></span>
+        <div>
+          <p class="kpi-etiqueta">Unidades</p>
+          <p class="kpi-valor">{{ unidades|length }}</p>
+          <p class="kpi-detalle">A tu nombre</p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-5">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="card-titulo">Mis unidades</h2></div>
+        {% if unidades %}
+          <div class="table-responsive">
+            <table class="table tabla">
+              <thead><tr><th>Unidad</th><th class="text-end">Porcentaje</th><th class="text-end">Deuda</th></tr></thead>
+              <tbody>
+                {% for unidad in unidades %}
+                  <tr>
+                    <td>{{ unidad }}</td>
+                    <td class="monto">{{ unidad.porcentaje }}%</td>
+                    <td class="monto">${{ unidad.deuda }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {% include 'includes/vacio.html' with icono='door-closed' titulo='Sin unidades' texto='Todavía no tenés unidades asignadas.' %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="card-titulo">Últimas expensas</h2>
+          <a href="{% url 'portal:mis_expensas' %}" class="small">Ver todas</a>
+        </div>
+        {% if ultimas %}
+          <div class="table-responsive">
+            <table class="table tabla table-hover">
+              <thead><tr><th>Período</th><th class="text-end">Monto</th><th>Estado</th></tr></thead>
+              <tbody>
+                {% for expensa in ultimas %}
+                  <tr>
+                    <td>
+                      <a href="{% url 'portal:mi_expensa' expensa.pk %}">{{ expensa.periodo }}</a>
+                      <div class="dato-secundario">{{ expensa.unidad }}</div>
+                    </td>
+                    <td class="monto">${{ expensa.monto }}</td>
+                    <td>{% include 'includes/badge_estado.html' %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {% include 'includes/vacio.html' with icono='receipt' titulo='Sin expensas' texto='Todavía no se emitieron expensas para tus unidades.' %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

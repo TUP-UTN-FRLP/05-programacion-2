@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -77,6 +78,7 @@ class GenerarExpensasDelMesTests(TestCase):
 
 class GenerarExpensasViewTests(TestCase):
     def setUp(self):
+        self.client.force_login(User.objects.create(username='operador', is_staff=True))
         titular = Propietario.objects.create(nombre='Ana', dni='30111222', email='a@a.com')
         Unidad.objects.create(piso=0, depto='A', porcentaje=Decimal('100'), titular=titular)
         self.url = reverse('expensas:generar')

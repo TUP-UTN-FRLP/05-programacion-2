@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 
 
 class EstiloBootstrapMixin:
@@ -15,3 +16,18 @@ class EstiloBootstrapMixin:
             else:
                 clase = 'form-control'
             widget.attrs['class'] = clase
+
+
+class FormularioLogin(EstiloBootstrapMixin, AuthenticationForm):
+    """
+    El login de Django con el estilo del sitio y una regla más: solo entran usuarios
+    staff o con un propietario asociado. Un usuario sin rol no llega a iniciar sesión.
+    """
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)  # rechaza usuarios inactivos
+        if not user.is_staff and getattr(user, 'propietario', None) is None:
+            raise forms.ValidationError(
+                'Tu usuario no tiene acceso al sistema. Consultá con la administración.',
+                code='sin_acceso',
+            )

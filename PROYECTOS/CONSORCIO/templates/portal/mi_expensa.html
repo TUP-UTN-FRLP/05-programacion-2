@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Expensa {{ expensa.periodo }}{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Mis expensas</p>{% endblock %}
+{% block encabezado_titulo %}{{ expensa.unidad }} · {{ expensa.periodo }}{% endblock %}
+{% block encabezado_subtitulo %}{% if expensa.pagada %}Pagada el {{ expensa.fecha_pago|date:"d/m/Y" }}{% else %}Pendiente de pago: abonala en la administración{% endif %}{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'portal:mis_expensas' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i>Volver</a>
+{% endblock %}
+
+{% block contenido %}
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="card-titulo">Detalle</h2>
+        {% include 'includes/badge_estado.html' %}
+      </div>
+      <div class="card-body">
+        <dl class="datos row mb-0">
+          <dt class="col-sm-5">Unidad</dt>
+          <dd class="col-sm-7">{{ expensa.unidad }}</dd>
+          <dt class="col-sm-5">Período</dt>
+          <dd class="col-sm-7">{{ expensa.periodo }}</dd>
+          <dt class="col-sm-5">Monto</dt>
+          <dd class="col-sm-7 fw-semibold">${{ expensa.monto }}</dd>
+          <dt class="col-sm-5">Fecha de pago</dt>
+          <dd class="col-sm-7">{{ expensa.fecha_pago|date:"d/m/Y"|default:"—" }}</dd>
+          <dt class="col-sm-5">Deuda total de la unidad</dt>
+          <dd class="col-sm-7 mb-0">${{ deuda_unidad }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div></div>
+{% endblock %}

@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.db.models import Sum
 from django.views.generic import CreateView, DetailView, FormView, ListView
 
+from consorcio.permisos import SoloStaffMixin
 from unidades.models import Unidad
 
 from . import servicios
@@ -12,17 +13,12 @@ from .forms import ExpensaForm, GenerarExpensasForm
 from .models import Expensa
 
 
-class ExpensaListView(ListView):
+class ExpensaListView(SoloStaffMixin, ListView):
     model = Expensa
 
     def get_queryset(self):
         expensas = Expensa.objects.select_related('unidad__titular')
-        estado = self.request.GET.get('estado')
-        if estado == 'pagadas':
-            expensas = expensas.filter(pagada=True)
-        elif estado == 'impagas':
-            expensas = expensas.filter(pagada=False)
-        return expensas
+        return servicios.filtrar_por_estado(expensas, self.request.GET.get('estado'))
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
@@ -30,7 +26,7 @@ class ExpensaListView(ListView):
         return contexto
 
 
-class ExpensaDetailView(DetailView):
+class ExpensaDetailView(SoloStaffMixin, DetailView):
     model = Expensa
 
     def get_context_data(self, **kwargs):
@@ -39,7 +35,7 @@ class ExpensaDetailView(DetailView):
         return contexto
 
 
-class ExpensaCreateView(CreateView):
+class ExpensaCreateView(SoloStaffMixin, CreateView):
     model = Expensa
     form_class = ExpensaForm
 
@@ -57,7 +53,7 @@ class ExpensaCreateView(CreateView):
         return redirect('expensas:detalle', pk=self.object.pk)
 
 
-class RegistrarPagoView(DetailView):
+class RegistrarPagoView(SoloStaffMixin, DetailView):
     model = Expensa
     template_name = 'expensas/expensa_confirmar_pago.html'
 
@@ -72,7 +68,7 @@ class RegistrarPagoView(DetailView):
         return redirect('expensas:detalle', pk=expensa.pk)
 
 
-class GenerarExpensasView(FormView):
+class GenerarExpensasView(SoloStaffMixin, FormView):
     form_class = GenerarExpensasForm
     template_name = 'expensas/expensa_generar.html'
 
