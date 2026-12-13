@@ -13,12 +13,36 @@ from .models import Expensa
 CENTAVO = Decimal('0.01')
 
 
-def crear_expensa(unidad, mes, anio, monto):
-    """Regla: una unidad no puede tener dos expensas del mismo período."""
-    if Expensa.objects.filter(unidad=unidad, mes=mes, anio=anio).exists():
+MENSAJE_PAGADA = 'No se puede modificar una expensa pagada.'
+
+
+def validar_periodo_libre(unidad, mes, anio, excluir_pk=None):
+    """
+    Regla: una unidad no puede tener dos expensas del mismo período.
+    excluir_pk: al editar, la propia expensa no cuenta como duplicado.
+    """
+    expensas = Expensa.objects.filter(unidad=unidad, mes=mes, anio=anio)
+    if excluir_pk is not None:
+        expensas = expensas.exclude(pk=excluir_pk)
+    if expensas.exists():
         raise ValidationError(
             f'La unidad {unidad} ya tiene una expensa para {mes:02d}/{anio}.'
         )
+
+
+def validar_modificable(expensa):
+    """Regla: una expensa pagada no se edita ni se elimina (el pago es definitivo)."""
+    if expensa.pagada:
+        raise ValidationError(MENSAJE_PAGADA)
+
+
+def eliminar_expensa(expensa):
+    validar_modificable(expensa)
+    expensa.delete()
+
+
+def crear_expensa(unidad, mes, anio, monto):
+    validar_periodo_libre(unidad, mes, anio)
     expensa = Expensa(unidad=unidad, mes=mes, anio=anio, monto=monto)
     expensa.full_clean()
     expensa.save()

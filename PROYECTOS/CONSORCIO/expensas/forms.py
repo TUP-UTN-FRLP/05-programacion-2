@@ -1,9 +1,11 @@
 from decimal import Decimal
 
 from django import forms
+from django.core.exceptions import ValidationError
 
 from consorcio.formularios import EstiloBootstrapMixin
 
+from . import servicios
 from .models import MESES, Expensa
 
 
@@ -28,6 +30,19 @@ class ExpensaForm(EstiloBootstrapMixin, forms.ModelForm):
         self.fields['unidad'].label_from_instance = (
             lambda unidad: f'{unidad} - {unidad.titular.nombre}'
         )
+
+    def clean(self):
+        datos = super().clean()
+        unidad, mes, anio = datos.get('unidad'), datos.get('mes'), datos.get('anio')
+        if unidad and mes and anio:
+            try:
+                # Al editar, la propia expensa no cuenta como duplicado.
+                servicios.validar_periodo_libre(unidad, mes, anio, excluir_pk=self.instance.pk)
+            except ValidationError as error:
+                # El error va en "mes": así Django no repite la validación de la
+                # UniqueConstraint con su mensaje genérico (saltea los campos con error).
+                self.add_error('mes', error)
+        return datos
 
 class GenerarExpensasForm(EstiloBootstrapMixin, forms.Form):
     mes = forms.TypedChoiceField(label='Mes', choices=MESES, coerce=int)

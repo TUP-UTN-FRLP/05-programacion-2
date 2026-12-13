@@ -1,9 +1,11 @@
 from django.contrib import messages
+from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.db.models import Sum
-from django.views.generic import CreateView, DetailView, FormView, ListView
+from django.urls import reverse, reverse_lazy
+from django.views.generic import CreateView, DeleteView, DetailView, FormView, ListView, UpdateView
 
 from consorcio.permisos import SoloStaffMixin
 from unidades.models import Unidad
@@ -51,6 +53,43 @@ class ExpensaCreateView(SoloStaffMixin, CreateView):
             return self.form_invalid(form)
         messages.success(self.request, f'Expensa {self.object} registrada.')
         return redirect('expensas:detalle', pk=self.object.pk)
+
+
+class SoloImpagaMixin:
+    """
+    Editar y eliminar solo se permiten en expensas impagas (la regla está en
+    servicios.validar_modificable). Corta en dispatch, así vale para GET y POST.
+    Va DESPUÉS de SoloStaffMixin: primero se chequea el permiso, después la regla.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        expensa = self.get_object()
+        try:
+            servicios.validar_modificable(expensa)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            return redirect('expensas:detalle', pk=expensa.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+
+class ExpensaUpdateView(SoloStaffMixin, SoloImpagaMixin, SuccessMessageMixin, UpdateView):
+    """Cambia unidad, período y monto. El pago se registra aparte (RegistrarPagoView)."""
+    model = Expensa
+    form_class = ExpensaForm          # sus campos no incluyen pagada ni fecha_pago
+    success_message = 'Expensa actualizada.'
+
+    def get_success_url(self):
+        return reverse('expensas:detalle', kwargs={'pk': self.object.pk})
+
+
+class ExpensaDeleteView(SoloStaffMixin, SoloImpagaMixin, DeleteView):
+    model = Expensa
+    success_url = reverse_lazy('expensas:lista')
+
+    def form_valid(self, form):
+        servicios.eliminar_expensa(self.object)
+        messages.success(self.request, 'Expensa eliminada.')
+        return redirect(self.success_url)
 
 
 class RegistrarPagoView(SoloStaffMixin, DetailView):

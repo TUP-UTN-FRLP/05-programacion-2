@@ -7,6 +7,8 @@
 {% block encabezado_acciones %}
   <a href="{% url 'expensas:lista' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i>Volver</a>
   {% if not expensa.pagada %}
+    <a href="{% url 'expensas:eliminar' expensa.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i>Eliminar</a>
+    <a href="{% url 'expensas:editar' expensa.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i>Editar</a>
     <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-success"><i class="bi bi-cash-coin"></i>Registrar pago</a>
   {% endif %}
 {% endblock %}

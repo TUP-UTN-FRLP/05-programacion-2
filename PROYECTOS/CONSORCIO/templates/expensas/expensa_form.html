@@ -1,16 +1,20 @@
 {% extends 'base.html' %}
 
-{% block titulo %}Nueva expensa{% endblock %}
+{% block titulo %}{% if object %}Editar expensa{% else %}Nueva expensa{% endif %}{% endblock %}
 {% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Expensas</p>{% endblock %}
-{% block encabezado_titulo %}Nueva expensa{% endblock %}
-{% block encabezado_subtitulo %}Carga manual de la expensa de una unidad{% endblock %}
+{% block encabezado_titulo %}{% if object %}Editar expensa{% else %}Nueva expensa{% endif %}{% endblock %}
+{% block encabezado_subtitulo %}{% if object %}{{ object.unidad }} · {{ object.periodo }}. El pago se registra desde el detalle.{% else %}Carga manual de la expensa de una unidad{% endif %}{% endblock %}
 
 {% block contenido %}
   <div class="row"><div class="col-12 col-lg-8 col-xl-6">
     <form method="post" class="card card-body" novalidate>
       {% csrf_token %}
       {% include 'includes/campos_form.html' %}
-      {% url 'expensas:lista' as url_volver %}
+      {% if object %}
+        {% url 'expensas:detalle' object.pk as url_volver %}
+      {% else %}
+        {% url 'expensas:lista' as url_volver %}
+      {% endif %}
       {% include 'includes/botones_form.html' with volver=url_volver %}
     </form>
   </div></div>
