@@ -9,7 +9,7 @@ from .models import Duenio, PersonaFisica, PersonaJuridica
 
 
 # -------------------------------------------------------------------
-# Funciones auxiliares de prueba (Helpers)
+# Funciones auxiliares de prueba 
 # -------------------------------------------------------------------
 def fisica(**cambios):
     datos = dict(
@@ -60,10 +60,15 @@ class ValidacionesPersonaFisicaTests(TestCase):
             validar(fisica(cuit_cuil='20123456787'))
         self.assertIn('cuit_cuil', ctx.exception.message_dict)
 
-    def test_telefono_con_guiones_falla(self):
+    def test_telefono_con_guiones_se_acepta_y_se_limpia(self):
+        persona = fisica(telefono='11-2345-6789')
+        validar(persona)
+        self.assertEqual(persona.telefono, '1123456789')
+
+    def test_telefono_con_letras_falla(self):
         with self.assertRaises(ValidationError) as ctx:
-            validar(fisica(telefono='11-2345-6789'))
-        self.assertIn('telefono', ctx.exception.message_dict)
+            validar(fisica(telefono='11abc23456789'))
+        self.assertIn('telefono', ctx.exception.message_dict)    
 
     def test_limpia_espacios_y_mayusculas(self):
         persona = fisica(
