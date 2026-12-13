@@ -139,6 +139,17 @@ class TurnoDetailView(LoginRequiredMixin, DetailView):
     template_name = 'turnos/detalle.html'
     context_object_name = 'turno'
 
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        turno = contexto['turno']
+        # El botón "Registrar consulta" aparece cuando el turno ya se puede atender.
+        contexto['listo_para_atender'] = (
+            turno.estado == Turno.Estado.PENDIENTE
+            and turno.fecha_hora <= timezone.now()
+            and turno.mascota.activa
+        )
+        return contexto
+
 
 class CancelarTurnoView(LoginRequiredMixin, View):
     """GET pide confirmación; POST cancela (siempre con POST: cambia datos)."""

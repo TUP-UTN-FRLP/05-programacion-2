@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Vacunas por vencer{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0"><i class="bi bi-shield-exclamation"></i> Vacunas por vencer (próximos 30 días)</h1>
+  <a href="{% url 'consultas:lista' %}" class="btn btn-outline-secondary">Volver a consultas</a>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th>Fecha de refuerzo</th>
+        <th>Vacuna</th>
+        <th>Mascota</th>
+        <th>Dueño(s)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in vacunas %}
+        <tr>
+          <td><strong>{{ item.fecha_refuerzo|date:"d/m/Y" }}</strong></td>
+          <td>{{ item.vacuna.nombre }}</td>
+          <td>{{ item.consulta.turno.mascota.nombre }}</td>
+          <td>
+            {% for d in item.consulta.turno.mascota.duenios.all %}
+              {{ d }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+              <span class="text-muted">Sin dueño registrado</span>
+            {% endfor %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="4" class="text-muted">No hay refuerzos de vacunas programados para los próximos 30 días.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
