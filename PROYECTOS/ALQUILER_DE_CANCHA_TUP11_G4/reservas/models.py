@@ -1,9 +1,11 @@
-from datetime import datetime, timedelta, time
-from django.db import models
-from canchas.models import Cancha
-from clientes.models import Cliente
+import re
+from datetime import datetime, time, timedelta
 
 from django.core.exceptions import ValidationError
+from django.db import models
+
+from canchas.models import Cancha
+from clientes.models import Cliente
 
 
 class Reserva(models.Model):
@@ -56,6 +58,22 @@ class Reserva(models.Model):
     def monto_total(self):
         return self.cancha.precio_hora * self.horas
 
+    @property
+    def monto_sena(self):
+        return self.cancha.monto_sena
+
+    @staticmethod
+    def _formatear_entero_miles(valor):
+        return f"{int(valor):,}".replace(",", ".")
+
+    @property
+    def monto_total_formateado(self):
+        return self._formatear_entero_miles(self.monto_total)
+
+    @property
+    def monto_sena_formateado(self):
+        return self._formatear_entero_miles(self.monto_sena)
+
     def __str__(self):
         return (
             f"{self.cancha.nombre} - {self.cliente.nombre} "
@@ -64,7 +82,7 @@ class Reserva(models.Model):
 
 
 class ConfiguracionHorario(models.Model):
-    """Configuración horaria del complejo (corrido o cortado al mediodía)."""
+    """Configuración horaria y datos de contacto/transferencia del complejo."""
 
     abre_de_corrido = models.BooleanField(
         default=True,
@@ -85,10 +103,24 @@ class ConfiguracionHorario(models.Model):
         blank=True,
         null=True,
     )
+    alias_transferencia = models.CharField(
+        max_length=80,
+        default="canchero.pagos",
+        help_text="Alias bancario o de billetera virtual para recibir señas.",
+    )
+    whatsapp_contacto = models.CharField(
+        max_length=25,
+        default="+54 9 221 555-1234",
+        help_text="Número de WhatsApp donde los clientes envían el comprobante.",
+    )
 
     class Meta:
-        verbose_name = "Configuración de horario"
-        verbose_name_plural = "Configuración de horarios"
+        verbose_name = "Configuración del complejo"
+        verbose_name_plural = "Configuración del complejo"
+
+    @property
+    def whatsapp_numero_limpio(self):
+        return re.sub(r"\D", "", self.whatsapp_contacto or "")
 
     def __str__(self):
         if self.abre_de_corrido:

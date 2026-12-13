@@ -195,10 +195,23 @@ def reserva_publica(request):
     fecha_anterior = fecha_grilla - timedelta(days=1)
     fecha_siguiente = fecha_grilla + timedelta(days=1)
 
+    deporte_filtro = request.GET.get("deporte", "").strip().lower()
+    hora_filtro = request.GET.get("hora", "").strip()
+
     canchas_disponibles = Cancha.objects.select_related(
         "canchabasquet",
         "canchafutbol",
     ).filter(estado=True)
+
+    if deporte_filtro == "futbol":
+        canchas_disponibles = canchas_disponibles.filter(
+            canchafutbol__isnull=False
+        )
+    elif deporte_filtro == "basquet":
+        canchas_disponibles = canchas_disponibles.filter(
+            canchabasquet__isnull=False
+        )
+
     config_horario = ConfiguracionHorario.obtener_activa()
     datos_grilla = construir_grilla_diaria(
         fecha_grilla,
@@ -228,8 +241,9 @@ def reserva_publica(request):
         if request.GET.get("cancha"):
             initial_data["cancha"] = request.GET.get("cancha")
         form = ReservaPublicaForm(initial=initial_data)
-        if request.GET.get("hora_inicio") and "hora_inicio" in form.fields:
-            form.fields["hora_inicio"].initial = request.GET.get("hora_inicio")
+        hora_preseleccionada = request.GET.get("hora_inicio") or hora_filtro
+        if hora_preseleccionada and "hora_inicio" in form.fields:
+            form.fields["hora_inicio"].initial = hora_preseleccionada
 
     return render(
         request,
@@ -243,6 +257,8 @@ def reserva_publica(request):
             "fecha_anterior": fecha_anterior,
             "fecha_siguiente": fecha_siguiente,
             "filas_grilla": datos_grilla["filas_grilla"],
+            "deporte_filtro": deporte_filtro,
+            "hora_filtro": hora_filtro,
         },
     )
 

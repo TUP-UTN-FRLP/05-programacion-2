@@ -26,7 +26,7 @@ def _construir_choices_horas(horas_time):
 
 
 class ConfiguracionHorarioForm(forms.ModelForm):
-    """Formulario para configurar apertura, cierre y corte al mediodía."""
+    """Formulario para configurar horarios, alias y WhatsApp."""
 
     OPCIONES_HORA_PICO = [
         (time(h, 0).strftime("%H:%M"), time(h, 0).strftime("%H:%M"))
@@ -64,13 +64,29 @@ class ConfiguracionHorarioForm(forms.ModelForm):
             "cierre_mediodia",
             "apertura_tarde",
             "hora_cierre",
+            "alias_transferencia",
+            "whatsapp_contacto",
         ]
         labels = {
             "abre_de_corrido": "Atiende de corrido (sin cerrar al mediodía)",
+            "alias_transferencia": "Alias para transferir la seña",
+            "whatsapp_contacto": "WhatsApp para recibir comprobantes",
         }
         widgets = {
             "abre_de_corrido": forms.CheckboxInput(
                 attrs={"class": "form-check-input"}
+            ),
+            "alias_transferencia": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Ej: canchero.complejo.mp",
+                }
+            ),
+            "whatsapp_contacto": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Ej: +54 9 221 555-1234",
+                }
             ),
         }
 
@@ -110,6 +126,21 @@ class ConfiguracionHorarioForm(forms.ModelForm):
 
     def clean_apertura_tarde(self):
         return self._parsear_hora(self.cleaned_data.get("apertura_tarde"))
+
+    def clean_alias_transferencia(self):
+        alias = self.cleaned_data.get("alias_transferencia", "").strip()
+        if not alias:
+            raise ValidationError("Ingresá un alias para recibir la seña.")
+        return alias
+
+    def clean_whatsapp_contacto(self):
+        telefono = self.cleaned_data.get("whatsapp_contacto", "").strip()
+        digitos = "".join(c for c in telefono if c.isdigit())
+        if len(digitos) < 8:
+            raise ValidationError(
+                "Ingresá un número de WhatsApp válido con código de área/país."
+            )
+        return telefono
 
     @staticmethod
     def _minutos_config(hora, es_cierre=False):

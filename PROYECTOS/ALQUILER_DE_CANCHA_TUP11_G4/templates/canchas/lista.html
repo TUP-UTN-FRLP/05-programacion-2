@@ -1,11 +1,5 @@
 ﻿{% extends "base.html" %}
 
-<!--
-   Lista todas las canchas en una tabla con nombre, deporte, jugadores, precio
-   por hora, estado y acciones rápidas (ver, editar, eliminar), además del
-   acceso a crear una nueva cancha o un aviso si aún no hay registros.
--->
-
 {% block titulo %}Canchas - Canchero{% endblock %}
 
 {% block contenido %}
@@ -24,6 +18,7 @@
                     <th>Jugadores</th>
                     <th>Techada</th>
                     <th>Precio / hora</th>
+                    <th>Seña</th>
                     <th>Estado</th>
                     <th class="text-end">Acciones</th>
                 </tr>
@@ -46,6 +41,7 @@
                             {% endif %}
                         </td>
                         <td>${{ cancha.precio_hora }}</td>
+                        <td>${{ cancha.monto_sena_formateado }}</td>
                         <td>
                             {% if cancha.estado %}
                                 <span class="badge bg-success">Disponible</span>

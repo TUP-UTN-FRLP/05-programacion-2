@@ -1,17 +1,17 @@
 ﻿{% extends "base.html" %}
 
-{% block titulo %}Configuración de horarios - Canchero{% endblock %}
+{% block titulo %}Configuración del complejo — Canchero{% endblock %}
 
 {% block contenido %}
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-7">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3 mb-0">Configuración de horarios</h1>
+            <h1 class="h3 mb-0">Configuración del complejo</h1>
             <a href="{% url 'reservas:lista' %}" class="btn btn-outline-secondary btn-sm">Volver a reservas</a>
         </div>
 
         <div class="alert alert-info small">
-            Configuración actual: <strong>{{ config_horario }}</strong>. Las reservas siempre se toman en horas en punto.
+            Horario actual: <strong>{{ config_horario }}</strong> · Alias: <strong>{{ config_horario.alias_transferencia }}</strong> · WhatsApp: <strong>{{ config_horario.whatsapp_contacto }}</strong>
         </div>
 
         <div class="card shadow-sm">
@@ -27,7 +27,9 @@
                         </div>
                     {% endif %}
 
-                    <div class="form-check mb-4">
+                    <h2 class="h6 text-muted border-bottom pb-2 mb-3">1. Horarios de atención</h2>
+
+                    <div class="form-check mb-3">
                         {{ form.abre_de_corrido }}
                         <label for="{{ form.abre_de_corrido.id_for_label }}" class="form-check-label">
                             {{ form.abre_de_corrido.label }}
@@ -51,7 +53,7 @@
                         </div>
                     </div>
 
-                    <div id="campos-corte-mediodia" class="row g-3 mb-3">
+                    <div id="campos-corte-mediodia" class="row g-3 mb-4">
                         <div class="col-sm-6">
                             <label for="{{ form.cierre_mediodia.id_for_label }}" class="form-label">{{ form.cierre_mediodia.label }}</label>
                             {{ form.cierre_mediodia }}
@@ -68,9 +70,30 @@
                         </div>
                     </div>
 
+                    <h2 class="h6 text-muted border-bottom pb-2 mb-3 mt-4">2. Alias y contacto por WhatsApp</h2>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label for="{{ form.alias_transferencia.id_for_label }}" class="form-label">{{ form.alias_transferencia.label }}</label>
+                            {{ form.alias_transferencia }}
+                            <div class="form-text">El monto de seña se configura individualmente al crear o editar cada cancha.</div>
+                            {% for error in form.alias_transferencia.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label for="{{ form.whatsapp_contacto.id_for_label }}" class="form-label">{{ form.whatsapp_contacto.label }}</label>
+                            {{ form.whatsapp_contacto }}
+                            <div class="form-text">Incluí código de país y área (ej: +54 9 221 555-1234) para abrir el chat directo.</div>
+                            {% for error in form.whatsapp_contacto.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
                     <div class="d-flex justify-content-end gap-2 mt-4">
                         <a href="{% url 'reservas:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
-                        <button type="submit" class="btn btn-primary">Guardar horarios</button>
+                        <button type="submit" class="btn btn-primary">Guardar configuración</button>
                     </div>
                 </form>
             </div>

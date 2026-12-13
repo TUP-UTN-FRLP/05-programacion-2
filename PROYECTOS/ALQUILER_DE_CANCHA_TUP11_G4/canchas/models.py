@@ -7,20 +7,15 @@ from canchas.validaciones import (
 
 
 class Cancha(models.Model):
-    nombre = models.CharField(
-        max_length=100,
-        unique=True,
-        validators=[validar_nombre_cancha],
+    nombre = models.CharField(max_length=100, unique=True)
+    capacidad_jugadores = models.PositiveSmallIntegerField(default=10)
+    precio_hora = models.DecimalField(max_digits=10, decimal_places=2)
+    monto_sena = models.PositiveIntegerField(
+        default=10000,
+        help_text="Monto fijo en pesos que se pide como seña para esta cancha.",
     )
-    precio_hora = models.DecimalField(
-        max_digits=10,
-        decimal_places=2,
-        validators=[validar_precio_hora],
-    )
-    estado = models.BooleanField(
-        default=True,
-        help_text="Indica si la cancha está disponible para ser reservada.",
-    )
+    es_techada = models.BooleanField(default=False)
+    estado = models.BooleanField(default=True)
 
     class Meta:
         verbose_name = "Cancha"
@@ -36,39 +31,29 @@ class Cancha(models.Model):
         return "General"
 
     @property
-    def capacidad_jugadores(self):
-        if hasattr(self, "canchabasquet"):
-            return self.canchabasquet.JUGADORES_FIJOS
-        if hasattr(self, "canchafutbol"):
-            return self.canchafutbol.cantidad_jugadores
-        return None
-
-    @property
-    def es_techada(self):
-        if hasattr(self, "canchabasquet"):
-            return self.canchabasquet.es_techada
-        if hasattr(self, "canchafutbol"):
-            return self.canchafutbol.es_techada
-        return None
+    def monto_sena_formateado(self):
+        return f"{int(self.monto_sena):,}".replace(",", ".")
 
     def __str__(self):
-        disponibilidad = "Disponible" if self.estado else "No disponible"
-        return (
-            f"{self.nombre} ({self.tipo_deporte} - "
-            f"${self.precio_hora}/h - {disponibilidad})"
-        )
+        return f"{self.nombre} ({self.tipo_deporte} - ${self.precio_hora}/h)"
 
 
 class CanchaBasquet(Cancha):
     JUGADORES_FIJOS = 10
-    es_techada = models.BooleanField(
-        default=True,
-        help_text="Indica si la cancha de básquet es techada.",
-    )
 
     class Meta:
         verbose_name = "Cancha de Básquet"
         verbose_name_plural = "Canchas de Básquet"
+
+    def __init__(self, *args, **kwargs):
+        if not args:
+            kwargs.setdefault("es_techada", True)
+            kwargs.setdefault("capacidad_jugadores", self.JUGADORES_FIJOS)
+        super().__init__(*args, **kwargs)
+
+    def save(self, *args, **kwargs):
+        self.capacidad_jugadores = self.JUGADORES_FIJOS
+        super().save(*args, **kwargs)
 
 
 class CanchaFutbol(Cancha):
@@ -77,11 +62,11 @@ class CanchaFutbol(Cancha):
         help_text="Cantidad total de jugadores en cancha (ej: 10 para "
         "Fútbol 5, 14 para Fútbol 7, 22 para Fútbol 11).",
     )
-    es_techada = models.BooleanField(
-        default=False,
-        help_text="Indica si la cancha de fútbol es techada o descubierta.",
-    )
 
     class Meta:
         verbose_name = "Cancha de Fútbol"
         verbose_name_plural = "Canchas de Fútbol"
+
+    def save(self, *args, **kwargs):
+        self.capacidad_jugadores = self.cantidad_jugadores
+        super().save(*args, **kwargs)
