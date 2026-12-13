@@ -68,7 +68,7 @@ class Cuota(models.Model):
     """
     socio = models.ForeignKey(
         Socio,
-        on_delete=models.CASCADE, 
+        on_delete=models.PROTECT,
         related_name='cuotas',
         verbose_name="Socio"
     )
