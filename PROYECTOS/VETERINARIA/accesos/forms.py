@@ -25,9 +25,8 @@ def bootstrapear(form, iconos=None):
 class LoginDNIForm(AuthenticationForm):
     """Login con DNI y contraseña.
 
-    El nombre de usuario de Django es el DNI de la persona física, así que el
-    campo `username` se muestra como "DNI" y se valida con `validar_dni`
-    (8 dígitos, sin puntos) antes de intentar autenticar.
+    Las cuentas de clientes usan el DNI como nombre de usuario. Una cuenta con otro
+    nombre de usuario entra con el DNI de la ficha a la que está vinculada.
     """
 
     error_messages = {
@@ -47,12 +46,18 @@ class LoginDNIForm(AuthenticationForm):
             'maxlength': 8,
             'placeholder': '12345678',
         })
-        campo.help_text = '8 dígitos, sin puntos.'
+        campo.help_text = '7 u 8 dígitos, sin puntos.'
         bootstrapear(self, {'username': 'bi-person-vcard', 'password': 'bi-lock'})
 
     def clean_username(self):
-        # Quita espacios sueltos, pero no puntos: el formato válido es solo dígitos.
-        return self.cleaned_data['username'].strip()
+        dni = self.cleaned_data['username'].strip()
+        User = get_user_model()
+        if not User.objects.filter(username=dni).exists():
+            # Cuenta con otro nombre de usuario, vinculada a la ficha de ese DNI.
+            usuario = User.objects.filter(persona_fisica__dni=dni).first()
+            if usuario:
+                return usuario.username
+        return dni
 
     def clean(self):
         try:

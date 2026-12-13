@@ -45,9 +45,9 @@
 
 {% if is_paginated %}
     <nav class="d-flex gap-2">
-        {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+        {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="{% querystring page=page_obj.previous_page_number %}">Anterior</a>{% endif %}
         <span class="align-self-center">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-        {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="{% querystring page=page_obj.next_page_number %}">Siguiente</a>{% endif %}
     </nav>
 {% endif %}
 {% endblock %}

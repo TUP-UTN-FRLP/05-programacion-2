@@ -32,7 +32,6 @@
             </button>
 
             <div class="collapse navbar-collapse" id="menuPrincipal">
-                {# TODO: reemplazar los "#" por {% url 'nombre' %} a medida que existan las urls de cada app #}
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     {% if user.is_staff %}
                     <li class="nav-item">
@@ -49,7 +48,7 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-person-badge"></i> Veterinarios</a>
+                        <a class="nav-link" href="{% url 'veterinarios:lista' %}"><i class="bi bi-person-badge"></i> Veterinarios</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'turnos:lista' %}"><i class="bi bi-calendar-check"></i> Turnos</a>
@@ -115,6 +114,12 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                 </div>
             {% endfor %}
+        {% endif %}
+
+        {% if user.is_authenticated and not user.is_staff and not user.persona_fisica %}
+            <div class="alert alert-warning" role="alert">
+                Tu cuenta todavía no está vinculada: acercate a la veterinaria para que la asocien a tu ficha.
+            </div>
         {% endif %}
 
         {% block content %}{% endblock %}

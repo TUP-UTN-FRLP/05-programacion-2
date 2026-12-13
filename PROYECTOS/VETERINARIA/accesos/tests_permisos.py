@@ -43,10 +43,12 @@ class PermisosBase(TestCase):
         cls.admin = User.objects.create_superuser(username='admin', password='x')
 
     GESTION = ['duenios:lista', 'duenios:crear_fisica', 'mascotas:especie_crear',
-               'mascotas:raza_crear', 'consultas:lista']
+               'mascotas:raza_crear', 'consultas:lista', 'veterinarios:lista']
 
 
 class DuenioTests(PermisosBase):
+    AVISO = 'Tu cuenta todavía no está vinculada'
+
     def setUp(self):
         self.client.force_login(self.duenio)
 
@@ -107,7 +109,15 @@ class DuenioTests(PermisosBase):
         self.client.force_login(User.objects.create_user(username='40999888', password='x'))
         respuesta = self.client.get(reverse('portal:mis_mascotas'))
         self.assertEqual(list(respuesta.context['mascotas']), [])
-        self.assertContains(respuesta, 'Todavía no hay mascotas en tu cuenta')
+
+    def test_cuenta_sin_ficha_ve_el_aviso_en_sus_pantallas(self):
+        self.client.force_login(User.objects.create_user(username='40999888', password='x'))
+        for nombre in ('home', 'portal:mis_mascotas', 'turnos:agenda', 'turnos:lista'):
+            with self.subTest(nombre):
+                self.assertContains(self.client.get(reverse(nombre)), self.AVISO)
+
+    def test_con_ficha_no_ve_el_aviso(self):
+        self.assertNotContains(self.client.get(reverse('home')), self.AVISO)
 
 
 class PersonalTests(PermisosBase):
@@ -119,6 +129,12 @@ class PersonalTests(PermisosBase):
             with self.subTest(nombre):
                 self.assertEqual(self.client.get(reverse(nombre)).status_code, 200)
         self.assertEqual(len(self.client.get(reverse('turnos:lista')).context['turnos']), 2)
+
+    def test_el_personal_no_ve_el_aviso_de_cuenta_sin_ficha(self):
+        self.assertNotContains(self.client.get(reverse('home')), 'Tu cuenta todavía no está vinculada')
+
+    def test_ve_el_listado_de_veterinarios(self):
+        self.assertContains(self.client.get(reverse('veterinarios:lista')), 'MP-1')
 
     def test_no_entra_al_admin(self):
         self.assertEqual(self.client.get('/admin/').status_code, 302)

@@ -1,3 +1,92 @@
-from django.test import TestCase
+from datetime import timedelta
 
-# Create your tests here.
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from mascotas.models import Especie, Mascota, Raza
+from turnos.models import Turno
+
+from .models import Veterinario
+
+User = get_user_model()
+
+
+class VeterinarioBase(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.laura = Veterinario.objects.create(nombre='Laura', apellido='Benitez', matricula='MP-100')
+        cls.pablo = Veterinario.objects.create(nombre='Pablo', apellido='Sosa', matricula='MP-200')
+        cls.personal = User.objects.create_user(username='recepcion', password='x', is_staff=True)
+        cls.admin = User.objects.create_superuser(username='admin', password='x')
+
+    def datos(self, **cambios):
+        return {'nombre': 'Ana', 'apellido': 'Ruiz', 'matricula': 'MP-300', 'especialidad': '', **cambios}
+
+
+class BusquedaTests(VeterinarioBase):
+    def buscar(self, texto):
+        self.client.force_login(self.personal)
+        respuesta = self.client.get(reverse('veterinarios:lista'), {'q': texto})
+        return list(respuesta.context['veterinarios'])
+
+    def test_por_apellido(self):
+        self.assertEqual(self.buscar('beni'), [self.laura])
+
+    def test_por_matricula(self):
+        self.assertEqual(self.buscar('mp-200'), [self.pablo])
+
+    def test_sin_texto_muestra_todos(self):
+        self.assertEqual(self.buscar(''), [self.laura, self.pablo])
+
+
+class AltaYEdicionTests(VeterinarioBase):
+    def test_el_administrador_puede_crear_y_editar(self):
+        self.client.force_login(self.admin)
+        self.client.post(reverse('veterinarios:crear'), self.datos())
+        self.assertTrue(Veterinario.objects.filter(matricula='MP-300').exists())
+        self.client.post(reverse('veterinarios:editar', args=[self.laura.pk]),
+                         self.datos(matricula='MP-100', especialidad='Cirugía'))
+        self.laura.refresh_from_db()
+        self.assertEqual(self.laura.especialidad, 'Cirugía')
+
+    def test_el_personal_ve_el_listado_pero_no_puede_crear_ni_editar(self):
+        self.client.force_login(self.personal)
+        lista = self.client.get(reverse('veterinarios:lista'))
+        self.assertNotContains(lista, reverse('veterinarios:crear'))
+        self.assertNotContains(lista, reverse('veterinarios:editar', args=[self.laura.pk]))
+        self.assertEqual(self.client.post(reverse('veterinarios:crear'), self.datos()).status_code, 403)
+        self.assertEqual(
+            self.client.get(reverse('veterinarios:editar', args=[self.laura.pk])).status_code, 403)
+        self.assertEqual(Veterinario.objects.count(), 2)
+
+    def test_no_se_repite_la_matricula_aunque_cambien_las_mayusculas(self):
+        self.client.force_login(self.admin)
+        respuesta = self.client.post(reverse('veterinarios:crear'), self.datos(matricula='mp-100'))
+        self.assertContains(respuesta, 'Ya existe un veterinario con esa matrícula.')
+        self.assertEqual(Veterinario.objects.count(), 2)
+
+
+class TurnosDelVeterinarioTests(VeterinarioBase):
+    def setUp(self):
+        self.client.force_login(self.personal)
+        raza = Raza.objects.create(especie=Especie.objects.create(nombre='Perro'), nombre='Mestizo')
+        mascota = Mascota.objects.create(nombre='Thor', raza=raza, sexo='M')
+        ahora = timezone.now()
+        # Más de una página (20) para Laura y uno para Pablo.
+        for dias in range(21):
+            Turno.objects.create(mascota=mascota, veterinario=self.laura, motivo='Control',
+                                 fecha_hora=ahora + timedelta(days=dias + 1))
+        Turno.objects.create(mascota=mascota, veterinario=self.pablo, motivo='Vacuna',
+                             fecha_hora=ahora + timedelta(days=1))
+        self.url = f"{reverse('turnos:lista')}?veterinario={self.laura.pk}"
+
+    def test_el_listado_enlaza_a_sus_turnos(self):
+        self.assertContains(self.client.get(reverse('veterinarios:lista')), self.url)
+
+    def test_al_pasar_de_pagina_siguen_siendo_solo_sus_turnos(self):
+        primera = self.client.get(self.url)
+        self.assertContains(primera, f'?veterinario={self.laura.pk}&amp;page=2')
+        segunda = self.client.get(f'{self.url}&page=2')
+        self.assertEqual([t.veterinario for t in segunda.context['turnos']], [self.laura])
