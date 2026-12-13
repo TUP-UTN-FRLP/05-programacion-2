@@ -197,7 +197,12 @@ class _CampoHoraEnPuntoMixin:
     """Configura `hora_inicio` como selector de horas en punto válidas."""
 
     def _configurar_selector_horas(
-        self, cancha=None, fecha=None, horas=1, excluir_reserva=None
+        self,
+        cancha=None,
+        fecha=None,
+        horas=1,
+        excluir_reserva=None,
+        hora_actual=None,
     ):
         from datetime import date
 
@@ -205,25 +210,43 @@ class _CampoHoraEnPuntoMixin:
         fecha_consulta = fecha if fecha is not None else date.today()
         cancha_consulta = cancha if fecha is not None else None
 
-        disponibles = obtener_horas_en_punto_disponibles(
-            fecha=fecha_consulta,
-            cancha=cancha_consulta,
-            horas=horas,
-            excluir_reserva=excluir_reserva,
-            config=config,
+        disponibles = list(
+            obtener_horas_en_punto_disponibles(
+                fecha=fecha_consulta,
+                cancha=cancha_consulta,
+                horas=horas,
+                excluir_reserva=excluir_reserva,
+                config=config,
+            )
         )
+
+        # Garantiza que la hora original de la reserva siempre esté en el desplegable
+        if hora_actual is not None and hora_actual not in disponibles:
+            disponibles.append(hora_actual)
+            disponibles.sort(
+                key=lambda h: (24 if h == time(0, 0) else h.hour, h.minute)
+            )
 
         choices = _construir_choices_horas(disponibles)
         if not choices:
             choices = [("", "Sin horarios disponibles")]
 
+        initial_hora = (
+            hora_actual.strftime("%H:%M") if hora_actual is not None else None
+        )
+
         self.fields["hora_inicio"] = forms.ChoiceField(
             label="Hora de inicio (en punto)",
             choices=choices,
+            initial=initial_hora,
             required=True,
             widget=forms.Select(attrs={"class": "form-select"}),
             help_text="Solo horarios en punto dentro del horario abierto.",
         )
+
+        # Convierte el valor inicial de time(22, 0) a string "22:00" para que coincida con el <select>
+        if initial_hora and not self.is_bound:
+            self.initial["hora_inicio"] = initial_hora
 
     def clean_hora_inicio(self):
         valor = self.cleaned_data.get("hora_inicio")
@@ -295,6 +318,11 @@ class ReservaForm(_CampoHoraEnPuntoMixin, forms.ModelForm):
         cancha_sel = None
         fecha_sel = None
         horas_sel = 1
+        hora_sel = (
+            self.instance.hora_inicio
+            if self.instance and self.instance.pk
+            else None
+        )
         excluir = (
             self.instance if self.instance and self.instance.pk else None
         )
@@ -325,6 +353,7 @@ class ReservaForm(_CampoHoraEnPuntoMixin, forms.ModelForm):
             fecha=fecha_sel,
             horas=horas_sel,
             excluir_reserva=excluir,
+            hora_actual=hora_sel,
         )
 
     def clean(self):
