@@ -21,7 +21,13 @@
 </form>
 
 {% if formulario.is_bound and formulario.errors %}
-    <div class="alert alert-warning">Elegí un veterinario y una fecha válidos.</div>
+    {% if formulario.fecha.errors %}
+        <div class="alert alert-warning">
+            {% for error in formulario.fecha.errors %}{{ error }}{% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-warning">Elegí un veterinario y una fecha válidos.</div>
+    {% endif %}
 {% endif %}
 
 {% if veterinario %}

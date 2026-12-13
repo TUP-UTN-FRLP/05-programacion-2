@@ -12,7 +12,6 @@ from .models import Turno
 
 
 class AgendaForm(forms.Form):
-    """Elegir veterinario y día para ver los horarios."""
     veterinario = forms.ModelChoiceField(
         queryset=Veterinario.objects.all(),
         widget=forms.Select(attrs={'class': 'form-select'}),
@@ -20,6 +19,13 @@ class AgendaForm(forms.Form):
     fecha = forms.DateField(
         widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
     )
+
+    def clean_fecha(self):
+        fecha = self.cleaned_data['fecha']
+        if fecha.weekday() == 6:
+            raise forms.ValidationError('La veterinaria atiende únicamente de lunes a sábado.')
+        return fecha
+
 
 
 class ReservaForm(forms.Form):
