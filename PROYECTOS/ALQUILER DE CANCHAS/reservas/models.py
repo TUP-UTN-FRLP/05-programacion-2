@@ -107,5 +107,18 @@ class Reserva(models.Model):
         self.full_clean()  # validar antes de guardar
         super().save(*args, **kwargs)
 
-    
+
+    @property
+    def hora_fin(self):
+        inicio = datetime.combine(self.fecha, self.hora_inicio)
+        return (inicio + timedelta(hours=self.duracion_horas)).time()
+
+    @property
+    def monto_total(self):
+        return self.cancha.precio_hora * self.duracion_horas
+
+    def __str__(self):
+        return (
+            f"{self.cancha.nombre} - {self.usuario.username} - {self.fecha} {self.hora_inicio} - {self.estado}"
+        )
     
