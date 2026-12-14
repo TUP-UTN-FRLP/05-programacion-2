@@ -20,6 +20,10 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 urlpatterns = [
+    path(
+        "admin/logout/",
+        auth_views.LogoutView.as_view(next_page="/admin/login/"),
+    ),
     path("admin/", admin.site.urls),
     path(
         "",

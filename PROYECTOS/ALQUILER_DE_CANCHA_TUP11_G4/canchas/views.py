@@ -1,10 +1,10 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from canchas.forms import CanchaForm
 from canchas.models import Cancha
-
-from django.contrib.auth.decorators import login_required
 
 
 @login_required
@@ -91,18 +91,30 @@ def cancha_editar(request, pk):
 @login_required
 def cancha_eliminar(request, pk):
     cancha = get_object_or_404(Cancha, pk=pk)
+    reservas_asociadas = cancha.reservas.select_related("cliente").order_by(
+        "fecha", "hora_inicio"
+    )
+    cantidad_reservas = reservas_asociadas.count()
 
     if request.method == "POST":
         nombre_cancha = cancha.nombre
-        cancha.delete()
+        with transaction.atomic():
+            cancha.reservas.all().delete()
+            cancha.delete()
+
         messages.success(
             request,
-            f"Cancha '{nombre_cancha}' eliminada correctamente.",
+            f"Cancha '{nombre_cancha}' y sus {cantidad_reservas} "
+            "reserva(s) asociada(s) fueron eliminadas correctamente.",
         )
         return redirect("canchas:lista")
 
     return render(
         request,
         "canchas/confirmar_eliminar.html",
-        {"cancha": cancha},
+        {
+            "cancha": cancha,
+            "reservas_asociadas": reservas_asociadas,
+            "cantidad_reservas": cantidad_reservas,
+        },
     )

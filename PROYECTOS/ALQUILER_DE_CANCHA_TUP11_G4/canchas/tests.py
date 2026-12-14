@@ -14,6 +14,9 @@ from canchas.validaciones import (
 )
 
 from django.contrib.auth import get_user_model
+from clientes.models import Cliente
+from reservas.models import Reserva
+from datetime import date, time
 
 
 class ValidacionesCanchaTest(TestCase):
@@ -234,3 +237,36 @@ class CanchaCrudViewsTest(TestCase):
         self.assertEqual(response_post.status_code, 302)
         self.assertEqual(Cancha.objects.count(), 0)
         self.assertRedirects(response_post, reverse("canchas:lista"))
+
+    def test_acceso_sin_login_redirige_a_iniciar_sesion(self):
+        self.client.logout()
+        response = self.client.get(reverse("canchas:lista"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("iniciar_sesion"), response["Location"])
+
+    def test_eliminar_cancha_con_reservas_asociadas(self):
+        cliente = Cliente.objects.create(
+            nombre="Cliente Cancha Test",
+            dni="31222333",
+            telefono="221-400-9988",
+        )
+        Reserva.objects.create(
+            cliente=cliente,
+            cancha=self.cancha_basquet,
+            fecha=date(2026, 12, 20),
+            hora_inicio=time(11, 0),
+            horas=2,
+            estado=Reserva.ESTADO_RESERVADO,
+        )
+
+        url = reverse(
+            "canchas:eliminar", kwargs={"pk": self.cancha_basquet.pk}
+        )
+        response = self.client.post(url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse("canchas:lista"))
+        self.assertFalse(
+            Cancha.objects.filter(pk=self.cancha_basquet.pk).exists()
+        )
+        self.assertEqual(Reserva.objects.count(), 0)
