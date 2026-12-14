@@ -283,20 +283,39 @@ class AutoservicioClienteTests(TestCase):
         r = self.client.get(reverse("reserva:mis_reservas"))
         self.assertEqual(list(r.context["reservas"]), [self.mi_reserva])
 
-    def test_crear_reserva_propia(self):
+    def test_muestra_los_turnos_disponibles_y_ocupados(self):
+        self.client.force_login(self.usuario)
+        r = self.client.get(reverse("reserva:reserva_create_cliente"), {
+            "cancha": self.cancha.pk, "fecha": str(self.fecha),
+        })
+        self.assertIn(time(10, 0), r.context["turnos"])
+        self.assertIn(time(10, 0), r.context["ocupados"])
+        self.assertNotIn(time(18, 0), r.context["ocupados"])
+
+    def test_crear_reserva_propia_por_turno(self):
         self.client.force_login(self.usuario)
         r = self.client.post(reverse("reserva:reserva_create_cliente"), {
             "cancha": self.cancha.pk,
-            "fecha": self.fecha + timedelta(days=1),
-            "hora_inicio": "18:00",
-            "hora_fin": "19:00",
+            "fecha": str(self.fecha + timedelta(days=1)),
+            "turno": "18:00",
         })
         self.assertRedirects(r, reverse("reserva:mis_reservas"))
         nueva = Reserva.objects.exclude(pk__in=[self.mi_reserva.pk]).get(
             fecha=self.fecha + timedelta(days=1)
         )
         self.assertEqual(nueva.cliente, self.cliente)
+        self.assertEqual(nueva.hora_inicio, time(18, 0))
+        self.assertEqual(nueva.hora_fin, time(19, 0))
         self.assertEqual(nueva.estado, Reserva.Estado.PENDIENTE)
+
+    def test_no_deja_elegir_un_turno_ya_ocupado(self):
+        self.client.force_login(self.usuario)
+        r = self.client.post(reverse("reserva:reserva_create_cliente"), {
+            "cancha": self.cancha.pk,
+            "fecha": str(self.fecha),
+            "turno": "10:00",
+        }, follow=True)
+        self.assertContains(r, "Elegí un turno disponible.")
 
     def test_usuario_sin_cliente_asociado_no_puede_reservar(self):
         from django.contrib.auth import get_user_model

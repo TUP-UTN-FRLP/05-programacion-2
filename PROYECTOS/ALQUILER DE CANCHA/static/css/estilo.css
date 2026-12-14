@@ -96,19 +96,23 @@ footer.pie-pagina strong { color: #fff; }
 .hero-canchea {
     background: linear-gradient(135deg, var(--azul-marino) 0%, var(--azul-oscuro) 55%, var(--azul) 100%);
     color: #fff;
-    padding: 72px 0;
+    padding: 64px 0 56px;
     position: relative;
-    overflow: hidden;
 }
 .hero-canchea::after {
     content: "";
     position: absolute; inset: 0;
     background: repeating-linear-gradient(115deg, rgba(22,184,245,.08) 0 2px, transparent 2px 40px);
     pointer-events: none;
+    z-index: 0;
 }
-.hero-canchea h1 { font-weight: 800; font-size: 2.6rem; }
+.hero-canchea .container { position: relative; z-index: 1; }
+.hero-canchea h1 { font-weight: 800; font-size: 2.6rem; line-height: 1.25; }
 .hero-canchea .lead { color: rgba(255, 255, 255, .85); }
 .hero-canchea .bi { font-size: 5rem; opacity: .9; }
+@media (max-width: 576px) {
+    .hero-canchea h1 { font-size: 2rem; }
+}
 
 .franja-beneficios { background: var(--azul-marino); color: #fff; }
 .franja-beneficios .bi { font-size: 1.4rem; color: var(--celeste); }

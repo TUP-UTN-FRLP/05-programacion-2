@@ -1,7 +1,12 @@
+from datetime import date, datetime, time, timedelta
+
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import get_object_or_404, redirect
+from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views import View
 from django.views.generic import (
     CreateView,
@@ -11,10 +16,12 @@ from django.views.generic import (
     UpdateView,
 )
 
+from cancha.models import Cancha
 from cuentas.permisos import AdminRequiredMixin
 
-from .forms import ReservaClienteForm, ReservaForm
+from .forms import ReservaForm
 from .models import Reserva
+from .turnos import generar_turnos, turnos_ocupados
 
 
 class ReservaListView(AdminRequiredMixin, ListView):
@@ -177,31 +184,62 @@ class MisReservasListView(LoginRequiredMixin, ListView):
         )
 
 
-class ReservaClienteCreateView(LoginRequiredMixin, CreateView):
-    """Autoservicio: un cliente logueado reserva para sí mismo (sin elegir cliente ni estado)."""
+@login_required
+def reserva_create_cliente(request):
+    """Autoservicio: cancha -> fecha -> turno de una hora (sin horarios libres)."""
+    cliente = getattr(request.user, "cliente", None)
+    if cliente is None:
+        messages.error(request, "Tu cuenta todavía no tiene un perfil de cliente asociado.")
+        return redirect("inicio")
 
-    model = Reserva
-    form_class = ReservaClienteForm
-    template_name = "reserva/reserva_form_cliente.html"
-    success_url = reverse_lazy("reserva:mis_reservas")
+    canchas = Cancha.objects.select_related("sede").order_by("sede__nombre", "numero_cancha")
 
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated and getattr(request.user, "cliente", None) is None:
-            messages.error(request, "Tu cuenta todavía no tiene un perfil de cliente asociado.")
-            return redirect("inicio")
-        return super().dispatch(request, *args, **kwargs)
+    cancha_id = request.POST.get("cancha") or request.GET.get("cancha")
+    fecha_str = request.POST.get("fecha") or request.GET.get("fecha")
 
-    def get_initial(self):
-        initial = super().get_initial()
-        cancha = self.request.GET.get("cancha")
-        if cancha:
-            initial["cancha"] = cancha
-        return initial
+    cancha = canchas.filter(pk=cancha_id).first() if cancha_id else None
+    fecha = None
+    if fecha_str:
+        try:
+            fecha = date.fromisoformat(fecha_str)
+        except ValueError:
+            fecha = None
 
-    def form_valid(self, form):
-        form.instance.cliente = self.request.user.cliente
-        messages.success(self.request, "¡Reserva creada! Ya la ves en Mis reservas.")
-        return super().form_valid(form)
+    turnos = generar_turnos() if cancha and fecha else []
+    ocupados = turnos_ocupados(cancha, fecha)
+    hoy = timezone.localdate()
+
+    if request.method == "POST" and cancha and fecha:
+        turno_str = request.POST.get("turno")
+        try:
+            hora_inicio = time.fromisoformat(turno_str) if turno_str else None
+        except ValueError:
+            hora_inicio = None
+
+        if hora_inicio not in turnos or hora_inicio in ocupados:
+            messages.error(request, "Elegí un turno disponible.")
+        else:
+            hora_fin = (datetime.combine(fecha, hora_inicio) + timedelta(hours=1)).time()
+            reserva = Reserva(cliente=cliente, cancha=cancha, fecha=fecha,
+                               hora_inicio=hora_inicio, hora_fin=hora_fin)
+            try:
+                reserva.full_clean()
+            except ValidationError:
+                messages.error(request, "Ese turno ya no está disponible. Elegí otro.")
+            else:
+                reserva.save()
+                messages.success(request, "¡Reserva creada! Ya la ves en Mis reservas.")
+                return redirect("reserva:mis_reservas")
+
+    return render(request, "reserva/reserva_form_cliente.html", {
+        "canchas": canchas,
+        "cancha_seleccionada": cancha,
+        "fecha_seleccionada": fecha_str or "",
+        "fecha": fecha,
+        "turnos": turnos,
+        "ocupados": ocupados,
+        "hoy": hoy,
+    })
 
     def form_invalid(self, form):
         messages.error(self.request, "Revisá los datos ingresados.")

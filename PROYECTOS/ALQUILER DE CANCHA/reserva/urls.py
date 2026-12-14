@@ -3,7 +3,6 @@ from django.urls import path
 from .views import (
     MisReservasListView,
     ReservaCancelarView,
-    ReservaClienteCreateView,
     ReservaCompletarView,
     ReservaConfirmarView,
     ReservaCreateView,
@@ -11,6 +10,7 @@ from .views import (
     ReservaDetailView,
     ReservaListView,
     ReservaUpdateView,
+    reserva_create_cliente,
 )
 
 app_name = "reserva"
@@ -19,7 +19,7 @@ urlpatterns = [
     path("", ReservaListView.as_view(), name="reserva_list"),
     path("nueva/", ReservaCreateView.as_view(), name="reserva_create"),
     path("mias/", MisReservasListView.as_view(), name="mis_reservas"),
-    path("mias/nueva/", ReservaClienteCreateView.as_view(), name="reserva_create_cliente"),
+    path("mias/nueva/", reserva_create_cliente, name="reserva_create_cliente"),
     path("<int:pk>/", ReservaDetailView.as_view(), name="reserva_detail"),
     path("<int:pk>/editar/", ReservaUpdateView.as_view(), name="reserva_update"),
     path("<int:pk>/eliminar/", ReservaDeleteView.as_view(), name="reserva_delete"),
