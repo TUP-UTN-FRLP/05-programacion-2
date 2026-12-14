@@ -241,6 +241,10 @@ TOVIO Joaquin - 36615 - joacodust7
 
 Proyecto: Veterinaria 
 
+Nombre del proyecto: PatitasVet
+
+Nombre del equipo de desarrollo: Nubia Solutions
+
 Integrantes:
 
 CASTRO Sanchez Liliana - 37099 - sanchezlylyana
