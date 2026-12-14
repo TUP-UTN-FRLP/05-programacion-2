@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="cp-angosto">
+  <header class="cp-cabecera"><h1>{{ titulo }}</h1></header>
+  <div class="cp-tarjeta-form">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errores_formulario.html" with form=form %}
+      {% for oculto in form.hidden_fields %}{{ oculto }}{% endfor %}
+      {% for campo in form.visible_fields %}
+        {% include "_campo_formulario.html" with campo=campo %}
+      {% endfor %}
+      <div class="cp-form-acciones">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> {{ texto_boton|default:"Guardar" }}</button>
+        <a class="btn btn-secondary" href="{{ url_volver }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
