@@ -19,6 +19,13 @@ class RegistroForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = get_user_model()
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Oculta las ayudas por defecto de Django (reglas de contraseña, formato
+        # de usuario); las de nombre/apellido/teléfono/DNI de arriba sí se muestran.
+        for campo in ('username', 'password1', 'password2'):
+            self.fields[campo].help_text = ''
+
     def clean_dni(self):
         dni = self.cleaned_data['dni']
         if Cliente.objects.filter(dni=dni).exists():
