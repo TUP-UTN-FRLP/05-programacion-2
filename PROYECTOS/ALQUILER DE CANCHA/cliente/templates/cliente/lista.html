@@ -1,28 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Clientes{% endblock %}
 {% block content %}
-<div class="cabecera">
-    <h1>Clientes</h1>
-    <a class="btn" href="{% url 'cliente:crear' %}">Nuevo cliente</a>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Clientes</h1>
+        <p class="text-secondary mb-0">Personas registradas en el sistema.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'cliente:crear' %}"><i class="bi bi-person-plus"></i> Nuevo cliente</a>
 </div>
-<div class="tabla-wrap">
-<table>
-    <tr><th>Apellido y nombre</th><th>DNI</th><th>Teléfono</th><th>Ciudad</th><th>Acciones</th></tr>
-    {% for o in object_list %}
-    <tr>
-        <td>{{ o.apellido }}, {{ o.nombre }}</td>
-        <td>{{ o.dni }}</td>
-        <td>{{ o.telefono }}</td>
-        <td>{{ o.ciudad|default:"-" }}</td>
-        <td>
-            <a href="{% url 'cliente:detalle' o.pk %}">Ver</a> |
-            <a href="{% url 'cliente:editar' o.pk %}">Editar</a> |
-            <a href="{% url 'cliente:eliminar' o.pk %}">Eliminar</a>
-        </td>
-    </tr>
-    {% empty %}
-    <tr><td colspan="5">No hay clientes todavía.</td></tr>
-    {% endfor %}
-</table>
+
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Apellido y nombre</th>
+                <th>DNI</th>
+                <th>Teléfono</th>
+                <th>Ciudad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in clientes %}
+            <tr>
+                <td>{{ o.apellido }}, {{ o.nombre }}</td>
+                <td>{{ o.dni }}</td>
+                <td>{{ o.telefono }}</td>
+                <td>{{ o.ciudad|default:"—" }}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a class="btn btn-outline-secondary" href="{% url 'cliente:detalle' o.pk %}"><i class="bi bi-eye"></i></a>
+                        <a class="btn btn-outline-primary" href="{% url 'cliente:editar' o.pk %}"><i class="bi bi-pencil"></i></a>
+                        <a class="btn btn-outline-danger" href="{% url 'cliente:eliminar' o.pk %}"><i class="bi bi-trash"></i></a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-secondary py-4">No hay clientes todavía.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 {% endblock %}

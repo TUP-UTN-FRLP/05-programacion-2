@@ -1,19 +1,21 @@
 {% extends "base.html" %}
 {% block title %}{% if object %}Editar reserva{% else %}Nueva reserva{% endif %}{% endblock %}
 {% block content %}
-<div class="reserva-pagina reserva-formulario card shadow-sm">
-    <div class="card-body p-4">
-    <div class="cabecera mb-4">
-        <h1 class="h2">{% if object %}Editar reserva{% else %}Nueva reserva{% endif %}</h1>
-    </div>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <div class="acciones">
-            <button class="btn btn-success" type="submit">Guardar reserva</button>
-            <a class="btn btn-outline-secondary" href="{% url 'reserva:reserva_list' %}">Cancelar</a>
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">{% if object %}Editar reserva{% else %}Nueva reserva{% endif %}</h1>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" type="submit">Guardar reserva</button>
+                        <a class="btn btn-outline-secondary" href="{% url 'reserva:reserva_list' %}">Cancelar</a>
+                    </div>
+                </form>
+            </div>
         </div>
-    </form>
     </div>
 </div>
 {% endblock %}

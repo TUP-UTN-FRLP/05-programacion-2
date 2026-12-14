@@ -1,13 +1,30 @@
 {% extends "base.html" %}
 {% block title %}{% if object %}Editar{% else %}Nuevo{% endif %} cliente{% endblock %}
 {% block content %}
-<div class="cabecera">
-    <h1>{% if object %}Editar{% else %}Nuevo{% endif %} cliente</h1>
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">{% if object %}Editar{% else %}Nuevo{% endif %} cliente</h1>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary" type="submit">Guardar</button>
+                        <a class="btn btn-secondary" href="{% url 'cliente:lista' %}">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button class="btn" type="submit">Guardar</button>
-    <a class="btn btn-secondary" href="{% url 'cliente:lista' %}">Cancelar</a>
-</form>
 {% endblock %}

@@ -71,6 +71,16 @@ class ReservaCreateView(AdminRequiredMixin, CreateView):
     template_name = "reserva/reserva_form.html"
     success_url = reverse_lazy("reserva:reserva_list")
 
+    def get_initial(self):
+        initial = super().get_initial()
+        cancha = self.request.GET.get("cancha")
+        cliente = self.request.GET.get("cliente")
+        if cancha:
+            initial["cancha"] = cancha
+        if cliente:
+            initial["cliente"] = cliente
+        return initial
+
     def form_valid(self, form):
         messages.success(self.request, "Reserva creada correctamente.")
         return super().form_valid(form)
