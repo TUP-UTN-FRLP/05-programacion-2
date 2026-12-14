@@ -261,6 +261,12 @@ FERIOLI Lucio - 36708 - ferioli02
 
 ### TUP13 - Grupo 7
 
+Proyecto: Gimnasio
+
+Nombre del proyecto: GymUp
+
+Nombre del equipo de desarrollo: DevRock
+
 Integrantes:
 
 MONTANARI Blas -  - blassmm
