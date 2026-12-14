@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from accesos.admin_mixins import AccesoPortalAdminMixin
+
 from .models import Duenio, PersonaFisica, PersonaJuridica
 
 
@@ -20,7 +22,7 @@ class DuenioAdmin(admin.ModelAdmin):
 
 
 @admin.register(PersonaFisica)
-class PersonaFisicaAdmin(admin.ModelAdmin):
+class PersonaFisicaAdmin(AccesoPortalAdminMixin, admin.ModelAdmin):
     list_display = ('apellido', 'nombre', 'dni', 'telefono', 'direccion', 'activo')
     list_filter = ('activo',)
     search_fields = ['nombre', 'apellido', 'dni']

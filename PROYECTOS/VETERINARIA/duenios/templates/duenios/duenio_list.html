@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Dueños</h1>
+
+{% if messages %}
+    {% for message in messages %} 
+      <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<form method="get" class="mb-3">
+    <input type="text" name="q" value="{{ request.GET.q }}"
+           class="form-control" placeholder="Buscar por nombre, DNI o CUIT">
+    <button type="submit" class="btn btn-primary mt-2">Buscar</button>
+</form>
+
+<a href="{% url 'duenios:crear_fisica' %}" class="btn btn-success mb-3">Nueva persona física</a>
+<a href="{% url 'duenios:crear_juridica' %}" class="btn btn-success mb-3">Nueva persona jurídica</a>
+
+<table class="table">
+    {% for d in object_list %}
+    <tr>
+        <td><a href="{% url 'duenios:detalle' d.pk %}">{{ d }}</a></td>
+    </tr>
+    {% empty %}
+    <tr><td>No hay resultados.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

@@ -12,6 +12,16 @@ class Especie(models.Model):
         verbose_name_plural = 'especies'
         ordering = ['nombre']
 
+    def clean(self):
+        # El unique=True de la base distingue mayúsculas ("Canino" y "canino" pasan),
+        # así que acá se compara sin importar mayúsculas ni espacios de más.
+        self.nombre = ' '.join((self.nombre or '').split())
+        if not self.nombre:
+            raise ValidationError({'nombre': self._meta.get_field('nombre').error_messages['blank']})
+        repetida = Especie.objects.filter(nombre__iexact=self.nombre).exclude(pk=self.pk)
+        if repetida.exists():
+            raise ValidationError({'nombre': 'Ya existe una especie con ese nombre.'})
+
     def __str__(self):
         return self.nombre
 
@@ -35,6 +45,18 @@ class Raza(models.Model):
                 name='raza_unica_por_especie',
             ),
         ]
+
+    def clean(self):
+        # La restricción de la base distingue mayúsculas ("Shar Pei" y "Shar pei" pasan),
+        # así que acá se compara dentro de la misma especie sin importar mayúsculas ni espacios.
+        self.nombre = ' '.join((self.nombre or '').split())
+        if not self.nombre:
+            raise ValidationError({'nombre': self._meta.get_field('nombre').error_messages['blank']})
+        if self.especie_id is None:
+            return  # sin especie no hay con qué comparar; ya lo marca el campo especie
+        repetida = Raza.objects.filter(especie_id=self.especie_id, nombre__iexact=self.nombre).exclude(pk=self.pk)
+        if repetida.exists():
+            raise ValidationError({'nombre': 'Ya existe una raza con ese nombre para esa especie.'})
 
     def __str__(self):
         return f'{self.especie} - {self.nombre}'

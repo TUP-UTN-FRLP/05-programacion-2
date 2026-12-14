@@ -1,0 +1,82 @@
+"""Crear el acceso al portal desde el admin de PersonaFisica.
+
+Uso (en duenios/admin.py):
+
+    class PersonaFisicaAdmin(AccesoPortalAdminMixin, admin.ModelAdmin): ...
+
+Da dos caminos:
+  * Al dar de alta a la persona: casilla "Crear acceso al portal".
+  * Sobre personas ya cargadas: acción "Crear acceso al portal".
+En los dos casos la clave temporal se muestra una sola vez en un mensaje.
+"""
+from django import forms
+from django.contrib import admin, messages
+from django.core.exceptions import ValidationError
+
+from duenios.models import PersonaFisica
+
+from .servicios import crear_acceso
+
+
+class PersonaFisicaAccesoForm(forms.ModelForm):
+    crear_acceso = forms.BooleanField(
+        required=False,
+        label='Crear acceso al portal',
+        help_text=(
+            'Crea un usuario con el DNI y una contraseña temporal, que se muestra '
+            'una sola vez al guardar. La persona tiene que cambiarla al ingresar.'
+        ),
+    )
+
+    class Meta:
+        model = PersonaFisica
+        fields = '__all__'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get('crear_acceso') and cleaned_data.get('user'):
+            self.add_error('crear_acceso', 'Ya elegiste un usuario: destildá esta opción.')
+        return cleaned_data
+
+
+class AccesoPortalAdminMixin:
+    form = PersonaFisicaAccesoForm
+    actions = ['crear_acceso_portal']
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = list(super().get_fieldsets(request, obj))
+        if obj is None:  # la casilla es para el alta; después se usa la acción
+            fieldsets.append(('Acceso al portal', {'fields': ('crear_acceso',)}))
+        return fieldsets
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if form.cleaned_data.get('crear_acceso'):
+            self._crear_y_avisar(request, obj)
+
+    @admin.action(description='Crear acceso al portal (usuario con el DNI)', permissions=['change'])
+    def crear_acceso_portal(self, request, queryset):
+        for persona in queryset:
+            self._crear_y_avisar(request, persona)
+
+    def _crear_y_avisar(self, request, persona):
+        try:
+            user, clave = crear_acceso(persona)
+        except ValidationError as error:
+            self.message_user(request, f'{persona}: {" ".join(error.messages)}', messages.ERROR)
+            return
+        if clave:
+            self.message_user(
+                request,
+                f'Acceso creado para {persona}. Usuario: {user.username} · '
+                f'Contraseña temporal: {clave} · Se muestra una sola vez; '
+                f'la persona deberá cambiarla al ingresar.',
+                messages.SUCCESS,
+            )
+        else:
+            self.message_user(
+                request,
+                f'Se vinculó la cuenta que ya existía con el DNI {user.username} a {persona}. '
+                f'No se modificó su contraseña.',
+                messages.SUCCESS,
+            )
