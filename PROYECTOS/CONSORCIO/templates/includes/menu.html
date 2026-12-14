@@ -1,10 +1,77 @@
-<nav class="navbar navbar-dark bg-dark">
-  <div class="container flex-wrap">
-    <a class="navbar-brand" href="{% url 'inicio' %}">Consorcio</a>
-    <div class="d-flex flex-wrap gap-3">
-      <a class="nav-link text-light" href="{% url 'propietarios:lista' %}">Propietarios</a>
-      <a class="nav-link text-light" href="{% url 'unidades:lista' %}">Unidades</a>
-      <a class="nav-link text-light" href="/admin/">Admin</a>
+{% load static %}
+{% comment %}
+  Sidebar. En desktop (lg+) queda fijo a la izquierda; en celular es un offcanvas
+  que se abre con la hamburguesa de la topbar. El ítem activo sale de la app de la URL actual.
+{% endcomment %}
+{% with app=request.resolver_match.app_name vista=request.resolver_match.url_name %}
+  <aside class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="sidebar" aria-label="Menú principal">
+    <div class="sidebar-marca">
+      <a class="marca" href="{% url 'inicio' %}">
+        <img class="marca-logo" src="{% static 'images/logo-blanco.svg' %}" alt="" width="44" height="28">Consorcio Sur
+      </a>
+      <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas"
+              data-bs-target="#sidebar" aria-label="Cerrar menú"></button>
     </div>
-  </div>
-</nav>
+
+    <div class="offcanvas-body">
+      <nav>
+      {% if app == 'portal' %}
+        {# Portal del propietario: menú reducido, solo lectura #}
+        <span class="sidebar-seccion">Mi cuenta</span>
+        <a class="sidebar-link{% if vista == 'mi_cuenta' %} activo{% endif %}" href="{% url 'portal:mi_cuenta' %}"
+           {% if vista == 'mi_cuenta' %}aria-current="page"{% endif %}>
+          <i class="bi bi-person-circle"></i>Mi cuenta
+        </a>
+        <a class="sidebar-link{% if vista == 'mis_expensas' or vista == 'mi_expensa' %} activo{% endif %}" href="{% url 'portal:mis_expensas' %}"
+           {% if vista == 'mis_expensas' or vista == 'mi_expensa' %}aria-current="page"{% endif %}>
+          <i class="bi bi-receipt"></i>Mis expensas
+        </a>
+      {% else %}
+        <span class="sidebar-seccion">Gestión</span>
+        <a class="sidebar-link{% if vista == 'inicio' %} activo{% endif %}" href="{% url 'inicio' %}"
+           {% if vista == 'inicio' %}aria-current="page"{% endif %}>
+          <i class="bi bi-speedometer2"></i>Panel
+        </a>
+        <a class="sidebar-link{% if app == 'propietarios' %} activo{% endif %}" href="{% url 'propietarios:lista' %}"
+           {% if app == 'propietarios' %}aria-current="page"{% endif %}>
+          <i class="bi bi-people"></i>Propietarios
+        </a>
+        <a class="sidebar-link{% if app == 'unidades' %} activo{% endif %}" href="{% url 'unidades:lista' %}"
+           {% if app == 'unidades' %}aria-current="page"{% endif %}>
+          <i class="bi bi-door-open"></i>Unidades
+        </a>
+        <a class="sidebar-link{% if app == 'expensas' %} activo{% endif %}" href="{% url 'expensas:lista' %}"
+           {% if app == 'expensas' %}aria-current="page"{% endif %}>
+          <i class="bi bi-receipt"></i>Expensas
+        </a>
+        {% if user.is_staff %}
+          <span class="sidebar-seccion">Sistema</span>
+          <a class="sidebar-link" href="{% url 'admin:index' %}">
+            <i class="bi bi-gear"></i>Admin
+          </a>
+        {% endif %}
+      {% endif %}
+      </nav>
+
+      <div class="sidebar-pie">
+        {% if user.is_authenticated %}
+          <div class="sidebar-usuario">
+            <span class="avatar">{{ user.username|first|upper }}</span>
+            <div class="lh-sm">
+              <div class="fw-semibold">{{ user.username }}</div>
+              <small>{% if user.is_superuser %}Administrador{% elif user.is_staff %}Operador{% elif user.propietario %}Propietario{% else %}Inquilino{% endif %}</small>
+            </div>
+          </div>
+          {# Desde Django 5 el logout solo acepta POST (con CSRF), no un link GET #}
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-salir w-100">
+              <i class="bi bi-box-arrow-right"></i>Salir
+            </button>
+          </form>
+        {% endif %}
+        <p class="equipo">Equipo x64 · TUP13 Grupo 10</p>
+      </div>
+    </div>
+  </aside>
+{% endwith %}

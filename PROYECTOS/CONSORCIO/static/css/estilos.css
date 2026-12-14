@@ -1,8 +1,538 @@
-body {
-  background-color: #f5f6f8;
+/* =========================================================================
+   Consorcio Sur — estilos propios (inspirados en Tabler) sobre Bootstrap 5.3
+   ========================================================================= */
+
+/* ---------- 1. Paleta ----------------------------------------------------
+   Los colores se definen una sola vez como variables (--cs-*). Después se
+   "enchufan" en las variables de Bootstrap (--bs-*) para que las utilidades
+   (.text-primary, .bg-success-subtle, .alert-*, .progress...) usen la paleta
+   del sistema sin reescribir cada componente.                              */
+:root {
+  --cs-primario: #0f4c5c;
+  --cs-primario-oscuro: #0b3a46;
+  --cs-acento: #e36414;
+  --cs-acento-oscuro: #c45310;
+  --cs-exito: #2a9d8f;
+  --cs-alerta: #e9c46a;
+  --cs-peligro: #d1495b;
+  --cs-fondo: #f3f5f7;
+  --cs-borde: #e3e8ee;
+  --cs-texto: #1d2b36;
+  --cs-texto-suave: #66768a;
+  --cs-ancho-sidebar: 260px;
+  --cs-radio: .6rem;
+  --cs-sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+
+  --bs-font-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* --bs-body-bg NO se cambia: Bootstrap la usa también como fondo de .card y
+     .form-control (quedarían grises). El gris va solo en body, más abajo.  */
+  --bs-body-color: var(--cs-texto);
+  --bs-secondary-color: var(--cs-texto-suave);
+  --bs-border-color: var(--cs-borde);
+  --bs-border-radius: var(--cs-radio);
+  --bs-link-color: var(--cs-primario);
+  --bs-link-color-rgb: 15, 76, 92;
+  --bs-link-hover-color: var(--cs-acento);
+  --bs-link-hover-color-rgb: 227, 100, 20;
+
+  --bs-primary: var(--cs-primario);
+  --bs-primary-rgb: 15, 76, 92;
+  --bs-primary-bg-subtle: #e1edf0;
+  --bs-primary-border-subtle: #a9c8d0;
+  --bs-primary-text-emphasis: #08303a;
+
+  --bs-success: var(--cs-exito);
+  --bs-success-rgb: 42, 157, 143;
+  --bs-success-bg-subtle: #ddf2ef;
+  --bs-success-border-subtle: #a6dbd3;
+  --bs-success-text-emphasis: #13574f;
+
+  --bs-warning: var(--cs-alerta);
+  --bs-warning-rgb: 233, 196, 106;
+  --bs-warning-bg-subtle: #fcf4de;
+  --bs-warning-border-subtle: #f3dda5;
+  --bs-warning-text-emphasis: #6e5310;
+
+  --bs-danger: var(--cs-peligro);
+  --bs-danger-rgb: 209, 73, 91;
+  --bs-danger-bg-subtle: #f9e2e5;
+  --bs-danger-border-subtle: #eeb3bb;
+  --bs-danger-text-emphasis: #7a1f2c;
+
+  /* "info" (mensajes informativos) usa el primario suave */
+  --bs-info-bg-subtle: var(--bs-primary-bg-subtle);
+  --bs-info-border-subtle: var(--bs-primary-border-subtle);
+  --bs-info-text-emphasis: var(--bs-primary-text-emphasis);
 }
 
-.table td,
-.table th {
-  vertical-align: middle;
+body {
+  font-family: var(--bs-font-sans-serif);
+  font-size: .9375rem;
+  background-color: var(--cs-fondo);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 2. Botones ---------------------------------------------------
+   Bootstrap compila los colores de los botones, así que se reasignan sus
+   variables (--bs-btn-*) para cada variante que usamos.                    */
+.btn { font-weight: 500; border-radius: .5rem; }
+.btn .bi { margin-right: .35rem; }
+.btn-sm .bi { margin-right: .25rem; }
+
+.btn-primary {
+  --bs-btn-bg: var(--cs-primario);
+  --bs-btn-border-color: var(--cs-primario);
+  --bs-btn-hover-bg: var(--cs-primario-oscuro);
+  --bs-btn-hover-border-color: var(--cs-primario-oscuro);
+  --bs-btn-active-bg: var(--cs-primario-oscuro);
+  --bs-btn-active-border-color: var(--cs-primario-oscuro);
+  --bs-btn-disabled-bg: var(--cs-primario);
+  --bs-btn-disabled-border-color: var(--cs-primario);
+  --bs-btn-focus-shadow-rgb: 15, 76, 92;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--cs-primario);
+  --bs-btn-border-color: var(--bs-primary-border-subtle);
+  --bs-btn-hover-bg: var(--cs-primario);
+  --bs-btn-hover-border-color: var(--cs-primario);
+  --bs-btn-active-bg: var(--cs-primario-oscuro);
+  --bs-btn-active-border-color: var(--cs-primario-oscuro);
+  --bs-btn-focus-shadow-rgb: 15, 76, 92;
+}
+/* Acento naranja: la acción principal de cada pantalla */
+.btn-acento {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--cs-acento);
+  --bs-btn-border-color: var(--cs-acento);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--cs-acento-oscuro);
+  --bs-btn-hover-border-color: var(--cs-acento-oscuro);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--cs-acento-oscuro);
+  --bs-btn-active-border-color: var(--cs-acento-oscuro);
+  --bs-btn-focus-shadow-rgb: 227, 100, 20;
+}
+.btn-success {
+  --bs-btn-bg: var(--cs-exito);
+  --bs-btn-border-color: var(--cs-exito);
+  --bs-btn-hover-bg: #23867a;
+  --bs-btn-hover-border-color: #23867a;
+  --bs-btn-active-bg: #1e7369;
+  --bs-btn-active-border-color: #1e7369;
+  --bs-btn-focus-shadow-rgb: 42, 157, 143;
+}
+.btn-danger {
+  --bs-btn-bg: var(--cs-peligro);
+  --bs-btn-border-color: var(--cs-peligro);
+  --bs-btn-hover-bg: #b83d4e;
+  --bs-btn-hover-border-color: #b83d4e;
+  --bs-btn-active-bg: #a23544;
+  --bs-btn-active-border-color: #a23544;
+  --bs-btn-focus-shadow-rgb: 209, 73, 91;
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--cs-peligro);
+  --bs-btn-border-color: var(--bs-danger-border-subtle);
+  --bs-btn-hover-bg: var(--cs-peligro);
+  --bs-btn-hover-border-color: var(--cs-peligro);
+  --bs-btn-active-bg: #b83d4e;
+  --bs-btn-active-border-color: #b83d4e;
+}
+.btn-light {
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--cs-borde);
+  --bs-btn-hover-bg: #f6f8fa;
+  --bs-btn-hover-border-color: #d3dae2;
+  --bs-btn-color: var(--cs-texto);
+}
+
+/* ---------- 3. Layout: sidebar + contenido ------------------------------- */
+.sidebar {
+  --bs-offcanvas-width: var(--cs-ancho-sidebar);
+  --bs-offcanvas-bg: var(--cs-primario);
+  --bs-offcanvas-color: #fff;
+  color: #fff;
+}
+/* En desktop Bootstrap fuerza el fondo de .offcanvas-lg a transparente con
+   !important; con más especificidad lo volvemos a pintar.                   */
+.sidebar.offcanvas-lg { background-color: var(--cs-primario) !important; }
+
+.sidebar .offcanvas-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 0 .75rem 1rem;
+  overflow-y: auto;
+}
+
+@media (min-width: 992px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--cs-ancho-sidebar);
+    display: flex;
+    flex-direction: column;
+    z-index: 1030;
+  }
+  .sidebar.offcanvas-lg .offcanvas-body { display: flex; flex-grow: 1; padding: 0 .75rem 1rem; overflow-y: auto; }
+  .contenido { margin-left: var(--cs-ancho-sidebar); }
+}
+
+.sidebar-marca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -.01em;
+  color: inherit;
+  text-decoration: none;
+}
+.marca:hover { color: inherit; }
+/* Logo (llave con edificios). viewBox recortado al dibujo: proporción 56:36,
+   así que se fija el alto y el ancho sale solo (width: auto).               */
+.marca-logo { height: 1.6rem; width: auto; flex-shrink: 0; }
+
+.sidebar-seccion {
+  display: block;
+  margin: 1rem .75rem .35rem;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .5);
+}
+
+.sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .6rem .75rem;
+  margin-bottom: .15rem;
+  border-radius: .5rem;
+  color: rgba(255, 255, 255, .78);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.sidebar-link .bi { font-size: 1.1rem; }
+.sidebar-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.sidebar-link.activo { background: rgba(255, 255, 255, .14); color: #fff; }
+.sidebar-link.activo::before {   /* marca naranja a la izquierda del ítem activo */
+  content: '';
+  position: absolute;
+  left: -.75rem;
+  top: .45rem;
+  bottom: .45rem;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--cs-acento);
+}
+
+.sidebar-pie {
+  margin-top: auto;
+  padding: 1rem .25rem 0;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+.sidebar-usuario { display: flex; align-items: center; gap: .65rem; margin-bottom: .75rem; }
+.sidebar-usuario small { color: rgba(255, 255, 255, .6); }
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .16);
+  font-weight: 600;
+}
+.btn-salir {
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: rgba(255, 255, 255, .3);
+  --bs-btn-hover-color: var(--cs-primario);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #fff;
+}
+.equipo {
+  margin: .9rem 0 0;
+  font-size: .75rem;
+  text-align: center;
+  color: rgba(255, 255, 255, .5);
+}
+
+/* Topbar: solo en celular/tablet (d-lg-none en el HTML) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem 1rem;
+  background: var(--cs-primario);
+  color: #fff;
+  box-shadow: var(--cs-sombra);
+}
+.btn-hamburguesa {
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: rgba(255, 255, 255, .12);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: rgba(255, 255, 255, .2);
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: .25rem .45rem;
+}
+.btn-hamburguesa .bi { margin: 0; }
+
+.contenido-interno {
+  max-width: 1280px;
+  padding: 1.25rem 1rem 2.5rem;
+}
+@media (min-width: 768px) { .contenido-interno { padding: 2rem 2rem 3rem; } }
+
+/* ---------- 4. Encabezado de página ------------------------------------- */
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.encabezado-pretitulo {
+  margin-bottom: .2rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--cs-texto-suave);
+}
+.encabezado-titulo { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; }
+.encabezado-subtitulo { margin: .25rem 0 0; color: var(--cs-texto-suave); }
+.encabezado-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ---------- 5. Tarjetas y tablas ---------------------------------------- */
+.card {
+  border-color: var(--cs-borde);
+  border-radius: var(--cs-radio);
+  box-shadow: var(--cs-sombra);
+}
+.card-header {
+  background: #fff;
+  border-bottom-color: var(--cs-borde);
+  padding: .9rem 1.25rem;
+}
+.card-titulo { margin: 0; font-size: 1rem; font-weight: 600; }
+
+.tabla { margin-bottom: 0; }
+.tabla > :not(caption) > * > * { padding: .75rem 1rem; vertical-align: middle; }
+.tabla thead th {
+  background: #f7f9fb;
+  color: var(--cs-texto-suave);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom-color: var(--cs-borde);
+}
+/* nowrap: en celular la tabla no se aplasta, scrollea dentro de .table-responsive */
+.tabla td { white-space: nowrap; border-color: #eef1f4; }
+.tabla tbody tr:last-child td { border-bottom: 0; }
+.tabla a { font-weight: 500; text-decoration: none; }
+.tabla a:hover { text-decoration: underline; }
+.tabla .acciones { text-align: right; }
+.tabla tfoot td { background: #f7f9fb; font-weight: 600; }
+.monto { font-variant-numeric: tabular-nums; text-align: right; }
+/* Dato que en celular se muestra debajo del principal (su columna se oculta) */
+.dato-secundario { font-size: .8rem; color: var(--cs-texto-suave); }
+
+.datos dt { font-weight: 500; color: var(--cs-texto-suave); }
+.datos dd { margin-bottom: .9rem; }
+
+/* ---------- 6. Badges de estado ------------------------------------------ */
+.badge-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .35em .65em;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: .75rem;
+}
+.badge-pagada { background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.badge-impaga { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+
+/* ---------- 7. Estados vacíos y mensajes -------------------------------- */
+.estado-vacio { padding: 3rem 1rem; text-align: center; }
+.estado-vacio-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--cs-primario);
+  font-size: 1.6rem;
+}
+.estado-vacio-titulo { margin-bottom: .25rem; font-weight: 600; font-size: 1.05rem; }
+
+.alert { display: flex; align-items: flex-start; gap: .6rem; border-radius: var(--cs-radio); }
+.alert > .bi { font-size: 1.15rem; line-height: 1.3; }
+
+/* ---------- 8. Formularios ---------------------------------------------- */
+.form-control,
+.form-select { border-radius: .5rem; border-color: #d6dde5; }
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--cs-primario);
+  box-shadow: 0 0 0 .2rem rgba(15, 76, 92, .15);
+}
+.form-label { font-weight: 500; }
+.form-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-top: 1rem;
+  margin-top: .5rem;
+  border-top: 1px solid var(--cs-borde);
+}
+
+/* ---------- 9. Panel (dashboard) ---------------------------------------- */
+.kpi { display: flex; align-items: center; gap: 1rem; }
+.kpi-icono {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: .7rem;
+  font-size: 1.4rem;
+}
+.kpi-etiqueta { margin: 0; font-size: .8rem; font-weight: 500; color: var(--cs-texto-suave); }
+.kpi-valor {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-detalle { margin: 0; font-size: .78rem; color: var(--cs-texto-suave); }
+.kpi-peligro { background: var(--bs-danger-bg-subtle); color: var(--cs-peligro); }
+.kpi-exito { background: var(--bs-success-bg-subtle); color: var(--cs-exito); }
+.kpi-alerta { background: var(--bs-warning-bg-subtle); color: #b38a1c; }
+.kpi-primario { background: var(--bs-primary-bg-subtle); color: var(--cs-primario); }
+
+.progress { height: .65rem; border-radius: 999px; background: #e8edf2; }
+.progress-bar { background-color: var(--cs-exito); border-radius: 999px; }
+
+/* ---------- 10. Login --------------------------------------------------- */
+.pagina-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1rem;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(227, 100, 20, .10), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(15, 76, 92, .14), transparent 45%),
+    var(--cs-fondo);
+}
+.login { width: 100%; max-width: 400px; }
+.login-marca { margin-bottom: 1.5rem; text-align: center; color: var(--cs-primario); }
+.login-marca .marca { font-size: 1.4rem; }
+.login-logo { display: block; height: 3.5rem; width: auto; margin: 0 auto .75rem; }
+.login-marca p { margin: .35rem 0 0; color: var(--cs-texto-suave); }
+.login .equipo { color: var(--cs-texto-suave); }
+
+/* ---------- 11. Tablas en celular ---------------------------------------
+   Debajo de md (768px) las columnas secundarias se ocultan en el HTML con
+   d-none d-md-table-cell; acá se achica el padding y los botones de acción
+   quedan solo con ícono. El texto se oculta "visualmente" (no con display:none)
+   para que los lectores de pantalla lo sigan leyendo.                      */
+@media (max-width: 767.98px) {
+  .tabla > :not(caption) > * > * { padding: .65rem .5rem; }
+  .tabla > :not(caption) > * > :first-child { padding-left: 1rem; }
+  .tabla > :not(caption) > * > :last-child { padding-right: .75rem; }
+  .tabla .acciones .btn .bi { margin-right: 0; }
+  .tabla .oculto-en-movil {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- 12. Inquilinos ---------------------------------------------- */
+.login-ancho { max-width: 480px; }   /* el registro tiene más campos que el login */
+.codigo-invitacion {
+  display: inline-block;
+  padding: .15rem .55rem;
+  border: 1px dashed var(--bs-primary-border-subtle);
+  border-radius: .4rem;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--cs-primario);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+/* Historial de inquilinos en el detalle de la unidad */
+.historial-titulo {
+  margin-bottom: .6rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--cs-texto-suave);
+}
+.historial li + li { margin-top: .6rem; }
+
+/* ---------- 13. Cupones de pago (simulados) ----------------------------- */
+.badge-anulada { background: var(--bs-secondary-bg); color: var(--cs-texto-suave); }
+.badge-cupon {
+  margin-left: .25rem;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--cs-primario);
+  text-decoration: none;
+}
+.codigo-cupon {
+  margin: 0 0 1.25rem;
+  padding: .75rem 1rem;
+  border: 2px dashed var(--bs-primary-border-subtle);
+  border-radius: .5rem;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--cs-primario);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: clamp(1.5rem, 6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-align: center;
+  word-break: break-all;
+}
+.codigo-cupon-chico {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Impresión: solo el cupón. Sin menú, topbar, mensajes ni botones. */
+@media print {
+  .sidebar, .topbar, .alert, .encabezado-acciones, .no-imprimir, .btn { display: none !important; }
+  .contenido { margin-left: 0 !important; }
+  .contenido-interno { padding: 0 !important; }
+  body { background: #fff !important; }
+  .card { border: 1px solid #999 !important; box-shadow: none !important; break-inside: avoid; }
+  .pagina-cupon .col-lg-8 { flex: 0 0 100%; max-width: 100%; }
+  .codigo-cupon { background: #fff !important; border-color: #000 !important; color: #000 !important; }
 }
