@@ -3,24 +3,21 @@
 Cada vista recibe el pedido, usa un formulario o un servicio, y elige la
 plantilla. Las reglas NO están acá: están en servicios.py.
 """
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views import View
 from django.views.generic import DetailView, FormView, ListView, TemplateView
 
-from . import servicios
-from .forms import AgendaForm, FiltroTurnosForm, ReservaForm
 from veterinarios.models import Veterinario
 
+from . import servicios
+from .forms import AgendaForm, FiltroTurnosForm, ReservaForm
 from .models import Turno
-
-# Por ahora alcanza con estar logueado. Cuando el grupo tenga el permiso de
-# "solo personal", se reemplaza LoginRequiredMixin por ese permiso.
 
 
 def _mensaje_de_error(error):
@@ -188,3 +185,26 @@ class CancelarTurnoView(LoginRequiredMixin, View):
             # error = cartel rojo. La cancelación salió bien, pero se destaca como baja.
             messages.error(request, 'El turno fue cancelado.')
         return redirect('turnos:detalle', pk=turno.pk)
+
+
+class AgendaSemanaView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
+    """Muestra los turnos agendados para los próximos 7 días (solo personal)."""
+    template_name = 'turnos/semana.html'
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        hoy = timezone.localdate()
+        dias = []
+        for i in range(7):
+            fecha = hoy + timedelta(days=i)
+            turnos_dia = (
+                Turno.objects.filter(fecha_hora__date=fecha)
+                .select_related('mascota', 'veterinario')
+                .order_by('fecha_hora')
+            )
+            dias.append({'fecha': fecha, 'turnos': turnos_dia})
+        contexto['dias'] = dias
+        return contexto

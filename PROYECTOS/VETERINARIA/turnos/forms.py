@@ -23,7 +23,7 @@ class AgendaForm(forms.Form):
     def clean_fecha(self):
         fecha = self.cleaned_data['fecha']
         if fecha.weekday() == 6:
-            raise forms.ValidationError('La veterinaria atiende únicamente de lunes a sábado.')
+            raise forms.ValidationError('Los domingos no hay atención.')
         return fecha
 
 
