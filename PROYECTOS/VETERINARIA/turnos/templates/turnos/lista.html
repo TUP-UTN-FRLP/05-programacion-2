@@ -4,9 +4,11 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0"><i class="bi bi-calendar-check"></i> Turnos</h1>
+    <h1 class="h3 mb-0"><i class="bi bi-calendar-check"></i> {% if user.is_staff %}Turnos{% else %}Mis turnos{% endif %}</h1>
     <div class="d-flex gap-2">
-        <a href="{% url 'turnos:semana' %}" class="btn btn-outline-success">Agenda semanal</a>
+        {% if user.is_staff %}
+            <a href="{% url 'turnos:semana' %}" class="btn btn-outline-success">Agenda semanal</a>
+        {% endif %}
         <a href="{% url 'turnos:agenda' %}" class="btn btn-success">Reservar un turno</a>
     </div>
 </div>
@@ -33,11 +35,7 @@
                 {% else %}<span class="badge badge-soft-danger">{{ turno.get_estado_display }}</span>{% endif %}
             </td>
             <td class="text-end text-nowrap">
-                <a href="{% url 'turnos:detalle' turno.pk %}" class="me-2">Ver</a>
-                <a href="{% url 'portal:historia_clinica' turno.mascota_id %}" target="_blank" rel="noopener"
-                   class="btn btn-sm btn-outline-success">
-                    <i class="bi bi-journal-medical"></i> Historia clínica
-                </a>
+                <a href="{% url 'turnos:detalle' turno.pk %}">Ver</a>
             </td>
         </tr>
     {% empty %}
