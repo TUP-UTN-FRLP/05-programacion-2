@@ -56,6 +56,8 @@ class CanchaViewsTest(TestCase):
     def setUp(self):
         self.sede = crear_sede()
         self.cancha = Cancha.objects.create(**datos(), sede=self.sede)
+        staff = get_user_model().objects.create_user('staffcrud', password='x', is_staff=True)
+        self.client.force_login(staff)
 
     def test_lista_y_formularios(self):
         for nombre, args in [("lista", []), ("crear_cancha", []),
@@ -83,6 +85,35 @@ class CanchaViewsTest(TestCase):
 
     def test_editar_inexistente_da_404(self):
         self.assertEqual(self.client.get(reverse("cancha:editar_cancha", args=[999])).status_code, 404)
+
+
+class CanchaPermisosTest(TestCase):
+    """El listado es público; crear/editar/eliminar son solo de admin."""
+
+    def setUp(self):
+        self.sede = crear_sede()
+        self.cancha = Cancha.objects.create(**datos(), sede=self.sede)
+
+    def test_listado_es_publico(self):
+        self.assertEqual(self.client.get(reverse("cancha:lista")).status_code, 200)
+
+    def test_anonimo_no_puede_crear_editar_ni_eliminar(self):
+        for nombre, args in [("crear_cancha", []), ("editar_cancha", [self.cancha.pk]),
+                              ("eliminar_cancha", [self.cancha.pk])]:
+            r = self.client.get(reverse(f"cancha:{nombre}", args=args))
+            self.assertEqual(r.status_code, 302, nombre)
+
+    def test_usuario_comun_no_puede_crear_editar_ni_eliminar(self):
+        comun = get_user_model().objects.create_user('comuncancha', password='x')
+        self.client.force_login(comun)
+        for nombre, args in [("crear_cancha", []), ("editar_cancha", [self.cancha.pk]),
+                              ("eliminar_cancha", [self.cancha.pk])]:
+            r = self.client.get(reverse(f"cancha:{nombre}", args=args))
+            self.assertEqual(r.status_code, 403, nombre)
+
+    def test_anonimo_no_puede_eliminar_por_post(self):
+        self.client.post(reverse("cancha:eliminar_cancha", args=[self.cancha.pk]))
+        self.assertTrue(Cancha.objects.filter(pk=self.cancha.pk).exists())
 
 
 class CanchaIntegracionTest(TestCase):

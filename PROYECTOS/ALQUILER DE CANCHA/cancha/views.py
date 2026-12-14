@@ -1,4 +1,7 @@
 from django.shortcuts import get_object_or_404, redirect, render
+
+from cuentas.permisos import admin_required
+
 from .models import Cancha
 from .forms import CanchaForm
 from geografia.models import Ciudad, Sede
@@ -33,6 +36,7 @@ def listar_canchas(req):
         'deporte_seleccionado': deporte,
     })
 
+@admin_required
 def crear_cancha(req):
     if req.method == 'POST':
         form = CanchaForm(req.POST)
@@ -43,6 +47,7 @@ def crear_cancha(req):
         form = CanchaForm()
     return render(req, 'cancha/crear_cancha.html', {'form': form})
 
+@admin_required
 def editar_cancha(req, pk):
     cancha = get_object_or_404(Cancha, pk=pk)
     if req.method == 'POST':
@@ -54,6 +59,7 @@ def editar_cancha(req, pk):
         form = CanchaForm(instance=cancha)
     return render(req, 'cancha/editar_cancha.html', {'form': form})
 
+@admin_required
 def eliminar_cancha(req, pk):
     cancha = get_object_or_404(Cancha, pk=pk)
     if req.method == 'POST':
