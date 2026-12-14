@@ -96,7 +96,10 @@ footer.pie-pagina strong { color: #fff; }
 .hero-canchea {
     background: linear-gradient(135deg, var(--azul-marino) 0%, var(--azul-oscuro) 55%, var(--azul) 100%);
     color: #fff;
-    padding: 64px 0 56px;
+    min-height: calc(100vh - 72px);
+    display: flex;
+    align-items: center;
+    padding: 56px 0;
     position: relative;
 }
 .hero-canchea::after {
@@ -109,7 +112,11 @@ footer.pie-pagina strong { color: #fff; }
 .hero-canchea .container { position: relative; z-index: 1; }
 .hero-canchea h1 { font-weight: 800; font-size: 2.6rem; line-height: 1.25; }
 .hero-canchea .lead { color: rgba(255, 255, 255, .85); }
-.hero-canchea .bi { font-size: 5rem; opacity: .9; }
+.hero-canchea .icono-decorativo { font-size: 10rem; opacity: .9; }
+.hero-canchea .btn-light { color: var(--azul-marino); font-weight: 700; }
+.hero-canchea .btn-light:hover { background: #fff; color: var(--azul); }
+.hero-canchea .btn-outline-light { font-weight: 700; border-width: 2px; }
+.hero-canchea .btn-outline-light:hover { color: var(--azul-marino); }
 @media (max-width: 576px) {
     .hero-canchea h1 { font-size: 2rem; }
 }

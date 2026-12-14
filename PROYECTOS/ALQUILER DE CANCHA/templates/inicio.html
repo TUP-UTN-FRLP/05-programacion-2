@@ -10,15 +10,15 @@
             <div class="col-lg-8">
                 <h1 class="mb-3">Reservá tu cancha de forma <span class="text-celeste">fácil y rápida</span></h1>
                 <p class="lead col-lg-9">Mirá la disponibilidad, elegí tu deporte favorito y reservá en segundos, desde cualquier dispositivo.</p>
-                <div class="d-flex flex-wrap gap-2 mt-4">
-                    <a class="btn btn-light btn-lg" href="{% url 'cancha:lista' %}"><i class="bi bi-calendar-check"></i> Buscar canchas</a>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a class="btn btn-light btn-lg px-4" href="{% url 'cancha:lista' %}"><i class="bi bi-calendar-check"></i> Buscar canchas</a>
                     {% if not request.user.is_authenticated %}
-                        <a class="btn btn-outline-light btn-lg" href="{% url 'cuentas:registro' %}">Crear cuenta</a>
+                        <a class="btn btn-outline-light btn-lg px-4" href="{% url 'cuentas:registro' %}"><i class="bi bi-person-plus"></i> Crear cuenta</a>
                     {% endif %}
                 </div>
             </div>
             <div class="col-lg-4 text-center d-none d-lg-block">
-                <i class="bi bi-dribbble"></i>
+                <i class="bi bi-dribbble icono-decorativo"></i>
             </div>
         </div>
     </div>
