@@ -1,183 +1,63 @@
-# Alquiler-de-Canchas
+# CanchaLibre
 
-Integrantes:
+Sistema web para administrar canchas deportivas y gestionar reservas, desarrollado como proyecto final de Programación II (TUP UTN FRLP).
 
-Tisera Camila - Líder Técnica
-Lorea Manuel
-Tovio Joaquin
+## Integrantes
 
-# Descripcion
+- Camila Tisera — Líder técnica
+- Manuel Lorea
+- Joaquín Tovio
 
-Sistema web de gestión y alquiler de canchas deportivas desarrollado con Python y Django. Permite administrar canchas, usuarios, reservas, disponibilidad y pagos. Proyecto final de Programación.
+## Funcionalidades
 
-## Módulo de Usuarios
+- Catálogo público de canchas habilitadas, con filtro por deporte.
+- Registro e inicio de sesión con correo electrónico.
+- Administración de usuarios, canchas y deportes para personal staff.
+- Alta de reservas con confirmación inmediata.
+- Validación de fecha, horario operativo, cancha habilitada y superposición.
+- Consulta de disponibilidad por deporte, cancha y fecha.
+- Agenda diaria para staff, con filtros y detalle de reservas.
+- Cancelación de reservas y liberación de los horarios cancelados.
+- Carga y visualización de fotografías de canchas.
 
-El sistema cuenta con un modelo de usuario personalizado de Django. Cada usuario tiene una cuenta de acceso con email y contraseña cifrada, además de sus datos personales.
+> El proyecto no posee todavía un modelo ni un flujo persistente de pagos. La agenda muestra el importe calculado a partir del precio por hora de la cancha.
 
-### Operaciones disponibles
+## Roles y accesos
 
-- Listar usuarios registrados.
-- Registrar un usuario.
-- Editar los datos de un usuario.
-- Eliminar un usuario, previa confirmación.
-- Asignar un rol al crear o editar un usuario.
+| Rol | Accesos principales |
+| --- | --- |
+| Visitante | Inicio, catálogo, disponibilidad y registro. No puede confirmar reservas. |
+| Cliente autenticado | Crear y cancelar sus propias reservas, consultar disponibilidad y ver sus reservas. |
+| Staff activo | Administración de usuarios, canchas, deportes, reservas y agenda. Puede cancelar reservas de cualquier cliente. |
 
-Las pantallas del CRUD solo pueden ser utilizadas por cuentas con acceso al panel de administración. No se implementaron filtros ni búsquedas.
+Una cuenta con `is_active=False` no puede autenticarse y recibe un mensaje para contactar soporte. Las rutas administrativas se protegen en el backend mediante `staff_required`.
 
-### Datos de cada usuario
+## Requisitos
 
-| Campo | Característica |
-|-------|----------------|
-| Nombre | Obligatorio. Solo permite letras y espacios. |
-| Apellido | Obligatorio. Solo permite letras y espacios. |
-| DNI | Obligatorio, único y compuesto por 7 u 8 dígitos. |
-| Teléfono | Obligatorio, único y compuesto por 8 a 15 dígitos sin espacios. |
-| Correo electrónico | Obligatorio, con formato válido, único y utilizado para iniciar sesión. |
-| Fecha de nacimiento | Obligatoria. Se ingresa en formato `dd/mm/aaaa`. Debe ser anterior al día actual y no superar 120 años de antigüedad. |
-| Contraseña | Obligatoria al crear la cuenta. Django la guarda cifrada y solicita confirmación. |
-| Estado | Se representa mediante `is_active`. Por defecto, un usuario está activo; si se desactiva, no podrá iniciar sesión. |
-| Rol | Obligatorio. Se selecciona entre Administrador, Empleado o Cliente. |
+- Python 3.8 o superior
+- MySQL 8
+- Dependencias de [`requirements.txt`](requirements.txt)
 
-El botón para guardar un usuario permanece deshabilitado hasta que los campos obligatorios estén completos y cumplan las validaciones básicas del navegador. Django realiza nuevamente las validaciones en el servidor para proteger los datos.
+## Instalación
 
-### Roles y permisos
-
-Los roles se implementan con los grupos provistos por Django. La migración inicial crea los grupos Administrador, Empleado y Cliente. En el futuro se podrán asignar permisos concretos a cada grupo, por ejemplo permitir que un empleado gestione reservas sin modificar usuarios.
-
-El primer usuario administrador es un superusuario de Django. Tiene control total del sistema, independientemente de su grupo.
-
-### Acceso actual
-
-Actualmente, el acceso administrativo se realiza desde `/admin/login/` con el superusuario creado mediante `createsuperuser`. Solo las cuentas marcadas como personal administrativo pueden acceder al panel y al CRUD de usuarios.
-
-Las cuentas con rol Cliente ya cuentan con email y contraseña cifrada, pero la pantalla pública para iniciar sesión será implementada en una etapa posterior. Un Cliente no puede ingresar al panel `/admin/`.
-
-### Rutas
-
-| Ruta | Acción |
-|------|--------|
-| `/usuarios/` | Listar usuarios. |
-| `/usuarios/nuevo/` | Registrar un usuario. |
-| `/usuarios/<id>/editar/` | Editar un usuario. |
-| `/usuarios/<id>/eliminar/` | Confirmar y eliminar un usuario. |
-
-Los usuarios también se administran desde el panel de Django, en `/admin/`. Allí se pueden asignar grupos, permisos y acceso al panel.
-
-### Migración del módulo
-
-El módulo incluye una única migración inicial en `usuarios/migrations/0001_initial.py`. Después de configurar la base de datos, aplicarla con:
-
-```bash
-python manage.py migrate
-```
-
-Luego se crea el primer administrador mediante el comando:
-
-```bash
-python manage.py createsuperuser
-```
-
-El comando solicita el correo electrónico, nombre, apellido, DNI, teléfono, fecha de nacimiento y contraseña. No se crea mediante una migración para evitar guardar una contraseña en el código fuente.
-
-### Ejecución del proyecto
-
-Con las migraciones aplicadas y el superusuario creado, iniciar el servidor con:
-
-```bash
-python manage.py runserver
-```
-
-Rutas principales:
-
-| Dirección | Uso |
-|-----------|-----|
-| `http://127.0.0.1:8000/` | Página de inicio. |
-| `http://127.0.0.1:8000/admin/` | Panel de administración e inicio de sesión administrativo. |
-| `http://127.0.0.1:8000/usuarios/` | CRUD de usuarios para personal administrativo. |
-
-### Pruebas automatizadas
-
-El módulo Usuarios cuenta con pruebas para el CRUD, las validaciones, la contraseña, los roles y el acceso restringido. Para ejecutarlas:
-
-```bash
-python manage.py test usuarios
-```
-
-
-## Configuración del entorno de desarrollo
-
-### Tecnologías utilizadas
-
-| Tecnología | Versión |
-|------------|---------|
-| Python | 3.8.10 |
-| Django | 4.2.30 |
-| MySQL | 8.0.46 |
-| mysqlclient | 2.2.7 |
-| django-environ | 0.11.2 |
-
-### Configuración implementada
-
-- Integración de MySQL como motor de base de datos.
-- Reemplazo de la configuración predeterminada de SQLite.
-- Incorporación de mysqlclient como conector de MySQL.
-- Incorporación de django-environ para gestionar variables de entorno.
-- Centralización de dependencias en requirements.txt.
-- Externalización de credenciales y configuraciones sensibles.
-- Configuración de .gitignore para excluir archivos locales y privados.
-- Validación de la configuración y conexión a MySQL.
-
-### Instalación y configuración
-
-Todos los comandos deben ejecutarse desde la carpeta
-de la aplicación, donde se encuentra manage.py.
-
-#### 1. Acceder al proyecto
-
-Desde la raíz del repositorio:
+Ejecutar los comandos desde la carpeta que contiene `manage.py`.
 
 ```bash
 cd "PROYECTOS/ALQUILER DE CANCHAS"
-```
-
-#### 2. Crear y activar el entorno virtual
-
-Linux:
-
-```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-Windows (PowerShell):
-
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-#### 3. Instalar las dependencias
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-#### 4. Configurar la base de datos
+En Windows PowerShell, activar el entorno con:
 
-Contar con una instancia activa de MySQL 8.
-
-Si la base de datos todavía no existe, crearla:
-
-```sql
-CREATE DATABASE IF NOT EXISTS alquiler_de_canchas
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
-#### 5. Configurar las variables de entorno
+### Variables de entorno
 
-Crear un archivo .env utilizando .env.example
-como referencia.
+Crear `.env` a partir de `.env.example`:
 
 ```env
 SECRET_KEY=clave_secreta
@@ -191,49 +71,81 @@ DATABASE_HOST=127.0.0.1
 DATABASE_PORT=3306
 ```
 
-Para generar una clave secreta:
+Crear previamente la base de datos:
 
-```bash
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```sql
+CREATE DATABASE IF NOT EXISTS alquiler_de_canchas
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 ```
 
-Cada integrante deberá configurar sus propias credenciales.
+### Migraciones y ejecución
 
-#### 6. Verificar la configuración
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+La migración `canchas.0005_remove_reserva_unique_reserva_cancha_fecha_hora` es necesaria para que una reserva cancelada libere una franja que luego pueda volver a reservarse.
+
+## Rutas relevantes
+
+| Ruta | Uso |
+| --- | --- |
+| `/` | Inicio. |
+| `/canchas/` | Catálogo público. |
+| `/ingresar/` | Inicio de sesión. |
+| `/usuarios/registrarme/` | Registro de clientes. |
+| `/reservas/disponibilidad/` | Disponibilidad por fecha. |
+| `/reservas/nueva/` | Crear reserva; requiere autenticación. |
+| `/reservas/mis-reservas/` | Reservas propias. |
+| `/reservas/agenda/` | Agenda diaria; requiere staff. |
+| `/reservas/administracion/` | Administración de reservas; requiere staff. |
+| `/usuarios/` | Administración de usuarios; requiere staff. |
+| `/canchas/gestion/` | Administración de canchas; requiere staff. |
+| `/admin/` | Administración estándar de Django. |
+
+## Reglas de reservas
+
+- Las reservas se realizan entre las **08:00** y las **23:00**.
+- La fecha debe ser actual o futura.
+- Solo se puede reservar una cancha habilitada.
+- Una reserva nueva queda en estado `Confirmada`.
+- Las reservas `Pendiente` y `Confirmada` bloquean franjas que se superponen, incluso parcialmente.
+- Las reservas `Cancelada` no bloquean disponibilidad.
+- Al crear una reserva se vuelve a consultar la disponibilidad dentro de una transacción y se bloquea la cancha con `select_for_update()`, compatible con MySQL.
+
+## Pruebas
+
+La configuración de producción usa MySQL. Para ejecutar la suite de forma aislada, el proyecto incluye `config.settings_test`, que utiliza SQLite en memoria:
+
+```bash
+python manage.py test --settings=config.settings_test
+```
+
+La suite cubre autenticación, permisos, CRUD de usuarios/deportes/canchas, disponibilidad, agenda, privacidad de datos, reservas, cancelaciones y solapamientos.
+
+También son útiles:
 
 ```bash
 python manage.py check
+python manage.py makemigrations --check --dry-run
 ```
 
-#### 7. Verificar la conexión a MySQL
+## Documentación técnica
 
-```bash
-python manage.py shell -c "from django.db import connection; cursor = connection.cursor(); cursor.execute('SELECT VERSION(), DATABASE()'); print(cursor.fetchone())"
-```
+La arquitectura, modelo de datos, decisiones técnicas, seguridad, agenda y estrategia de pruebas se describen en [docs/tecnica.md](docs/tecnica.md).
 
-Resultado obtenido en el entorno de referencia:
+## Estructura principal
 
 ```text
-('8.0.46', 'alquiler_de_canchas')
+config/       Configuración de Django y settings de pruebas
+core/         Inicio, autenticación y autorización común
+usuarios/     Usuario personalizado y administración de usuarios
+canchas/      Deportes, canchas, imágenes y modelo de Reserva
+reservas/     Disponibilidad, agenda y circuito de reservas
+templates/    Template base compartido
+static/       Hojas de estilo
+media/        Fotografías cargadas localmente (no versionadas)
 ```
-
-### Archivos de configuración
-
-| Archivo | Descripción |
-|---------|-------------|
-| requirements.txt | Dependencias del proyecto |
-| config/settings.py | Configuración de Django |
-| .env.example | Plantilla de variables de entorno |
-| .env | Configuración local y privada |
-| .gitignore | Exclusión de archivos del repositorio |
-
-Los archivos .env y .venv no deben subirse al repositorio.
-
-### Consideraciones
-
-- Cada integrante debe utilizar su propio entorno virtual.
-- No es necesario modificar settings.py para configurar las
-  credenciales locales.
-- Las versiones indicadas corresponden al entorno de referencia.
-- Python 3.8 y Django 4.2 ya no cuentan con soporte oficial.
-

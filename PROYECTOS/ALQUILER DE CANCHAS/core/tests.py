@@ -97,3 +97,57 @@ class StaffAuthorizationTests(TestCase):
         )
         self.client.force_login(self.cliente)
         self.assertEqual(self.client.post(reverse('reservas:cancelar', args=[reserva.pk])).status_code, 404)
+
+    def test_inicio_de_sesion_cliente_redirige_a_reservas(self):
+        self.client.logout()
+        response = self.client.post(reverse('ingresar'), {
+            'email': self.cliente.email,
+            'password': 'ClaveSegura#2026',
+        })
+
+        self.assertRedirects(response, reverse('reservas:crear'))
+        self.assertEqual(self.client.session.get('_auth_user_id'), str(self.cliente.pk))
+
+    def test_inicio_de_sesion_staff_redirige_a_administracion(self):
+        self.client.logout()
+        response = self.client.post(reverse('ingresar'), {
+            'email': self.staff.email,
+            'password': 'ClaveSegura#2026',
+        })
+
+        self.assertRedirects(response, '/admin/')
+
+    def test_inicio_de_sesion_inhabilitado_indica_contactar_soporte(self):
+        self.cliente.is_active = False
+        self.cliente.save(update_fields=['is_active'])
+        self.client.logout()
+        response = self.client.post(reverse('ingresar'), {
+            'email': self.cliente.email,
+            'password': 'ClaveSegura#2026',
+        })
+
+        self.assertContains(response, 'Tu cuenta está inhabilitada.')
+        self.assertContains(response, 'Contactate con soporte')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_inicio_de_sesion_invalido_no_revela_estado_de_cuenta(self):
+        self.cliente.is_active = False
+        self.cliente.save(update_fields=['is_active'])
+        self.client.logout()
+        response = self.client.post(reverse('ingresar'), {
+            'email': self.cliente.email,
+            'password': 'contraseña-incorrecta',
+        })
+
+        self.assertContains(response, 'Correo electrónico o contraseña incorrectos.')
+        self.assertNotContains(response, 'cuenta está inhabilitada')
+
+    def test_redireccion_externa_en_login_se_descarta(self):
+        self.client.logout()
+        response = self.client.post(reverse('ingresar'), {
+            'email': self.cliente.email,
+            'password': 'ClaveSegura#2026',
+            'next': 'https://sitio-malicioso.example',
+        })
+
+        self.assertRedirects(response, reverse('reservas:crear'))

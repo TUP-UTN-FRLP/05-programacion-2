@@ -170,15 +170,14 @@ class Reserva(models.Model):
     class Meta:
         db_table = "reservas"
         ordering = ["-fecha", "hora_inicio"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["cancha", "fecha", "hora_inicio", "hora_fin"],
-                name="unique_reserva_cancha_fecha_hora",
-            )
-        ]
 
     def clean(self):
         super().clean()
+
+        # Si el formulario ya rechazó un valor de cancha, fecha u horario, no
+        # hay datos suficientes para buscar solapamientos.
+        if not all((self.cancha_id, self.fecha, self.hora_inicio, self.hora_fin)):
+            return
 
         if self.hora_inicio >= self.hora_fin:
             raise ValidationError("La hora de inicio debe ser anterior a la hora de fin.")
@@ -186,6 +185,7 @@ class Reserva(models.Model):
         reservas_conflictivas = Reserva.objects.filter(
             cancha=self.cancha,
             fecha=self.fecha,
+            estado__in=[self.Estado.PENDIENTE, self.Estado.CONFIRMADA],
         ).exclude(id_reserva=self.pk)
 
         for reserva in reservas_conflictivas:
