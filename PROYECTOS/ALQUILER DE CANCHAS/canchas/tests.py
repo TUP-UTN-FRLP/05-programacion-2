@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
+from usuarios.models import Usuario
 from .models import Deporte
 
 
@@ -44,6 +45,12 @@ class DeporteVistasTests(TestCase):
 
     def setUp(self):
         self.deporte = Deporte.objects.create(nombre='Fútbol 5')
+        staff = Usuario.objects.create_superuser(
+            email='staff@example.com', password='ClaveSegura#2026',
+            nombre='Staff', apellido='Admin', dni='40123456',
+            telefono='2215551234', fecha_nacimiento='2000-01-01',
+        )
+        self.client.force_login(staff)
 
     def test_lista_muestra_los_deportes(self):
         respuesta = self.client.get(reverse('canchas:deporte_lista'))
@@ -74,4 +81,3 @@ class DeporteVistasTests(TestCase):
         self.client.post(url)
         self.assertFalse(Deporte.objects.filter(pk=self.deporte.pk).exists())
 
- 
