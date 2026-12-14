@@ -157,6 +157,11 @@ class ServicioTests(TestCase):
 
 # ---------------------------------------------------------------- views.py
 class ClienteVistasTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        staff = get_user_model().objects.create_user('staff', password='x', is_staff=True)
+        self.client.force_login(staff)
+
     def test_lista(self):
         Cliente.objects.create(**datos())
         r = self.client.get(reverse('cliente:lista'))

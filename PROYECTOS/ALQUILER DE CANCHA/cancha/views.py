@@ -1,8 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from .models import Cancha
-from django.http import HttpResponse
 from .forms import CanchaForm
-from django.shortcuts import redirect
 from geografia.models import Ciudad, Sede
 
 def listar_canchas(req):
@@ -46,7 +44,7 @@ def crear_cancha(req):
     return render(req, 'cancha/crear_cancha.html', {'form': form})
 
 def editar_cancha(req, pk):
-    cancha = Cancha.objects.get(pk = pk)
+    cancha = get_object_or_404(Cancha, pk=pk)
     if req.method == 'POST':
         form = CanchaForm(req.POST, instance=cancha)
         if form.is_valid():
@@ -57,7 +55,7 @@ def editar_cancha(req, pk):
     return render(req, 'cancha/editar_cancha.html', {'form': form})
 
 def eliminar_cancha(req, pk):
-    cancha = Cancha.objects.get(pk = pk)
+    cancha = get_object_or_404(Cancha, pk=pk)
     if req.method == 'POST':
         cancha.delete()
         return redirect('cancha:lista')

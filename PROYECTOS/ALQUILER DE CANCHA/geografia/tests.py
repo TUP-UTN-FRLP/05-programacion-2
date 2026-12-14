@@ -1,5 +1,5 @@
 from django.test import TestCase
-from .models import Locacion, Provincia, Ciudad, Pais
+from .models import Provincia, Ciudad, Pais
 
 class ValidacionesTestCase(TestCase):
     def test_rechaza_dos_provincias_con_mismo_nombre_en_un_pais(self):

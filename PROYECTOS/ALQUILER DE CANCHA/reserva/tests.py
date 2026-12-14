@@ -114,6 +114,10 @@ class ReservaModelTest(TestCase):
 
 class ReservaViewsTest(TestCase):
     def setUp(self):
+        from django.contrib.auth import get_user_model
+        staff = get_user_model().objects.create_user('staff', password='x', is_staff=True)
+        self.client.force_login(staff)
+
         self.cliente, self.cancha = crear_datos_base()
         self.fecha = timezone.localdate() + timedelta(days=1)
 
