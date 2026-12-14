@@ -136,3 +136,39 @@ class FormularioCambioAdministrador(UserChangeForm):
     class Meta(UserChangeForm.Meta):
         model = Usuario
         fields = '__all__'
+
+
+class FormularioRegistroCliente(forms.ModelForm):
+    contrasena = forms.CharField(label='Contraseña', widget=forms.PasswordInput)
+    confirmar_contrasena = forms.CharField(label='Confirmar contraseña', widget=forms.PasswordInput)
+
+    class Meta:
+        model = Usuario
+        fields = ('nombre', 'apellido', 'dni', 'telefono', 'email', 'fecha_nacimiento')
+        widgets = {
+            'fecha_nacimiento': forms.DateInput(attrs={'type': 'date'}),
+        }
+
+    def clean_email(self):
+        return self.cleaned_data['email'].strip().lower()
+
+    def clean(self):
+        cleaned = super().clean()
+        contrasena = cleaned.get('contrasena')
+        confirmar = cleaned.get('confirmar_contrasena')
+        if contrasena and confirmar and contrasena != confirmar:
+            raise ValidationError('Las contraseñas no coinciden.')
+        if contrasena:
+            validate_password(contrasena, self.instance)
+        return cleaned
+
+    def save(self, commit=True):
+        usuario = super().save(commit=False)
+        usuario.set_password(self.cleaned_data['contrasena'])
+        usuario.is_staff = False
+        usuario.is_superuser = False
+        if commit:
+            usuario.save()
+            grupo, _ = Group.objects.get_or_create(name='Cliente')
+            usuario.groups.add(grupo)
+        return usuario

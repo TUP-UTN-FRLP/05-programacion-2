@@ -5,6 +5,7 @@ from . import views
 app_name = 'usuarios'
 
 urlpatterns = [
+    path('registrarme/', views.registrar_cliente, name='registrar'),
     path('', views.lista_usuarios, name='lista'),
     path('nuevo/', views.crear_usuario, name='crear'),
     path('<int:usuario_id>/editar/', views.editar_usuario, name='editar'),
