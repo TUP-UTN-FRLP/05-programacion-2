@@ -1,0 +1,59 @@
+{% extends "base_panel.html" %}
+{% comment %}
+  FORMULARIO DE ALTA / EDICIÓN DE UNIDAD FUNCIONAL
+  Renderiza el campo `plano_imagen` con una vista previa ilustrativa de tamaño acotado
+  y una opción clara para quitarlo o reemplazarlo, en lugar del widget crudo de Django.
+{% endcomment %}
+{% block title %}{{ titulo }} · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <h1>{{ titulo }}</h1>
+  <a href="{% url 'obras:panel' %}" class="btn">← Volver</a>
+</div>
+
+<div class="card" style="max-width:640px">
+  {% if unidad and unidad.tiene_contrato %}
+    <div class="alert warning" style="margin-top:0;margin-bottom:16px">
+      Esta unidad ya posee contrato cerrado: sus datos estructurales y financieros están bloqueados.
+    </div>
+  {% endif %}
+  <p class="form-hint">Los campos marcados con <span>*</span> son obligatorios.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    {% for field in form %}
+      {% if field.name == 'plano_imagen' %}
+        <div class="plano-field">
+          <label for="id_plano_imagen">Plano del departamento (opcional)</label>
+          {% if unidad and unidad.plano_imagen %}
+            <div class="plano-preview-wrap">
+              <img src="{{ unidad.plano_imagen.url }}" alt="Plano actual de {{ unidad.identificador }}" class="plano-preview">
+              <div class="plano-preview-actions">
+                <a href="{{ unidad.plano_imagen.url }}" target="_blank" class="btn btn-sm">Abrir tamaño completo ↗</a>
+                <label class="checkbox-inline" for="plano_imagen-clear_id">
+                  <input type="checkbox" name="plano_imagen-clear" id="plano_imagen-clear_id">
+                  Quitar plano actual
+                </label>
+              </div>
+            </div>
+          {% endif %}
+          <input type="file" name="plano_imagen" accept="image/*" id="id_plano_imagen">
+          <small style="color:var(--muted)">Subí una imagen (PNG o JPG) para cargar o reemplazar el plano.</small>
+          {{ field.errors }}
+        </div>
+      {% else %}
+        <p{% if field.field.required %} class="required"{% endif %}>
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </p>
+      {% endif %}
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary">Guardar unidad</button>
+  </form>
+</div>
+{% endblock %}

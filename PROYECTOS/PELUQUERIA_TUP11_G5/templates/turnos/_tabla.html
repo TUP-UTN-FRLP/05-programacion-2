@@ -1,0 +1,38 @@
+{% comment %}
+  Tabla de turnos reutilizable (listado, agenda del día, ficha del cliente).
+  Variables: turnos, ocultar_cliente (opcional), solo_hora (opcional).
+{% endcomment %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle m-0">
+    <thead>
+      <tr>
+        <th>{% if solo_hora %}Hora{% else %}Fecha y hora{% endif %}</th>
+        {% if not ocultar_cliente %}<th>Cliente</th>{% endif %}
+        <th class="d-none d-md-table-cell">Servicio</th>
+        <th class="d-none d-sm-table-cell">Estilista</th>
+        <th>Estado</th>
+        <th class="text-end">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for turno in turnos %}
+        <tr>
+          <td class="text-nowrap">
+            <a href="{% url 'turnos:detalle' turno.pk %}">
+              {% if solo_hora %}{{ turno.fecha_hora|date:'H:i' }}{% else %}{{ turno.fecha_hora|date:'d/m/Y H:i' }}{% endif %}
+            </a>
+          </td>
+          {% if not ocultar_cliente %}
+            <td><a href="{% url 'clientes:detalle' turno.cliente.pk %}" class="text-reset">{{ turno.cliente.nombre_completo }}</a></td>
+          {% endif %}
+          <td class="d-none d-md-table-cell">{{ turno.servicio.nombre }}</td>
+          <td class="d-none d-sm-table-cell">{{ turno.estilista }}</td>
+          <td><span class="badge text-bg-{{ turno.color_estado }}">{{ turno.get_estado_display }}</span></td>
+          <td class="text-end text-nowrap">
+            {% include 'turnos/_botones_estado.html' with chico=True %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

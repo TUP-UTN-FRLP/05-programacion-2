@@ -1,15 +1,21 @@
-from django.urls import reverse_lazy
-from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.db import transaction
+from django.urls import reverse, reverse_lazy
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, FormView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Q
+from mascotas.models import MascotaDuenio, Raza
 from .models import Duenio, PersonaFisica, PersonaJuridica
-from .forms import PersonaFisicaForm, PersonaJuridicaForm
+from .forms import MascotaDelDuenioForm, PersonaFisicaForm, PersonaJuridicaForm, SuspensionForm
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
+from django.views import View
 
 
 #listado con buscador
 class DuenioListView(ListView):
     model = Duenio
-    template_name = 'duienios/duenio_list.html'
+    template_name = 'duenios/duenio_list.html'
     context_object_name = 'duenios'
 
     def get_queryset(self):
@@ -18,9 +24,9 @@ class DuenioListView(ListView):
         if q:
             queryset = queryset.filter(
                 Q(nombre__icontains=q) |
+                Q(cuit_cuil__icontains=q) |
                 Q(personafisica__apellido__icontains=q) |
-                Q(personafisica__dni__icontains=q) |
-                Q(personajuridica__cuit__icontains=q)
+                Q(personafisica__dni__icontains=q) 
             ).distinct()
         return queryset
 
@@ -35,6 +41,47 @@ class DuenioDetailView(DetailView):
     model = Duenio
     template_name = 'duenios/duenios_detail.html'
     context_object_name = 'duenio'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Las mascotas del dueño, con si es el responsable principal (MascotaDuenio).
+        context['mascota_duenios'] = (
+            self.object.mascota_duenios
+            .select_related('mascota__raza__especie')
+            .order_by('mascota__nombre')
+        )
+        return context
+
+
+#Alta de una mascota desde la ficha del dueño
+class MascotaDelDuenioCreateView(SuccessMessageMixin, CreateView):
+    form_class = MascotaDelDuenioForm
+    template_name = 'duenios/mascota_form.html'
+    success_message = 'La mascota fue agregada al dueño.'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.duenio = get_object_or_404(Duenio, pk=kwargs['pk'])
+        # Un dueño suspendido (baja, fallecimiento, duplicado) no recibe mascotas nuevas.
+        if not self.duenio.activo:
+            messages.warning(request, 'El dueño está suspendido: reactivalo para agregarle mascotas.')
+            return redirect('duenios:detalle', pk=self.duenio.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+    @transaction.atomic
+    def form_valid(self, form):
+        respuesta = super().form_valid(form)
+        # Una mascota nueva tiene un solo dueño: queda como responsable principal.
+        MascotaDuenio.objects.create(mascota=self.object, duenio=self.duenio, es_principal=True)
+        return respuesta
+
+    def get_success_url(self):
+        return reverse('duenios:detalle', args=[self.duenio.pk])
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['duenio'] = self.duenio
+        context['hay_razas'] = Raza.objects.exists()
+        return context
 
 #Persona fisica alta y edición
 class PersonaFisicaCreateView(SuccessMessageMixin, CreateView):
@@ -67,4 +114,38 @@ class PersonaJuridicaUpdateView(SuccessMessageMixin, UpdateView):
     form_class = PersonaJuridicaForm
     template_name = 'duenios/duenio_form.html'
     success_url = reverse_lazy('duenios:lista')
-    success_message = "Los datos de la Persona Jurídica fueron actualizados."     
+    success_message = "Los datos de la Persona Jurídica fueron actualizados."  
+
+
+class DuenioSuspenderView(FormView):
+    form_class = SuspensionForm
+    template_name = 'duenios/duenio_suspender.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.duenio = get_object_or_404(Duenio, pk=kwargs['pk'])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['duenio'] = self.duenio
+        return context      
+
+    def form_valid(self, form):
+        self.duenio.activo = False
+        self.duenio.fecha_suspension = timezone.now()
+        self.duenio.motivo_suspension = form.cleaned_data['motivo']
+        self.duenio.save()
+        messages.success(self.request, 'El dueño fue suspendido.')
+        return redirect('duenios:detalle', pk=self.duenio.pk) 
+
+
+class DuenioReactivarView(View):
+    def post(self, request, pk):
+        duenio = get_object_or_404(Duenio, pk=pk)
+        duenio.activo = True
+        duenio.fecha_suspension = None
+        duenio.motivo_suspension = ''
+        duenio.save()
+        messages.success(request, 'El dueño fue reactivado.')
+        return redirect('duenios:detalle', pk=duenio.pk)
+        

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block titulo %}Disponibilidad | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera"><div><p class="eyebrow">Consulta de turnos</p><h1>Disponibilidad</h1></div></div>
+<section>
+    <form method="get" class="formulario formulario-filtros">
+        <div class="campo"><label for="deporte">Deporte</label><select id="deporte" name="deporte"><option value="">Todos</option>{% for deporte in deportes %}<option value="{{ deporte.pk }}" {% if filtros.deporte == deporte.pk|stringformat:'s' %}selected{% endif %}>{{ deporte.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="cancha">Cancha</label><select id="cancha" name="cancha"><option value="">Todas</option>{% for cancha in canchas_habilitadas %}<option value="{{ cancha.pk }}" data-deporte="{{ cancha.deporte_id }}" {% if filtros.cancha == cancha.pk|stringformat:'s' %}selected{% endif %}>{{ cancha.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="fecha">Fecha</label><input id="fecha" name="fecha" type="date" value="{{ filtros.fecha }}"></div>
+        <button class="boton" type="submit">Consultar</button>
+    </form>
+    {% if filtros.fecha %}
+        {% if disponibilidad %}
+            <div class="availability-legend" aria-label="Referencia de disponibilidad">
+                <span><i class="availability-dot availability-dot--free" aria-hidden="true"></i>Disponible</span>
+                <span><i class="availability-dot availability-dot--busy" aria-hidden="true"></i>Ocupado</span>
+            </div>
+            <div class="availability-courts">
+                {% for resultado in disponibilidad %}
+                    <article class="availability-court">
+                        <header class="availability-court-header">
+                            <div><h2>{{ resultado.cancha.nombre }}</h2><p>{{ resultado.cancha.deporte.nombre }} · {{ resultado.cancha.tipo }}</p></div>
+                            <span>{{ resultado.cancha.precio_hora }} / hora</span>
+                        </header>
+                        <div class="availability-slots" aria-label="Horarios de {{ resultado.cancha.nombre }}">
+                            {% for franja in resultado.franjas %}
+                                {% if franja.ocupada %}
+                                    <span class="availability-slot availability-slot--busy">{{ franja.inicio|time:'H:i' }}–{{ franja.fin|time:'H:i' }}<small>Ocupado</small></span>
+                                {% else %}
+                                    <a class="availability-slot availability-slot--free" href="{% url 'reservas:crear' %}?cancha={{ resultado.cancha.pk }}&deporte={{ resultado.cancha.deporte.pk }}&fecha={{ filtros.fecha }}&hora_inicio={{ franja.inicio|time:'H:i' }}&hora_fin={{ franja.fin|time:'H:i' }}">{{ franja.inicio|time:'H:i' }}–{{ franja.fin|time:'H:i' }}<small>Reservar</small></a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="estado-vacio">No hay canchas habilitadas para los filtros seleccionados.</p>
+        {% endif %}
+    {% else %}<p class="estado-vacio">Seleccioná una fecha para consultar los horarios.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+    (() => {
+        const deporte = document.getElementById('deporte');
+        const cancha = document.getElementById('cancha');
+
+        function filtrarCanchas() {
+            const deporteSeleccionado = deporte.value;
+
+            Array.from(cancha.options).forEach((opcion) => {
+                if (!opcion.value) {
+                    return;
+                }
+
+                const correspondeAlDeporte = !deporteSeleccionado
+                    || opcion.dataset.deporte === deporteSeleccionado;
+                opcion.hidden = !correspondeAlDeporte;
+                opcion.disabled = !correspondeAlDeporte;
+
+                if (!correspondeAlDeporte && opcion.selected) {
+                    cancha.value = '';
+                }
+            });
+        }
+
+        deporte.addEventListener('change', filtrarCanchas);
+        filtrarCanchas();
+    })();
+</script>
+{% endblock %}

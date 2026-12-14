@@ -1,0 +1,79 @@
+<!-- usuarios/templates/usuarios/lista_cuotas.html -->
+{% extends 'base.html' %}
+
+{% block titulo %}Cuotas - GymUp{% endblock %}
+
+{% block contenido %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Cuotas</h1>
+        <a class="btn btn-gym" href="{% url 'usuarios:crear_cuota' %}">Nueva cuota</a>
+    </div>
+
+    <ul class="nav nav-pills filtro-estado mb-3">
+        <li class="nav-item">
+            <a class="nav-link{% if estado_actual == 'todas' %} active{% endif %}"
+               href="{% url 'usuarios:lista_cuotas' %}?estado=todas">Todas</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link{% if estado_actual == 'pendientes' %} active{% endif %}"
+               href="{% url 'usuarios:lista_cuotas' %}?estado=pendientes">Pendientes</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link{% if estado_actual == 'pagadas' %} active{% endif %}"
+               href="{% url 'usuarios:lista_cuotas' %}?estado=pagadas">Pagadas</a>
+        </li>
+    </ul>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Socio</th>
+                        <th>Período</th>
+                        <th>Monto</th>
+                        <th>Vence</th>
+                        <th>Estado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cuota in cuotas %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'usuarios:detalle_socio' cuota.socio.pk %}">{{ cuota.socio.apellido }}, {{ cuota.socio.nombre }}</a>
+                            </td>
+                            <td>{{ cuota.periodo }}</td>
+                            <td class="text-nowrap">$ {{ cuota.monto|floatformat:'2g' }}</td>
+                            <td>{{ cuota.fecha_vencimiento|date:'d/m/Y' }}</td>
+                            <td>{% include 'usuarios/_estado_cuota.html' %}</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                    {% if not cuota.pagada %}
+                                        <form method="post" action="{% url 'usuarios:registrar_pago_cuota' cuota.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-success">Registrar pago</button>
+                                        </form>
+                                    {% endif %}
+                                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'usuarios:editar_cuota' cuota.pk %}">Editar</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">
+                                {% if estado_actual == 'pendientes' %}
+                                    No hay cuotas pendientes.
+                                {% elif estado_actual == 'pagadas' %}
+                                    Todavía no hay cuotas pagadas.
+                                {% else %}
+                                    Todavía no hay cuotas cargadas.
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

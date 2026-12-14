@@ -1,5 +1,10 @@
 {% for mensaje in messages %}
-  <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags }}{% endif %}">
-    {{ mensaje }}
+  <div class="alert alert-{% if mensaje.level_tag == 'error' %}danger{% else %}{{ mensaje.level_tag }}{% endif %} alert-dismissible fade show" role="alert">
+    {% if mensaje.level_tag == 'success' %}<i class="bi bi-check-circle-fill"></i>
+    {% elif mensaje.level_tag == 'error' %}<i class="bi bi-x-circle-fill"></i>
+    {% elif mensaje.level_tag == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+    {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+    <div>{{ mensaje }}</div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
   </div>
 {% endfor %}

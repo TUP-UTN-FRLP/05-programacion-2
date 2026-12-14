@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titulo %}Gestión de habitaciones{% endblock %}
+{% block contenido %}
+<div class="cp-cabecera">
+  <div>
+    <h1>Habitaciones</h1>
+    <p class="cp-sub">Cargá, editá y controlá el inventario del hostel.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn btn-outline-primary" href="{% url 'habitaciones:listar_comodidades' %}"><i class="bi bi-stars" aria-hidden="true"></i> Comodidades</a>
+    <a class="btn btn-primary" href="{% url 'habitaciones:crear_habitacion' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva habitación</a>
+  </div>
+</div>
+
+<nav class="cp-segmentos" aria-label="Filtrar por estado">
+  <a class="btn btn-sm btn-secondary" href="{% url 'habitaciones:listar_habitaciones' %}?estado=activos"{% if estado == "activos" %} aria-current="true"{% endif %}>Activas</a>
+  <a class="btn btn-sm btn-secondary" href="{% url 'habitaciones:listar_habitaciones' %}?estado=inactivos"{% if estado == "inactivos" %} aria-current="true"{% endif %}>Inactivas</a>
+  <a class="btn btn-sm btn-secondary" href="{% url 'habitaciones:listar_habitaciones' %}?estado=todos"{% if estado == "todos" %} aria-current="true"{% endif %}>Todas</a>
+</nav>
+
+{% if habitaciones %}
+<div class="cp-tabla-envoltorio">
+  <div>
+    <table class="table table-hover cp-tabla cp-tabla--apilable">
+      <caption class="visually-hidden">Listado de habitaciones</caption>
+      <thead>
+        <tr>
+          <th scope="col">N°</th>
+          <th scope="col" class="cp-num">Camas</th>
+          <th scope="col" class="cp-num">Precio/noche</th>
+          <th scope="col">Comodidades</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="cp-acciones">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for habitacion in habitaciones %}
+        <tr>
+          <th scope="row" data-label="Habitación">{{ habitacion.numero }}</th>
+          <td data-label="Camas" class="cp-num">{{ habitacion.camas }}</td>
+          <td data-label="Precio/noche" class="cp-num">$ {{ habitacion.precio_noche|floatformat:"2g" }}</td>
+          <td data-label="Comodidades">
+            {% if habitacion.comodidades.all %}
+            <ul class="cp-chips">{% for c in habitacion.comodidades.all %}<li class="cp-chip">{{ c.nombre }}</li>{% endfor %}</ul>
+            {% else %}<span class="text-secondary">—</span>{% endif %}
+          </td>
+          <td data-label="Estado">
+            {% if habitacion.activo %}<span class="cp-badge cp-badge--activo">Activa</span>
+            {% else %}<span class="cp-badge cp-badge--inactivo">Inactiva</span>{% endif %}
+          </td>
+          <td data-label="Acciones" class="cp-acciones">
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'habitaciones:detalle_habitacion' habitacion.pk %}">Ver<span class="visually-hidden"> habitación {{ habitacion.numero }}</span></a>
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'habitaciones:editar_habitacion' habitacion.pk %}">Editar<span class="visually-hidden"> habitación {{ habitacion.numero }}</span></a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+{% url 'habitaciones:crear_habitacion' as url_nueva %}
+{% include "_estado_vacio.html" with icono="bi-door-open" titulo="No hay habitaciones para mostrar" texto="Cargá la primera habitación o cambiá el filtro de estado." url=url_nueva accion="Nueva habitación" %}
+{% endif %}
+{% endblock %}

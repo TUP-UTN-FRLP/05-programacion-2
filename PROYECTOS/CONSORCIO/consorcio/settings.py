@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import sys
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -40,6 +41,8 @@ INSTALLED_APPS = [
     'propietarios',
     'unidades',
     'expensas',
+    'portal',
+    'inquilinos',
 ]
 
 MIDDLEWARE = [
@@ -113,6 +116,9 @@ USE_I18N = True
 
 USE_TZ = True
 
+# Montos como 1.234.567,89 (con LANGUAGE_CODE es-ar: punto de miles, coma decimal)
+USE_THOUSAND_SEPARATOR = True
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
@@ -129,3 +135,15 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Autenticación
+# LOGIN_URL: adónde LoginRequiredMixin manda a quien no inició sesión.
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'inicio'
+LOGOUT_REDIRECT_URL = 'login'
+
+# En los tests se usa un hasher rápido: el de producción (PBKDF2) es lento a propósito
+# para frenar ataques de fuerza bruta, y haría que cada login de prueba tarde segundos.
+if 'test' in sys.argv:
+    PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']

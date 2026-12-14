@@ -1,0 +1,91 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% comment %}
+  Marca y paleta de Consorcio Sur en el admin de Django.
+  El admin arma todos sus colores con variables CSS (--primary, --link-fg, ...):
+  alcanza con redefinirlas, sin tocar su CSS.
+{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrahead %}
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block extrastyle %}
+  <style>
+    /* ---- Modo claro ---- */
+    :root {
+      --primary: #0f4c5c;
+      --secondary: #0b3a46;
+      --accent: #e36414;
+      --primary-fg: #ffffff;
+      --header-color: #ffffff;
+      --header-branding-color: #ffffff;
+      --header-bg: var(--secondary);
+      --breadcrumbs-bg: var(--primary);
+      --link-fg: #0f4c5c;
+      --link-hover-color: #e36414;
+      --link-selected-fg: #0b3a46;
+      --selected-row: #fcf4de;
+      --button-bg: var(--primary);
+      --button-hover-bg: var(--secondary);
+      --default-button-bg: var(--accent);          /* "Guardar": la acción principal, en naranja */
+      --default-button-hover-bg: #c45310;
+      --font-family-primary: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* ---- Modo oscuro ----
+       dark_mode.css del admin se carga ANTES que este bloque y redefine --primary,
+       --link-fg, etc. Si solo pisáramos :root, en oscuro quedarían links petróleo
+       sobre fondo negro. Por eso se repite para los dos casos en que el admin está
+       oscuro: tema "automático" con el sistema en oscuro, y tema "oscuro" elegido.
+       :root:not([data-theme="light"]) es más específico que el :root de dark_mode.css. */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --primary: #0f4c5c;
+        --secondary: #0b3a46;
+        --breadcrumbs-bg: var(--primary);
+        --link-fg: #7cc8d6;
+        --link-hover-color: #f08a4b;
+        --link-selected-fg: #a7dbe5;
+        --selected-row: #1d3a40;
+      }
+    }
+    html[data-theme="dark"] {
+      --primary: #0f4c5c;
+      --secondary: #0b3a46;
+      --breadcrumbs-bg: var(--primary);
+      --link-fg: #7cc8d6;
+      --link-hover-color: #f08a4b;
+      --link-selected-fg: #a7dbe5;
+      --selected-row: #1d3a40;
+    }
+
+    /* Marca como en el sidebar del sitio: logo blanco y texto blanco.
+       El admin pinta este link con --accent directo (no con --header-branding-color),
+       así que hay que indicarlo acá. */
+    #site-name a:link,
+    #site-name a:visited { color: var(--header-branding-color); }
+    #site-name a { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; }
+    #site-name a::before {
+      content: '';
+      flex-shrink: 0;
+      width: 2.2rem;
+      height: 1.4rem;
+      background: url("{% static 'images/logo-blanco.svg' %}") center / contain no-repeat;
+    }
+  </style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

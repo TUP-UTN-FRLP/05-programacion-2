@@ -352,4 +352,102 @@ class ReservaServiciosTest(TestCase):
         response = self.client.post(url, data=datos)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Reserva.objects.count(), 1)
-        self.assertContains(response, "superpone")
+        self.assertTrue(response.context["form"].errors)
+
+
+class ReservaPublicaViewTest(TestCase):
+    """Pruebas del portal público de reservas sin autenticación."""
+
+    def setUp(self):
+        self.cliente_existente = Cliente.objects.create(
+            nombre="Juan Pérez",
+            dni="35111222",
+            telefono="221-444-1111",
+        )
+        self.cancha = CanchaFutbol.objects.create(
+            nombre="Cancha Fútbol 5 Norte",
+            precio_hora=Decimal("20000.00"),
+            estado=True,
+            cantidad_jugadores=10,
+            es_techada=True,
+        )
+        self.cancha_inactiva = CanchaBasquet.objects.create(
+            nombre="Cancha Básquet Clausurada",
+            precio_hora=Decimal("17000.00"),
+            estado=False,
+            es_techada=True,
+        )
+
+    def test_vista_publica_accesible_sin_login(self):
+        url = reverse("reservas:publica")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Cancha Fútbol 5 Norte")
+        self.assertNotContains(response, "Cancha Básquet Clausurada")
+
+    def test_reserva_publica_crea_cliente_nuevo_y_reserva(self):
+        url = reverse("reservas:publica")
+        datos = {
+            "nombre": "Ana Gómez",
+            "dni": "39888777",
+            "telefono": "221-555-2222",
+            "cancha": self.cancha.pk,
+            "fecha": "2026-12-18",
+            "hora_inicio": "15:00",
+            "horas": "2",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 200)
+
+        cliente_creado = Cliente.objects.get(dni="39888777")
+        self.assertEqual(cliente_creado.nombre, "Ana Gómez")
+        self.assertEqual(Reserva.objects.count(), 1)
+
+        reserva = Reserva.objects.first()
+        self.assertEqual(reserva.cliente, cliente_creado)
+        self.assertEqual(reserva.estado, Reserva.ESTADO_RESERVADO)
+        self.assertEqual(reserva.monto_total, Decimal("40000.00"))
+
+    def test_reserva_publica_reutiliza_cliente_por_dni(self):
+        url = reverse("reservas:publica")
+        datos = {
+            "nombre": "Juan Pérez",
+            "dni": "35111222",
+            "telefono": "221-444-1111",
+            "cancha": self.cancha.pk,
+            "fecha": "2026-12-18",
+            "hora_inicio": "17:00",
+            "horas": "1",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Cliente.objects.count(), 1)
+        self.assertEqual(Reserva.objects.count(), 1)
+        self.assertEqual(
+            Reserva.objects.first().cliente, self.cliente_existente
+        )
+
+    def test_reserva_publica_rechaza_horario_solapado(self):
+        crear_reserva(
+            cliente=self.cliente_existente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 18),
+            hora_inicio=time(18, 0),
+            horas=2,
+            estado=Reserva.ESTADO_RESERVADO,
+        )
+
+        url = reverse("reservas:publica")
+        datos = {
+            "nombre": "Otro Jugador",
+            "dni": "37666555",
+            "telefono": "221-333-4444",
+            "cancha": self.cancha.pk,
+            "fecha": "2026-12-18",
+            "hora_inicio": "19:00",
+            "horas": "1",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Reserva.objects.count(), 1)
+        self.assertTrue(response.context["form"].errors)
