@@ -14,7 +14,10 @@
 <body>
   <header class="navbar">
       <div class="navbar__interior">
-        <a class="marca" href="{% url 'eventos:inicio' %}">Eventitos</a>
+            <a class="marca" href="{% url 'eventos:inicio' %}">
+                <img class="marca__logo" src="{% static 'img/logo-no-bg.png' %}" alt="" aria-hidden="true">
+                <span>Eventitos</span>
+            </a>
         <div class="navbar__acciones">
           <button type="button" class="boton-paleta" id="toggle-paleta" aria-pressed="false" title="Modo daltonismo">
             <span class="boton-paleta__icono" aria-hidden="true"></span>
@@ -34,29 +37,6 @@
     </div>
   </footer>
   {% block extra_js %}{% endblock %}
-  <script>
-    (function () {
-      var html = document.documentElement;
-      var boton = document.getElementById('toggle-paleta');
-      var activa = localStorage.getItem('paleta') === 'daltonismo';
-
-      function aplicar() {
-        if (activa) {
-          html.setAttribute('data-paleta', 'daltonismo');
-        } else {
-          html.removeAttribute('data-paleta');
-        }
-        boton.setAttribute('aria-pressed', String(activa));
-      }
-
-      boton.addEventListener('click', function () {
-        activa = !activa;
-        localStorage.setItem('paleta', activa ? 'daltonismo' : 'original');
-        aplicar();
-      });
-
-      aplicar();
-    })();
-  </script>
+  <script src="{% static 'js/paleta.js' %}"></script>
 </body>
 </html>

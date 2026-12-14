@@ -32,6 +32,19 @@ html[data-paleta="daltonismo"] {
     --error: #ff5c8a;
 }
 
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.marca__logo {
+  height: 2.5rem;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
 /* Botón circular de paleta daltónica */
 .boton-paleta {
   width: 40px;
