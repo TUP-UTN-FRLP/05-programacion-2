@@ -3,16 +3,21 @@
 {% block title %}{% if object %}Editar ciudad{% else %}Nueva ciudad{% endif %}{% endblock %}
 
 {% block content %}
-<div class="cabecera">
-    <h1>{% if object %}Editar ciudad{% else %}Nueva ciudad{% endif %}</h1>
-</div>
-
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <div class="acciones">
-        <button type="submit" class="btn">Guardar</button>
-        <a class="btn btn-secondary" href="{% url 'geografia:ciudad_lista' %}">Cancelar</a>
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">{% if object %}Editar ciudad{% else %}Nueva ciudad{% endif %}</h1>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <a class="btn btn-secondary" href="{% url 'geografia:ciudad_lista' %}">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-</form>
+</div>
 {% endblock %}

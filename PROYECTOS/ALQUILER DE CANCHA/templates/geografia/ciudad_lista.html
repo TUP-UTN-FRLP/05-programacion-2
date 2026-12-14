@@ -3,32 +3,31 @@
 {% block title %}Ciudades{% endblock %}
 
 {% block content %}
-<div class="cabecera">
-    <h1>Ciudades</h1>
-    <a class="btn" href="{% url 'geografia:ciudad_crear' %}">Nueva ciudad</a>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h3 mb-0">Ciudades</h1>
+    <a class="btn btn-primary" href="{% url 'geografia:ciudad_crear' %}"><i class="bi bi-plus-lg"></i> Nueva ciudad</a>
 </div>
 
-<div class="tabla-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Acciones</th>
-            </tr>
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-light">
+            <tr><th>Nombre</th><th>Cód. postal</th><th>Provincia</th><th>Acciones</th></tr>
         </thead>
         <tbody>
             {% for ciudad in object_list %}
             <tr>
                 <td><a href="{% url 'geografia:ciudad_detalle' ciudad.pk %}">{{ ciudad.nombre }}</a></td>
+                <td>{{ ciudad.cod_postal }}</td>
+                <td><a href="{% url 'geografia:provincia_detalle' ciudad.provincia_id %}" class="text-secondary">{{ ciudad.provincia }}</a></td>
                 <td>
-                    <a class="btn btn-secondary" href="{% url 'geografia:ciudad_editar' ciudad.pk %}">Editar</a>
-                    <a class="btn btn-danger" href="{% url 'geografia:ciudad_eliminar' ciudad.pk %}">Eliminar</a>
+                    <div class="btn-group btn-group-sm">
+                        <a class="btn btn-outline-primary" href="{% url 'geografia:ciudad_editar' ciudad.pk %}"><i class="bi bi-pencil"></i></a>
+                        <a class="btn btn-outline-danger" href="{% url 'geografia:ciudad_eliminar' ciudad.pk %}"><i class="bi bi-trash"></i></a>
+                    </div>
                 </td>
             </tr>
             {% empty %}
-            <tr>
-                <td colspan="2">No hay ciudades registradas.</td>
-            </tr>
+            <tr><td colspan="4" class="text-center text-secondary py-4">No hay ciudades registradas.</td></tr>
             {% endfor %}
         </tbody>
     </table>
