@@ -1,0 +1,6 @@
+{% extends 'confirmar_borrado.html' %}
+
+{% block titulo %}Eliminar turno{% endblock %}
+{% block encabezado %}Eliminar turno{% endblock %}
+{% block aviso %}<p class="small text-muted">Si solo querés liberar el horario, es mejor <strong>cancelar</strong> el turno: así queda en el historial.</p>{% endblock %}
+{% block url_cancelar %}{% url 'turnos:detalle' object.pk %}{% endblock %}
