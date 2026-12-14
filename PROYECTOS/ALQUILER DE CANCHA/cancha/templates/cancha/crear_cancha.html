@@ -3,29 +3,29 @@
 {% block title %}Crear Cancha{% endblock %}
 
 {% block content %}
-    <div class="cabecera">
-        <div>
-            <h1>Crear cancha</h1>
-            <p class="descripcion">Cargá un nuevo espacio deportivo.</p>
-        </div>
-    </div>
-    <div class="tarjeta" style="max-width: 560px;">
-        <form method="post">
-            {% csrf_token %}
-            {% for field in form %}
-                <p>
-                    {{ field.label_tag }}
-                    {{ field }}
-                    {% for error in field.errors %}
-                        <div class="errorlist">{{ error }}</div>
-                    {% endfor %}
-                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
-                </p>
-            {% endfor %}
-            <div class="acciones">
-                <button type="submit" class="btn">Guardar</button>
-                <a href="{% url 'cancha:lista' %}" class="btn btn-secondary">Cancelar</a>
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h1 class="card-title h4 mb-4">Crear cancha</h1>
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                            <a href="{% url 'cancha:lista' %}" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-        </form>
+        </div>
     </div>
 {% endblock %}

@@ -1,10 +1,12 @@
-{% load static iconos %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Inicio{% endblock %} · Canchea DLC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
@@ -22,97 +24,94 @@
     {% url 'login' as u_login %}
     {% url 'logout' as u_logout %}
     {% url 'cuentas:registro' as u_registro %}
-    {% with app=request.resolver_match.app_name %}
+    {% with app=request.resolver_match.app_name es_admin=request.user.is_staff %}
 
-    <div class="barra-superior-mobile">
-        <button type="button" class="toggle-mobile" id="abrir-sidebar" aria-label="Abrir menú">{% icono "menu" %}</button>
-        <a class="marca-mobile" href="{% url 'inicio' %}">{% isotipo "isotipo" %} CANCHEA DLC</a>
-        <span style="width:38px"></span>
-    </div>
-    <div class="overlay-sidebar" id="overlay-sidebar"></div>
-
-    <div class="app-shell">
-        <aside class="sidebar" id="sidebar">
-            <a class="marca" href="{% url 'inicio' %}">
-                {% isotipo "isotipo" %}
-                <span class="wordmark">CANCHEA <span>DLC</span></span>
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'inicio' %}">
+                <span class="isotipo-marca">
+                    <i class="bi bi-dribbble"></i>
+                </span>
+                <span class="wordmark">CANCHEA <span class="text-celeste">DLC</span></span>
             </a>
-
-            <nav class="menu">
-                {% if request.user.is_staff or request.user.is_superuser %}
-                    <div class="seccion-titulo">Panel</div>
-                {% endif %}
-
-                {% if u_cancha %}<a class="item{% if app == 'cancha' %} activo{% endif %}" href="{{ u_cancha }}">{% icono "canchas" %}<span>Canchas</span></a>{% endif %}
-
-                {% if request.user.is_staff or request.user.is_superuser %}
-                    {% if u_reserva %}<a class="item{% if app == 'reserva' %} activo{% endif %}" href="{{ u_reserva }}">{% icono "reservas" %}<span>Reservas</span></a>{% endif %}
-                    {% if u_cliente %}<a class="item{% if app == 'cliente' %} activo{% endif %}" href="{{ u_cliente }}">{% icono "clientes" %}<span>Clientes</span></a>{% endif %}
-                    {% if u_geografia %}<a class="item{% if app == 'geografia' %} activo{% endif %}" href="{{ u_geografia }}">{% icono "geografia" %}<span>Geografía</span></a>{% endif %}
-                {% endif %}
-            </nav>
-
-            <div class="pie">
-                {% if request.user.is_authenticated %}
-                    <div class="usuario">
-                        <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
-                        <div>
-                            <div class="nombre">{{ request.user.username }}</div>
-                            <div class="rol">{% if request.user.is_staff or request.user.is_superuser %}Administrador{% else %}Cliente{% endif %}</div>
-                        </div>
-                    </div>
-                    {% if u_logout %}
-                    <form method="post" action="{{ u_logout }}" class="en-linea">
-                        {% csrf_token %}
-                        <button type="submit" class="boton-salir">{% icono "salir" %}<span>Salir</span></button>
-                    </form>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navPrincipal">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navPrincipal">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link{% if not app %} active{% endif %}" href="{% url 'inicio' %}"><i class="bi bi-house"></i> Inicio</a>
+                    </li>
+                    {% if es_admin or request.user.is_superuser %}
+                        {% if u_reserva %}<li class="nav-item"><a class="nav-link{% if app == 'reserva' %} active{% endif %}" href="{{ u_reserva }}"><i class="bi bi-calendar-check"></i> Reservas</a></li>{% endif %}
                     {% endif %}
-                {% else %}
-                    {% if u_login %}<a class="item" href="{{ u_login }}">{% icono "candado" %}<span>Entrar</span></a>{% endif %}
-                    {% if u_registro %}<a class="item" href="{{ u_registro }}">{% icono "clientes" %}<span>Registrarme</span></a>{% endif %}
-                {% endif %}
-            </div>
-        </aside>
-
-        <div class="contenido">
-            <main>
-                {% if app == 'geografia' %}
-                <nav class="sub">
-                    {% if u_pais %}<a href="{{ u_pais }}">Países</a>{% endif %}
-                    {% if u_provincia %}<a href="{{ u_provincia }}">Provincias</a>{% endif %}
-                    {% if u_ciudad %}<a href="{{ u_ciudad }}">Ciudades</a>{% endif %}
-                    {% if u_sede %}<a href="{{ u_sede }}">Sedes</a>{% endif %}
-                </nav>
-                {% endif %}
-
-                {% if messages %}
-                <ul class="messages">
-                    {% for message in messages %}
-                    <li class="{{ message.tags }}">{{ message }}</li>
-                    {% endfor %}
+                    {% if u_cancha %}<li class="nav-item"><a class="nav-link{% if app == 'cancha' %} active{% endif %}" href="{{ u_cancha }}"><i class="bi bi-dribbble"></i> Canchas</a></li>{% endif %}
+                    {% if es_admin or request.user.is_superuser %}
+                        {% if u_cliente %}<li class="nav-item"><a class="nav-link{% if app == 'cliente' %} active{% endif %}" href="{{ u_cliente }}"><i class="bi bi-people"></i> Clientes</a></li>{% endif %}
+                        {% if u_geografia %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle{% if app == 'geografia' %} active{% endif %}" href="#" role="button" data-bs-toggle="dropdown"><i class="bi bi-geo-alt"></i> Geografía</a>
+                            <ul class="dropdown-menu dropdown-menu-dark">
+                                {% if u_pais %}<li><a class="dropdown-item" href="{{ u_pais }}">Países</a></li>{% endif %}
+                                {% if u_provincia %}<li><a class="dropdown-item" href="{{ u_provincia }}">Provincias</a></li>{% endif %}
+                                {% if u_ciudad %}<li><a class="dropdown-item" href="{{ u_ciudad }}">Ciudades</a></li>{% endif %}
+                                {% if u_sede %}<li><a class="dropdown-item" href="{{ u_sede }}">Sedes</a></li>{% endif %}
+                            </ul>
+                        </li>
+                        {% endif %}
+                    {% endif %}
                 </ul>
-                {% endif %}
-                {% block content %}{% endblock %}
-            </main>
-            <footer class="pie-pagina">Canchea DLC · Proyecto universitario</footer>
+                <ul class="navbar-nav">
+                    {% if request.user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i> {{ request.user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                <li><span class="dropdown-item-text text-secondary small">{% if es_admin or request.user.is_superuser %}Administrador{% else %}Cliente{% endif %}</span></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{{ u_logout }}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        {% if u_login %}<li class="nav-item"><a class="nav-link" href="{{ u_login }}"><i class="bi bi-box-arrow-in-right"></i> Entrar</a></li>{% endif %}
+                        {% if u_registro %}<li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="{{ u_registro }}">Registrarme</a></li>{% endif %}
+                    {% endif %}
+                </ul>
+            </div>
         </div>
+    </nav>
+
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
     </div>
+    {% endif %}
+
+    {% block hero %}{% endblock %}
+
+    <main class="container py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="pie-pagina">
+        <div class="container py-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="d-flex align-items-center gap-2"><i class="bi bi-dribbble"></i> <strong>CANCHEA DLC</strong></span>
+            <span class="text-secondary small">Proyecto universitario · Alquiler de Canchas</span>
+        </div>
+    </footer>
     {% endwith %}
 
-    <script>
-        (function () {
-            var sidebar = document.getElementById('sidebar');
-            var overlay = document.getElementById('overlay-sidebar');
-            var abrir = document.getElementById('abrir-sidebar');
-            function cerrar() { sidebar.classList.remove('abierta'); overlay.classList.remove('visible'); }
-            if (abrir) {
-                abrir.addEventListener('click', function () {
-                    sidebar.classList.add('abierta');
-                    overlay.classList.add('visible');
-                });
-            }
-            overlay.addEventListener('click', cerrar);
-        })();
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

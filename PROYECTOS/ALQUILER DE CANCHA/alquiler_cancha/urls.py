@@ -1,9 +1,10 @@
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import TemplateView
+
+from cuentas.views import inicio
 
 urlpatterns = [
-    path('', TemplateView.as_view(template_name='inicio.html'), name='inicio'),
+    path('', inicio, name='inicio'),
     path('admin/', admin.site.urls),
     path('cuentas/', include('django.contrib.auth.urls')),
     path('registro/', include('cuentas.urls')),

@@ -1,78 +1,80 @@
 {% extends "base.html" %}
-{% load cancha_extras iconos %}
+{% load cancha_extras %}
 
 {% block title %}Canchas{% endblock %}
 
 {% block content %}
-    <div class="cabecera">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-            <h1>Canchas</h1>
-            <p class="descripcion">Espacios deportivos disponibles para reservar.</p>
+            <h1 class="h3 mb-1">Canchas</h1>
+            <p class="text-secondary mb-0">Espacios deportivos disponibles para reservar.</p>
         </div>
-        <div class="acciones-cabecera">
-            <a href="{% url 'cancha:crear_cancha' %}" class="btn">{% icono "mas" %} Nueva cancha</a>
-        </div>
+        <a href="{% url 'cancha:crear_cancha' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nueva cancha</a>
     </div>
 
-    <form method="get" class="filtros">
-        <label>Ciudad
-            <select name="ciudad" onchange="this.form.submit()">
+    <form method="get" class="row g-2 mb-4 align-items-end">
+        <div class="col-auto">
+            <label class="form-label mb-0">Ciudad</label>
+            <select name="ciudad" class="form-select" onchange="this.form.submit()">
                 <option value="">Todas</option>
                 {% for ciudad in ciudades %}
                     <option value="{{ ciudad.pk }}" {% if ciudad_seleccionada == ciudad.pk|stringformat:"s" %}selected{% endif %}>{{ ciudad.nombre }}</option>
                 {% endfor %}
             </select>
-        </label>
-        <label>Sede
-            <select name="sede" onchange="this.form.submit()">
+        </div>
+        <div class="col-auto">
+            <label class="form-label mb-0">Sede</label>
+            <select name="sede" class="form-select" onchange="this.form.submit()">
                 <option value="">Todas</option>
                 {% for sede in sedes %}
                     <option value="{{ sede.pk }}" {% if sede_seleccionada == sede.pk|stringformat:"s" %}selected{% endif %}>{{ sede.nombre }}</option>
                 {% endfor %}
             </select>
-        </label>
-        <label>Deporte
-            <select name="deporte" onchange="this.form.submit()">
+        </div>
+        <div class="col-auto">
+            <label class="form-label mb-0">Deporte</label>
+            <select name="deporte" class="form-select" onchange="this.form.submit()">
                 <option value="">Todos</option>
                 {% for d in deportes %}
                     <option value="{{ d }}" {% if deporte_seleccionado == d %}selected{% endif %}>{{ d }}</option>
                 {% endfor %}
             </select>
-        </label>
+        </div>
         {% if ciudad_seleccionada or sede_seleccionada or deporte_seleccionado %}
-            <a href="{% url 'cancha:lista' %}" class="btn btn-secondary btn-sm">Limpiar filtros</a>
+            <div class="col-auto">
+                <a href="{% url 'cancha:lista' %}" class="btn btn-outline-secondary btn-sm">Limpiar filtros</a>
+            </div>
         {% endif %}
     </form>
 
     {% if canchas %}
-        <div class="grilla grilla-3">
+        <div class="row g-3">
             {% for cancha in canchas %}
-                <div class="card-cancha borde-{{ cancha.deporte|deporte_color }}">
-                    <div class="card-cuerpo">
-                        <div class="card-cabeza">
-                            <span class="icono-deporte fondo-{{ cancha.deporte|deporte_color }}">{{ cancha.deporte|deporte_icono }}</span>
-                            <div>
-                                <p class="card-titulo">Cancha {{ cancha.numero_cancha }}</p>
-                                <p class="card-subtitulo">{{ cancha.deporte }}</p>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card card-cancha h-100 shadow-sm borde-{{ cancha.deporte|deporte_color }}">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="icono-deporte">{{ cancha.deporte|deporte_icono }}</span>
+                                <div>
+                                    <h5 class="card-title mb-0">Cancha {{ cancha.numero_cancha }}</h5>
+                                    <h6 class="card-subtitle text-secondary">{{ cancha.deporte }}</h6>
+                                </div>
                             </div>
-                        </div>
-                        <p class="card-dato"><strong>Jugadores:</strong> {{ cancha.cantidad_jugadores }}</p>
-                        <p class="card-dato"><strong>Precio:</strong> ${{ cancha.precio }}</p>
-                        <p class="card-dato"><strong>Sede:</strong> {{ cancha.sede }}</p>
-                        <p class="card-descripcion">{{ cancha.descripcion }}</p>
-                        <div class="card-acciones">
-                            <a href="{% url 'reserva:reserva_create' %}?cancha={{ cancha.pk }}" class="btn btn-sm">Reservar</a>
-                            <a href="{% url 'cancha:editar_cancha' pk=cancha.pk %}" class="btn btn-outline btn-sm">{% icono "editar" %}</a>
-                            <a href="{% url 'cancha:eliminar_cancha' pk=cancha.pk %}" class="btn btn-danger-outline btn-sm">{% icono "eliminar" %}</a>
+                            <p class="card-text mb-1"><strong>Jugadores:</strong> {{ cancha.cantidad_jugadores }}</p>
+                            <p class="card-text mb-1"><strong>Precio:</strong> ${{ cancha.precio }}</p>
+                            <p class="card-text mb-1"><strong>Sede:</strong> {{ cancha.sede }}</p>
+                            <p class="card-text text-secondary">{{ cancha.descripcion }}</p>
+                            <div class="mt-auto d-flex gap-2">
+                                <a href="{% url 'reserva:reserva_create' %}?cancha={{ cancha.pk }}" class="btn btn-primary btn-sm">Reservar</a>
+                                <a href="{% url 'cancha:editar_cancha' pk=cancha.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i></a>
+                                <a href="{% url 'cancha:eliminar_cancha' pk=cancha.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>
             {% endfor %}
         </div>
     {% else %}
-        <div class="estado-vacio">
-            {% icono "canchas" %}
-            <p>Todavía no hay canchas cargadas.</p>
-        </div>
+        <p class="text-secondary">Todavía no hay canchas cargadas.</p>
     {% endif %}
 {% endblock %}

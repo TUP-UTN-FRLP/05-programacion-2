@@ -1,7 +1,14 @@
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
 
+from cancha.models import Cancha
+
 from .forms import RegistroForm
+
+
+def inicio(request):
+    canchas_destacadas = Cancha.objects.select_related('sede').order_by('?')[:3]
+    return render(request, 'inicio.html', {'canchas_destacadas': canchas_destacadas})
 
 
 def registro(request):
