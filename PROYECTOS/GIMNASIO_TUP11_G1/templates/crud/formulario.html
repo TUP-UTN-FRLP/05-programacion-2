@@ -1,0 +1,13 @@
+{% extends 'base_gestion.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block encabezado %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<form method="post" class="formulario panel">
+    {% csrf_token %}
+    {% include 'gestion/campos.html' %}
+    <button type="submit" class="btn btn-primary">{{ boton|default:'Guardar' }}</button>
+    <a href="{{ cancelar_url }}" class="btn" data-cerrar>Cancelar</a>
+</form>
+{% endblock %}

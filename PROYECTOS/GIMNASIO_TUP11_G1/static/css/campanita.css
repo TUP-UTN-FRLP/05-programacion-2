@@ -1,0 +1,159 @@
+/* Campanita de notificaciones del socio */
+#campanita {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#sin-leer {
+    min-width: 1.15rem;
+    padding: 0 0.3rem;
+    text-align: center;
+    border-radius: 1rem;
+    background: #c62828;
+    color: #fff;
+    font: 700 0.7rem/1.15rem system-ui, sans-serif;
+    letter-spacing: 0;
+}
+
+#sin-leer[hidden] {
+    display: none;
+}
+
+#notificaciones {
+    position: fixed;
+    inset: 4rem 1.75rem auto auto;
+    width: min(21rem, 100vw - 2rem);
+    max-height: calc(100dvh - 5rem);
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #0c0e0e;
+    background: #fff;
+    color: #0c0e0e;
+    font: 400 0.875rem/1.45 "Inter", system-ui, sans-serif;
+    white-space: normal;
+}
+
+.lateral #campanita {
+    padding: 0.6rem 1.25rem;
+}
+
+.lateral #notificaciones {
+    inset: 4rem auto auto 13.5rem;
+}
+
+#notificaciones > * {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #d8d5cc;
+    overflow-wrap: anywhere;
+}
+
+#notificaciones small {
+    display: block;
+    color: #5a5e5b;
+}
+
+#notificaciones footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.4rem 1rem;
+    border: 0;
+    background: #f1efe9;
+}
+
+#notificaciones .numeros {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+}
+
+#notificaciones .numeros > * {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#notificaciones .numeros [aria-current] {
+    background: #0c0e0e;
+    color: #fff;
+}
+
+#notificaciones [data-limpiar] {
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#notificaciones .nueva {
+    border-left: 5px solid #d7ff3f;
+    background: #fbffe9;
+}
+
+/* Cartel que aparece cuando llega una notificacion */
+#cartel {
+    position: fixed;
+    inset: auto 1.5rem 1.5rem auto;
+    width: min(22rem, 100vw - 3rem);
+    margin: 0;
+    padding: 1rem 1.25rem;
+    border: 0;
+    box-shadow: 8px 8px 0 #d7ff3f;
+    background: #0c0e0e;
+    color: #fff;
+}
+
+#cartel strong {
+    display: block;
+}
+
+#cartel button {
+    margin: 0.5rem 1rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #d7ff3f;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+@media (width < 900px) {
+    #campanita {
+        gap: 0;
+        padding-inline: 0.75rem;
+        font-size: 1.1rem;
+    }
+
+    #campanita .texto {
+        display: none;
+    }
+
+    #notificaciones {
+        inset: 3.5rem 1rem auto auto;
+    }
+}
