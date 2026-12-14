@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reserva #{{ reserva.pk }} - Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Detalle de reserva #{{ reserva.pk }}</h1>
+    <a href="{% url 'reservas:lista' %}" class="btn btn-outline-secondary">Volver al listado</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h5 card-title mb-3">{{ reserva.cancha.nombre }} ({{ reserva.cancha.tipo_deporte }})</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Cliente</dt>
+            <dd class="col-sm-9">
+                <a href="{% url 'clientes:detalle' reserva.cliente.pk %}" class="text-decoration-none">
+                    {{ reserva.cliente.nombre }} (DNI: {{ reserva.cliente.dni }})
+                </a>
+            </dd>
+
+            <dt class="col-sm-3">Cancha</dt>
+            <dd class="col-sm-9">
+                <a href="{% url 'canchas:detalle' reserva.cancha.pk %}" class="text-decoration-none">
+                    {{ reserva.cancha.nombre }}
+                </a>
+                (${{ reserva.cancha.precio_hora }}/h)
+            </dd>
+
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9">{{ reserva.fecha|date:"d/m/Y" }}</dd>
+
+            <dt class="col-sm-3">Horario</dt>
+            <dd class="col-sm-9">{{ reserva.hora_inicio|time:"H:i" }} a {{ reserva.hora_fin|time:"H:i" }}</dd>
+
+            <dt class="col-sm-3">Duración</dt>
+            <dd class="col-sm-9">{{ reserva.horas }} {% if reserva.horas == 1 %}hora{% else %}horas{% endif %}</dd>
+
+            <dt class="col-sm-3">Monto total</dt>
+            <dd class="col-sm-9 fw-semibold">${{ reserva.monto_total }}</dd>
+
+            <dt class="col-sm-3">Estado de pago</dt>
+            <dd class="col-sm-9">
+                {% if reserva.estado == "PAGADO" %}
+                    <span class="badge bg-success">{{ reserva.get_estado_display }}</span>
+                {% elif reserva.estado == "IMPAGO" %}
+                    <span class="badge bg-danger">{{ reserva.get_estado_display }}</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">{{ reserva.get_estado_display }}</span>
+                {% endif %}
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-transparent d-flex gap-2 justify-content-end">
+        <a href="{% url 'reservas:editar' reserva.pk %}" class="btn btn-primary">Editar</a>
+        <a href="{% url 'reservas:eliminar' reserva.pk %}" class="btn btn-danger">Eliminar</a>
+    </div>
+</div>
+{% endblock %}

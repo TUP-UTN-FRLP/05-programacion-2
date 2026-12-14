@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+<!--
+   Pantalla de confirmación previa al borrado de una cancha; muestra nombre y
+   deporte, advierte que la acción no se puede deshacer y envía el POST con
+   {% csrf_token %} para eliminar o volver al detalle.
+-->
+
+{% block titulo %}Eliminar cancha - Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h1 class="h5 mb-0">Confirmar eliminación</h1>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    ¿Estás seguro de que querés eliminar la cancha <strong>{{ cancha.nombre }}</strong> ({{ cancha.tipo_deporte }})?
+                </p>
+                <p class="text-muted small mb-4">
+                    Esta acción no se puede deshacer.
+                </p>
+
+                <form method="post" class="d-flex justify-content-end gap-2">
+                    {% csrf_token %}
+                    <a href="{% url 'canchas:detalle' cancha.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Suspender dueño</h1>
+
+<p>Vas a suspender a: <strong>{{ duenio }}</strong></p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-danger">Confirmar suspensión</button>
+    <a href="{% url 'duenios:detalle' duenio.pk %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

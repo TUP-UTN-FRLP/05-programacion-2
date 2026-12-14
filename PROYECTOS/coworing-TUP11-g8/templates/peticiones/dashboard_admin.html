@@ -1,0 +1,480 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Espacio de trabajo | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<!-- Cabecera del Espacio de trabajo indicando el Rol del Operador -->
+<div class="card-institucional p-4 mb-4 border-start border-4 border-warning">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                {% if user.es_superadministrador %}
+                <span class="badge badge-nivel-3 px-3 py-2">
+                    Superadministrador
+                </span>
+                {% else %}
+                <span class="badge badge-nivel-2 px-3 py-2">
+                    Administrador
+                </span>
+                {% endif %}
+                <span class="badge bg-dark">Legajo: {{ user.legajo_staff }}</span>
+                <span class="badge bg-secondary">DNI: {{ user.dni }}</span>
+            </div>
+            <h1 class="h3 fw-bold mb-1">
+                Espacio de trabajo &mdash; Gestión de Peticiones y Usuarios
+            </h1>
+            <p class="small text-muted mb-0">
+                Operador en sesión: <strong>{{ user.get_full_name }} ({{ user.username }})</strong> &mdash;
+                {% if user.es_superadministrador %}
+                Puede gestionar solicitudes, crear reservas para usuarios y crear/dar de baja
+                <strong>Administradores</strong> y <strong>Usuarios</strong>.
+                {% else %}
+                Puede gestionar solicitudes, crear reservas para usuarios y crear/eliminar
+                <strong>Usuarios</strong>.
+                <strong class="text-danger">No puede crear ni dar de baja Administradores.</strong>
+                {% endif %}
+            </p>
+            <div class="mt-3 d-flex flex-wrap gap-2">
+                <a href="{% url 'espacios:gestion' %}" class="btn btn-sm btn-primary fw-bold">
+                    Gestionar espacios
+                </a>
+                <a href="{% url 'espacios:disponibilidad' %}" class="btn btn-sm btn-outline-info fw-bold">
+                    Ver disponibilidad
+                </a>
+                {% if user.es_superadministrador %}
+                <a href="{% url 'base:editar_bienvenida' %}" class="btn btn-sm btn-warning fw-bold">
+                    Editar Mensaje de Bienvenida
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-4 mt-3 mt-lg-0">
+            <div class="row g-2 text-center">
+                <div class="col-4">
+                    <div class="p-2 rounded bg-warning bg-opacity-10 border border-warning">
+                        <div class="h4 fw-bold mb-0 text-warning-emphasis">{{ metricas.total_pendientes }}</div>
+                        <div class="small text-muted">Pendientes</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-2 rounded bg-success bg-opacity-10 border border-success">
+                        <div class="h4 fw-bold mb-0 text-success">{{ metricas.total_aceptadas }}</div>
+                        <div class="small text-muted">Aceptadas</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="p-2 rounded bg-danger bg-opacity-10 border border-danger">
+                        <div class="h4 fw-bold mb-0 text-danger">{{ metricas.total_denegadas }}</div>
+                        <div class="small text-muted">Denegadas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="card-institucional mb-5 overflow-hidden">
+    <div class="card-header-staff d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h2 class="h5 mb-1">Crear reserva para un usuario</h2>
+            <p class="small mb-0 opacity-75">La reserva quedará confirmada al guardar.</p>
+        </div>
+        <span class="badge rounded-pill bg-light text-dark">Acción administrativa</span>
+    </div>
+    <div class="p-4">
+        <form method="post" action="{% url 'peticiones:crear_reserva_administrativa' %}">
+            {% csrf_token %}
+            <div class="row g-3">
+                {% for field in form_reserva_administrativa %}
+                <div class="{% if field.name == 'descripcion' %}col-12{% else %}col-md-6 col-xl-4{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                        {{ field.label }} *
+                    </label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-4">
+                <span class="small text-muted">
+                    Solo aparecen usuarios activos; se valida la capacidad del espacio.
+                </span>
+                <button type="submit" class="btn btn-primary px-4">
+                    Confirmar reserva
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- SECCIÓN 1: BANDEJA DE PETICIONES PENDIENTES CON OPCIONES "ACEPTAR" O "DENEGAR" -->
+<section class="card-institucional mb-5">
+    <div class="card-header-staff d-flex justify-content-between align-items-center">
+        <span>1. Bandeja de Peticiones y Consultas Pendientes de Evaluación</span>
+        <span class="badge bg-warning text-dark">{{ peticiones_pendientes|length }} Pendiente(s)</span>
+    </div>
+    <div class="p-4">
+        {% if peticiones_pendientes %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario Solicitante</th>
+                        <th>Categoría y Espacio</th>
+                        <th>Asunto y Descripción de la Petición</th>
+                        <th class="col-accion">Acción Administrativa (Aceptar / Denegar)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for peticion in peticiones_pendientes %}
+                    <tr>
+                        <td class="fw-bold">#{{ peticion.id }}</td>
+                        <td>
+                            <div class="fw-bold">{{ peticion.solicitante.get_full_name }}</div>
+                            <div class="small text-muted">
+                                Usuario: <code>{{ peticion.solicitante.username }}</code><br>
+                                DNI: {{ peticion.solicitante.dni }}<br>
+                                {{ peticion.solicitante.email }}
+                            </div>
+                        </td>
+                        <td class="small">
+                            <span class="badge bg-primary mb-1">{{ peticion.get_tipo_display }}</span>
+                            {% if peticion.espacio %}
+                            <div class="fw-semibold">{{ peticion.espacio.codigo }} &mdash; {{ peticion.espacio.nombre }}
+                            </div>
+                            {% else %}
+                            <div class="text-muted">Sin espacio específico</div>
+                            {% endif %}
+                            <div class="text-secondary mt-1">
+                                Fecha: <strong>{{ peticion.fecha_solicitada|date:"d/m/Y" }}</strong> |
+                                Asistentes: <strong>{{ peticion.cantidad_personas }} pers.</strong>
+                            </div>
+                            {% if peticion.hora_inicio %}
+                            <div class="text-secondary">
+                                Horario: <strong>{{ peticion.hora_inicio|time:"H:i" }}{% if peticion.hora_fin %} a {{ peticion.hora_fin|time:"H:i" }}{% endif %} hs</strong>
+                                ({{ peticion.horas }} h)
+                            </div>
+                            {% endif %}
+                            {% if peticion.precio_estimado %}
+                            <div class="text-secondary">
+                                Precio estimado: <strong>${{ peticion.precio_estimado|floatformat:2 }}</strong>
+                            </div>
+                            {% endif %}
+                            {% with conflictos=peticion.reservas_superpuestas %}
+                            {% if conflictos %}
+                            <div class="alert alert-danger py-1 px-2 mt-2 mb-0 small">
+                                Se superpone con la reserva aceptada #{{ conflictos.0.id }}
+                                ({{ conflictos.0.hora_inicio|time:"H:i" }} hs). No podrá aceptarse.
+                            </div>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ peticion.asunto }}</div>
+                            <p class="small text-muted mb-1">{{ peticion.descripcion }}</p>
+                            <span class="small text-secondary">Enviada el {{ peticion.fecha_creacion|date:"d/m/Y H:i" }}</span>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'peticiones:procesar_peticion' peticion.id %}">
+                                {% csrf_token %}
+                                <div class="mb-2">
+                                    <input type="text" name="observacion_resolucion"
+                                        class="form-control form-control-sm"
+                                        placeholder="Observación o motivo de dictamen (opcional)..." maxlength="300">
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" name="decision" value="ACEPTADA"
+                                        class="btn btn-sm btn-success fw-bold flex-fill">
+                                        Aceptar
+                                    </button>
+                                    <button type="submit" name="decision" value="DENEGADA"
+                                        class="btn btn-sm btn-danger fw-bold flex-fill">
+                                        Denegar
+                                    </button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-success mb-0">
+            No existen peticiones pendientes de evaluación en este momento. Todas las solicitudes han sido procesadas.
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- SECCIÓN 2: GESTOR JERÁRQUICO DE USUARIOS SEGÚN NIVEL DE PERMISOS -->
+<section class="mb-5">
+    <div class="row g-4">
+        <!-- Subcolumna A: Formulario para Crear Usuarios según Nivel del Operador -->
+        <div class="col-lg-5">
+            <div class="card-institucional h-100">
+                <div class="card-header-institucional d-flex justify-content-between align-items-center">
+                    <span>2A. Alta Jerárquica de Usuarios</span>
+                    {% if user.es_superadministrador %}
+                    <span class="badge badge-nivel-3">Habilitado: Usuario y Administrador</span>
+                    {% else %}
+                    <span class="badge badge-nivel-2">Habilitado: Solo Usuario</span>
+                    {% endif %}
+                </div>
+                <div class="p-4">
+                    {% if user.es_superadministrador %}
+                    <div class="alert alert-info small py-2">
+                        Como <strong>Superadministrador</strong> puede crear tanto
+                        <strong>Administradores</strong> como <strong>Usuarios</strong>.
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning small py-2">
+                        Como <strong>Administrador</strong> solo puede crear
+                        <strong>Usuarios</strong>. No tiene permisos para crear ni modificar
+                        Administradores ni Superadministradores.
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'usuarios:crear_usuario' %}" novalidate>
+                        {% csrf_token %}
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Nombre *</label>
+                                {{ form_creacion_usuario.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Apellido *</label>
+                                {{ form_creacion_usuario.last_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Nombre de usuario *</label>
+                                {{ form_creacion_usuario.username }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">DNI (7-8 dígitos) *</label>
+                                {{ form_creacion_usuario.dni }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Correo electrónico *</label>
+                                {{ form_creacion_usuario.email }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Teléfono</label>
+                                {{ form_creacion_usuario.telefono }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Empresa o Profesión</label>
+                                {{ form_creacion_usuario.empresa_o_profesion }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Rol a Asignar *</label>
+                                {{ form_creacion_usuario.nivel_jerarquia }}
+                            </div>
+
+                            {% if user.es_superadministrador %}
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Legajo Staff (Si es Administrador)</label>
+                                {{ form_creacion_usuario.legajo_staff }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Código Staff (Si es Administrador)</label>
+                                {{ form_creacion_usuario.codigo_seguridad_staff }}
+                            </div>
+                            {% endif %}
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Contraseña Inicial *</label>
+                                {{ form_creacion_usuario.password1 }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Confirmar Contraseña *</label>
+                                {{ form_creacion_usuario.password2 }}
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                                Registrar Usuario en el Sistema
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subcolumna B: Padrón de Usuarios y Eliminación según Jerarquía -->
+        <div class="col-lg-7">
+            <div class="card-institucional h-100">
+                <div class="card-header-institucional d-flex justify-content-between align-items-center">
+                    <span>2B. Gestor de Usuarios Registrados y Control de Jerarquía</span>
+                    <span class="badge bg-secondary">{{ pagina_usuarios.paginator.count }} Usuarios</span>
+                </div>
+                <div class="p-4">
+                    <form method="get" class="d-flex gap-2 mb-3" id="buscar-usuarios">
+                        {% for clave, valor in request.GET.items %}
+                        {% if clave != 'q_usuario' and clave != 'pagina_usuarios' %}
+                        <input type="hidden" name="{{ clave }}" value="{{ valor }}">
+                        {% endif %}
+                        {% endfor %}
+                        <input type="search" name="q_usuario" value="{{ busqueda_usuario }}"
+                            class="form-control form-control-sm" placeholder="Buscar por nombre, usuario, correo o DNI">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Buscar</button>
+                        {% if busqueda_usuario %}
+                        <a href="{% querystring q_usuario=None pagina_usuarios=None %}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+                        {% endif %}
+                    </form>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Usuario / DNI</th>
+                                    <th>Rol</th>
+                                    <th>Legajo Staff</th>
+                                    <th>Acción Permitida</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in usuarios_con_permiso %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">{{ item.instancia.get_full_name }}</div>
+                                        <div class="small text-muted">
+                                            <code>{{ item.instancia.username }}</code> | DNI {{ item.instancia.dni }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if item.instancia.es_superadministrador %}
+                                        <span class="badge badge-nivel-3">Superadministrador</span>
+                                        {% elif item.instancia.es_administrador %}
+                                        <span class="badge badge-nivel-2">Administrador</span>
+                                        {% else %}
+                                        <span class="badge badge-nivel-1">Usuario</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small">
+                                        {% if item.instancia.legajo_staff %}
+                                        <code>{{ item.instancia.legajo_staff }}</code>
+                                        {% else %}
+                                        <span class="text-muted">No aplica</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.instancia.id == user.id %}
+                                        <span class="badge bg-light text-dark border">Sesión Actual</span>
+                                        {% elif not item.instancia.is_active %}
+                                        <span class="badge bg-secondary">Cuenta desactivada</span>
+                                        {% elif item.puede_eliminar %}
+                                        <a href="{% url 'usuarios:eliminar_usuario' item.instancia.id %}"
+                                            class="btn btn-sm btn-outline-danger fw-semibold">
+                                            {% if item.instancia.es_administrador %}Dar de baja{% else %}Eliminar Usuario{% endif %}
+                                        </a>
+                                        {% else %}
+                                        <span class="badge bg-secondary"
+                                            title="Su rol tiene prohibido modificar o eliminar este usuario">
+                                            Protegido
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-muted text-center">No hay usuarios que coincidan con la búsqueda.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% include 'parciales/_paginacion.html' with pagina=pagina_usuarios parametro='pagina_usuarios' ancla='buscar-usuarios' %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECCIÓN 3: REGISTRO DE PETICIONES CON FILTROS Y PAGINACIÓN -->
+<section class="card-institucional" id="registro-peticiones">
+    <div class="card-header-institucional d-flex justify-content-between align-items-center">
+        <span>3. Registro de Peticiones</span>
+        <span class="badge bg-secondary">{{ pagina_registro.paginator.count }} resultado(s)</span>
+    </div>
+    <div class="p-4">
+        <form method="get" action="#registro-peticiones" class="row g-2 align-items-end mb-3">
+            {% if busqueda_usuario %}<input type="hidden" name="q_usuario" value="{{ busqueda_usuario }}">{% endif %}
+            {% for field in form_filtros %}
+            <div class="{% if field.name == 'q' %}col-md-4{% else %}col-6 col-md-2{% endif %}">
+                <label for="{{ field.id_for_label }}" class="form-label small mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary">Filtrar</button>
+                <a href="{% querystring estado=None espacio=None desde=None hasta=None q=None pagina=None %}#registro-peticiones"
+                    class="btn btn-sm btn-outline-secondary">Limpiar filtros</a>
+            </div>
+        </form>
+
+        {% if pagina_registro %}
+        <div class="table-responsive">
+            <table class="table table-sm table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Solicitante</th>
+                        <th>Asunto</th>
+                        <th>Espacio y horario</th>
+                        <th>Precio est.</th>
+                        <th>Estado</th>
+                        <th>Evaluado Por (Staff)</th>
+                        <th>Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for peticion in pagina_registro %}
+                    <tr>
+                        <td class="fw-bold">#{{ peticion.id }}</td>
+                        <td>{{ peticion.solicitante.get_full_name }} (<code>{{ peticion.solicitante.username }}</code>)</td>
+                        <td>{{ peticion.asunto }}</td>
+                        <td class="small">
+                            {% if peticion.espacio %}{{ peticion.espacio.codigo }}{% else %}General{% endif %}
+                            <div class="text-muted">
+                                {{ peticion.fecha_solicitada|date:"d/m/Y" }}
+                                {% if peticion.hora_inicio %}{{ peticion.hora_inicio|time:"H:i" }}{% if peticion.hora_fin %}-{{ peticion.hora_fin|time:"H:i" }}{% endif %}{% endif %}
+                            </div>
+                        </td>
+                        <td class="small">
+                            {% if peticion.precio_estimado %}${{ peticion.precio_estimado|floatformat:2 }}{% else %}&mdash;{% endif %}
+                        </td>
+                        <td>
+                            {% if peticion.estado == 'ACEPTADA' %}
+                            <span class="badge bg-success">Aceptada</span>
+                            {% elif peticion.estado == 'DENEGADA' %}
+                            <span class="badge bg-danger">Denegada</span>
+                            {% elif peticion.estado == 'CANCELADA' %}
+                            <span class="badge bg-secondary">Cancelada</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if peticion.evaluado_por %}
+                            {{ peticion.evaluado_por.get_full_name }}
+                            <span class="text-muted small">({{ peticion.evaluado_por.legajo_staff }})</span>
+                            {% endif %}
+                        </td>
+                        <td class="small">{{ peticion.observacion_resolucion }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'parciales/_paginacion.html' with pagina=pagina_registro parametro='pagina' ancla='registro-peticiones' %}
+        {% else %}
+        <p class="text-muted mb-0">No hay peticiones que coincidan con los filtros.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Solicitar alquiler | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 fw-bold mb-0">Solicitar alquiler</h1>
+            <a href="{% url 'base:landing' %}" class="btn btn-outline-secondary btn-sm">
+                &larr; Volver a los espacios
+            </a>
+        </div>
+
+        <section class="card-institucional">
+            <div class="card-header-institucional">
+                {{ espacio.nombre }} <span class="text-muted">({{ espacio.get_tipo_display }})</span>
+            </div>
+            <div class="p-4">
+                <p class="mb-1"><strong>Tarifa:</strong> ${{ espacio.tarifa_hora|floatformat:2 }} por hora</p>
+                <p class="text-muted small mb-2">
+                    Capacidad máxima: {{ espacio.capacidad }} personas. La solicitud quedará pendiente
+                    hasta que la administración la apruebe.
+                </p>
+                <p class="small mb-4">
+                    <a href="{% url 'espacios:disponibilidad' %}">Ver disponibilidad de los espacios</a>
+                    antes de elegir el horario.
+                </p>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                            {{ field.label }} *
+                        </label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                        <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="alert alert-info d-flex justify-content-between align-items-center py-2"
+                        id="precio-estimado" data-tarifa="{{ espacio.tarifa_hora|stringformat:'s' }}">
+                        <span>Precio estimado</span>
+                        <strong id="precio-estimado-valor">&mdash;</strong>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                        Enviar solicitud de alquiler
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const caja = document.getElementById('precio-estimado');
+        const horas = document.getElementById('id_horas');
+        if (!caja || !horas) return;
+        const tarifa = parseFloat(caja.dataset.tarifa);
+        const valor = document.getElementById('precio-estimado-valor');
+        const formato = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
+        function actualizar() {
+            const cantidad = parseInt(horas.value, 10);
+            valor.textContent = cantidad > 0 ? formato.format(tarifa * cantidad) + ' (' + cantidad + ' h)' : '—';
+        }
+        horas.addEventListener('input', actualizar);
+        actualizar();
+    })();
+</script>
+{% endblock %}

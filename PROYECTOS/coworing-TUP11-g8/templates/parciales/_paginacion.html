@@ -1,0 +1,30 @@
+{% comment %}
+Paginador reutilizable. Parámetros: pagina (Page), parametro (nombre del GET), ancla (id de sección).
+Conserva el resto de los parámetros de la URL (filtros, búsquedas).
+{% endcomment %}
+{% load paginacion %}
+{% if pagina.has_other_pages %}
+<nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Paginación">
+    <span class="small text-muted">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    <ul class="pagination pagination-sm mb-0">
+        {% if pagina.has_previous %}
+        {% with anterior=pagina.previous_page_number %}
+        <li class="page-item">
+            <a class="page-link" href="{% url_pagina parametro anterior %}#{{ ancla }}">&laquo; Anterior</a>
+        </li>
+        {% endwith %}
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">&laquo; Anterior</span></li>
+        {% endif %}
+        {% if pagina.has_next %}
+        {% with siguiente=pagina.next_page_number %}
+        <li class="page-item">
+            <a class="page-link" href="{% url_pagina parametro siguiente %}#{{ ancla }}">Siguiente &raquo;</a>
+        </li>
+        {% endwith %}
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Siguiente &raquo;</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

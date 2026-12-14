@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Eliminar {{ espacio.codigo }} | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <section class="card-institucional">
+            <div class="card-header-institucional">Eliminar espacio</div>
+            <div class="p-4">
+                <p>
+                    ¿Eliminar <strong>{{ espacio.codigo }} &mdash; {{ espacio.nombre }}</strong>?
+                    Esta acción no se puede deshacer.
+                </p>
+                {% if tiene_historial %}
+                <div class="alert alert-warning">
+                    Este espacio tiene peticiones registradas, por lo que no puede eliminarse sin perder
+                    el historial. Le recomendamos <strong>deshabilitarlo</strong>: dejará de aparecer en el
+                    catálogo y no recibirá nuevas solicitudes.
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'espacios:gestion' %}" class="btn btn-outline-secondary flex-fill">Volver</a>
+                    {% if espacio.disponible %}
+                    <form method="post" action="{% url 'espacios:alternar_disponibilidad' espacio.id %}" class="flex-fill">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning w-100">Deshabilitar espacio</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <a href="{% url 'espacios:gestion' %}" class="btn btn-outline-secondary flex-fill">Cancelar</a>
+                    <button type="submit" class="btn btn-danger flex-fill">Eliminar definitivamente</button>
+                </form>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

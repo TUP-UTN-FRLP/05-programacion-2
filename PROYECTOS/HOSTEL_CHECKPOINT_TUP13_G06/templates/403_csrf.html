@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}El formulario venció{% endblock %}
+{% block contenido %}
+<section class="cp-error-pagina">
+  <p class="cp-error-pagina__num" aria-hidden="true">403</p>
+  <span class="cp-sello">SELLO VENCIDO</span>
+  <h1>El formulario venció</h1>
+  <p class="cp-lead">Volvé a la página anterior, recargala y probá de nuevo.</p>
+  <div class="mt-3">
+    <a class="btn btn-primary btn-lg" href="{% url 'habitaciones:portada' %}"><i class="bi bi-house" aria-hidden="true"></i> Volver a la portada</a>
+  </div>
+</section>
+{% endblock %}

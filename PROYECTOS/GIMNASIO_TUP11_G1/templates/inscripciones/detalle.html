@@ -1,0 +1,18 @@
+{% extends 'base_gestion.html' %}
+
+{% block titulo %}Inscripción{% endblock %}
+{% block encabezado %}Inscripción{% endblock %}
+
+{% block contenido %}
+<div class="formulario panel">
+    <dl class="datos" data-tour="Los datos de esta inscripción. Si la das de baja, se libera el lugar.">
+        <dt>Socio</dt><dd>{{ inscripcion.socio }}</dd>
+        <dt>Clase</dt><dd>{{ inscripcion.clase.actividad }}</dd>
+        <dt>Días</dt><dd>{{ inscripcion.clase.get_dias_display }}</dd>
+        <dt>Horario</dt><dd>{{ inscripcion.clase.horario|time:"H:i" }}</dd>
+        <dt>Fecha de inscripción</dt><dd>{{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</dd>
+    </dl>
+    <a href="{% url 'inscripciones:lista' %}" class="btn" data-cerrar>Volver</a>
+    <a href="{% url 'inscripciones:baja' inscripcion.pk %}" class="btn btn-danger" data-modal>Dar de baja</a>
+</div>
+{% endblock %}

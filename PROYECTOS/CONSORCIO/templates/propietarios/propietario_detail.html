@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ propietario.nombre }}{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Propietario</p>{% endblock %}
+{% block encabezado_titulo %}{{ propietario.nombre }}{% endblock %}
+{% block encabezado_subtitulo %}DNI {{ propietario.dni }}{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'propietarios:lista' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i>Volver</a>
+  <a href="{% url 'propietarios:eliminar' propietario.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i>Eliminar</a>
+  <a href="{% url 'propietarios:editar' propietario.pk %}" class="btn btn-primary"><i class="bi bi-pencil"></i>Editar</a>
+{% endblock %}
+
+{% block contenido %}
+  <div class="row g-3">
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="card-titulo">Datos</h2></div>
+        <div class="card-body">
+          <dl class="datos mb-0">
+            <dt>DNI</dt><dd>{{ propietario.dni }}</dd>
+            <dt>Email</dt><dd class="mb-0"><a href="mailto:{{ propietario.email }}">{{ propietario.email }}</a></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-8">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="card-titulo">Unidades</h2></div>
+          {% if unidades %}
+            <div class="table-responsive">
+              <table class="table tabla table-hover">
+                <thead><tr><th>Unidad</th><th>Inquilino</th><th class="text-end">Porcentaje</th></tr></thead>
+                <tbody>
+                  {% for unidad in unidades %}
+                    <tr>
+                      <td><a href="{% url 'unidades:detalle' unidad.pk %}">{{ unidad }}</a></td>
+                      <td>{{ unidad.inquilino_activo.nombre|default:"—" }}</td>
+                      <td class="monto">{{ unidad.porcentaje }}%</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            {% include 'includes/vacio.html' with icono='door-closed' titulo='Sin unidades' texto='No tiene unidades a su nombre.' %}
+          {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

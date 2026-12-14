@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block titulo %}Reserva #{{ reserva.pk }}{% endblock %}
+
+{% block contenido %}
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <a href="{% url 'reservas:listar_reservas' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Reservas</a>
+</nav>
+
+<article class="cp-ficha">
+  <div class="cp-ficha__cabecera">
+    <h1>Reserva #{{ reserva.pk }}</h1>
+    <div class="d-flex flex-wrap gap-2">{% include "reservas/_badge_estado.html" with reserva=reserva %}</div>
+  </div>
+  <div class="cp-ficha__cuerpo">
+    <dl class="cp-ficha__datos">
+      <div class="cp-ficha__item"><dt>Huésped</dt>
+      <dd><a href="{% url 'huespedes:detalle_huesped' reserva.huesped.pk %}">{{ reserva.huesped.nombre }}</a></dd></div>
+      <div class="cp-ficha__item"><dt>Habitación</dt>
+      <dd><a href="{% url 'habitaciones:detalle_habitacion' reserva.habitacion.pk %}">{{ reserva.habitacion }}</a></dd></div>
+      <div class="cp-ficha__item"><dt>Ingreso</dt>
+      <dd>{{ reserva.ingreso|date:"l j \d\e F \d\e Y" }}</dd></div>
+      <div class="cp-ficha__item"><dt>Egreso</dt>
+      <dd>{{ reserva.egreso|date:"l j \d\e F \d\e Y" }}</dd></div>
+      <div class="cp-ficha__item"><dt>Personas</dt>
+      <dd>{{ reserva.personas }}</dd></div>
+      <div class="cp-ficha__item"><dt>Estadía</dt>
+      <dd>{{ reserva.noches }} noche{{ reserva.noches|pluralize }}</dd></div>
+      <div class="cp-ficha__item cp-ficha__item--total"><dt>Total</dt>
+      <dd><strong>$ {{ reserva.total|floatformat:"2g" }}</strong> <span class="text-muted">(precio pactado)</span></dd></div>
+      <div class="cp-ficha__item"><dt>Cargada el</dt>
+      <dd>{{ reserva.creada|date:"d/m/Y H:i" }}</dd></div>
+    </dl>
+
+    {% if reserva.estado == "cancelada" %}
+      <p class="text-muted">Esta reserva está cancelada: se conserva en el historial y las fechas quedaron libres.</p>
+    {% endif %}
+
+    <div class="cp-ficha__acciones">
+      {% if reserva.puede_cancelarse %}
+        <a href="{% url 'reservas:cancelar_reserva' reserva.pk %}" class="btn btn-outline-danger">
+          <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar reserva
+        </a>
+      {% endif %}
+      <a href="{% url 'reservas:listar_reservas' %}" class="btn btn-outline-primary">Volver al listado</a>
+    </div>
+  </div>
+</article>
+{% endblock %}

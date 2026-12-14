@@ -1,0 +1,31 @@
+<!-- Fragmento reutilizable: campos de un formulario de Django con estilo Bootstrap -->
+{% if form.non_field_errors %}
+    <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% for field in form %}
+    {% if field.widget_type == 'checkbox' %}
+        <div class="form-check mb-3">
+            {{ field }}
+            <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
+            {% if field.errors %}
+                <div class="text-danger small">{{ field.errors|join:", " }}</div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <div class="text-danger small">{{ field.errors|join:", " }}</div>
+            {% endif %}
+            {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endfor %}

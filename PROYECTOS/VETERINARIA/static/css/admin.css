@@ -1,0 +1,39 @@
+/* ==========================================================================
+   PatitasVet · panel de administración
+
+   Redefine las variables CSS del admin de Django con la paleta de main.css.
+   Se carga desde templates/admin/base_site.html.
+   ========================================================================== */
+
+/* Marca: igual en modo claro y oscuro */
+html:root {
+    --primary: #198754;
+    --secondary: #146c43;
+    --accent: #ffffff;
+
+    --header-color: #ffffff;
+    --header-bg: #198754;
+    --breadcrumbs-bg: #146c43;
+    --breadcrumbs-fg: #d1e7dd;
+    --breadcrumbs-link-fg: #ffffff;
+
+    --button-bg: #198754;
+    --button-hover-bg: #157347;
+    --default-button-bg: #146c43;
+    --default-button-hover-bg: #13653f;
+
+    --font-family-primary: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+/* Links azules como en el sitio, solo en modo claro (el oscuro usa los de Django) */
+html[data-theme="light"] {
+    --link-fg: #0d6efd;
+    --link-hover-color: #0a58ca;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --link-fg: #0d6efd;
+        --link-hover-color: #0a58ca;
+    }
+}

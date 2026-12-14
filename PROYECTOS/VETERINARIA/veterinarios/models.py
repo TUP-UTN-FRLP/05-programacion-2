@@ -10,7 +10,7 @@ class Veterinario(models.Model):
     """
 
     # Opcional: un veterinario que no usa el sistema no necesita cuenta.
-    usuario = models.OneToOneField(settings.AUTH_USER_MODEL,
+    user = models.OneToOneField(settings.AUTH_USER_MODEL,
                                    on_delete=models.PROTECT,
                                    null=True, blank=True,
                                    related_name='veterinario'

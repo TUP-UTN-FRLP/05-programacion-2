@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrar consulta{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-clipboard2-plus"></i> Registrar consulta</h1>
+
+{# Los datos del turno ya están cargados: no se vuelven a escribir. #}
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="mb-1"><strong>Mascota:</strong> {{ turno.mascota }}</p>
+        <p class="mb-1"><strong>Veterinario:</strong> {{ turno.veterinario }}</p>
+        <p class="mb-1"><strong>Fecha y hora:</strong> {{ turno.fecha_hora|date:"d/m/Y H:i" }}</p>
+        <p class="mb-0"><strong>Motivo del turno:</strong> {{ turno.motivo }}</p>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    {# 1. Datos de la consulta #}
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label" for="{{ formulario.importe.id_for_label }}">Importe</label>
+            {{ formulario.importe }}
+            {{ formulario.importe.errors }}
+        </div>
+        <div class="col-md-9">
+            <label class="form-label" for="{{ formulario.diagnostico.id_for_label }}">Diagnóstico</label>
+            {{ formulario.diagnostico }}
+            {{ formulario.diagnostico.errors }}
+        </div>
+    </div>
+
+    {# 2. Vacunas aplicadas. management_form es obligatorio: Django lo usa para contar las filas. #}
+    <h2 class="h5">Vacunas aplicadas</h2>
+    {{ vacunas.management_form }}
+    {{ vacunas.non_form_errors }}
+    <table class="table table-sm align-middle mb-4">
+        <thead><tr><th>Vacuna</th><th>Fecha de refuerzo</th></tr></thead>
+        <tbody>
+        {% for fila in vacunas %}
+            <tr>
+                <td>{{ fila.vacuna }}{{ fila.vacuna.errors }}</td>
+                <td>{{ fila.fecha_refuerzo }}{{ fila.fecha_refuerzo.errors }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {# 3. Tratamientos #}
+    <h2 class="h5">Tratamientos</h2>
+    {{ tratamientos.management_form }}
+    {{ tratamientos.non_form_errors }}
+    <table class="table table-sm align-middle mb-4">
+        <thead><tr><th>Medicamento</th><th>Dosis</th><th>Duración (días)</th></tr></thead>
+        <tbody>
+        {% for fila in tratamientos %}
+            <tr>
+                <td>{{ fila.medicamento }}{{ fila.medicamento.errors }}</td>
+                <td>{{ fila.dosis }}{{ fila.dosis.errors }}</td>
+                <td>{{ fila.duracion_dias }}{{ fila.duracion_dias.errors }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="text-muted small">Las filas que dejes vacías se ignoran.</p>
+    <button type="submit" class="btn btn-success">Registrar consulta</button>
+    <a href="{% url 'turnos:detalle' turno.pk %}" class="btn btn-outline-secondary">Volver al turno</a>
+</form>
+{% endblock %}

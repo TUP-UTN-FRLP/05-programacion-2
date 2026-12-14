@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Registro de inquilino{% endblock %}
+{% block clase_body %}pagina-login{% endblock %}
+
+{# Pantalla pública, sin sidebar: mismo formato que el login #}
+{% block cuerpo %}
+  <main class="login login-ancho">
+    <div class="login-marca">
+      <img class="login-logo" src="{% static 'images/logo.svg' %}" alt="" width="98" height="63">
+      <span class="marca">Consorcio Sur</span>
+      <p>Registro de inquilinos</p>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <h1 class="h5 fw-semibold mb-1">Creá tu cuenta</h1>
+        <p class="text-secondary small mb-4">Necesitás el código de invitación que te dio el propietario de la unidad.</p>
+        {% include 'includes/mensajes.html' %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include 'includes/campos_form.html' %}
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-person-plus"></i>Registrarme</button>
+        </form>
+      </div>
+    </div>
+
+    <p class="text-center small mt-3"><a href="{% url 'login' %}">Ya tengo cuenta: iniciar sesión</a></p>
+    <p class="equipo">Equipo x64 · TUP13 Grupo 10</p>
+  </main>
+{% endblock %}

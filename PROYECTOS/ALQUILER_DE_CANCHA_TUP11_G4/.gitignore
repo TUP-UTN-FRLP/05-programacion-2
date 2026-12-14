@@ -1,0 +1,31 @@
+# Entorno virtual
+.venv/
+venv/
+env/
+ENV/
+
+# Bytecode de Python y cachés
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Base de datos local SQLite y cobertura de tests
+db.sqlite3
+db.sqlite3-journal
+.coverage
+htmlcov/
+
+# Archivos de entorno / secretos / estáticos recolectados
+.env
+.env.*
+staticfiles/
+media/
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

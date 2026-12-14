@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mis expensas{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Mi cuenta</p>{% endblock %}
+{% block encabezado_titulo %}Mis expensas{% endblock %}
+{% block encabezado_subtitulo %}Las expensas de todas tus unidades{% endblock %}
+
+{% block contenido %}
+  <div class="card">
+    <div class="card-header">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar por estado">
+        <a href="{% url 'portal:mis_expensas' %}" class="btn btn-outline-primary{% if not estado %} active{% endif %}">Todas</a>
+        <a href="?estado=impagas" class="btn btn-outline-primary{% if estado == 'impagas' %} active{% endif %}">Impagas</a>
+        <a href="?estado=pagadas" class="btn btn-outline-primary{% if estado == 'pagadas' %} active{% endif %}">Pagadas</a>
+      </div>
+    </div>
+    {% if expensas %}
+      <div class="table-responsive">
+        <table class="table tabla table-hover">
+          <thead>
+            <tr><th>Período</th><th class="d-none d-md-table-cell">Unidad</th><th class="text-end">Monto</th><th>Estado</th><th class="d-none d-md-table-cell">Fecha de pago</th></tr>
+          </thead>
+          <tbody>
+            {% for expensa in expensas %}
+              <tr>
+                <td>
+                  <a href="{% url 'portal:mi_expensa' expensa.pk %}">{{ expensa.periodo }}</a>
+                  <div class="dato-secundario d-md-none">{{ expensa.unidad }}</div>
+                </td>
+                <td class="d-none d-md-table-cell">{{ expensa.unidad }}</td>
+                <td class="monto">${{ expensa.monto }}</td>
+                <td>
+                  {% include 'includes/badge_estado.html' %}
+                  {% if expensa.tiene_cupon_vigente and not expensa.pagada %}<a href="{% url 'portal:mi_expensa' expensa.pk %}" class="badge-estado badge-cupon"><i class="bi bi-upc-scan"></i>Cupón pendiente</a>{% endif %}
+                </td>
+                <td class="d-none d-md-table-cell">{{ expensa.fecha_pago|date:"d/m/Y"|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif estado %}
+      {% include 'includes/vacio.html' with icono='funnel' titulo='No hay expensas con ese filtro' %}
+    {% else %}
+      {% include 'includes/vacio.html' with icono='receipt' titulo='Sin expensas' texto='Todavía no se emitieron expensas para tus unidades.' %}
+    {% endif %}
+  </div>
+{% endblock %}

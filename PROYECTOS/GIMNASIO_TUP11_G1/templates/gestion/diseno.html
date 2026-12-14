@@ -1,0 +1,64 @@
+{% extends 'base_gestion.html' %}
+
+{% block titulo %}Sistema de diseño{% endblock %}
+{% block encabezado %}Sistema de diseño{% endblock %}
+
+{% block contenido %}
+<style>
+    .guia { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    .guia h2 { margin-bottom: 0.6rem; }
+    .guia .panel { padding: 0.9rem 1.1rem; }
+    .muestras { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem 0.6rem; font-size: 0.75rem; }
+    .muestras i { display: block; height: 1.1rem; border: 1px solid var(--linea); }
+</style>
+<div class="guia">
+    <section class="panel">
+        <h2>Color</h2>
+        <div class="muestras">
+            <div><i style="background: var(--tinta)"></i><b>Tinta</b> #0c0e0e<br>menú y texto</div>
+            <div><i style="background: var(--papel)"></i><b>Papel</b> #f1efe9<br>fondo</div>
+            <div><i style="background: var(--acido)"></i><b>Ácido</b> #d7ff3f<br>acción principal</div>
+            <div><i style="background: var(--superficie)"></i><b>Superficie</b> #ffffff<br>tablas y paneles</div>
+            <div><i style="background: var(--oliva)"></i><b>Oliva</b> #55660f<br>enlaces y foco</div>
+            <div><i style="background: var(--peligro)"></i><b>Peligro</b> #a8231a<br>bajas y errores</div>
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Letra</h2>
+        <p style="font: 600 1.6rem/1.3 var(--letra-marca)">Oswald 600, 26 px: título</p>
+        <p style="font-size: 1rem; font-weight: 650">Inter 650, 16 px: subtítulo</p>
+        <p>Inter 400, 14 px: texto y tablas</p>
+        <p class="ayuda">Inter 400, 13 px: ayudas</p>
+    </section>
+    <section class="panel">
+        <h2>Botones</h2>
+        <div class="fila-guia">
+            <button type="button" class="btn btn-primary">Principal</button>
+            <button type="button" class="btn">Secundario</button>
+            <button type="button" class="btn btn-danger">Peligro</button>
+        </div>
+        <p class="ayuda" style="margin-top: 0.6rem">Un solo botón principal por pantalla. El rojo aparece recién al confirmar.</p>
+    </section>
+    <section class="panel">
+        <h2>Clases</h2>
+        <div class="fila-guia">
+            <span class="semana"><span class="si">Lu</span><span>Ma</span><span class="si">Mi</span><span>Ju</span><span>Vi</span><span>Sa</span><span>Do</span></span>
+            <span class="ocupacion"><progress max="5" value="3" aria-label="Ejemplo"></progress>3 de 5</span>
+        </div>
+        <p class="ayuda" style="margin-top: 0.6rem">Días en que se dicta y lugares ocupados, para leer de un vistazo.</p>
+    </section>
+    <section class="panel">
+        <h2>Mensajes</h2>
+        <p class="mensaje success" style="background: var(--papel)">La clase se creó correctamente.</p>
+        <p class="mensaje error" style="background: var(--papel); margin-top: 0.4rem">La clase no tiene cupos disponibles.</p>
+    </section>
+    <section class="panel">
+        <h2>Reglas</h2>
+        <ul style="padding-left: 1.1rem">
+            <li>Esquinas rectas, sin sombras difusas.</li>
+            <li>10 filas por tabla, que se ajustan al alto de la ventana.</li>
+            <li>Cada columna ordena con un clic; la flecha indica el sentido.</li>
+        </ul>
+    </section>
+</div>
+{% endblock %}

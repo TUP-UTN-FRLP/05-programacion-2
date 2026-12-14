@@ -1,0 +1,520 @@
+"""
+Pruebas unitarias integrales de jerarquía de usuarios, permisos y resolución de peticiones.
+"""
+
+from datetime import time, timedelta
+from decimal import Decimal
+from urllib.parse import parse_qs, urlsplit
+from django.core.exceptions import ValidationError
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+from espacios.models import EspacioTrabajo
+from usuarios.models import CustomUser
+from .models import Peticion
+
+
+class JerarquiaYPeticionesTestCase(TestCase):
+    """Verifica el cumplimiento estricto de los 3 niveles de jerarquía y flujo de peticiones."""
+
+    def setUp(self):
+        self.superadmin = CustomUser.objects.create_user(
+            username='super_utn',
+            password='PasswordSegura123!',
+            first_name='Martín',
+            last_name='Echeverría',
+            email='super@nexowork.com.ar',
+            dni='25111222',
+            nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN,
+            legajo_staff='SUP-0001',
+            codigo_seguridad_staff='SUPER-UTN-2026',
+        )
+        self.admin_nivel2 = CustomUser.objects.create_user(
+            username='admin_sede',
+            password='PasswordSegura123!',
+            first_name='Lucía',
+            last_name='Fernández',
+            email='admin@nexowork.com.ar',
+            dni='32333444',
+            nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
+            legajo_staff='ADM-1001',
+            codigo_seguridad_staff='STAFF-2026',
+            creado_por=self.superadmin,
+        )
+        self.usuario_comun = CustomUser.objects.create_user(
+            username='usuario_comun',
+            password='PasswordSegura123!',
+            first_name='Julián',
+            last_name='Pereyra',
+            email='julian@correo.com.ar',
+            dni='41555666',
+            nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_1_COMUN,
+            creado_por=self.admin_nivel2,
+        )
+        self.espacio = EspacioTrabajo.objects.create(
+            codigo='SALA-C01',
+            nombre='Sala de reuniones',
+            tipo=EspacioTrabajo.TipoEspacio.SALA_REUNIONES,
+            piso=1,
+            capacidad=12,
+            tarifa_hora=Decimal('5000.00'),
+            equipamiento='Pantalla, pizarra y conexión inalámbrica',
+        )
+
+    def test_nivel2_no_puede_crear_ni_eliminar_nivel3(self):
+        """Comprueba que un Administrador (Nivel 2) no pueda gestionar un Superadministrador (Nivel 3)."""
+        self.assertFalse(self.admin_nivel2.puede_gestionar_usuario(self.superadmin))
+        self.assertTrue(self.admin_nivel2.puede_gestionar_usuario(self.usuario_comun))
+
+        with self.assertRaises(ValidationError):
+            nuevo_super = CustomUser(
+                username='intento_ilegal',
+                first_name='Pedro',
+                last_name='Gómez',
+                email='ilegal@nexowork.com.ar',
+                dni='38999888',
+                nivel_jerarquia=CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN,
+                legajo_staff='SUP-0099',
+                codigo_seguridad_staff='CLAVE-9999',
+                creado_por=self.admin_nivel2,
+            )
+            nuevo_super.set_password('PasswordSegura123!')
+            nuevo_super.save()
+
+    def test_superadmin_puede_gestionar_nivel2_y_nivel1(self):
+        """Comprueba que el Superadministrador (Nivel 3) pueda gestionar Nivel 2 y Nivel 1."""
+        self.assertTrue(self.superadmin.puede_gestionar_usuario(self.admin_nivel2))
+        self.assertTrue(self.superadmin.puede_gestionar_usuario(self.usuario_comun))
+
+    def test_usuario_comun_crea_peticion_y_admin_la_acepta(self):
+        """Verifica que Nivel 1 pueda crear una petición y Nivel 2 pueda aceptarla."""
+        peticion = Peticion.objects.create(
+            solicitante=self.usuario_comun,
+            tipo=Peticion.TipoPeticion.RESERVA_ESPACIO,
+            asunto='Reserva de sala para reunión de equipo',
+            descripcion='Necesitamos reservar una sala para 6 personas el próximo lunes por la mañana.',
+            cantidad_personas=6,
+        )
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.PENDIENTE)
+
+        # Un usuario común NO puede resolver peticiones
+        with self.assertRaises(ValidationError):
+            peticion.resolver(
+                operador_staff=self.usuario_comun,
+                nuevo_estado=Peticion.EstadoPeticion.ACEPTADA,
+            )
+
+        # El Administrador Nivel 2 sí puede aceptarla
+        peticion.resolver(
+            operador_staff=self.admin_nivel2,
+            nuevo_estado=Peticion.EstadoPeticion.ACEPTADA,
+            observacion='Sala reservada y confirmada.',
+        )
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.ACEPTADA)
+        self.assertEqual(peticion.evaluado_por, self.admin_nivel2)
+
+    def test_acceso_unificado_no_muestra_enlace_de_administrador(self):
+        """El login único no muestra un acceso alternativo según el rol."""
+        respuesta = self.client.get(reverse('usuarios:acceso_usuario'))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertNotContains(respuesta, '¿Sos administrador?')
+
+    def test_login_por_email_deriva_a_panel_segun_rol(self):
+        """Usuario, Administrador y Superadministrador llegan a su panel."""
+        casos = (
+            (self.usuario_comun, 'usuarios:panel_usuario'),
+            (self.admin_nivel2, 'peticiones:dashboard_admin'),
+            (self.superadmin, 'peticiones:dashboard_superadmin'),
+        )
+        for usuario, ruta in casos:
+            respuesta = self.client.post(
+                reverse('usuarios:acceso_usuario'),
+                {
+                    'email': usuario.email,
+                    'password': 'PasswordSegura123!',
+                },
+            )
+            self.assertRedirects(
+                respuesta,
+                reverse(ruta),
+                fetch_redirect_response=False,
+            )
+            self.client.logout()
+
+    def test_login_no_acepta_next_externo(self):
+        """Un parámetro next externo no debe desviar el login fuera del sitio."""
+        respuesta = self.client.post(
+            reverse('usuarios:acceso_usuario'),
+            {
+                'email': self.usuario_comun.email,
+                'password': 'PasswordSegura123!',
+                'next': 'https://example.com/',
+            },
+        )
+        self.assertRedirects(
+            respuesta,
+            reverse('usuarios:panel_usuario'),
+            fetch_redirect_response=False,
+        )
+
+    def test_superadministrador_ve_su_panel_diferenciado(self):
+        """El panel de Superadministrador tiene una ruta y cabecera propias."""
+        self.client.force_login(self.superadmin)
+        respuesta = self.client.get(reverse('peticiones:dashboard_superadmin'))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'Panel de Superadministrador')
+
+    def test_navbar_muestra_rol_de_administrador(self):
+        """La navegación identifica correctamente al Administrador autenticado."""
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.get(reverse('peticiones:dashboard_admin'))
+        self.assertContains(respuesta, 'admin_sede | Administrador')
+
+    def test_administrador_crea_reserva_confirmada_para_usuario(self):
+        """El Administrador puede reservar un espacio a nombre de un usuario común."""
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.post(
+            reverse('peticiones:crear_reserva_administrativa'),
+            {
+                'solicitante': self.usuario_comun.pk,
+                'espacio': self.espacio.pk,
+                'fecha_solicitada': (timezone.localdate() + timedelta(days=1)).isoformat(),
+                'hora_inicio': '09:30',
+                'horas': 2,
+                'cantidad_personas': 4,
+                'descripcion': 'Reserva solicitada por teléfono.',
+            },
+        )
+        self.assertRedirects(
+            respuesta,
+            reverse('usuarios:redireccion_post_login'),
+            fetch_redirect_response=False,
+        )
+        reserva = Peticion.objects.get(solicitante=self.usuario_comun)
+        self.assertEqual(reserva.estado, Peticion.EstadoPeticion.ACEPTADA)
+        self.assertEqual(reserva.evaluado_por, self.admin_nivel2)
+        self.assertEqual(reserva.hora_inicio, time(9, 30))
+        self.assertEqual(reserva.horas, 2)
+
+    def test_superadministrador_crea_y_da_de_baja_un_administrador(self):
+        """El Superadministrador puede crear administradores y retirarles el acceso."""
+        self.client.force_login(self.superadmin)
+        respuesta_creacion = self.client.post(
+            reverse('usuarios:crear_usuario'),
+            {
+                'username': 'admin_nuevo',
+                'first_name': 'Elena',
+                'last_name': 'Demo',
+                'email': 'elena.admin@nexowork.com.ar',
+                'dni': '36888777',
+                'empresa_o_profesion': 'Operaciones',
+                'nivel_jerarquia': CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
+                'legajo_staff': 'ADM-1099',
+                'codigo_seguridad_staff': 'STAFF-1099',
+                'password1': 'PasswordSegura456!',
+                'password2': 'PasswordSegura456!',
+            },
+        )
+        self.assertRedirects(
+            respuesta_creacion,
+            reverse('peticiones:dashboard_superadmin'),
+            fetch_redirect_response=False,
+        )
+        administrador = CustomUser.objects.get(username='admin_nuevo')
+        self.assertTrue(administrador.is_staff)
+        self.assertFalse(administrador.is_superuser)
+
+        respuesta_baja = self.client.post(
+            reverse('usuarios:eliminar_usuario', args=[administrador.pk]),
+        )
+        self.assertRedirects(
+            respuesta_baja,
+            reverse('peticiones:dashboard_superadmin'),
+            fetch_redirect_response=False,
+        )
+        administrador.refresh_from_db()
+        self.assertFalse(administrador.is_active)
+
+    def test_catalogo_muestra_accion_para_solicitar_alquiler(self):
+        """Cada espacio disponible ofrece acceso al flujo de alquiler protegido."""
+        respuesta = self.client.get(reverse('base:landing'))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'Solicitar alquiler')
+        self.assertContains(
+            respuesta,
+            reverse('peticiones:solicitar_reserva', args=[self.espacio.pk]),
+        )
+
+    def test_reserva_sin_sesion_exige_login_y_preserva_destino(self):
+        """Una persona sin sesión debe iniciar sesión antes de solicitar el alquiler."""
+        destino = reverse('peticiones:solicitar_reserva', args=[self.espacio.pk])
+        respuesta = self.client.get(destino)
+        self.assertEqual(respuesta.status_code, 302)
+        ubicacion = urlsplit(respuesta['Location'])
+        self.assertEqual(ubicacion.path, reverse('usuarios:acceso_usuario'))
+        self.assertEqual(parse_qs(ubicacion.query)['next'], [destino])
+
+        respuesta_login = self.client.post(
+            reverse('usuarios:acceso_usuario'),
+            {
+                'email': self.usuario_comun.email,
+                'password': 'PasswordSegura123!',
+                'next': destino,
+            },
+        )
+        self.assertRedirects(
+            respuesta_login,
+            destino,
+            fetch_redirect_response=False,
+        )
+
+    def test_usuario_autenticado_puede_enviar_solicitud_de_alquiler(self):
+        """La solicitud queda vinculada al usuario, al espacio y a la aprobación administrativa."""
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.post(
+            reverse('peticiones:solicitar_reserva', args=[self.espacio.pk]),
+            {
+                'fecha_solicitada': (timezone.localdate() + timedelta(days=1)).isoformat(),
+                'hora_inicio': '10:00',
+                'horas': 2,
+                'cantidad_personas': 4,
+                'descripcion': 'Reunión de planificación del equipo.',
+            },
+        )
+        self.assertRedirects(
+            respuesta,
+            reverse('usuarios:panel_usuario'),
+            fetch_redirect_response=False,
+        )
+        peticion = Peticion.objects.get(solicitante=self.usuario_comun)
+        self.assertEqual(peticion.espacio, self.espacio)
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.PENDIENTE)
+        self.assertEqual(peticion.hora_inicio, time(10, 0))
+        self.assertEqual(peticion.horas, 2)
+        self.assertEqual(peticion.precio_estimado, Decimal('10000.00'))
+
+    def test_solicitud_de_alquiler_rechaza_cantidad_mayor_a_capacidad(self):
+        """La solicitud no puede exceder la capacidad del espacio."""
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.post(
+            reverse('peticiones:solicitar_reserva', args=[self.espacio.pk]),
+            {
+                'fecha_solicitada': (timezone.localdate() + timedelta(days=1)).isoformat(),
+                'hora_inicio': '10:00',
+                'horas': 2,
+                'cantidad_personas': self.espacio.capacidad + 1,
+                'descripcion': 'Reunión de planificación del equipo.',
+            },
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'admite hasta 12 personas')
+        self.assertFalse(Peticion.objects.exists())
+
+
+class ReservasYHorariosTestCase(TestCase):
+    """Reglas de horario, superposición, resolución única y cancelación de reservas."""
+
+    def setUp(self):
+        # Reutiliza los usuarios y el espacio de la suite de jerarquía sin heredar sus tests
+        JerarquiaYPeticionesTestCase.setUp(self)
+        self.manana = timezone.localdate() + timedelta(days=1)
+        self.otro_usuario = CustomUser.objects.create_user(
+            username='otra_usuaria',
+            password='PasswordSegura123!',
+            first_name='Carla',
+            last_name='Suárez',
+            email='carla@correo.com.ar',
+            dni='40111222',
+        )
+
+    def _reserva(self, hora, horas, solicitante=None, estado_aceptada=False, **extra):
+        peticion = Peticion(
+            solicitante=solicitante or self.usuario_comun,
+            espacio=self.espacio,
+            tipo=Peticion.TipoPeticion.RESERVA_ESPACIO,
+            asunto=f'Reserva {self.espacio.codigo}',
+            descripcion='Reunión de trabajo del equipo comercial.',
+            fecha_solicitada=extra.pop('fecha', self.manana),
+            hora_inicio=hora,
+            horas=horas,
+            cantidad_personas=4,
+            **extra,
+        )
+        if estado_aceptada:
+            peticion.resolver(self.admin_nivel2, Peticion.EstadoPeticion.ACEPTADA)
+        else:
+            peticion.save()
+        return peticion
+
+    # --- Resolución única ---------------------------------------------------
+
+    def test_peticion_resuelta_no_puede_volver_a_resolverse(self):
+        peticion = self._reserva(time(10, 0), 2)
+        peticion.resolver(self.admin_nivel2, Peticion.EstadoPeticion.ACEPTADA)
+        with self.assertRaises(ValidationError):
+            peticion.resolver(self.admin_nivel2, Peticion.EstadoPeticion.DENEGADA)
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.ACEPTADA)
+
+    def test_reenviar_post_de_resolucion_no_cambia_el_estado(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.admin_nivel2)
+        url = reverse('peticiones:procesar_peticion', args=[peticion.pk])
+        self.client.post(url, {'decision': 'ACEPTADA'})
+        self.client.post(url, {'decision': 'DENEGADA'})
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.ACEPTADA)
+
+    # --- Horario y superposición -------------------------------------------
+
+    def test_reserva_de_espacio_exige_horario(self):
+        with self.assertRaises(ValidationError):
+            self._reserva(None, None)
+
+    def test_no_se_puede_solicitar_franja_ya_reservada(self):
+        self._reserva(time(10, 0), 2, estado_aceptada=True)
+        with self.assertRaises(ValidationError):
+            self._reserva(time(11, 0), 2, solicitante=self.otro_usuario)
+
+    def test_franja_contigua_si_esta_permitida(self):
+        self._reserva(time(10, 0), 2, estado_aceptada=True)
+        contigua = self._reserva(time(12, 0), 2, solicitante=self.otro_usuario)
+        self.assertEqual(contigua.estado, Peticion.EstadoPeticion.PENDIENTE)
+
+    def test_otro_dia_u_otro_espacio_no_se_superponen(self):
+        self._reserva(time(10, 0), 2, estado_aceptada=True)
+        otro_dia = self._reserva(
+            time(10, 0), 2, solicitante=self.otro_usuario, fecha=self.manana + timedelta(days=1)
+        )
+        self.assertIsNotNone(otro_dia.pk)
+
+    def test_no_se_aceptan_dos_pendientes_superpuestas(self):
+        primera = self._reserva(time(10, 0), 2)
+        segunda = self._reserva(time(11, 0), 2, solicitante=self.otro_usuario)
+        primera.resolver(self.admin_nivel2, Peticion.EstadoPeticion.ACEPTADA)
+        self.assertTrue(segunda.reservas_superpuestas())
+        with self.assertRaises(ValidationError):
+            segunda.resolver(self.admin_nivel2, Peticion.EstadoPeticion.ACEPTADA)
+        segunda.refresh_from_db()
+        self.assertEqual(segunda.estado, Peticion.EstadoPeticion.PENDIENTE)
+        # Denegarla sí es posible
+        segunda.resolver(self.admin_nivel2, Peticion.EstadoPeticion.DENEGADA)
+        self.assertEqual(segunda.estado, Peticion.EstadoPeticion.DENEGADA)
+
+    def test_reserva_en_fecha_pasada_es_rechazada(self):
+        with self.assertRaises(ValidationError):
+            self._reserva(time(10, 0), 2, fecha=timezone.localdate() - timedelta(days=1))
+
+    def test_reserva_fuera_del_horario_de_atencion_es_rechazada(self):
+        from base.models import ConfiguracionEmpresa
+        ConfiguracionEmpresa.objects.create(
+            nombre_comercial='NexoWork Hub',
+            razon_social='NexoWork Espacios S.A.',
+            cuit='30-71549821-9',
+            eslogan_bienvenida='Bienvenidos al coworking de prueba.',
+            descripcion_institucional='Descripción institucional de prueba con más de cuarenta caracteres.',
+            direccion_sede='Av. 7 N° 842, La Plata',
+            telefono_contacto='+54 221 425-8900',
+            email_institucional='admin@nexowork.com.ar',
+            hora_apertura=time(8, 0),
+            hora_cierre=time(20, 0),
+        )
+        with self.assertRaises(ValidationError):
+            self._reserva(time(19, 0), 2)
+        with self.assertRaises(ValidationError):
+            self._reserva(time(7, 0), 2)
+        self.assertIsNotNone(self._reserva(time(18, 0), 2).pk)
+
+    def test_formulario_muestra_error_de_superposicion(self):
+        self._reserva(time(10, 0), 2, solicitante=self.otro_usuario, estado_aceptada=True)
+        self.client.force_login(self.usuario_comun)
+        respuesta = self.client.post(
+            reverse('peticiones:solicitar_reserva', args=[self.espacio.pk]),
+            {
+                'fecha_solicitada': self.manana.isoformat(),
+                'hora_inicio': '11:00',
+                'horas': 1,
+                'cantidad_personas': 2,
+                'descripcion': 'Reunión breve con un cliente.',
+            },
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertContains(respuesta, 'ya está reservado')
+        self.assertEqual(Peticion.objects.filter(solicitante=self.usuario_comun).count(), 0)
+
+    def test_reserva_administrativa_superpuesta_muestra_error(self):
+        self._reserva(time(10, 0), 2, estado_aceptada=True)
+        self.client.force_login(self.admin_nivel2)
+        self.client.post(
+            reverse('peticiones:crear_reserva_administrativa'),
+            {
+                'solicitante': self.otro_usuario.pk,
+                'espacio': self.espacio.pk,
+                'fecha_solicitada': self.manana.isoformat(),
+                'hora_inicio': '10:30',
+                'horas': 1,
+                'cantidad_personas': 2,
+                'descripcion': 'Reserva tomada por teléfono.',
+            },
+        )
+        self.assertFalse(Peticion.objects.filter(solicitante=self.otro_usuario).exists())
+
+    def test_precio_estimado(self):
+        reserva = self._reserva(time(10, 0), 3)
+        self.assertEqual(reserva.precio_estimado, Decimal('15000.00'))
+
+    # --- Cancelación ----------------------------------------------------------
+
+    def test_usuario_cancela_su_peticion_pendiente(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.usuario_comun)
+        self.client.post(reverse('peticiones:cancelar_peticion', args=[peticion.pk]))
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.CANCELADA)
+
+    def test_cancelar_libera_la_franja(self):
+        peticion = self._reserva(time(10, 0), 2)
+        peticion.cancelar(self.usuario_comun)
+        nueva = self._reserva(time(10, 0), 2, solicitante=self.otro_usuario, estado_aceptada=True)
+        self.assertEqual(nueva.estado, Peticion.EstadoPeticion.ACEPTADA)
+
+    def test_no_se_puede_cancelar_peticion_ajena(self):
+        peticion = self._reserva(time(10, 0), 2)
+        self.client.force_login(self.otro_usuario)
+        respuesta = self.client.post(reverse('peticiones:cancelar_peticion', args=[peticion.pk]))
+        self.assertEqual(respuesta.status_code, 404)
+        peticion.refresh_from_db()
+        self.assertEqual(peticion.estado, Peticion.EstadoPeticion.PENDIENTE)
+
+    def test_no_se_puede_cancelar_peticion_resuelta(self):
+        peticion = self._reserva(time(10, 0), 2, estado_aceptada=True)
+        with self.assertRaises(ValidationError):
+            peticion.cancelar(self.usuario_comun)
+
+    # --- Dashboard: filtros y paginación -------------------------------------
+
+    def test_dashboard_filtra_registro_por_estado(self):
+        self._reserva(time(9, 0), 1, estado_aceptada=True)
+        pendiente = self._reserva(time(14, 0), 1)
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.get(reverse('peticiones:dashboard_admin'), {'estado': 'ACEPTADA'})
+        registro = list(respuesta.context['pagina_registro'])
+        self.assertEqual(len(registro), 1)
+        self.assertEqual(registro[0].estado, Peticion.EstadoPeticion.ACEPTADA)
+        self.assertNotIn(pendiente, registro)
+
+    def test_dashboard_pagina_el_registro(self):
+        for hora in range(8, 20):
+            self._reserva(time(hora, 0), 1)
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.get(reverse('peticiones:dashboard_admin'))
+        self.assertEqual(len(respuesta.context['pagina_registro']), 10)
+        respuesta = self.client.get(reverse('peticiones:dashboard_admin'), {'pagina': 2})
+        self.assertEqual(len(respuesta.context['pagina_registro']), 2)
+
+    def test_dashboard_busca_usuarios(self):
+        self.client.force_login(self.admin_nivel2)
+        respuesta = self.client.get(reverse('peticiones:dashboard_admin'), {'q_usuario': 'Suárez'})
+        usuarios = [item['instancia'] for item in respuesta.context['usuarios_con_permiso']]
+        self.assertEqual(usuarios, [self.otro_usuario])

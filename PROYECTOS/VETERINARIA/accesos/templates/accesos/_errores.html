@@ -1,0 +1,7 @@
+{# Errores que no son de un campo puntual (por ejemplo "DNI o contraseña incorrectos."). #}
+{% if form.non_field_errors %}
+    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+    </div>
+{% endif %}

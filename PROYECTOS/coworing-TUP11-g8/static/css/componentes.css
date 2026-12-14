@@ -1,0 +1,478 @@
+/* =========================================================================
+   NexoWork Hub — Componentes reutilizables
+   Navbar, botones interactivos, tarjetas de vidrio, formularios, tablas,
+   alertas, badges y footer. Se usan en todos los templates.
+   ========================================================================= */
+
+/* ===================== NAVBAR ===================== */
+.navbar-cowork {
+    background: rgba(5, 8, 22, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--nx-borde);
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+}
+
+.navbar-cowork::after {
+    /* Línea de energía inferior */
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--nx-cian), var(--nx-violeta), transparent);
+    opacity: 0.8;
+}
+
+.navbar-brand-cowork {
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.2rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.navbar-brand-cowork:hover { color: #fff; }
+
+.brand-logo {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--nx-gradiente);
+    color: #050816;
+    font-weight: 900;
+    box-shadow: var(--nx-brillo);
+}
+
+.brand-tag {
+    border: 1px solid var(--nx-borde-fuerte);
+    color: var(--nx-cian);
+    font-family: var(--nx-fuente-texto);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+}
+
+.navbar-cowork .navbar-toggler {
+    border-color: var(--nx-borde-fuerte);
+}
+
+.navbar-cowork .navbar-toggler:focus {
+    box-shadow: var(--nx-brillo);
+}
+
+/* ===================== BOTONES "PANTALLA INTERACTIVA" =====================
+   Todos los .btn reciben:
+   - Halo de luz que sigue al cursor (variables --mx / --my desde interacciones.js)
+   - Barrido de escaneo al pasar el mouse
+   - Onda (ripple) al hacer clic
+   ========================================================================== */
+.btn {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, background-color 0.25s ease,
+        border-color 0.25s ease, color 0.25s ease;
+}
+
+/* Halo que sigue el cursor */
+.btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(160px circle at var(--mx) var(--my),
+            rgba(255, 255, 255, 0.35), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+/* Línea de escaneo */
+.btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: skewX(-20deg);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:hover::before { opacity: 1; }
+
+.btn:hover::after {
+    animation: nx-escaneo 0.8s ease forwards;
+}
+
+.btn:active { transform: translateY(0) scale(0.98); }
+
+.btn:focus-visible {
+    outline: 2px solid var(--nx-cian);
+    outline-offset: 3px;
+}
+
+@keyframes nx-escaneo {
+    to { left: 130%; }
+}
+
+/* Onda creada por JS al hacer clic */
+.nx-onda {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    transform: scale(0);
+    background: rgba(255, 255, 255, 0.45);
+    animation: nx-onda 0.6s ease-out forwards;
+    z-index: -1;
+}
+
+@keyframes nx-onda {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* Variantes con estética neón */
+.btn-primary,
+.btn-acceso-principal,
+.btn-neon {
+    background: var(--nx-gradiente);
+    border: 1px solid transparent;
+    color: #050816;
+    box-shadow: 0 0 18px rgba(var(--nx-cian-rgb), 0.35);
+}
+
+.btn-primary:hover,
+.btn-acceso-principal:hover,
+.btn-neon:hover {
+    color: #050816;
+    border-color: transparent;
+    background: var(--nx-gradiente);
+    box-shadow: 0 0 28px rgba(var(--nx-cian-rgb), 0.6), 0 0 48px rgba(var(--nx-violeta-rgb), 0.35);
+}
+
+.btn-acceso-principal {
+    padding: 0.45rem 1.4rem;
+    border-radius: 999px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-warning {
+    background: linear-gradient(120deg, #fbbf24, #f97316);
+    border-color: transparent;
+    color: #1a1204;
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.3);
+}
+
+.btn-warning:hover {
+    background: linear-gradient(120deg, #fcd34d, #fb923c);
+    border-color: transparent;
+    color: #1a1204;
+    box-shadow: 0 0 26px rgba(251, 191, 36, 0.55);
+}
+
+.btn-success {
+    background: linear-gradient(120deg, #10b981, var(--nx-verde));
+    border-color: transparent;
+    color: #04140d;
+}
+
+.btn-success:hover {
+    border-color: transparent;
+    color: #04140d;
+    box-shadow: 0 0 24px rgba(52, 245, 165, 0.5);
+}
+
+.btn-danger {
+    background: linear-gradient(120deg, #e11d48, var(--nx-rosa));
+    border-color: transparent;
+}
+
+.btn-danger:hover {
+    border-color: transparent;
+    box-shadow: 0 0 24px rgba(244, 114, 182, 0.5);
+}
+
+.btn-info {
+    background: linear-gradient(120deg, #0ea5e9, var(--nx-cian));
+    border-color: transparent;
+    color: #04121a !important;
+}
+
+.btn-info:hover {
+    border-color: transparent;
+    box-shadow: 0 0 24px rgba(var(--nx-cian-rgb), 0.55);
+}
+
+.btn-outline-primary,
+.btn-outline-light,
+.btn-outline-secondary {
+    background: rgba(var(--nx-cian-rgb), 0.06);
+    border: 1px solid var(--nx-borde-fuerte);
+    color: var(--nx-texto);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-light:hover,
+.btn-outline-secondary:hover {
+    background: rgba(var(--nx-cian-rgb), 0.16);
+    border-color: var(--nx-cian);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(var(--nx-cian-rgb), 0.4), inset 0 0 12px rgba(var(--nx-cian-rgb), 0.2);
+}
+
+/* ===================== TARJETAS DE VIDRIO ===================== */
+.card-institucional,
+.card {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    background: var(--nx-vidrio);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--nx-borde);
+    border-radius: var(--nx-radio);
+    color: var(--nx-texto);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+/* Reflejo de luz que sigue al cursor sobre la tarjeta */
+.card-institucional::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(400px circle at var(--mx) var(--my),
+            rgba(var(--nx-cian-rgb), 0.08), transparent 45%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.card-institucional:hover {
+    border-color: var(--nx-borde-fuerte);
+    box-shadow: 0 14px 50px rgba(0, 0, 0, 0.45), 0 0 30px rgba(var(--nx-cian-rgb), 0.12);
+}
+
+.card-institucional:hover::before { opacity: 1; }
+
+.card-header-institucional {
+    background: rgba(var(--nx-cian-rgb), 0.06);
+    border-bottom: 1px solid var(--nx-borde);
+    color: var(--nx-cian);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.95rem 1.25rem;
+    border-radius: var(--nx-radio) var(--nx-radio) 0 0;
+}
+
+.card-header-staff {
+    background: linear-gradient(110deg, rgba(var(--nx-violeta-rgb), 0.35), rgba(var(--nx-cian-rgb), 0.2));
+    color: #fff;
+    font-weight: 700;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 1px solid var(--nx-borde-fuerte);
+}
+
+/* ===================== BADGES ===================== */
+.badge {
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-radius: 0.5rem;
+}
+
+.badge-nivel-1 {
+    background: rgba(var(--nx-cian-rgb), 0.15);
+    border: 1px solid rgba(var(--nx-cian-rgb), 0.5);
+    color: var(--nx-cian);
+}
+
+.badge-nivel-2 {
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: var(--nx-ambar);
+}
+
+.badge-nivel-3 {
+    background: rgba(var(--nx-violeta-rgb), 0.18);
+    border: 1px solid rgba(var(--nx-violeta-rgb), 0.55);
+    color: #d8b4fe;
+}
+
+.badge.bg-secondary {
+    background: rgba(148, 163, 184, 0.18) !important;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    color: #cbd5e1;
+}
+
+.badge.bg-success {
+    background: rgba(52, 245, 165, 0.15) !important;
+    border: 1px solid rgba(52, 245, 165, 0.5);
+    color: var(--nx-verde);
+}
+
+.badge.bg-danger {
+    background: rgba(244, 63, 94, 0.15) !important;
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    color: #fda4af;
+}
+
+.badge.bg-warning {
+    background: rgba(251, 191, 36, 0.15) !important;
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: var(--nx-ambar) !important;
+}
+
+/* ===================== FORMULARIOS ===================== */
+.form-label {
+    color: var(--nx-texto-suave);
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+}
+
+.form-control,
+.form-select {
+    background-color: rgba(5, 8, 22, 0.6);
+    border: 1px solid var(--nx-borde);
+    border-radius: 0.75rem;
+    color: var(--nx-texto);
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control::placeholder { color: rgba(154, 168, 199, 0.6); }
+
+.form-control:focus,
+.form-select:focus {
+    background-color: rgba(5, 8, 22, 0.8);
+    border-color: var(--nx-cian);
+    color: #fff;
+    box-shadow: 0 0 0 0.2rem rgba(var(--nx-cian-rgb), 0.18), 0 0 18px rgba(var(--nx-cian-rgb), 0.25);
+}
+
+.form-select option { background: var(--nx-fondo-2); }
+
+.form-text { color: var(--nx-texto-suave); }
+
+.form-check-input:checked {
+    background-color: var(--nx-cian);
+    border-color: var(--nx-cian);
+}
+
+/* ===================== TABLAS ===================== */
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--nx-texto);
+    --bs-table-border-color: var(--nx-borde);
+    --bs-table-striped-bg: rgba(var(--nx-cian-rgb), 0.04);
+    --bs-table-striped-color: var(--nx-texto);
+    --bs-table-hover-bg: rgba(var(--nx-cian-rgb), 0.09);
+    --bs-table-hover-color: #fff;
+    margin-bottom: 0;
+}
+
+.table-light,
+.table > thead.table-light > tr > th {
+    --bs-table-bg: rgba(var(--nx-cian-rgb), 0.08);
+    --bs-table-color: var(--nx-cian);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* ===================== ALERTAS ===================== */
+.alert {
+    border-radius: 0.85rem;
+    backdrop-filter: blur(8px);
+    border: 1px solid;
+}
+
+.alert-success {
+    background: rgba(52, 245, 165, 0.1);
+    border-color: rgba(52, 245, 165, 0.4) !important;
+    color: #a7f3d0;
+}
+
+.alert-danger {
+    background: rgba(244, 63, 94, 0.12);
+    border-color: rgba(244, 63, 94, 0.45) !important;
+    color: #fecdd3;
+}
+
+.alert-warning {
+    background: rgba(251, 191, 36, 0.1);
+    border-color: rgba(251, 191, 36, 0.4) !important;
+    color: #fde68a;
+}
+
+.alert-info,
+.alert-secondary {
+    background: rgba(var(--nx-cian-rgb), 0.08);
+    border-color: rgba(var(--nx-cian-rgb), 0.35) !important;
+    color: #cffafe;
+}
+
+/* ===================== FOOTER ===================== */
+.footer-cowork {
+    background: rgba(5, 8, 22, 0.8);
+    border-top: 1px solid var(--nx-borde);
+    color: var(--nx-texto-suave);
+    margin-top: 3rem;
+    padding: 1.6rem 0;
+    font-size: 0.88rem;
+}
+
+.footer-cowork strong { color: var(--nx-texto); }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 576px) {
+    .navbar-brand-cowork { font-size: 1rem; }
+    .brand-tag { display: none; }
+}
+
+/* Columna de acciones en tablas administrativas */
+.col-accion { min-width: 310px; }
+
+/* ===== Grilla de disponibilidad de espacios ===== */
+.grilla-disponibilidad td {
+    position: relative;
+    min-width: 2.75rem;
+    height: 2.5rem;
+}
+.celda-libre { background-color: rgba(25, 135, 84, 0.18) !important; }
+.celda-libre a { color: var(--bs-success-text-emphasis); font-weight: 700; }
+.celda-libre:hover { background-color: rgba(25, 135, 84, 0.38) !important; }
+.celda-pendiente { background-color: rgba(255, 193, 7, 0.30) !important; }
+.celda-ocupado { background-color: rgba(220, 53, 69, 0.45) !important; }
+.celda-pasada { opacity: 0.4; }
+.celda-leyenda {
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 0.2rem;
+    vertical-align: -0.1rem;
+    margin-right: 0.25rem;
+}

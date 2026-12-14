@@ -1,0 +1,103 @@
+<!-- usuarios/templates/usuarios/detalle_socio.html -->
+{% extends 'base.html' %}
+
+{% block titulo %}{{ socio.apellido }}, {{ socio.nombre }} - GymUp{% endblock %}
+
+{% block contenido %}
+    <a class="d-inline-block mb-3" href="{% url 'usuarios:lista_socios' %}">&larr; Volver a socios</a>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">{{ socio.apellido }}, {{ socio.nombre }}</h1>
+            {% if socio.activo %}
+                <span class="badge text-bg-success">Activo</span>
+            {% else %}
+                <span class="badge text-bg-secondary">De baja</span>
+            {% endif %}
+            {% if socio.es_deudor %}
+                <span class="badge text-bg-danger">Con deuda</span>
+            {% else %}
+                <span class="badge text-bg-light border">Al día</span>
+            {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            {% if socio.activo %}
+                <a class="btn btn-gym" href="{% url 'usuarios:crear_cuota' %}?socio={{ socio.pk }}">Nueva cuota</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary" href="{% url 'usuarios:editar_socio' socio.pk %}">Editar datos</a>
+            {% include 'usuarios/_boton_estado_socio.html' %}
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Datos del socio</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-5">DNI</dt>
+                        <dd class="col-7">{{ socio.dni }}</dd>
+                        <dt class="col-5">Email</dt>
+                        <dd class="col-7 text-break">{{ socio.email }}</dd>
+                        <dt class="col-5">Teléfono</dt>
+                        <dd class="col-7">{{ socio.telefono|default:'Sin cargar' }}</dd>
+                        <dt class="col-5">Nacimiento</dt>
+                        <dd class="col-7">{{ socio.fecha_nacimiento|date:'d/m/Y' }} ({{ socio.edad }} años)</dd>
+                        <dt class="col-5">Alta</dt>
+                        <dd class="col-7 mb-0">{{ socio.fecha_alta|date:'d/m/Y' }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body pb-0">
+                    <h2 class="h5 mb-3">Cuotas</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Período</th>
+                                <th>Monto</th>
+                                <th>Vence</th>
+                                <th>Estado</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cuota in cuotas %}
+                                <tr>
+                                    <td>{{ cuota.periodo }}</td>
+                                    <td class="text-nowrap">$ {{ cuota.monto|floatformat:'2g' }}</td>
+                                    <td>{{ cuota.fecha_vencimiento|date:'d/m/Y' }}</td>
+                                    <td>{% include 'usuarios/_estado_cuota.html' %}</td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                            {% if not cuota.pagada %}
+                                                <form method="post" action="{% url 'usuarios:registrar_pago_cuota' cuota.pk %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-success">Registrar pago</button>
+                                                </form>
+                                            {% endif %}
+                                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'usuarios:editar_cuota' cuota.pk %}">Editar</a>
+                                            <form method="post" action="{% url 'usuarios:eliminar_cuota' cuota.pk %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-secondary py-4">Este socio todavía no tiene cuotas.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

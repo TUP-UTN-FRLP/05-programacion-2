@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Inscribirme{% endblock %}
+{% block encabezado %}¿Qué día querés entrenar?{% endblock %}
+
+{% block contenido %}
+<search>
+    <form method="get" id="filtros" class="elegir" data-dinamico>
+        <fieldset class="elegir-dia" data-tour="Elegí un día. El número es la cantidad de clases que hay.">
+            <legend class="oculto">Día</legend>
+            {% for numero, nombre, cantidad in dias %}
+            <label>
+                <input type="radio" name="dia" value="{{ numero }}" class="oculto" {% if numero == dia_sel %}checked{% endif %}>
+                <span>{{ nombre|slice:":3" }}<span class="oculto">{{ nombre|slice:"3:" }}</span></span>
+                <small>{% if numero == hoy %}Hoy, {% endif %}<span id="cantidad-{{ numero }}" data-cantidad>{{ cantidad }}</span></small>
+            </label>
+            {% endfor %}
+        </fieldset>
+        <select name="actividad" aria-label="Actividad" data-tour="Si buscás algo en particular, filtrá por actividad.">
+            <option value="">Todas las actividades</option>
+            {% for valor, nombre in actividades %}
+            <option value="{{ valor }}" {% if valor == actividad_sel %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</search>
+<div id="resultados" tabindex="-1">
+    <ul class="turnos" data-tour="Las clases del día, por horario. Al inscribirte tenés lugar en todos los días de esa clase.">
+        {% for clase in clases %}
+        <li>
+            <strong>{{ clase.horario|time:"H:i" }}</strong>
+            <div>
+                <h2>{{ clase.actividad }}</h2>
+                <p>{{ clase.get_dias_display }}</p>
+            </div>
+            {% if clase.es_mia %}
+            <span>Tenés tu lugar</span>
+            <a href="{% url 'cancelar' clase.pk %}" class="btn btn-mia" data-modal>Cancelar</a>
+            {% elif clase.libres > 0 %}
+            <span>Queda{{ clase.libres|pluralize:"n" }} {{ clase.libres }} lugar{{ clase.libres|pluralize:"es" }}</span>
+            <a href="{% url 'ver_clase' clase.pk %}?{{ request.GET.urlencode }}" class="btn btn-primary" data-modal>Ver clase</a>
+            {% else %}
+            <span>Está llena</span>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li>No hay clases ese día. Probá con otro.</li>
+        {% endfor %}
+    </ul>
+    {% include 'gestion/paginas.html' with pagina=clases %}
+</div>
+{% endblock %}
