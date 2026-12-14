@@ -62,15 +62,9 @@ a { color: var(--azul); }
     box-shadow: 0 2px 12px rgba(6, 23, 46, .15);
 }
 .navbar.navbar-dark .nav-link.active { color: #fff; font-weight: 600; }
-.isotipo-marca {
-    width: 34px; height: 34px; border-radius: 10px;
-    background: var(--azul); color: #fff;
-    display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid var(--celeste);
-    flex-shrink: 0;
-}
-.isotipo-marca.isotipo-grande { width: 64px; height: 64px; border-radius: 16px; font-size: 1.75rem; }
-.navbar-brand .wordmark { font-weight: 800; letter-spacing: .3px; }
+.logo-marca { height: 42px; width: auto; border-radius: 10px; flex-shrink: 0; }
+.logo-marca-sm { height: 28px; border-radius: 6px; }
+.logo-marca-grande { height: 110px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
 
 /* ---- footer ---- */
 footer.pie-pagina { background: var(--azul-marino); color: rgba(255, 255, 255, .85); }
@@ -112,7 +106,7 @@ footer.pie-pagina strong { color: #fff; }
 .hero-canchea .container { position: relative; z-index: 1; }
 .hero-canchea h1 { font-weight: 800; font-size: 2.6rem; line-height: 1.25; }
 .hero-canchea .lead { color: rgba(255, 255, 255, .85); }
-.hero-canchea .icono-decorativo { font-size: 10rem; opacity: .9; }
+.hero-canchea .logo-marca-grande { height: 280px; max-height: 40vh; width: auto; }
 .hero-canchea .btn-light { color: var(--azul-marino); font-weight: 700; }
 .hero-canchea .btn-light:hover { background: #fff; color: var(--azul); }
 .hero-canchea .btn-outline-light { font-weight: 700; border-width: 2px; }

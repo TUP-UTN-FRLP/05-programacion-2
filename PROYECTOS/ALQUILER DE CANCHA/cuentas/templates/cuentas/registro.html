@@ -2,11 +2,12 @@
 
 {% block title %}Registrarme{% endblock %}
 
+{% load static %}
 {% block hero %}
 <div class="auth-split">
     <div class="auth-panel-marca">
-        <span class="isotipo-marca isotipo-grande"><i class="bi bi-dribbble"></i></span>
-        <h2>Sumate a<br>Canchea <span class="text-celeste">DLC</span></h2>
+        <img src="{% static 'img/logo.jpg' %}" alt="Canchas DLCA" class="logo-marca logo-marca-grande mb-3">
+        <h2>Sumate a<br>Canchas <span class="text-celeste">DLCA</span></h2>
         <p>Creá tu cuenta gratis y empezá a reservar canchas en segundos.</p>
         <ul>
             <li><i class="bi bi-lightning-charge"></i> Reservá en segundos</li>

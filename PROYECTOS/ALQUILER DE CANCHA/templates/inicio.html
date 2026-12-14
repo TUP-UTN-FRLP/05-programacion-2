@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load cancha_extras %}
+{% load cancha_extras static %}
 
 {% block title %}Inicio{% endblock %}
 
@@ -18,7 +18,7 @@
                 </div>
             </div>
             <div class="col-lg-4 text-center d-none d-lg-block">
-                <i class="bi bi-dribbble icono-decorativo"></i>
+                <img src="{% static 'img/logo.jpg' %}" alt="Canchas DLCA" class="logo-marca logo-marca-grande">
             </div>
         </div>
     </div>
@@ -84,7 +84,7 @@
     <div class="cta-final p-4 p-md-5 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div>
             <h3 class="h4 mb-1">¿Listo para jugar?</h3>
-            <p class="mb-0" style="color: rgba(255,255,255,.85)">Reservá ahora y viví la experiencia Canchea DLC.</p>
+            <p class="mb-0" style="color: rgba(255,255,255,.85)">Reservá ahora y viví la experiencia Canchas DLCA.</p>
         </div>
         <a href="{% url 'cancha:lista' %}" class="btn btn-light btn-lg">Reservar mi cancha <i class="bi bi-arrow-right"></i></a>
     </div>
