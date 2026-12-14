@@ -15,7 +15,11 @@ class SocioAdmin(admin.ModelAdmin):
 
 @admin.register(Cuota)
 class CuotaAdmin(admin.ModelAdmin):
-    list_display = ('socio', 'monto', 'fecha_vencimiento', 'pagada', 'esta_vencida')
-    search_fields = ('socio__dni', 'socio__nombre', 'socio__apellido')
-    list_filter = ('pagada',)
+    list_display = ('socio', 'periodo', 'monto', 'fecha_vencimiento', 'pagada', 'vencida')
+    search_fields = ('socio__dni', 'socio__nombre', 'socio__apellido', 'periodo')
+    list_filter = ('pagada', 'periodo')
     ordering = ('fecha_vencimiento',)
+
+    @admin.display(boolean=True, description='Vencida')
+    def vencida(self, cuota):
+        return cuota.esta_vencida

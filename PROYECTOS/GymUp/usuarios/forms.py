@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from .models import Socio, Cuota
 from .validaciones import (
     validar_nombre,
@@ -88,7 +89,7 @@ class CuotaForm(forms.ModelForm):
             'socio': forms.Select(attrs={'class': 'form-select'}),
             'periodo': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: 12/2026 o Diciembre 2026',
+                'placeholder': 'Ej: 12/2026',
             }),
             'monto': forms.NumberInput(attrs={
                 'class': 'form-control',
@@ -109,32 +110,40 @@ class CuotaForm(forms.ModelForm):
             ),
         }
 
-        def __init__(self, *args, **kargs):
-            super().__init__(*args, **kargs)
-            #Muestra solo socios activos en el desplegable al crear una cuota nueva
-            self.fields['socio'].queryset = Socio.objects.filter(activo=True)
+    def __init__(self, *args, **kargs):
+        super().__init__(*args, **kargs)
+        #Muestra solo socios activos en el desplegable; al editar se conserva el socio de la cuota
+        activos = Q(activo=True)
+        if self.instance.pk:
+            activos |= Q(pk=self.instance.socio_id)
+        self.fields['socio'].queryset = Socio.objects.filter(activos)
 
-        def clean_monto(self):
-            return validar_monto(self.cleaned_data.get('monto'))
+    def clean_monto(self):
+        return validar_monto(self.cleaned_data.get('monto'))
 
-        def clean_fecha_pago(self):
-            fecha = self.cleaned_data.get('fecha_pago')
-            #Como fecha_pago es opcional, solo validamos si el usuario cargó una fecha
-            if fecha is not None:
-                return validar_fecha(fecha)
-            return fecha
+    def clean_fecha_pago(self):
+        fecha = self.cleaned_data.get('fecha_pago')
+        #Como fecha_pago es opcional, solo validamos si el usuario cargó una fecha
+        if fecha is not None:
+            return validar_fecha(fecha)
+        return fecha
 
-        def clean(self):
-            """
-            Validacion cruzada entre el estado 'pagada' y 'fecha_pago'
-            """
-            cleaned_data = super().clean()
-            pagada = cleaned_data.get('pagada')
-            fecha_pago = cleaned_data.get('fecha_pago')
+    def clean(self):
+        """
+        Validacion cruzada entre el estado 'pagada' y 'fecha_pago'
+        """
+        cleaned_data = super().clean()
+        pagada = cleaned_data.get('pagada')
+        fecha_pago = cleaned_data.get('fecha_pago')
 
-            if pagada and not fecha_pago:
-                self.add_error(
-                    'fecha_pago',
-                    ValidationError("Si se ingresa fecha de pago, debe marcarse la cuota como pagada")
-                )
-            return cleaned_data
+        if pagada and not fecha_pago:
+            self.add_error(
+                'fecha_pago',
+                ValidationError("Si la cuota está pagada, hay que ingresar la fecha de pago")
+            )
+        if fecha_pago and not pagada:
+            self.add_error(
+                'pagada',
+                ValidationError("Si se ingresa fecha de pago, debe marcarse la cuota como pagada")
+            )
+        return cleaned_data

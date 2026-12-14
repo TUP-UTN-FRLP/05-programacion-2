@@ -16,7 +16,7 @@ urlpatterns = [
 
     #Rutas de Cuotas
     path('cuotas/', views.lista_cuotas, name='lista_cuotas'),
-    path('cuotas/nueva/', views.crear_cuota, name='creat_cuota'),
+    path('cuotas/nueva/', views.crear_cuota, name='crear_cuota'),
     path('cuotas/<int:pk>/editar/', views.editar_cuota, name='editar_cuota'),
     path('cuotas/<int:pk>/pagar/', views.registrar_pago_cuota, name='registrar_pago_cuota'),
     path('cuotas/<int:pk>/eliminar/', views.eliminar_cuota, name='eliminar_cuota'),

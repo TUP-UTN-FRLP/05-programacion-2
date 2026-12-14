@@ -1,1 +1,53 @@
-<!--Esqueleto HTML principal-->
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}GymUp{% endblock %}</title>
+
+    <!-- Bootstrap 5 desde CDN -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <!-- Estilos propios de GymUp (van después de Bootstrap para poder ajustarlo) -->
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+    <nav class="navbar navbar-expand navbar-dark navbar-gym">
+        <div class="container flex-wrap">
+            <a class="navbar-brand" href="{% url 'usuarios:inicio' %}">Gym<span class="marca-acento">Up</span></a>
+            <div class="navbar-nav flex-wrap">
+                {# Se marca como activa la sección según el nombre de la ruta actual #}
+                {% with ruta=request.resolver_match.url_name %}
+                    <a class="nav-link{% if ruta == 'inicio' %} active{% endif %}"
+                       href="{% url 'usuarios:inicio' %}">Inicio</a>
+                    <a class="nav-link{% if 'socio' in ruta %} active{% endif %}"
+                       href="{% url 'usuarios:lista_socios' %}">Socios</a>
+                    <a class="nav-link{% if 'cuota' in ruta %} active{% endif %}"
+                       href="{% url 'usuarios:lista_cuotas' %}">Cuotas</a>
+                {% endwith %}
+                <a class="nav-link" href="{% url 'admin:index' %}">Administración</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+        {% if messages %}
+            {% for mensaje in messages %}
+                {# Django usa la etiqueta 'error'; en Bootstrap la clase equivalente es 'danger' #}
+                <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags|default:'info' }}{% endif %}">
+                    {{ mensaje }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="pie">
+        <div class="container py-3">
+            <small>GymUp · Desarrollado por DevRock · TUP13 Grupo 7 · Programación 2 - UTN FRLP</small>
+        </div>
+    </footer>
+</body>
+</html>
