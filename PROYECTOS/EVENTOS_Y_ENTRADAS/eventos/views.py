@@ -31,7 +31,7 @@ def preparar_evento(evento):
     evento.disponibles = max(evento.capacidad - vendidas, 0)
     evento.agotado = evento.disponibles == 0
     evento.pocas_entradas = (
-        0 < evento.disponibles < evento.capacidad * UMBRAL_POCAS_ENTRADAS
+        0 < evento.disponibles <= evento.capacidad * UMBRAL_POCAS_ENTRADAS
     )
     # Color propio para cada evento (no tienen imagen todavía).
     evento.matiz = MATICES[evento.pk % len(MATICES)]
