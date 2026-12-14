@@ -25,7 +25,9 @@ class Reserva(models.Model):
 
     cliente = models.ForeignKey(
         Cliente,
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="reservas",
     )
     cancha = models.ForeignKey(
@@ -75,8 +77,11 @@ class Reserva(models.Model):
         return self._formatear_entero_miles(self.monto_sena)
 
     def __str__(self):
+        nombre_cliente = self.cliente.nombre if self.cliente else (
+            "Cliente eliminado"
+            )
         return (
-            f"{self.cancha.nombre} - {self.cliente.nombre} "
+            f"{self.cancha.nombre} - {nombre_cliente} "
             f"({self.fecha} {self.hora_inicio} - {self.get_estado_display()})"
         )
 
@@ -111,7 +116,9 @@ class ConfiguracionHorario(models.Model):
     whatsapp_contacto = models.CharField(
         max_length=25,
         default="+54 9 221 555-1234",
-        help_text="Número de WhatsApp donde los clientes envían el comprobante.",
+        help_text=(
+            "Número de WhatsApp donde los clientes envían el comprobante"
+        ),
     )
 
     class Meta:

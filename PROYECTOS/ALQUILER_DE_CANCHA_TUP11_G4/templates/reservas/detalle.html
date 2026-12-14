@@ -14,9 +14,13 @@
         <dl class="row mb-0">
             <dt class="col-sm-3">Cliente</dt>
             <dd class="col-sm-9">
-                <a href="{% url 'clientes:detalle' reserva.cliente.pk %}" class="text-decoration-none">
-                    {{ reserva.cliente.nombre }} (DNI: {{ reserva.cliente.dni }})
-                </a>
+                {% if reserva.cliente %}
+                    <a href="{% url 'clientes:detalle' reserva.cliente.pk %}" class="text-decoration-none">
+                        {{ reserva.cliente.nombre }} (DNI: {{ reserva.cliente.dni }})
+                    </a>
+                {% else %}
+                    <span class="text-muted fst-italic">Cliente eliminado</span>
+                {% endif %}
             </dd>
 
             <dt class="col-sm-3">Cancha</dt>

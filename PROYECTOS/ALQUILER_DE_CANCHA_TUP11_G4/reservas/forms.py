@@ -1,4 +1,5 @@
 from datetime import time
+from django.db import transaction
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -208,7 +209,7 @@ class _CampoHoraEnPuntoMixin:
 
         config = ConfiguracionHorario.obtener_activa()
         fecha_consulta = fecha if fecha is not None else date.today()
-        cancha_consulta = cancha if fecha is not None else None
+        cancha_consulta = cancha
 
         disponibles = list(
             obtener_horas_en_punto_disponibles(
@@ -220,7 +221,8 @@ class _CampoHoraEnPuntoMixin:
             )
         )
 
-        # Garantiza que la hora original de la reserva siempre esté en el desplegable
+        # Garantiza que la hora original de la reserva siempre
+        # esté en el desplegable
         if hora_actual is not None and hora_actual not in disponibles:
             disponibles.append(hora_actual)
             disponibles.sort(
@@ -244,7 +246,6 @@ class _CampoHoraEnPuntoMixin:
             help_text="Solo horarios en punto dentro del horario abierto.",
         )
 
-        # Convierte el valor inicial de time(22, 0) a string "22:00" para que coincida con el <select>
         if initial_hora and not self.is_bound:
             self.initial["hora_inicio"] = initial_hora
 
@@ -514,18 +515,15 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
 
         return cleaned_data
 
+    @transaction.atomic
     def guardar_reserva(self):
-        cliente, creado = Cliente.objects.get_or_create(
+        cliente, _ = Cliente.objects.get_or_create(
             dni=self.cleaned_data["dni"],
             defaults={
                 "nombre": self.cleaned_data["nombre"],
                 "telefono": self.cleaned_data["telefono"],
             },
         )
-        if not creado:
-            cliente.nombre = self.cleaned_data["nombre"]
-            cliente.telefono = self.cleaned_data["telefono"]
-            cliente.save()
 
         return crear_reserva(
             cliente=cliente,

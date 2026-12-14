@@ -3,6 +3,7 @@
 from datetime import date, time
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db.models import ProtectedError
 from django.test import TestCase
@@ -16,8 +17,6 @@ from reservas.servicios import (
     crear_reserva,
     validar_duracion_horas,
 )
-
-from django.contrib.auth import get_user_model
 
 
 class ReservaModelTest(TestCase):
@@ -50,8 +49,8 @@ class ReservaModelTest(TestCase):
         self.assertEqual(reserva.hora_fin, time(20, 0))
         self.assertEqual(reserva.monto_total, Decimal("44000.00"))
 
-    def test_proteccion_al_eliminar_cliente_o_cancha_con_reserva(self):
-        Reserva.objects.create(
+    def test_eliminar_cliente_pone_reserva_en_null_y_cancha_protege(self):
+        reserva_cliente = Reserva.objects.create(
             cliente=self.cliente,
             cancha=self.cancha,
             fecha=date(2026, 12, 11),
@@ -59,8 +58,23 @@ class ReservaModelTest(TestCase):
             horas=1,
         )
 
-        with self.assertRaises(ProtectedError):
-            self.cliente.delete()
+        self.cliente.delete()
+        reserva_cliente.refresh_from_db()
+        self.assertIsNone(reserva_cliente.cliente)
+        self.assertIn("Cliente eliminado", str(reserva_cliente))
+
+        otro_cliente = Cliente.objects.create(
+            nombre="Carlos Ruiz",
+            dni="34999888",
+            telefono="221-400-3344",
+        )
+        Reserva.objects.create(
+            cliente=otro_cliente,
+            cancha=self.cancha,
+            fecha=date(2026, 12, 12),
+            hora_inicio=time(20, 0),
+            horas=1,
+        )
 
         with self.assertRaises(ProtectedError):
             self.cancha.delete()
@@ -72,9 +86,9 @@ class ReservaCrudViewsTest(TestCase):
     def setUp(self):
         User = get_user_model()
         self.usuario = User.objects.create_user(
-                username="admin_test",
-                password="Password123!",
-            )
+            username="admin_test",
+            password="Password123!",
+        )
         self.client.force_login(self.usuario)
 
         self.cliente = Cliente.objects.create(

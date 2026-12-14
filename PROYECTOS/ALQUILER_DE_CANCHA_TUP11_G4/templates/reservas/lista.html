@@ -46,9 +46,13 @@
                             <div class="text-muted small">{{ reserva.cancha.tipo_deporte }}</div>
                         </td>
                         <td>
-                            <a href="{% url 'clientes:detalle' reserva.cliente.pk %}" class="text-decoration-none">
-                                {{ reserva.cliente.nombre }}
-                            </a>
+                            {% if reserva.cliente %}
+                                <a href="{% url 'clientes:detalle' reserva.cliente.pk %}" class="text-decoration-none">
+                                    {{ reserva.cliente.nombre }}
+                                </a>
+                            {% else %}
+                                <span class="text-muted fst-italic">Cliente eliminado</span>
+                            {% endif %}
                         </td>
                         <td>${{ reserva.monto_total }}</td>
                         <td>

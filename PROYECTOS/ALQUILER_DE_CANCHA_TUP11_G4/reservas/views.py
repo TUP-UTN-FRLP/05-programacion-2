@@ -196,7 +196,7 @@ def reserva_publica(request):
     fecha_siguiente = fecha_grilla + timedelta(days=1)
 
     deporte_filtro = request.GET.get("deporte", "").strip().lower()
-    hora_filtro = request.GET.get("hora", "").strip()
+    hora_filtro_raw = request.GET.get("hora", "").strip()
 
     canchas_disponibles = Cancha.objects.select_related(
         "canchabasquet",
@@ -217,6 +217,13 @@ def reserva_publica(request):
         fecha_grilla,
         canchas=canchas_disponibles,
         config=config_horario,
+    )
+
+    horas_validas_str = {
+        fila["hora"].strftime("%H:%M") for fila in datos_grilla["filas_grilla"]
+    }
+    hora_filtro = (
+        hora_filtro_raw if hora_filtro_raw in horas_validas_str else ""
     )
 
     reserva_confirmada = None
