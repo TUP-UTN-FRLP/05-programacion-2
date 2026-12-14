@@ -15,34 +15,56 @@
     </div>
 </div>
 
+{# Cartel que resume qué falta, para no tener que buscarlo en la pantalla. #}
+{% if formulario.errors or vacunas.total_error_count or tratamientos.total_error_count %}
+<div class="alert alert-danger text-danger" role="alert">
+    <p class="fw-semibold mb-2">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        No se pudo registrar la consulta. Revisá los campos marcados en rojo:
+    </p>
+    <ul class="mb-0">
+        {% for campo in formulario %}{% for error in campo.errors %}
+            <li>{{ campo.label }}: {{ error }}</li>
+        {% endfor %}{% endfor %}
+        {% for fila in vacunas %}{% for campo in fila %}{% for error in campo.errors %}
+            <li>Vacunas, fila {{ forloop.parentloop.parentloop.counter }} · {{ campo.label }}: {{ error }}</li>
+        {% endfor %}{% endfor %}{% endfor %}
+        {% for fila in tratamientos %}{% for campo in fila %}{% for error in campo.errors %}
+            <li>Tratamientos, fila {{ forloop.parentloop.parentloop.counter }} · {{ campo.label }}: {{ error }}</li>
+        {% endfor %}{% endfor %}{% endfor %}
+        {% for error in vacunas.non_form_errors %}<li>Vacunas: {{ error }}</li>{% endfor %}
+        {% for error in tratamientos.non_form_errors %}<li>Tratamientos: {{ error }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+
 <form method="post">
     {% csrf_token %}
 
     {# 1. Datos de la consulta #}
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
+        <div class="col-md-3{% if formulario.importe.errors %} campo-con-error{% endif %}">
             <label class="form-label" for="{{ formulario.importe.id_for_label }}">Importe</label>
             {{ formulario.importe }}
-            {{ formulario.importe.errors }}
+            {% include 'consultas/_errores_campo.html' with campo=formulario.importe %}
         </div>
-        <div class="col-md-9">
+        <div class="col-md-9{% if formulario.diagnostico.errors %} campo-con-error{% endif %}">
             <label class="form-label" for="{{ formulario.diagnostico.id_for_label }}">Diagnóstico</label>
             {{ formulario.diagnostico }}
-            {{ formulario.diagnostico.errors }}
+            {% include 'consultas/_errores_campo.html' with campo=formulario.diagnostico %}
         </div>
     </div>
 
     {# 2. Vacunas aplicadas. management_form es obligatorio: Django lo usa para contar las filas. #}
     <h2 class="h5">Vacunas aplicadas</h2>
     {{ vacunas.management_form }}
-    {{ vacunas.non_form_errors }}
     <table class="table table-sm align-middle mb-4">
         <thead><tr><th>Vacuna</th><th>Fecha de refuerzo</th></tr></thead>
         <tbody>
         {% for fila in vacunas %}
             <tr>
-                <td>{{ fila.vacuna }}{{ fila.vacuna.errors }}</td>
-                <td>{{ fila.fecha_refuerzo }}{{ fila.fecha_refuerzo.errors }}</td>
+                <td{% if fila.vacuna.errors %} class="campo-con-error"{% endif %}>{{ fila.vacuna }}{% include 'consultas/_errores_campo.html' with campo=fila.vacuna %}</td>
+                <td{% if fila.fecha_refuerzo.errors %} class="campo-con-error"{% endif %}>{{ fila.fecha_refuerzo }}{% include 'consultas/_errores_campo.html' with campo=fila.fecha_refuerzo %}</td>
             </tr>
         {% endfor %}
         </tbody>
@@ -51,15 +73,14 @@
     {# 3. Tratamientos #}
     <h2 class="h5">Tratamientos</h2>
     {{ tratamientos.management_form }}
-    {{ tratamientos.non_form_errors }}
     <table class="table table-sm align-middle mb-4">
         <thead><tr><th>Medicamento</th><th>Dosis</th><th>Duración (días)</th></tr></thead>
         <tbody>
         {% for fila in tratamientos %}
             <tr>
-                <td>{{ fila.medicamento }}{{ fila.medicamento.errors }}</td>
-                <td>{{ fila.dosis }}{{ fila.dosis.errors }}</td>
-                <td>{{ fila.duracion_dias }}{{ fila.duracion_dias.errors }}</td>
+                <td{% if fila.medicamento.errors %} class="campo-con-error"{% endif %}>{{ fila.medicamento }}{% include 'consultas/_errores_campo.html' with campo=fila.medicamento %}</td>
+                <td{% if fila.dosis.errors %} class="campo-con-error"{% endif %}>{{ fila.dosis }}{% include 'consultas/_errores_campo.html' with campo=fila.dosis %}</td>
+                <td{% if fila.duracion_dias.errors %} class="campo-con-error"{% endif %}>{{ fila.duracion_dias }}{% include 'consultas/_errores_campo.html' with campo=fila.duracion_dias %}</td>
             </tr>
         {% endfor %}
         </tbody>

@@ -105,7 +105,7 @@ class RegistroForm(forms.Form):
         label='DNI',
         max_length=8,
         validators=[validar_dni],
-        help_text='8 dígitos, sin puntos. Es tu usuario para entrar.',
+        help_text='7 u 8 dígitos, sin puntos. Es tu usuario para entrar.',
         widget=forms.TextInput(attrs={'inputmode': 'numeric', 'maxlength': 8}),
     )
     nombre = forms.CharField(max_length=150)

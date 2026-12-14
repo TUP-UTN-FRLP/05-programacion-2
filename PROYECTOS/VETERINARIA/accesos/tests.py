@@ -290,8 +290,12 @@ class RegistroTests(TestCase):
         self.assertContains(respuesta, 'Ya existe una cuenta con ese DNI.')
         self.assertEqual(User.objects.count(), 1)
 
+    def test_acepta_un_dni_de_7_digitos(self):
+        self.registrar(dni='1234567')
+        self.assertTrue(User.objects.filter(username='1234567').exists())
+
     def test_dni_invalido(self):
-        for dni in ('', '1234567', '123456789', '1234567a', '12.345.678'):
+        for dni in ('', '123456', '123456789', '1234567a', '12.345.678'):
             with self.subTest(dni=dni):
                 respuesta = self.registrar(dni=dni)
                 self.assertEqual(respuesta.status_code, 200)
@@ -784,9 +788,9 @@ class AltaDeUsuarioEnElAdminTests(TestCase):
         self.assertTrue(usuario.check_password('Clave-Segura-77'))
 
     def test_rechaza_un_usuario_que_no_es_dni(self):
-        for invalido in ('admin', '1234567', '12.345.678'):
+        for invalido in ('admin', '123456', '12.345.678'):
             respuesta = self.client.post(self.url, self.datos(username=invalido))
-            self.assertContains(respuesta, 'El DNI tiene que tener 8 dígitos')
+            self.assertContains(respuesta, 'El DNI debe tener 7 u 8 dígitos')
             self.assertFalse(get_user_model().objects.filter(username=invalido).exists())
 
     def test_se_sigue_pudiendo_editar_un_usuario_con_otro_nombre(self):
