@@ -32,7 +32,12 @@
         {% if u_geografia %}<a class="enlace{% if app == 'geografia' %} activo{% endif %}" href="{{ u_geografia }}">Geografía</a>{% endif %}
         {% if request.user.is_authenticated %}
             <span class="enlace">Hola, {{ request.user.username }}</span>
-            {% if u_logout %}<a class="enlace" href="{{ u_logout }}">Salir</a>{% endif %}
+            {% if u_logout %}
+            <form method="post" action="{{ u_logout }}" class="en-linea">
+                {% csrf_token %}
+                <button type="submit" class="enlace enlace-boton">Salir</button>
+            </form>
+            {% endif %}
         {% else %}
             {% if u_login %}<a class="enlace" href="{{ u_login }}">Entrar</a>{% endif %}
             {% if u_registro %}<a class="enlace" href="{{ u_registro }}">Registrarme</a>{% endif %}

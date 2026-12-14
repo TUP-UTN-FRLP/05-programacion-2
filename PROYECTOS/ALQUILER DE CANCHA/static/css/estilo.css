@@ -27,12 +27,19 @@ nav.principal .marca { color: #fff;
                 padding: 14px 0;
                 text-decoration: none; }
 
-nav.principal a.enlace { color: #fff;
+nav.principal a.enlace,
+nav.principal .enlace-boton { color: #fff;
                 padding: 14px 14px;
                 text-decoration: none;
-                font-weight: bold; }
+                font-weight: bold;
+                background: none;
+                border: none;
+                font-size: inherit;
+                font-family: inherit;
+                cursor: pointer; }
 
-nav.principal a.enlace:hover { background: rgba(255,255,255,.15); }
+nav.principal a.enlace:hover,
+nav.principal .enlace-boton:hover { background: rgba(255,255,255,.15); }
 
 nav.principal a.activo { background: rgba(0,0,0,.25); }
 
