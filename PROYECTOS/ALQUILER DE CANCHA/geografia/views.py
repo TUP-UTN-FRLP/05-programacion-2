@@ -163,3 +163,22 @@ class SedeDelete(EliminarProtegidoMixin, DeleteView):
     template_name = "geografia/sede_confirmar_eliminar.html"
     success_url = reverse_lazy("geografia:sede_lista")
     nombre_detalle = "sede_detalle"
+
+# ----------------------------------------------------------------- Views Públicas
+class SedePublicaList(ListView):
+    model = Sede
+    template_name = "geografia/sede_publica_lista.html"
+    context_object_name = "sedes"
+
+    def get_queryset(self):
+        queryset = Sede.objects.select_related("ciudad__provincia__pais").all()
+        ciudad_id = self.request.GET.get("ciudad")
+        if ciudad_id:
+            queryset = queryset.filter(ciudad_id=ciudad_id)
+            return queryset
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["ciudades"] = Ciudad.objects.select_related("provincia__pais").order_by("nombre")
+        context["ciudad_seleccionada"] = self.request.GET.get("ciudad", "")
+        return context

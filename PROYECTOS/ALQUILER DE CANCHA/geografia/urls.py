@@ -32,4 +32,7 @@ urlpatterns = [
     path("sede/<int:pk>/", views.SedeDetail.as_view(), name="sede_detalle"),
     path("sede/<int:pk>/editar/", views.SedeUpdate.as_view(), name="sede_editar"),
     path("sede/<int:pk>/eliminar/", views.SedeDelete.as_view(), name="sede_eliminar"),
+    
+    # usr sin loguin
+    path("explorarsedes/", views.SedePublicaList.as_view(), name="sede_publica")
 ]
