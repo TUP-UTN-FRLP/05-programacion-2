@@ -35,5 +35,6 @@ urlpatterns = [
     path('accesos/', include('accesos.urls')),
     path('turnos/', include('turnos.urls')),
     path('consultas/', include('consultas.urls')),
+    path('veterinarios/', include('veterinarios.urls')),
 
 ]

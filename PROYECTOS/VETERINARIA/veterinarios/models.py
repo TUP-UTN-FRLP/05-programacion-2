@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -24,6 +25,12 @@ class Veterinario(models.Model):
         verbose_name = 'veterinario'
         verbose_name_plural = 'veterinarios'
         ordering = ['apellido', 'nombre']
+
+    def clean(self):
+        self.matricula = ' '.join((self.matricula or '').split())
+        repetida = Veterinario.objects.filter(matricula__iexact=self.matricula).exclude(pk=self.pk)
+        if repetida.exists():
+            raise ValidationError({'matricula': 'Ya existe un veterinario con esa matrícula.'})
 
     def __str__(self):
         return f'{self.apellido}, {self.nombre} (MP {self.matricula})'
