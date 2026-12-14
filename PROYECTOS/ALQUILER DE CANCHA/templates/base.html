@@ -40,9 +40,10 @@
             <div class="collapse navbar-collapse" id="navPrincipal">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link{% if not app %} active{% endif %}" href="{% url 'inicio' %}"><i class="bi bi-house"></i> Inicio</a>
+                        <a class="nav-link{% if request.resolver_match.url_name == 'inicio' %} active{% endif %}" href="{% url 'inicio' %}"><i class="bi bi-house"></i> Inicio</a>
                     </li>
                     {% if es_admin or request.user.is_superuser %}
+                        <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
                         {% if u_reserva %}<li class="nav-item"><a class="nav-link{% if app == 'reserva' %} active{% endif %}" href="{{ u_reserva }}"><i class="bi bi-calendar-check"></i> Reservas</a></li>{% endif %}
                     {% endif %}
                     {% if u_cancha %}<li class="nav-item"><a class="nav-link{% if app == 'cancha' %} active{% endif %}" href="{{ u_cancha }}"><i class="bi bi-dribbble"></i> Canchas</a></li>{% endif %}
