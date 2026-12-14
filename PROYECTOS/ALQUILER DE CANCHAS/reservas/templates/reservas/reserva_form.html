@@ -5,7 +5,7 @@
 <section class="form-card">
     <form method="post" class="formulario formulario-amplio">
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="form-errores">{{ form.non_field_errors }}</div>{% endif %}
+        {% if form.non_field_errors %}<div class="form-errores"><p>{{ form.non_field_errors.0 }}</p></div>{% endif %}
         <div class="form-seccion"><div class="form-seccion-titulo"><h2>Datos de la reserva</h2><p>La disponibilidad se valida nuevamente al confirmar.</p></div><div class="form-grilla form-grilla-reserva">{% for campo in form %}<div class="campo">{{ campo.label_tag }}{{ campo }}{% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>{% endfor %}</div></div>
         <div class="formulario-acciones formulario-acciones-derecha"><button class="boton" type="submit">Crear reserva</button></div>
     </form>
