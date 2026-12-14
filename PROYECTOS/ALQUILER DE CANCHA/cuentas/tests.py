@@ -38,3 +38,46 @@ class RegistroTests(TestCase):
         self.client.post(reverse('cuentas:registro'), self.datos())
         resp = self.client.get(reverse('cuentas:registro'))
         self.assertRedirects(resp, reverse('inicio'))
+
+
+class DashboardTests(TestCase):
+    def test_anonimo_no_puede_ver_el_dashboard(self):
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 302)
+
+    def test_usuario_comun_no_puede_ver_el_dashboard(self):
+        usuario = get_user_model().objects.create_user('comun', password='x')
+        self.client.force_login(usuario)
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 403)
+
+    def test_admin_ve_el_dashboard_con_los_conteos(self):
+        from cancha.models import Cancha
+        from geografia.models import Ciudad, Pais, Provincia, Sede
+
+        admin = get_user_model().objects.create_user('admin2', password='x', is_staff=True)
+        pais = Pais.objects.create(nombre='Argentina')
+        provincia = Provincia.objects.create(nombre='Buenos Aires', pais=pais)
+        ciudad = Ciudad.objects.create(nombre='La Plata', cod_postal='1900', provincia=provincia)
+        sede = Sede.objects.create(nombre='Sede Central', direccion='Calle 123', ciudad=ciudad)
+        Cancha.objects.create(numero_cancha=1, deporte='Futbol', cantidad_jugadores=10,
+                               precio='1000.00', descripcion='Cancha de prueba', sede=sede)
+
+        self.client.force_login(admin)
+        resp = self.client.get(reverse('dashboard'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context['total_canchas'], 1)
+
+
+class PostLoginTests(TestCase):
+    def test_admin_va_al_dashboard(self):
+        admin = get_user_model().objects.create_user('admin3', password='x', is_staff=True)
+        self.client.force_login(admin)
+        resp = self.client.get(reverse('post_login'))
+        self.assertRedirects(resp, reverse('dashboard'))
+
+    def test_usuario_comun_va_a_inicio(self):
+        usuario = get_user_model().objects.create_user('comun2', password='x')
+        self.client.force_login(usuario)
+        resp = self.client.get(reverse('post_login'))
+        self.assertRedirects(resp, reverse('inicio'))
