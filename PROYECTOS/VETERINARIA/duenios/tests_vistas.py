@@ -179,3 +179,45 @@ class AltaYEdicionDueniosTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertIn('cuit_cuil', respuesta.context['form'].errors)
         self.assertFalse(PersonaFisica.objects.exists())        
+
+
+class AccesoRestringidoDueniosTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.comun = get_user_model().objects.create_user(
+            username='comun', password='1234'
+        )
+        cls.duenio = PersonaFisica.objects.create(
+            nombre='Romina', apellido='Gaitani', dni='12312312',
+            cuit_cuil='27123123127', fecha_nacimiento=date(1990, 1, 1),
+            activo=False, fecha_suspension=timezone.now(),
+            motivo_suspension=Duenio.MotivoSuspension.BAJA_VOLUNTARIA,
+        )
+
+    def assert_rechazado(self, respuesta):
+        # Rechazar puede ser mandar al login (302) o dar "prohibido" (403)
+        self.assertIn(respuesta.status_code, (302, 403))
+
+    def test_sin_sesion_no_ve_el_listado(self):
+        self.assert_rechazado(self.client.get(reverse('duenios:lista')))
+
+    def test_usuario_comun_no_ve_el_listado(self):
+        self.client.force_login(self.comun)
+        self.assert_rechazado(self.client.get(reverse('duenios:lista')))
+
+    def test_usuario_comun_no_ve_el_detalle(self):
+        self.client.force_login(self.comun)
+        self.assert_rechazado(
+            self.client.get(reverse('duenios:detalle', args=[self.duenio.pk]))
+        )
+
+    def test_usuario_comun_no_puede_dar_de_alta(self):
+        self.client.force_login(self.comun)
+        self.assert_rechazado(self.client.get(reverse('duenios:crear_fisica')))
+
+    def test_usuario_comun_no_puede_reactivar(self):
+        self.client.force_login(self.comun)
+        respuesta = self.client.post(reverse('duenios:reactivar', args=[self.duenio.pk]))
+        self.assert_rechazado(respuesta)
+        self.duenio.refresh_from_db()
+        self.assertFalse(self.duenio.activo)
