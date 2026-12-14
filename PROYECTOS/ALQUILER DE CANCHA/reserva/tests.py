@@ -149,8 +149,7 @@ class ReservaViewsTest(TestCase):
                 "cliente": self.cliente.pk,
                 "cancha": self.cancha.pk,
                 "fecha": self.fecha.isoformat(),
-                "hora_inicio": "10:00",
-                "hora_fin": "11:00",
+                "turno": "10:00",
                 "estado": Reserva.Estado.PENDIENTE,
             },
         )
@@ -159,14 +158,14 @@ class ReservaViewsTest(TestCase):
         self.assertEqual(Reserva.objects.count(), 2)
 
     def test_crear_reserva_solapada_muestra_error(self):
+        """self.reserva ya ocupa el turno de las 20:00 ese día; no debe poder repetirse."""
         response = self.client.post(
             reverse("reserva:reserva_create"),
             {
                 "cliente": self.cliente.pk,
                 "cancha": self.cancha.pk,
                 "fecha": self.fecha.isoformat(),
-                "hora_inicio": "20:30",
-                "hora_fin": "21:30",
+                "turno": "20:00",
                 "estado": Reserva.Estado.PENDIENTE,
             },
         )
@@ -181,8 +180,7 @@ class ReservaViewsTest(TestCase):
                 "cliente": self.cliente.pk,
                 "cancha": self.cancha.pk,
                 "fecha": self.fecha.isoformat(),
-                "hora_inicio": "20:00",
-                "hora_fin": "22:00",
+                "turno": "21:00",
                 "estado": Reserva.Estado.CONFIRMADA,
             },
         )
@@ -190,7 +188,16 @@ class ReservaViewsTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.reserva.refresh_from_db()
         self.assertEqual(self.reserva.estado, Reserva.Estado.CONFIRMADA)
+        self.assertEqual(self.reserva.hora_inicio, time(21, 0))
         self.assertEqual(self.reserva.hora_fin, time(22, 0))
+
+    def test_editar_reserva_mantiene_su_propio_turno_disponible(self):
+        """Al editar sin cambiar el turno, su propio horario no debe aparecer como ocupado."""
+        response = self.client.get(reverse("reserva:reserva_update", kwargs={"pk": self.reserva.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(time(20, 0), response.context["turnos"])
+        self.assertNotIn(time(20, 0), response.context["ocupados"])
+        self.assertEqual(response.context["turno_actual"], time(20, 0))
 
     def test_eliminar_reserva_desde_vista(self):
         response = self.client.post(

@@ -8,20 +8,23 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import (
-    CreateView,
-    DeleteView,
-    DetailView,
-    ListView,
-    UpdateView,
-)
+from django.views.generic import DeleteView, DetailView, ListView
 
 from cancha.models import Cancha
-from cuentas.permisos import AdminRequiredMixin
+from cliente.models import Cliente
+from cuentas.permisos import AdminRequiredMixin, admin_required
 
-from .forms import ReservaForm
 from .models import Reserva
 from .turnos import generar_turnos, turnos_ocupados
+
+
+def _parsear_fecha(fecha_str):
+    if not fecha_str:
+        return None
+    try:
+        return date.fromisoformat(fecha_str)
+    except ValueError:
+        return None
 
 
 class ReservaListView(AdminRequiredMixin, ListView):
@@ -73,44 +76,112 @@ class ReservaDetailView(AdminRequiredMixin, DetailView):
         return Reserva.objects.select_related("cliente", "cancha")
 
 
-class ReservaCreateView(AdminRequiredMixin, CreateView):
-    model = Reserva
-    form_class = ReservaForm
-    template_name = "reserva/reserva_form.html"
-    success_url = reverse_lazy("reserva:reserva_list")
-
-    def get_initial(self):
-        initial = super().get_initial()
-        cancha = self.request.GET.get("cancha")
-        cliente = self.request.GET.get("cliente")
-        if cancha:
-            initial["cancha"] = cancha
-        if cliente:
-            initial["cliente"] = cliente
-        return initial
-
-    def form_valid(self, form):
-        messages.success(self.request, "Reserva creada correctamente.")
-        return super().form_valid(form)
-
-    def form_invalid(self, form):
-        messages.error(self.request, "Revisá los datos ingresados.")
-        return super().form_invalid(form)
+def _turno_desde_post(request, turnos, ocupados):
+    """Valida el turno elegido; devuelve (hora_inicio, error) con error=None si es válido."""
+    turno_str = request.POST.get("turno")
+    try:
+        hora_inicio = time.fromisoformat(turno_str) if turno_str else None
+    except ValueError:
+        hora_inicio = None
+    if hora_inicio not in turnos or hora_inicio in ocupados:
+        return None, "Elegí un turno disponible."
+    return hora_inicio, None
 
 
-class ReservaUpdateView(AdminRequiredMixin, UpdateView):
-    model = Reserva
-    form_class = ReservaForm
-    template_name = "reserva/reserva_form.html"
-    success_url = reverse_lazy("reserva:reserva_list")
+@admin_required
+def reserva_create_admin(request):
+    canchas = Cancha.objects.select_related("sede").order_by("sede__nombre", "numero_cancha")
+    clientes = Cliente.objects.order_by("apellido", "nombre")
 
-    def form_valid(self, form):
-        messages.success(self.request, "Reserva actualizada correctamente.")
-        return super().form_valid(form)
+    cancha_id = request.POST.get("cancha") or request.GET.get("cancha")
+    fecha_str = request.POST.get("fecha") or request.GET.get("fecha")
+    cliente_id = request.POST.get("cliente") or request.GET.get("cliente")
 
-    def form_invalid(self, form):
-        messages.error(self.request, "Revisá los datos ingresados.")
-        return super().form_invalid(form)
+    cancha = canchas.filter(pk=cancha_id).first() if cancha_id else None
+    fecha = _parsear_fecha(fecha_str)
+    turnos = generar_turnos() if cancha and fecha else []
+    ocupados = turnos_ocupados(cancha, fecha)
+
+    if request.method == "POST" and cancha and fecha:
+        cliente = clientes.filter(pk=cliente_id).first()
+        hora_inicio, error = _turno_desde_post(request, turnos, ocupados)
+        if not cliente:
+            messages.error(request, "Elegí un cliente.")
+        elif error:
+            messages.error(request, error)
+        else:
+            hora_fin = (datetime.combine(fecha, hora_inicio) + timedelta(hours=1)).time()
+            reserva = Reserva(cliente=cliente, cancha=cancha, fecha=fecha,
+                               hora_inicio=hora_inicio, hora_fin=hora_fin,
+                               estado=request.POST.get("estado", Reserva.Estado.PENDIENTE))
+            try:
+                reserva.full_clean()
+            except ValidationError:
+                messages.error(request, "Ese turno ya no está disponible. Elegí otro.")
+            else:
+                reserva.save()
+                messages.success(request, "Reserva creada correctamente.")
+                return redirect("reserva:reserva_list")
+
+    return render(request, "reserva/reserva_form_admin.html", {
+        "canchas": canchas, "clientes": clientes, "estados": Reserva.Estado.choices,
+        "cancha_seleccionada": cancha, "cliente_seleccionado": cliente_id,
+        "fecha_seleccionada": fecha_str or "", "fecha": fecha,
+        "turnos": turnos, "ocupados": ocupados, "turno_actual": None,
+        "estado_seleccionado": request.POST.get("estado", Reserva.Estado.PENDIENTE),
+        "hoy": timezone.localdate(), "reserva": None,
+    })
+
+
+@admin_required
+def reserva_update_admin(request, pk):
+    reserva = get_object_or_404(Reserva, pk=pk)
+    canchas = Cancha.objects.select_related("sede").order_by("sede__nombre", "numero_cancha")
+    clientes = Cliente.objects.order_by("apellido", "nombre")
+
+    cancha_id = request.POST.get("cancha") or request.GET.get("cancha") or reserva.cancha_id
+    fecha_str = request.POST.get("fecha") or request.GET.get("fecha") or str(reserva.fecha)
+    cliente_id = request.POST.get("cliente") or request.GET.get("cliente") or reserva.cliente_id
+    estado_actual = request.POST.get("estado") or reserva.estado
+
+    cancha = canchas.filter(pk=cancha_id).first() if cancha_id else None
+    fecha = _parsear_fecha(fecha_str)
+    turnos = generar_turnos() if cancha and fecha else []
+    ocupados = turnos_ocupados(cancha, fecha, excluir_pk=reserva.pk)
+    turno_actual = reserva.hora_inicio if (cancha == reserva.cancha and fecha == reserva.fecha) else None
+
+    if request.method == "POST" and cancha and fecha:
+        cliente = clientes.filter(pk=cliente_id).first()
+        hora_inicio, error = _turno_desde_post(request, turnos, ocupados)
+        if not cliente:
+            messages.error(request, "Elegí un cliente.")
+        elif error:
+            messages.error(request, error)
+        else:
+            hora_fin = (datetime.combine(fecha, hora_inicio) + timedelta(hours=1)).time()
+            reserva.cliente = cliente
+            reserva.cancha = cancha
+            reserva.fecha = fecha
+            reserva.hora_inicio = hora_inicio
+            reserva.hora_fin = hora_fin
+            reserva.estado = estado_actual
+            try:
+                reserva.full_clean()
+            except ValidationError:
+                messages.error(request, "Ese turno ya no está disponible. Elegí otro.")
+            else:
+                reserva.save()
+                messages.success(request, "Reserva actualizada correctamente.")
+                return redirect("reserva:reserva_list")
+
+    return render(request, "reserva/reserva_form_admin.html", {
+        "canchas": canchas, "clientes": clientes, "estados": Reserva.Estado.choices,
+        "cancha_seleccionada": cancha, "cliente_seleccionado": str(cliente_id),
+        "fecha_seleccionada": fecha_str or "", "fecha": fecha,
+        "turnos": turnos, "ocupados": ocupados, "turno_actual": turno_actual,
+        "estado_seleccionado": estado_actual,
+        "hoy": timezone.localdate(), "reserva": reserva,
+    })
 
 
 class ReservaDeleteView(AdminRequiredMixin, DeleteView):
@@ -198,26 +269,16 @@ def reserva_create_cliente(request):
     fecha_str = request.POST.get("fecha") or request.GET.get("fecha")
 
     cancha = canchas.filter(pk=cancha_id).first() if cancha_id else None
-    fecha = None
-    if fecha_str:
-        try:
-            fecha = date.fromisoformat(fecha_str)
-        except ValueError:
-            fecha = None
+    fecha = _parsear_fecha(fecha_str)
 
     turnos = generar_turnos() if cancha and fecha else []
     ocupados = turnos_ocupados(cancha, fecha)
     hoy = timezone.localdate()
 
     if request.method == "POST" and cancha and fecha:
-        turno_str = request.POST.get("turno")
-        try:
-            hora_inicio = time.fromisoformat(turno_str) if turno_str else None
-        except ValueError:
-            hora_inicio = None
-
-        if hora_inicio not in turnos or hora_inicio in ocupados:
-            messages.error(request, "Elegí un turno disponible.")
+        hora_inicio, error = _turno_desde_post(request, turnos, ocupados)
+        if error:
+            messages.error(request, error)
         else:
             hora_fin = (datetime.combine(fecha, hora_inicio) + timedelta(hours=1)).time()
             reserva = Reserva(cliente=cliente, cancha=cancha, fecha=fecha,
@@ -240,7 +301,3 @@ def reserva_create_cliente(request):
         "ocupados": ocupados,
         "hoy": hoy,
     })
-
-    def form_invalid(self, form):
-        messages.error(self.request, "Revisá los datos ingresados.")
-        return super().form_invalid(form)

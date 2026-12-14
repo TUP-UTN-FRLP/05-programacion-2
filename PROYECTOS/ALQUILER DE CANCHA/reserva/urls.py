@@ -5,23 +5,23 @@ from .views import (
     ReservaCancelarView,
     ReservaCompletarView,
     ReservaConfirmarView,
-    ReservaCreateView,
     ReservaDeleteView,
     ReservaDetailView,
     ReservaListView,
-    ReservaUpdateView,
+    reserva_create_admin,
     reserva_create_cliente,
+    reserva_update_admin,
 )
 
 app_name = "reserva"
 
 urlpatterns = [
     path("", ReservaListView.as_view(), name="reserva_list"),
-    path("nueva/", ReservaCreateView.as_view(), name="reserva_create"),
+    path("nueva/", reserva_create_admin, name="reserva_create"),
     path("mias/", MisReservasListView.as_view(), name="mis_reservas"),
     path("mias/nueva/", reserva_create_cliente, name="reserva_create_cliente"),
     path("<int:pk>/", ReservaDetailView.as_view(), name="reserva_detail"),
-    path("<int:pk>/editar/", ReservaUpdateView.as_view(), name="reserva_update"),
+    path("<int:pk>/editar/", reserva_update_admin, name="reserva_update"),
     path("<int:pk>/eliminar/", ReservaDeleteView.as_view(), name="reserva_delete"),
     path("<int:pk>/confirmar/", ReservaConfirmarView.as_view(), name="reserva_confirmar"),
     path("<int:pk>/cancelar/", ReservaCancelarView.as_view(), name="reserva_cancelar"),
