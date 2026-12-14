@@ -331,7 +331,14 @@ class ReservaForm(_CampoHoraEnPuntoMixin, forms.ModelForm):
         if self.is_bound:
             cancha_id = self.data.get("cancha")
             if cancha_id:
-                cancha_sel = Cancha.objects.filter(pk=cancha_id).first()
+                try:
+                    cancha_pk = int(cancha_id)
+                    if cancha_pk > 0:
+                        cancha_sel = Cancha.objects.filter(
+                            pk=cancha_pk
+                        ).first()
+                except (ValueError, TypeError):
+                    cancha_sel = None
             fecha_txt = self.data.get("fecha")
             if fecha_txt:
                 try:
@@ -460,7 +467,14 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
         if self.is_bound:
             cancha_id = self.data.get("cancha")
             if cancha_id:
-                cancha_sel = Cancha.objects.filter(pk=cancha_id).first()
+                try:
+                    cancha_pk = int(cancha_id)
+                    if cancha_pk > 0:
+                        cancha_sel = Cancha.objects.filter(
+                            pk=cancha_pk
+                        ).first()
+                except (ValueError, TypeError):
+                    cancha_sel = None
             fecha_txt = self.data.get("fecha")
             if fecha_txt:
                 try:

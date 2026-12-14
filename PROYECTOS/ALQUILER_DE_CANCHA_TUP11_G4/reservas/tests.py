@@ -465,3 +465,19 @@ class ReservaPublicaViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Reserva.objects.count(), 1)
         self.assertTrue(response.context["form"].errors)
+
+    def test_reserva_publica_cancha_no_numerica_no_da_error_500(self):
+        url = reverse("reservas:publica")
+        datos = {
+            "nombre": "Test Cancha Invalida",
+            "dni": "36111222",
+            "telefono": "221-444-9999",
+            "cancha": "no-es-numero",
+            "fecha": "2026-12-18",
+            "hora_inicio": "15:00",
+            "horas": "1",
+        }
+        response = self.client.post(url, data=datos)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Reserva.objects.count(), 0)
+        self.assertIn("cancha", response.context["form"].errors)
