@@ -30,7 +30,7 @@
             <td>
                 {% if turno.estado == turno.Estado.PENDIENTE %}<span class="badge text-bg-warning">{{ turno.get_estado_display }}</span>
                 {% elif turno.estado == turno.Estado.ATENDIDO %}<span class="badge text-bg-success">{{ turno.get_estado_display }}</span>
-                {% else %}<span class="badge text-bg-secondary">{{ turno.get_estado_display }}</span>{% endif %}
+                {% else %}<span class="badge badge-soft-danger">{{ turno.get_estado_display }}</span>{% endif %}
             </td>
             <td class="text-end text-nowrap">
                 <a href="{% url 'turnos:detalle' turno.pk %}" class="me-2">Ver</a>

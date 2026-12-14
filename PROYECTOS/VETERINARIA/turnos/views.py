@@ -53,7 +53,8 @@ class AgendaView(LoginRequiredMixin, TemplateView):
                 for inicio in libres
             ]
             contexto['turnos_del_dia'] = (
-                Turno.objects.filter(veterinario=veterinario, fecha_hora__date=fecha)
+                servicios.turnos_visibles(self.request.user)
+                .filter(veterinario=veterinario, fecha_hora__date=fecha)
                 .select_related('mascota')
                 .order_by('fecha_hora')
             )
@@ -64,6 +65,14 @@ class ReservarView(LoginRequiredMixin, FormView):
     """Reserva un turno: llama al servicio y muestra el resultado."""
     template_name = 'turnos/reservar.html'
     form_class = ReservaForm
+
+    def get_form(self, form_class=None):
+        formulario = super().get_form(form_class)
+        if not self.request.user.is_staff:
+            # Un dueño solo puede sacar turno para sus mascotas (también se valida el POST).
+            mascotas = formulario.fields['mascota']
+            mascotas.queryset = mascotas.queryset.filter(duenios__personafisica__user=self.request.user)
+        return formulario
 
     def get_initial(self):
         # Vienen de la agenda, en la dirección: ?veterinario=1&fecha_hora=...
@@ -115,7 +124,8 @@ class TurnoListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         turnos = (
-            Turno.objects.select_related('mascota', 'veterinario')
+            servicios.turnos_visibles(self.request.user)
+            .select_related('mascota', 'veterinario')
             .order_by('-fecha_hora')
         )
         filtro = FiltroTurnosForm(self.request.GET)
@@ -140,6 +150,9 @@ class TurnoDetailView(LoginRequiredMixin, DetailView):
     template_name = 'turnos/detalle.html'
     context_object_name = 'turno'
 
+    def get_queryset(self):
+        return servicios.turnos_visibles(self.request.user)
+
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         turno = contexto['turno']
@@ -157,7 +170,7 @@ class CancelarTurnoView(LoginRequiredMixin, View):
 
     def _turno(self, pk):
         return get_object_or_404(
-            Turno.objects.select_related('mascota', 'veterinario'), pk=pk
+            servicios.turnos_visibles(self.request.user).select_related('mascota', 'veterinario'), pk=pk
         )
 
     def get(self, request, pk):
@@ -173,7 +186,8 @@ class CancelarTurnoView(LoginRequiredMixin, View):
         except PermissionDenied as error:
             messages.error(request, str(error))
         else:
-            messages.success(request, 'El turno fue cancelado.')
+            # error = cartel rojo. La cancelación salió bien, pero se destaca como baja.
+            messages.error(request, 'El turno fue cancelado.')
         return redirect('turnos:detalle', pk=turno.pk)
     
     

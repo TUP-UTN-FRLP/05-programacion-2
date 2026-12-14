@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -81,6 +82,10 @@ class RazaFormularioTests(TestCase):
         cls.perro = Especie.objects.create(nombre='Perro')
         cls.gato = Especie.objects.create(nombre='Gato')
         cls.shar_pei = Raza.objects.create(especie=cls.perro, nombre='Shar Pei')
+
+    def setUp(self):
+        # Estas pantallas son solo para el personal.
+        self.client.force_login(get_user_model().objects.create_user('recepcion', password='x', is_staff=True))
 
     def post_alta(self, especie, nombre):
         return self.client.post(reverse('mascotas:raza_crear'), {'especie': especie.pk, 'nombre': nombre})

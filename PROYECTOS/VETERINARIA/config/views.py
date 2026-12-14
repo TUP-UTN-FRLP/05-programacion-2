@@ -8,7 +8,7 @@ class HomeView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        if self.request.user.is_authenticated:
+        if self.request.user.is_staff:
             context['total_duenios'] = Duenio.objects.filter(activo=True).count()
             context['total_mascotas'] = Mascota.objects.filter(activa=True).count()
         return context      

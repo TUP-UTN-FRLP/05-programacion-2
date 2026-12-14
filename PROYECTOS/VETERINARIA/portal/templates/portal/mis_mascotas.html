@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Mis mascotas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-balloon-heart"></i> Mis mascotas</h1>
+    {% if mascotas %}
+        <a href="{% url 'turnos:agenda' %}" class="btn btn-success">Sacar turno</a>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+    {% for mascota in mascotas %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">
+                        {{ mascota.nombre }}
+                        {% if not mascota.activa %}<span class="badge badge-soft-danger">Inactiva</span>{% endif %}
+                    </h2>
+                    <p class="text-secondary">
+                        {{ mascota.raza.especie.nombre }} &middot; {{ mascota.raza.nombre }} &middot; {{ mascota.get_sexo_display }}
+                    </p>
+                    <a href="{% url 'portal:historia_clinica' mascota.pk %}" target="_blank" rel="noopener"
+                       class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-journal-medical"></i> Historia clínica
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-secondary">
+            Todavía no hay mascotas en tu cuenta. Si ya tenés una en la veterinaria,
+            pedí que vinculen tu cuenta con tu ficha.
+        </p>
+    {% endfor %}
+</div>
+{% endblock %}
