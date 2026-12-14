@@ -301,6 +301,9 @@ LENCINA Mauro Elìas - 37100 - maurolencina
 
 Proyecto: Stock de farmacia
 
+Nombre del proyecto: FarmaGest
+Nombre del equipo de desarrollo: Quad Core
+
 Integrantes:
 
 BRIME Milagros - 36843 - MiliBrime
