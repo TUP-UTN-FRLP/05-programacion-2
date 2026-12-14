@@ -16,11 +16,17 @@
     --rojo: #DC4545;
 }
 
+html, body { height: 100%; }
 body {
     background: var(--fondo);
     color: var(--texto);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
+body > main { flex: 1 0 auto; }
+body > footer.pie-pagina { flex-shrink: 0; }
 
 /* ---- botones/enlaces/foco: re-temar sin recompilar Bootstrap ---- */
 .btn-primary {
