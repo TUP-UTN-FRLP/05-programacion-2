@@ -1,7 +1,4 @@
-from django.shortcuts import render
-
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -13,16 +10,13 @@ from django.views.generic import (
     UpdateView,
 )
 
+from cuentas.permisos import AdminRequiredMixin
+
 from .forms import ReservaForm
 from .models import Reserva
 
 
-class SoloAdminMixin(UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.is_staff or self.request.user.is_superuser
-
-
-class ReservaListView(LoginRequiredMixin, SoloAdminMixin, ListView):
+class ReservaListView(AdminRequiredMixin, ListView):
     model = Reserva
     template_name = "reserva/reserva_list.html"
     context_object_name = "reservas"
@@ -62,7 +56,7 @@ class ReservaListView(LoginRequiredMixin, SoloAdminMixin, ListView):
         return context
 
 
-class ReservaDetailView(LoginRequiredMixin, SoloAdminMixin, DetailView):
+class ReservaDetailView(AdminRequiredMixin, DetailView):
     model = Reserva
     template_name = "reserva/reserva_detail.html"
     context_object_name = "reserva"
@@ -71,7 +65,7 @@ class ReservaDetailView(LoginRequiredMixin, SoloAdminMixin, DetailView):
         return Reserva.objects.select_related("cliente", "cancha")
 
 
-class ReservaCreateView(LoginRequiredMixin, CreateView):
+class ReservaCreateView(AdminRequiredMixin, CreateView):
     model = Reserva
     form_class = ReservaForm
     template_name = "reserva/reserva_form.html"
@@ -86,7 +80,7 @@ class ReservaCreateView(LoginRequiredMixin, CreateView):
         return super().form_invalid(form)
 
 
-class ReservaUpdateView(LoginRequiredMixin, SoloAdminMixin, UpdateView):
+class ReservaUpdateView(AdminRequiredMixin, UpdateView):
     model = Reserva
     form_class = ReservaForm
     template_name = "reserva/reserva_form.html"
@@ -101,7 +95,7 @@ class ReservaUpdateView(LoginRequiredMixin, SoloAdminMixin, UpdateView):
         return super().form_invalid(form)
 
 
-class ReservaDeleteView(LoginRequiredMixin, SoloAdminMixin, DeleteView):
+class ReservaDeleteView(AdminRequiredMixin, DeleteView):
     model = Reserva
     template_name = "reserva/reserva_confirm_delete.html"
     success_url = reverse_lazy("reserva:reserva_list")
@@ -111,7 +105,7 @@ class ReservaDeleteView(LoginRequiredMixin, SoloAdminMixin, DeleteView):
         return super().form_valid(form)
 
 
-class ReservaConfirmarView(LoginRequiredMixin, SoloAdminMixin, View):
+class ReservaConfirmarView(AdminRequiredMixin, View):
     def post(self, request, pk):
         reserva = get_object_or_404(Reserva, pk=pk)
 
@@ -125,7 +119,7 @@ class ReservaConfirmarView(LoginRequiredMixin, SoloAdminMixin, View):
         return redirect("reserva:reserva_detail", pk=reserva.pk)
 
 
-class ReservaCancelarView(LoginRequiredMixin, SoloAdminMixin, View):
+class ReservaCancelarView(AdminRequiredMixin, View):
     def post(self, request, pk):
         reserva = get_object_or_404(Reserva, pk=pk)
 
@@ -139,7 +133,7 @@ class ReservaCancelarView(LoginRequiredMixin, SoloAdminMixin, View):
         return redirect("reserva:reserva_detail", pk=reserva.pk)
 
 
-class ReservaCompletarView(LoginRequiredMixin, SoloAdminMixin, View):
+class ReservaCompletarView(AdminRequiredMixin, View):
     def post(self, request, pk):
         reserva = get_object_or_404(Reserva, pk=pk)
 

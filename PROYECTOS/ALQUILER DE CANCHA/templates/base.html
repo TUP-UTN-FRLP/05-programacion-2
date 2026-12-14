@@ -1,10 +1,10 @@
-{% load static %}
+{% load static iconos %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Inicio{% endblock %} · Alquiler de Canchas</title>
+    <title>{% block title %}Inicio{% endblock %} · Canchea DLC</title>
     <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
     {% block extra_head %}{% endblock %}
 </head>
@@ -24,45 +24,95 @@
     {% url 'cuentas:registro' as u_registro %}
     {% with app=request.resolver_match.app_name %}
 
-    <nav class="principal">
-        <a class="marca" href="{% if u_reserva %}{{ u_reserva }}{% elif u_cliente %}{{ u_cliente }}{% else %}/{% endif %}">Alquiler de Canchas</a>
-        {% if u_cliente %}<a class="enlace{% if app == 'cliente' %} activo{% endif %}" href="{{ u_cliente }}">Clientes</a>{% endif %}
-        {% if u_cancha %}<a class="enlace{% if app == 'cancha' %} activo{% endif %}" href="{{ u_cancha }}">Canchas</a>{% endif %}
-        {% if u_reserva %}<a class="enlace{% if app == 'reserva' %} activo{% endif %}" href="{{ u_reserva }}">Reservas</a>{% endif %}
-        {% if u_geografia %}<a class="enlace{% if app == 'geografia' %} activo{% endif %}" href="{{ u_geografia }}">Geografía</a>{% endif %}
-        {% if request.user.is_authenticated %}
-            <span class="enlace">Hola, {{ request.user.username }}</span>
-            {% if u_logout %}
-            <form method="post" action="{{ u_logout }}" class="en-linea">
-                {% csrf_token %}
-                <button type="submit" class="enlace enlace-boton">Salir</button>
-            </form>
-            {% endif %}
-        {% else %}
-            {% if u_login %}<a class="enlace" href="{{ u_login }}">Entrar</a>{% endif %}
-            {% if u_registro %}<a class="enlace" href="{{ u_registro }}">Registrarme</a>{% endif %}
-        {% endif %}
-    </nav>
-    {% if app == 'geografia' %}
-    <nav class="sub">
-        {% if u_pais %}<a href="{{ u_pais }}">Países</a>{% endif %}
-        {% if u_provincia %}<a href="{{ u_provincia }}">Provincias</a>{% endif %}
-        {% if u_ciudad %}<a href="{{ u_ciudad }}">Ciudades</a>{% endif %}
-        {% if u_sede %}<a href="{{ u_sede }}">Sedes</a>{% endif %}
-    </nav>
-    {% endif %}
+    <div class="barra-superior-mobile">
+        <button type="button" class="toggle-mobile" id="abrir-sidebar" aria-label="Abrir menú">{% icono "menu" %}</button>
+        <a class="marca-mobile" href="{% url 'inicio' %}">{% isotipo "isotipo" %} CANCHEA DLC</a>
+        <span style="width:38px"></span>
+    </div>
+    <div class="overlay-sidebar" id="overlay-sidebar"></div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="marca" href="{% url 'inicio' %}">
+                {% isotipo "isotipo" %}
+                <span class="wordmark">CANCHEA <span>DLC</span></span>
+            </a>
+
+            <nav class="menu">
+                {% if request.user.is_staff or request.user.is_superuser %}
+                    <div class="seccion-titulo">Panel</div>
+                {% endif %}
+
+                {% if u_cancha %}<a class="item{% if app == 'cancha' %} activo{% endif %}" href="{{ u_cancha }}">{% icono "canchas" %}<span>Canchas</span></a>{% endif %}
+
+                {% if request.user.is_staff or request.user.is_superuser %}
+                    {% if u_reserva %}<a class="item{% if app == 'reserva' %} activo{% endif %}" href="{{ u_reserva }}">{% icono "reservas" %}<span>Reservas</span></a>{% endif %}
+                    {% if u_cliente %}<a class="item{% if app == 'cliente' %} activo{% endif %}" href="{{ u_cliente }}">{% icono "clientes" %}<span>Clientes</span></a>{% endif %}
+                    {% if u_geografia %}<a class="item{% if app == 'geografia' %} activo{% endif %}" href="{{ u_geografia }}">{% icono "geografia" %}<span>Geografía</span></a>{% endif %}
+                {% endif %}
+            </nav>
+
+            <div class="pie">
+                {% if request.user.is_authenticated %}
+                    <div class="usuario">
+                        <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+                        <div>
+                            <div class="nombre">{{ request.user.username }}</div>
+                            <div class="rol">{% if request.user.is_staff or request.user.is_superuser %}Administrador{% else %}Cliente{% endif %}</div>
+                        </div>
+                    </div>
+                    {% if u_logout %}
+                    <form method="post" action="{{ u_logout }}" class="en-linea">
+                        {% csrf_token %}
+                        <button type="submit" class="boton-salir">{% icono "salir" %}<span>Salir</span></button>
+                    </form>
+                    {% endif %}
+                {% else %}
+                    {% if u_login %}<a class="item" href="{{ u_login }}">{% icono "candado" %}<span>Entrar</span></a>{% endif %}
+                    {% if u_registro %}<a class="item" href="{{ u_registro }}">{% icono "clientes" %}<span>Registrarme</span></a>{% endif %}
+                {% endif %}
+            </div>
+        </aside>
+
+        <div class="contenido">
+            <main>
+                {% if app == 'geografia' %}
+                <nav class="sub">
+                    {% if u_pais %}<a href="{{ u_pais }}">Países</a>{% endif %}
+                    {% if u_provincia %}<a href="{{ u_provincia }}">Provincias</a>{% endif %}
+                    {% if u_ciudad %}<a href="{{ u_ciudad }}">Ciudades</a>{% endif %}
+                    {% if u_sede %}<a href="{{ u_sede }}">Sedes</a>{% endif %}
+                </nav>
+                {% endif %}
+
+                {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </main>
+            <footer class="pie-pagina">Canchea DLC · Proyecto universitario</footer>
+        </div>
+    </div>
     {% endwith %}
 
-    <main>
-        {% if messages %}
-        <ul class="messages">
-            {% for message in messages %}
-            <li class="{{ message.tags }}">{{ message }}</li>
-            {% endfor %}
-        </ul>
-        {% endif %}
-        {% block content %}{% endblock %}
-    </main>
-    <footer>Alquiler de Canchas · Proyecto universitario</footer>
+    <script>
+        (function () {
+            var sidebar = document.getElementById('sidebar');
+            var overlay = document.getElementById('overlay-sidebar');
+            var abrir = document.getElementById('abrir-sidebar');
+            function cerrar() { sidebar.classList.remove('abierta'); overlay.classList.remove('visible'); }
+            if (abrir) {
+                abrir.addEventListener('click', function () {
+                    sidebar.classList.add('abierta');
+                    overlay.classList.add('visible');
+                });
+            }
+            overlay.addEventListener('click', cerrar);
+        })();
+    </script>
 </body>
 </html>
