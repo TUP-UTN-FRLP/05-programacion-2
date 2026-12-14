@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ provincia.nombre }}{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>{{ provincia.nombre }}</h1>
+    <div>
+        <a class="btn btn-secondary" href="{% url 'geografia:provincia_editar' provincia.pk %}">Editar</a>
+        <a class="btn btn-danger" href="{% url 'geografia:provincia_eliminar' provincia.pk %}">Eliminar</a>
+    </div>
+</div>
+
+<p class="dato"><strong>ID:</strong> {{ provincia.pk }}</p>
+<p class="dato"><strong>Nombre:</strong> {{ provincia.nombre }}</p>
+
+<div class="acciones">
+    <a class="btn btn-secondary" href="{% url 'geografia:provincia_lista' %}">Volver al listado</a>
+</div>
+{% endblock %}

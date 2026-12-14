@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ sede.nombre }}{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>{{ sede.nombre }}</h1>
+    <div>
+        <a class="btn btn-secondary" href="{% url 'geografia:sede_editar' sede.pk %}">Editar</a>
+        <a class="btn btn-danger" href="{% url 'geografia:sede_eliminar' sede.pk %}">Eliminar</a>
+    </div>
+</div>
+
+<p class="dato"><strong>ID:</strong> {{ sede.pk }}</p>
+<p class="dato"><strong>Nombre:</strong> {{ sede.nombre }}</p>
+
+<div class="acciones">
+    <a class="btn btn-secondary" href="{% url 'geografia:sede_lista' %}">Volver al listado</a>
+</div>
+{% endblock %}

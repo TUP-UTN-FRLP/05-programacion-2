@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Editar ciudad{% else %}Nueva ciudad{% endif %}{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>{% if object %}Editar ciudad{% else %}Nueva ciudad{% endif %}</h1>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="acciones">
+        <button type="submit" class="btn">Guardar</button>
+        <a class="btn btn-secondary" href="{% url 'geografia:ciudad_lista' %}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

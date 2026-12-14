@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Geografía{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>Gestión de Geografía</h1>
+</div>
+
+<p class="dato">Seleccioná una sección para administrar las ubicaciones del sistema.</p>
+
+<div class="tabla-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Sección</th>
+                <th>Descripción</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% url 'geografia:pais_lista' as u_pais %}
+            {% if u_pais %}
+            <tr>
+                <td><strong>Países</strong></td>
+                <td>Países registrados en el sistema.</td>
+                <td><a class="btn" href="{{ u_pais }}">Ir a Países</a></td>
+            </tr>
+            {% endif %}
+
+            {% url 'geografia:provincia_lista' as u_provincia %}
+            {% if u_provincia %}
+            <tr>
+                <td><strong>Provincias</strong></td>
+                <td>Provincias o estados asociados a cada país.</td>
+                <td><a class="btn" href="{{ u_provincia }}">Ir a Provincias</a></td>
+            </tr>
+            {% endif %}
+
+            {% url 'geografia:ciudad_lista' as u_ciudad %}
+            {% if u_ciudad %}
+            <tr>
+                <td><strong>Ciudades</strong></td>
+                <td>Localidades o ciudades dentro de cada provincia.</td>
+                <td><a class="btn" href="{{ u_ciudad }}">Ir a Ciudades</a></td>
+            </tr>
+            {% endif %}
+
+            {% url 'geografia:sede_lista' as u_sede %}
+            {% if u_sede %}
+            <tr>
+                <td><strong>Sedes</strong></td>
+                <td>Sedes o complejos donde se ubican las canchas.</td>
+                <td><a class="btn" href="{{ u_sede }}">Ir a Sedes</a></td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

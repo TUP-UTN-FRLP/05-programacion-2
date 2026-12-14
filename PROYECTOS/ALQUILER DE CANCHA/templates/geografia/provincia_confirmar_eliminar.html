@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Eliminar provincia{% endblock %}
+
+{% block content %}
+<div class="cabecera">
+    <h1>Eliminar provincia</h1>
+</div>
+
+<p class="dato">¿Seguro que querés eliminar la provincia <strong>{{ object.nombre }}</strong>?</p>
+
+<form method="post" class="en-linea">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+    <a class="btn btn-secondary" href="{% url 'geografia:provincia_detalle' object.pk %}">Volver al detalle</a>
+    <a class="btn btn-secondary" href="{% url 'geografia:provincia_lista' %}">Cancelar</a>
+</form>
+{% endblock %}
