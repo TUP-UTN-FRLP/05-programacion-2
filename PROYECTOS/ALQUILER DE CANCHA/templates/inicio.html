@@ -6,7 +6,7 @@
 {% block hero %}
 <section class="hero-canchea">
     <div class="container position-relative">
-        <div class="row align-items-center g-4">
+        <div class="row">
             <div class="col-lg-8">
                 <h1 class="mb-3">Reservá tu cancha de forma <span class="text-celeste">fácil y rápida</span></h1>
                 <p class="lead col-lg-9">Mirá la disponibilidad, elegí tu deporte favorito y reservá en segundos, desde cualquier dispositivo.</p>
@@ -16,9 +16,6 @@
                         <a class="btn btn-outline-light btn-lg px-4" href="{% url 'cuentas:registro' %}"><i class="bi bi-person-plus"></i> Crear cuenta</a>
                     {% endif %}
                 </div>
-            </div>
-            <div class="col-lg-4 text-center d-none d-lg-block">
-                <img src="{% static 'img/logo.jpg' %}" alt="Canchas DLCA" class="logo-marca logo-marca-grande">
             </div>
         </div>
     </div>

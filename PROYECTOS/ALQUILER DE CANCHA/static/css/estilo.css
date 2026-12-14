@@ -95,6 +95,15 @@ footer.pie-pagina strong { color: #fff; }
     align-items: center;
     padding: 56px 0;
     position: relative;
+    background-image: url("../img/hero-canchas.jpg");
+    background-size: cover;
+    background-position: center;
+}
+.hero-canchea::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(6,23,46,.92) 0%, rgba(6,23,46,.82) 35%, rgba(6,23,46,.55) 70%, rgba(6,23,46,.35) 100%);
+    z-index: 0;
 }
 .hero-canchea::after {
     content: "";
@@ -104,9 +113,8 @@ footer.pie-pagina strong { color: #fff; }
     z-index: 0;
 }
 .hero-canchea .container { position: relative; z-index: 1; }
-.hero-canchea h1 { font-weight: 800; font-size: 2.6rem; line-height: 1.25; }
-.hero-canchea .lead { color: rgba(255, 255, 255, .85); }
-.hero-canchea .logo-marca-grande { height: 280px; max-height: 40vh; width: auto; }
+.hero-canchea h1 { font-weight: 800; font-size: 2.6rem; line-height: 1.25; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
+.hero-canchea .lead { color: rgba(255, 255, 255, .9); text-shadow: 0 1px 6px rgba(0,0,0,.4); }
 .hero-canchea .btn-light { color: var(--azul-marino); font-weight: 700; }
 .hero-canchea .btn-light:hover { background: #fff; color: var(--azul); }
 .hero-canchea .btn-outline-light { font-weight: 700; border-width: 2px; }
