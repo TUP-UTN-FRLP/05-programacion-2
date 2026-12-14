@@ -2,28 +2,36 @@
 
 {% block title %}Iniciar sesión{% endblock %}
 
-{% block content %}
-<div class="row justify-content-center">
-    <div class="col-12 col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-4">Iniciar sesión</h1>
-                {% if form.errors %}
-                <div class="alert alert-danger">Usuario o contraseña incorrectos.</div>
-                {% endif %}
-                <form method="post">
-                    {% csrf_token %}
-                    {% for field in form %}
-                        <div class="mb-3">
-                            {{ field.label_tag }}
-                            {{ field }}
-                        </div>
-                    {% endfor %}
-                    <button type="submit" class="btn btn-primary w-100">Entrar</button>
-                    <input type="hidden" name="next" value="{{ next }}">
-                </form>
-                <p class="mt-3 mb-0 text-center">¿No tenés cuenta? <a href="{% url 'cuentas:registro' %}">Registrate</a></p>
-            </div>
+{% block hero %}
+<div class="auth-split">
+    <div class="auth-panel-marca">
+        <span class="isotipo-marca isotipo-grande"><i class="bi bi-dribbble"></i></span>
+        <h2>Bienvenido de nuevo a<br>Canchea <span class="text-celeste">DLC</span></h2>
+        <p>Iniciá sesión para reservar tu cancha, ver tus reservas y gestionar tu perfil.</p>
+        <ul>
+            <li><i class="bi bi-lightning-charge"></i> Reservá en segundos</li>
+            <li><i class="bi bi-geo-alt"></i> Varias sedes y deportes</li>
+            <li><i class="bi bi-shield-check"></i> Tus datos, protegidos</li>
+        </ul>
+    </div>
+    <div class="auth-panel-form">
+        <div class="auth-card">
+            <h1 class="h4 mb-4">Iniciar sesión</h1>
+            {% if form.errors %}
+            <div class="alert alert-danger">Usuario o contraseña incorrectos.</div>
+            {% endif %}
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        {{ field.label_tag }}
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary w-100">Entrar</button>
+                <input type="hidden" name="next" value="{{ next }}">
+            </form>
+            <p class="mt-3 mb-0 text-center">¿No tenés cuenta? <a href="{% url 'cuentas:registro' %}">Registrate</a></p>
         </div>
     </div>
 </div>

@@ -62,12 +62,14 @@ a { color: var(--azul); }
     box-shadow: 0 2px 12px rgba(6, 23, 46, .15);
 }
 .navbar.navbar-dark .nav-link.active { color: #fff; font-weight: 600; }
-.navbar-brand .isotipo-marca {
+.isotipo-marca {
     width: 34px; height: 34px; border-radius: 10px;
     background: var(--azul); color: #fff;
     display: inline-flex; align-items: center; justify-content: center;
     border: 1px solid var(--celeste);
+    flex-shrink: 0;
 }
+.isotipo-marca.isotipo-grande { width: 64px; height: 64px; border-radius: 16px; font-size: 1.75rem; }
 .navbar-brand .wordmark { font-weight: 800; letter-spacing: .3px; }
 
 /* ---- footer ---- */
@@ -136,4 +138,43 @@ input[type="password"]:not(.form-control),
 input[type="email"]:not(.form-control) {
     display: block; width: 100%; padding: .375rem .75rem;
     border: 1px solid #ced4da; border-radius: .375rem; font-size: 1rem;
+}
+
+/* ---- login / registro: panel partido ---- */
+.auth-split { display: flex; min-height: calc(100vh - 56px); }
+.auth-panel-marca {
+    flex: 1 1 45%;
+    background: linear-gradient(145deg, var(--azul-marino) 0%, var(--azul-oscuro) 60%, var(--azul) 100%);
+    color: #fff;
+    padding: 56px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+.auth-panel-marca::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(22,184,245,.08) 0 2px, transparent 2px 40px);
+    pointer-events: none;
+}
+.auth-panel-marca h2 { font-weight: 800; margin: 20px 0 12px; }
+.auth-panel-marca p { color: rgba(255,255,255,.8); max-width: 360px; }
+.auth-panel-marca ul { list-style: none; padding: 0; margin: 28px 0 0; position: relative; }
+.auth-panel-marca li { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: rgba(255,255,255,.9); }
+.auth-panel-marca li .bi { color: var(--celeste); font-size: 1.1rem; }
+.auth-panel-form {
+    flex: 1 1 55%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    background: #fff;
+}
+.auth-panel-form .auth-card { width: 100%; max-width: 380px; }
+@media (max-width: 880px) {
+    .auth-split { flex-direction: column; min-height: auto; }
+    .auth-panel-marca { padding: 36px 24px; }
+    .auth-panel-marca ul { display: none; }
 }
