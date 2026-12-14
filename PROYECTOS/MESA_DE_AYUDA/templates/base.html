@@ -179,7 +179,17 @@
         {% block pie %}{% endblock %}
     </main>
 
-    <footer class="text-center text-body-secondary small py-3">Programación II · TUP11 - Grupo 2 · UTN · <img class="pie-marca" src="{% static 'img/logo/teayudo-texto.png' %}" alt="te.ayudo"></footer>
+    <footer class="container-xxl pie-portal">
+        <div class="pie-producto">
+            <img src="{% static 'img/logo/teayudo-texto.png' %}" alt="te.ayudo">
+            <span class="pie-separador" aria-hidden="true"></span>
+            <span>Portal de soporte técnico</span>
+        </div>
+        <div class="pie-empresa">
+            <span>Un producto de</span>
+            <img src="{% static 'img/logo/globalsoft.png' %}" alt="GlobalSoft · Enterprise Software">
+        </div>
+    </footer>
 
     {% if perfil %}
     {# Modal donde se abren los tickets y el formulario de nuevo ticket (lo maneja js/modal-tickets.js). #}

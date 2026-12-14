@@ -819,8 +819,27 @@ body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
 .portada-marca { margin: 0; line-height: 0; }
 .portada-marca img { height: clamp(3.8rem, 7.4vw, 6.6rem); width: auto; }
 
-/* Marca en el pie: misma altura de letra que el texto de al lado, apoyada en la misma línea base. */
-.pie-marca { height: .92em; width: auto; vertical-align: -.23em; }
+/* ---------- Pie del portal: el producto a la izquierda y la empresa que lo desarrolla a la derecha ---------- */
+.pie-portal {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    padding-top: 1.4rem; padding-bottom: 1.75rem;
+    /* Línea separadora arriba, del mismo ancho que el contenido de la página. */
+    background: linear-gradient(rgba(31, 58, 68, .14), rgba(31, 58, 68, .14)) top center / calc(100% - var(--bs-gutter-x)) 1px no-repeat;
+}
+.pie-producto { display: flex; align-items: center; gap: .9rem; color: #6c7a80; font-size: .85rem; padding-left: 1.6rem; }
+.pie-producto img { height: 1.4rem; width: auto; transform: translateY(9%); }
+.pie-separador { width: 1px; height: 1.4rem; background: rgba(31, 58, 68, .18); }
+.pie-empresa {
+    display: flex; align-items: center; gap: .6rem;
+    padding-right: 1rem;
+    color: #6c7a80; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
+}
+.pie-empresa img { height: 1.9rem; width: auto; }
+@media (max-width: 575.98px) {
+    .pie-portal { justify-content: center; }
+    .pie-producto { padding-left: 0; }
+    .pie-empresa { padding-right: 0; }
+}
 
 /* ---------- Tarjeta con los datos del usuario (clic en el nombre o el avatar del menú) ---------- */
 .menu-usuario {
@@ -872,3 +891,13 @@ body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
     --bs-tooltip-font-size: .8rem;
     --bs-tooltip-opacity: .95;
 }
+
+/* Pie del ingreso: el logo de GlobalSoft dentro de la tarjeta, separado por una línea suave. */
+.ingreso-pie {
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(31, 58, 68, .1);
+    text-align: center;
+    line-height: 0;
+}
+.ingreso-pie img { height: 2.2rem; width: auto; }
