@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import ProtectedError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
@@ -76,3 +77,25 @@ class ClienteDelete(AdminRequiredMixin, DeleteView):
             return redirect('cliente:detalle', pk=self.object.pk)
         messages.success(self.request, 'Cliente eliminado correctamente.')
         return respuesta
+
+
+class MiPerfilView(LoginRequiredMixin, UpdateView):
+    """Autoservicio: un usuario logueado ve y edita únicamente su propio Cliente."""
+
+    model = Cliente
+    form_class = ClienteForm
+    template_name = 'cliente/mi_perfil.html'
+    success_url = reverse_lazy('cliente:mi_perfil')
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and getattr(request.user, 'cliente', None) is None:
+            messages.error(request, 'Tu cuenta todavía no tiene un perfil de cliente asociado.')
+            return redirect('inicio')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_object(self, queryset=None):
+        return self.request.user.cliente
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Tus datos se actualizaron correctamente.')
+        return super().form_valid(form)

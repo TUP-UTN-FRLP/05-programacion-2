@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -12,7 +13,7 @@ from django.views.generic import (
 
 from cuentas.permisos import AdminRequiredMixin
 
-from .forms import ReservaForm
+from .forms import ReservaClienteForm, ReservaForm
 from .models import Reserva
 
 
@@ -155,3 +156,53 @@ class ReservaCompletarView(AdminRequiredMixin, View):
             messages.warning(request, "Solo se pueden completar reservas confirmadas.")
 
         return redirect("reserva:reserva_detail", pk=reserva.pk)
+
+
+class MisReservasListView(LoginRequiredMixin, ListView):
+    """Autoservicio: un cliente logueado ve únicamente sus propias reservas."""
+
+    model = Reserva
+    template_name = "reserva/mis_reservas.html"
+    context_object_name = "reservas"
+    paginate_by = 10
+
+    def get_queryset(self):
+        cliente = getattr(self.request.user, "cliente", None)
+        if cliente is None:
+            return Reserva.objects.none()
+        return (
+            Reserva.objects.select_related("cancha", "cancha__sede")
+            .filter(cliente=cliente)
+            .order_by("-fecha", "-hora_inicio")
+        )
+
+
+class ReservaClienteCreateView(LoginRequiredMixin, CreateView):
+    """Autoservicio: un cliente logueado reserva para sí mismo (sin elegir cliente ni estado)."""
+
+    model = Reserva
+    form_class = ReservaClienteForm
+    template_name = "reserva/reserva_form_cliente.html"
+    success_url = reverse_lazy("reserva:mis_reservas")
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and getattr(request.user, "cliente", None) is None:
+            messages.error(request, "Tu cuenta todavía no tiene un perfil de cliente asociado.")
+            return redirect("inicio")
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_initial(self):
+        initial = super().get_initial()
+        cancha = self.request.GET.get("cancha")
+        if cancha:
+            initial["cancha"] = cancha
+        return initial
+
+    def form_valid(self, form):
+        form.instance.cliente = self.request.user.cliente
+        messages.success(self.request, "¡Reserva creada! Ya la ves en Mis reservas.")
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        messages.error(self.request, "Revisá los datos ingresados.")
+        return super().form_invalid(form)

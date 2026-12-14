@@ -247,3 +247,60 @@ class ReservaViewsTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context["reservas"]), 1)
+
+
+class AutoservicioClienteTests(TestCase):
+    """Un cliente logueado ve y crea únicamente sus propias reservas."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        self.cliente, self.cancha = crear_datos_base()
+        self.usuario = get_user_model().objects.create_user("ana", password="x")
+        self.cliente.usuario = self.usuario
+        self.cliente.save()
+
+        self.otro_cliente = Cliente.objects.create(
+            nombre="Luis", apellido="Perez", telefono="2217654321", dni="87654321",
+        )
+        self.fecha = timezone.localdate() + timedelta(days=1)
+
+        self.mi_reserva = Reserva.objects.create(
+            cliente=self.cliente, cancha=self.cancha, fecha=self.fecha,
+            hora_inicio=time(10, 0), hora_fin=time(11, 0),
+        )
+        Reserva.objects.create(
+            cliente=self.otro_cliente, cancha=self.cancha, fecha=self.fecha,
+            hora_inicio=time(14, 0), hora_fin=time(15, 0),
+        )
+
+    def test_anonimo_no_puede_ver_mis_reservas(self):
+        r = self.client.get(reverse("reserva:mis_reservas"))
+        self.assertEqual(r.status_code, 302)
+
+    def test_solo_ve_sus_propias_reservas(self):
+        self.client.force_login(self.usuario)
+        r = self.client.get(reverse("reserva:mis_reservas"))
+        self.assertEqual(list(r.context["reservas"]), [self.mi_reserva])
+
+    def test_crear_reserva_propia(self):
+        self.client.force_login(self.usuario)
+        r = self.client.post(reverse("reserva:reserva_create_cliente"), {
+            "cancha": self.cancha.pk,
+            "fecha": self.fecha + timedelta(days=1),
+            "hora_inicio": "18:00",
+            "hora_fin": "19:00",
+        })
+        self.assertRedirects(r, reverse("reserva:mis_reservas"))
+        nueva = Reserva.objects.exclude(pk__in=[self.mi_reserva.pk]).get(
+            fecha=self.fecha + timedelta(days=1)
+        )
+        self.assertEqual(nueva.cliente, self.cliente)
+        self.assertEqual(nueva.estado, Reserva.Estado.PENDIENTE)
+
+    def test_usuario_sin_cliente_asociado_no_puede_reservar(self):
+        from django.contrib.auth import get_user_model
+        huerfano = get_user_model().objects.create_user("sincliente", password="x")
+        self.client.force_login(huerfano)
+        r = self.client.get(reverse("reserva:reserva_create_cliente"))
+        self.assertRedirects(r, reverse("inicio"))

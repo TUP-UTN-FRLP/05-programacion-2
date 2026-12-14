@@ -24,6 +24,8 @@
     {% url 'login' as u_login %}
     {% url 'logout' as u_logout %}
     {% url 'cuentas:registro' as u_registro %}
+    {% url 'reserva:mis_reservas' as u_mis_reservas %}
+    {% url 'cliente:mi_perfil' as u_mi_perfil %}
     {% with app=request.resolver_match.app_name es_admin=request.user.is_staff %}
 
     <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
@@ -47,6 +49,9 @@
                         {% if u_reserva %}<li class="nav-item"><a class="nav-link{% if app == 'reserva' %} active{% endif %}" href="{{ u_reserva }}"><i class="bi bi-calendar-check"></i> Reservas</a></li>{% endif %}
                     {% endif %}
                     {% if u_cancha %}<li class="nav-item"><a class="nav-link{% if app == 'cancha' %} active{% endif %}" href="{{ u_cancha }}"><i class="bi bi-dribbble"></i> Canchas</a></li>{% endif %}
+                    {% if request.user.is_authenticated and not es_admin and not request.user.is_superuser %}
+                        {% if u_mis_reservas %}<li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'mis_reservas' %} active{% endif %}" href="{{ u_mis_reservas }}"><i class="bi bi-calendar-check"></i> Mis reservas</a></li>{% endif %}
+                    {% endif %}
                     {% if es_admin or request.user.is_superuser %}
                         {% if u_cliente %}<li class="nav-item"><a class="nav-link{% if app == 'cliente' %} active{% endif %}" href="{{ u_cliente }}"><i class="bi bi-people"></i> Clientes</a></li>{% endif %}
                         {% if u_geografia %}
@@ -70,6 +75,9 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
                                 <li><span class="dropdown-item-text text-secondary small">{% if es_admin or request.user.is_superuser %}Administrador{% else %}Cliente{% endif %}</span></li>
+                                {% if u_mi_perfil and not es_admin and not request.user.is_superuser %}
+                                <li><a class="dropdown-item" href="{{ u_mi_perfil }}"><i class="bi bi-person"></i> Mi perfil</a></li>
+                                {% endif %}
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="post" action="{{ u_logout }}">

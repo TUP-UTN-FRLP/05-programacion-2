@@ -251,3 +251,38 @@ class ClienteUsuarioTests(TestCase):
         self.crear(usuario=user)
         user.delete()
         self.assertFalse(Cliente.objects.exists())
+
+
+class MiPerfilTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        self.usuario = get_user_model().objects.create_user('ana', password='x')
+        self.cliente = self.crear(usuario=self.usuario)
+
+    def crear(self, **extra):
+        datos = {'nombre': 'Ana', 'apellido': 'Ruiz', 'telefono': '2215551234', 'dni': '30111222'}
+        datos.update(extra)
+        return Cliente.objects.create(**datos)
+
+    def test_anonimo_no_puede_ver_su_perfil(self):
+        r = self.client.get(reverse('cliente:mi_perfil'))
+        self.assertEqual(r.status_code, 302)
+
+    def test_ve_y_edita_su_propio_perfil(self):
+        self.client.force_login(self.usuario)
+        r = self.client.get(reverse('cliente:mi_perfil'))
+        self.assertEqual(r.context['object'], self.cliente)
+
+        r = self.client.post(reverse('cliente:mi_perfil'), {
+            'nombre': 'Ana', 'apellido': 'Ruiz', 'telefono': '2219998888', 'dni': '30111222',
+        })
+        self.assertRedirects(r, reverse('cliente:mi_perfil'))
+        self.cliente.refresh_from_db()
+        self.assertEqual(self.cliente.telefono, '2219998888')
+
+    def test_usuario_sin_cliente_asociado_es_redirigido(self):
+        from django.contrib.auth import get_user_model
+        huerfano = get_user_model().objects.create_user('sincliente', password='x')
+        self.client.force_login(huerfano)
+        r = self.client.get(reverse('cliente:mi_perfil'))
+        self.assertRedirects(r, reverse('inicio'))

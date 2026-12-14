@@ -67,7 +67,11 @@
                         </div>
                     </div>
                     <p class="text-secondary small mb-3"><i class="bi bi-geo-alt"></i> {{ cancha.sede }}</p>
+                    {% if request.user.is_staff or request.user.is_superuser %}
                     <a href="{% url 'reserva:reserva_create' %}?cancha={{ cancha.pk }}" class="btn btn-primary btn-sm mt-auto">Reservar <i class="bi bi-arrow-right"></i></a>
+                    {% else %}
+                    <a href="{% url 'reserva:reserva_create_cliente' %}?cancha={{ cancha.pk }}" class="btn btn-primary btn-sm mt-auto">Reservar <i class="bi bi-arrow-right"></i></a>
+                    {% endif %}
                 </div>
             </div>
         </div>

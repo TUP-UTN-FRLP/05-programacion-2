@@ -65,7 +65,11 @@
                             <p class="card-text mb-1"><strong>Sede:</strong> {{ cancha.sede }}</p>
                             <p class="card-text text-secondary">{{ cancha.descripcion }}</p>
                             <div class="mt-auto d-flex gap-2">
+                                {% if request.user.is_staff or request.user.is_superuser %}
                                 <a href="{% url 'reserva:reserva_create' %}?cancha={{ cancha.pk }}" class="btn btn-primary btn-sm">Reservar</a>
+                                {% else %}
+                                <a href="{% url 'reserva:reserva_create_cliente' %}?cancha={{ cancha.pk }}" class="btn btn-primary btn-sm">Reservar</a>
+                                {% endif %}
                                 <a href="{% url 'cancha:editar_cancha' pk=cancha.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i></a>
                                 <a href="{% url 'cancha:eliminar_cancha' pk=cancha.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></a>
                             </div>
