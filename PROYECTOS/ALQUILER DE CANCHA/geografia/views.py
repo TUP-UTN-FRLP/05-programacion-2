@@ -177,8 +177,8 @@ class SedePublicaList(ListView):
         ciudad_id = self.request.GET.get("ciudad")
         if ciudad_id:
             queryset = queryset.filter(ciudad_id=ciudad_id)
-            return queryset
-    
+        return queryset
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["ciudades"] = Ciudad.objects.select_related("provincia__pais").order_by("nombre")
