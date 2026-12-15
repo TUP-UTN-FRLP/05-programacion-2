@@ -16,7 +16,7 @@ from django.views.generic import DetailView, FormView, ListView, TemplateView
 from veterinarios.models import Veterinario
 
 from . import servicios
-from .forms import AgendaForm, FiltroTurnosForm, ReservaForm
+from .forms import AgendaForm, FiltroTurnosForm, GuardiaForm, ReservaForm
 from .models import Turno
 
 
@@ -122,18 +122,21 @@ class TurnoListView(LoginRequiredMixin, ListView):
         turnos = (
             servicios.turnos_visibles(self.request.user)
             .select_related('mascota', 'veterinario')
-            .order_by('-fecha_hora')
+            .order_by('fecha_hora')
         )
         filtro = FiltroTurnosForm(self.request.GET)
         if filtro.is_valid():
             datos = filtro.cleaned_data
-            if datos['estado']:
+            if datos['estado'] == 'URGENCIA':
+                turnos = turnos.filter(es_guardia=True)
+            elif datos['estado']:
                 turnos = turnos.filter(estado=datos['estado'])
             if datos['veterinario']:
                 turnos = turnos.filter(veterinario=datos['veterinario'])
             if datos['fecha']:
                 turnos = turnos.filter(fecha_hora__date=datos['fecha'])
         return turnos
+
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
@@ -208,3 +211,27 @@ class AgendaSemanaView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
             dias.append({'fecha': fecha, 'turnos': turnos_dia})
         contexto['dias'] = dias
         return contexto
+    
+    
+class GuardiaView(LoginRequiredMixin, UserPassesTestMixin, FormView):
+    """Registra una guardia y lleva directo a cargar la consulta (solo personal)."""
+    template_name = 'turnos/guardia.html'
+    form_class = GuardiaForm
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+    def form_valid(self, formulario):
+        datos = formulario.cleaned_data
+        try:
+            turno = servicios.crear_turno_guardia(
+                mascota=datos['mascota'],
+                veterinario=datos['veterinario'],
+                motivo=datos['motivo'],
+                creado_por=self.request.user,
+            )
+        except ValidationError as error:
+            messages.error(self.request, _mensaje_de_error(error))
+            return self.form_invalid(formulario)
+        messages.success(self.request, 'La guardia fue registrada. Cargá la consulta.')
+        return redirect('consultas:registrar', turno_pk=turno.pk)

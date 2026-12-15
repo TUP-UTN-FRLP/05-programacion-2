@@ -54,7 +54,7 @@ class FiltroTurnosForm(forms.Form):
     """Filtros opcionales del listado de turnos."""
     estado = forms.ChoiceField(
         required=False,
-        choices=[('', 'Todos')] + list(Turno.Estado.choices),
+        choices=[('', 'Todos')] + list(Turno.Estado.choices) + [('URGENCIA', 'Urgencias')],
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
     veterinario = forms.ModelChoiceField(
@@ -65,4 +65,20 @@ class FiltroTurnosForm(forms.Form):
     fecha = forms.DateField(
         required=False,
         widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+    )
+
+    
+class GuardiaForm(forms.Form):
+    """Registrar una guardia: mascota, veterinario y motivo."""
+    mascota = forms.ModelChoiceField(
+        queryset=Mascota.objects.filter(activa=True).order_by('nombre'),
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    veterinario = forms.ModelChoiceField(
+        queryset=Veterinario.objects.all(),
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    motivo = forms.CharField(
+        max_length=200,
+        widget=forms.TextInput(attrs={'class': 'form-control'}),
     )
