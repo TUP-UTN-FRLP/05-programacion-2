@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo }} | FarmaGest{% endblock %}
+
+{% block content %}
+
+<div class="py-4">
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">{{ titulo }}</h3>
+                </div>
+
+                <div class="card-body">
+
+                    <p class="text-muted">
+                        Completá los datos del proveedor.
+                    </p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        {{ form.non_field_errors }}
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Razón social
+                            </label>
+                            {{ form.razon_social }}
+                            {{ form.razon_social.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Nombre de fantasía
+                            </label>
+                            {{ form.nombre_fantasia }}
+                            {{ form.nombre_fantasia.errors }}
+                            <div class="form-text">
+                                Campo opcional. Nombre comercial del proveedor.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">CUIT</label>
+                            {{ form.cuit }}
+                            {{ form.cuit.errors }}
+                            <div class="form-text">
+                                Ingresá los 11 dígitos sin guiones.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Teléfono</label>
+                            {{ form.telefono }}
+                            {{ form.telefono.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Correo electrónico
+                            </label>
+                            {{ form.email }}
+                            {{ form.email.errors }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Dirección</label>
+                            {{ form.direccion }}
+                            {{ form.direccion.errors }}
+                        </div>
+
+                        <div class="form-check mb-4">
+                            {{ form.activo }}
+                            <label class="form-check-label">
+                                Proveedor activo
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i>
+                            Guardar proveedor
+                        </button>
+
+                        <a href="{% url 'proveedores:lista' %}"
+                           class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Detalle del proveedor | FarmaGest{% endblock %}
+
+{% block content %}
+
+<div class="py-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">
+                <i class="bi bi-building"></i>
+                Detalle del proveedor
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            {% if proveedor.nombre_fantasia %}
+                <h4>{{ proveedor.nombre_fantasia }}</h4>
+                <p class="text-muted mb-3">
+                    Razón social: {{ proveedor.razon_social }}
+                </p>
+            {% else %}
+                <h4>{{ proveedor.razon_social }}</h4>
+            {% endif %}
+
+            <hr>
+
+            <div class="row">
+
+                <div class="col-md-6">
+                    <p>
+                        <strong>CUIT:</strong>
+                        {{ proveedor.cuit }}
+                    </p>
+
+                    <p>
+                        <strong>Teléfono:</strong>
+                        {{ proveedor.telefono|default:"No informado" }}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        {{ proveedor.email|default:"No informado" }}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <p>
+                        <strong>Dirección:</strong>
+                        {{ proveedor.direccion|default:"No informada" }}
+                    </p>
+
+                    <p>
+                        <strong>Estado:</strong>
+
+                        {% if proveedor.activo %}
+                            <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2">Activo</span>
+                        {% else %}
+                            <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis px-3 py-2">Inactivo</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h5 class="mb-3">
+                <i class="bi bi-capsule text-primary me-1"></i>
+                Medicamentos asociados
+            </h5>
+
+            {% if medicamentos %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Medicamento</th>
+                                <th>Laboratorio</th>
+                                <th>Stock disponible</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for medicamento in medicamentos %}
+                                <tr>
+                                    <td>{{ medicamento.nombre }}</td>
+                                    <td>{{ medicamento.laboratorio }}</td>
+                                    <td>
+                                        <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis px-3 py-2">
+                                            {{ medicamento.stock }} unidades
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="2">Stock total</td>
+                                <td>{{ stock_total }} unidades</td>
+                            </tr>
+                        </tfoot>
+
+                    </table>
+                </div>
+
+                <p class="text-muted small">
+                    El stock total es la suma de las unidades disponibles
+                    en la farmacia de los medicamentos que ofrece este proveedor.
+                    Un medicamento con varios proveedores figura en cada una de sus fichas.
+                </p>
+
+            {% else %}
+
+                <div class="alert alert-info">
+                    Este proveedor todavía no tiene medicamentos asociados.
+                </div>
+
+            {% endif %}
+
+            <hr>
+
+            <a href="{% url 'proveedores:editar' proveedor.pk %}"
+               class="btn btn-warning">
+                <i class="bi bi-pencil"></i>
+                Editar proveedor
+            </a>
+
+            <a href="{% url 'proveedores:lista' %}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Volver al listado
+            </a>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
