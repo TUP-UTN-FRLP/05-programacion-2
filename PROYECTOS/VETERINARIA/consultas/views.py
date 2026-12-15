@@ -20,20 +20,36 @@ from .models import Consulta
 
 
 class PorAtenderView(LoginRequiredMixin, ListView):
-    """Turnos pendientes cuya hora ya llegó: los que se pueden atender ahora."""
+    """Turnos pendientes del día, de todos los veterinarios.
+
+    Los ven el administrador y los veterinarios. Atender solo se puede cuando
+    ya llegó la hora del turno (la vista de registrar lo controla); los que
+    todavía no llegaron se muestran igual, para ver cómo viene el día.
+    """
     template_name = 'consultas/por_atender.html'
     context_object_name = 'turnos'
 
+    def _puede_ver_todos(self):
+        usuario = self.request.user
+        return usuario.is_superuser or hasattr(usuario, 'veterinario')
+
     def get_queryset(self):
+        if not self._puede_ver_todos():
+            return Turno.objects.none()
         return (
             Turno.objects.filter(
                 estado=Turno.Estado.PENDIENTE,
-                fecha_hora__lte=timezone.now(),
+                fecha_hora__date=timezone.localdate(),
                 mascota__activa=True,
             )
             .select_related('mascota', 'veterinario')
             .order_by('fecha_hora')
         )
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto['ahora'] = timezone.now()
+        return contexto
 
 
 class ConsultaListView(LoginRequiredMixin, ListView):

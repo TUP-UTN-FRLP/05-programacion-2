@@ -18,7 +18,7 @@ class PermisosBase(TestCase):
     @classmethod
     def setUpTestData(cls):
         raza = Raza.objects.create(especie=Especie.objects.create(nombre='Perro'), nombre='Mestizo')
-        cls.vet = Veterinario.objects.create(nombre='Laura', apellido='Benítez', matricula='MP-1')
+        cls.vet = Veterinario.objects.create(nombre='Laura', apellido='Benítez', dni='41000001', matricula='MP-1')
         cls.horario = (timezone.localtime() + timedelta(days=3)).replace(hour=10, minute=0, second=0, microsecond=0)
         if cls.horario.weekday() == 6:  # los domingos no se atiende
             cls.horario += timedelta(days=1)

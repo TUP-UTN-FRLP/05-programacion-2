@@ -68,23 +68,43 @@ desde internet (CDN).
    python manage.py runserver
    ```
 
-## Primeros datos
+## Carga masiva de datos iniciales
 
-La base arranca vacía. Con el superusuario:
+La base arranca vacía. Los siguientes comandos cargan datos de ejemplo desde archivos CSV.
+Se pueden correr varias veces sin duplicar registros.
 
-1. Cargar los veterinarios desde `veterinarios/data/veterinarios.csv`
-   (se puede correr varias veces sin duplicar):
+1. **Especies y razas** (desde `mascotas/data/especies.csv` y `mascotas/data/razas.csv`):
+
+   ```powershell
+   python manage.py cargar_especies_razas
+   ```
+
+   Carga 5 especies (Canino, Felino, Ave, Roedor, Reptil) y 26 razas.
+
+2. **Veterinarios** (desde `veterinarios/data/veterinarios.csv`):
 
    ```powershell
    python manage.py cargar_veterinarios
    ```
 
-2. En el menú **Mascotas**, cargar especies y razas.
+   Crea cada veterinario junto con su cuenta de usuario (`is_staff=True`, DNI como
+   nombre de usuario). Las contraseñas generadas se muestran una sola vez en la terminal.
+
+   Para poner la misma contraseña a todos:
+
+   ```powershell
+   python manage.py cargar_veterinarios --clave MiClave123
+   ```
+
+Los dos comandos aceptan `--simular` para ver qué harían sin guardar nada, y se les
+puede pasar un archivo distinto con `--archivo` (veterinarios) o `--especies`/`--razas`
+(especies y razas).
+
+### Primeros pasos manuales
+
 3. En **Dueños**, cargar una persona física y agregarle una mascota.
 4. Para que ese dueño pueda entrar, ir a `/admin/` > **Personas físicas**, seleccionarla y
    usar la acción **Crear acceso al portal**. La contraseña temporal se muestra una sola vez.
-
-Para dar de alta a alguien del personal: en `/admin/` > **Usuarios**, marcar **Es staff**.
 
 ## Tipos de usuario
 
@@ -95,16 +115,16 @@ Para dar de alta a alguien del personal: en `/admin/` > **Usuarios**, marcar **E
 | Superusuario | Todo lo del personal, y crear y editar veterinarios | Sí |
 
 Se inicia sesión con el DNI. Un superusuario con otro nombre de usuario entra por el enlace
-**Ingreso de administrador** del login. Un dueño también puede registrarse solo en
-`/accesos/registro/`, pero no ve mascotas hasta que su cuenta se vincule a su ficha
-(persona física). Mientras tanto el sistema le muestra un aviso.
+**Ingreso de administrador** del login. Los dueños no se registran solos: la veterinaria les crea la cuenta desde
+`/admin/` (Personas físicas → casilla o acción **Crear acceso al portal**). El sistema genera
+una contraseña temporal que se muestra una sola vez y el dueño la cambia al primer ingreso.
 
 ## Apps
 
 | Carpeta | Contenido |
 |---------|-----------|
 | `config/`       | Settings, urls y página de inicio |
-| `accesos/`      | Login, registro, cambio de contraseña, permisos por tipo de usuario |
+| `accesos/`      | Login, alta de accesos desde administración, cambio de contraseña, permisos por tipo de usuario |
 | `duenios/`      | Alta, edición y suspensión de dueños |
 | `mascotas/`     | Especies, razas y mascotas |
 | `veterinarios/` | Listado con búsqueda, alta, edición y carga masiva de veterinarios |

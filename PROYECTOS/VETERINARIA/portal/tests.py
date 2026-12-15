@@ -28,7 +28,7 @@ class HistoriaClinicaBase(TestCase):
         cls.thor = Mascota.objects.create(nombre='Thor', raza=raza, sexo='M')
         MascotaDuenio.objects.create(mascota=cls.thor, duenio=cls.duenio, es_principal=True)
         cls.luna = Mascota.objects.create(nombre='Luna', raza=raza, sexo='H')
-        cls.vet = Veterinario.objects.create(nombre='Laura', apellido='Benítez', matricula='MP-1')
+        cls.vet = Veterinario.objects.create(nombre='Laura', apellido='Benítez', dni='41000001', matricula='MP-1')
         cls.url = reverse('portal:historia_clinica', args=[cls.thor.pk])
 
     def consulta(self, mascota, dias, motivo, importe='1000'):

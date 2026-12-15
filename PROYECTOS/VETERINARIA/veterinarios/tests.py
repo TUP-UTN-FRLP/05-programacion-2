@@ -16,13 +16,16 @@ User = get_user_model()
 class VeterinarioBase(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.laura = Veterinario.objects.create(nombre='Laura', apellido='Benitez', matricula='MP-100')
-        cls.pablo = Veterinario.objects.create(nombre='Pablo', apellido='Sosa', matricula='MP-200')
+        cls.laura = Veterinario.objects.create(nombre='Laura', apellido='Benitez', dni='41000100', matricula='MP-100')
+        cls.pablo = Veterinario.objects.create(nombre='Pablo', apellido='Sosa', dni='41000200', matricula='MP-200')
         cls.personal = User.objects.create_user(username='recepcion', password='x', is_staff=True)
         cls.admin = User.objects.create_superuser(username='admin', password='x')
 
     def datos(self, **cambios):
-        return {'nombre': 'Ana', 'apellido': 'Ruiz', 'matricula': 'MP-300', 'especialidad': '', **cambios}
+        return {
+            'nombre': 'Ana', 'apellido': 'Ruiz', 'dni': '41000300', 'matricula': 'MP-300',
+            'especialidad': '', 'password': 'Clave-vet-2026', **cambios,
+        }
 
 
 class BusquedaTests(VeterinarioBase):
@@ -47,9 +50,25 @@ class AltaYEdicionTests(VeterinarioBase):
         self.client.post(reverse('veterinarios:crear'), self.datos())
         self.assertTrue(Veterinario.objects.filter(matricula='MP-300').exists())
         self.client.post(reverse('veterinarios:editar', args=[self.laura.pk]),
-                         self.datos(matricula='MP-100', especialidad='Cirugía'))
+                         self.datos(dni='41000100', matricula='MP-100', especialidad='Cirugía'))
         self.laura.refresh_from_db()
         self.assertEqual(self.laura.especialidad, 'Cirugía')
+
+    def test_al_crear_un_veterinario_se_crea_su_cuenta_de_personal(self):
+        self.client.force_login(self.admin)
+        self.client.post(reverse('veterinarios:crear'), self.datos())
+        vet = Veterinario.objects.get(matricula='MP-300')
+        self.assertEqual(vet.user.username, '41000300')
+        self.assertTrue(vet.user.is_staff)
+        self.assertFalse(vet.user.is_superuser)
+        self.assertTrue(vet.user.check_password('Clave-vet-2026'))
+
+    def test_no_se_repite_el_dni(self):
+        self.client.force_login(self.admin)
+        respuesta = self.client.post(reverse('veterinarios:crear'), self.datos(dni='41000100'))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn('dni', respuesta.context['form'].errors)
+        self.assertEqual(Veterinario.objects.count(), 2)
 
     def test_el_personal_ve_el_listado_pero_no_puede_crear_ni_editar(self):
         self.client.force_login(self.personal)

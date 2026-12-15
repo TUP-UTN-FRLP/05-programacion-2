@@ -1,8 +1,12 @@
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
-from duenios.validators import validar_nombre_persona
+
+from duenios.validators import validar_dni, validar_nombre_persona
+
 from .validators import validar_matricula
+
 
 class Veterinario(models.Model):
     """Modelo propio, independiente de Persona.
@@ -11,14 +15,14 @@ class Veterinario(models.Model):
     veces (en PersonaFisica para ser dueña y acá para atender).
     """
 
-    # Opcional: un veterinario que no usa el sistema no necesita cuenta.
     user = models.OneToOneField(settings.AUTH_USER_MODEL,
-                                   on_delete=models.PROTECT,
-                                   null=True, blank=True,
-                                   related_name='veterinario'
-                                   )
+                                on_delete=models.PROTECT,
+                                null=True, blank=True,
+                                editable=False,
+                                related_name='veterinario')
     nombre = models.CharField(max_length=100)
     apellido = models.CharField(max_length=100)
+    dni = models.CharField('DNI', max_length=8, unique=True, validators=[validar_dni])
     matricula = models.CharField(max_length=20, unique=True)
     especialidad = models.CharField(max_length=100, blank=True)
 
@@ -55,9 +59,30 @@ class Veterinario(models.Model):
         if errores:
             raise ValidationError(errores)
 
+    def _crear_o_actualizar_usuario(self, clave_plana=None):
+        """Crea el User con is_staff o actualiza el existente.
+
+        `clave_plana` viene del formulario solo al crear.
+        """
+        User = get_user_model()
+        if not self.user_id:
+            self.user = User.objects.create_user(
+                username=self.dni,
+                password=clave_plana,
+                first_name=self.nombre,
+                last_name=self.apellido,
+                is_staff=True,
+            )
+        elif not self.user.is_staff:
+            self.user.is_staff = True
+            self.user.save(update_fields=['is_staff'])
+
     def save(self, *args, **kwargs):
         self.normalizar()
+        # La clave llega desde el formulario vía _clave_plana (atributo temporal).
+        clave = getattr(self, '_clave_plana', None)
+        self._crear_o_actualizar_usuario(clave_plana=clave)
         super().save(*args, **kwargs)
-   
+
     def __str__(self):
         return f'{self.apellido}, {self.nombre} (MP {self.matricula})'
