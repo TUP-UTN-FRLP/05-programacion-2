@@ -16,13 +16,26 @@ class Venta(models.Model):
     class Meta:
         ordering = ["-fecha", "-id"]
 
+    def subtotal(self):
+        return self.producto.precio * self.cantidad
+
+    def stock_disponible(self):
+        """Stock que esta venta puede usar: el del producto, más lo que ya descontó."""
+        disponible = self.producto.stock
+        if not self._state.adding:
+            original = Venta.objects.filter(pk=self.pk).first()
+            if original and original.producto_id == self.producto_id:
+                disponible += original.cantidad
+        return disponible
+
     def clean(self):
         errores = {}
         if self.cantidad is not None and self.cantidad <= 0:
             errores["cantidad"] = "La cantidad debe ser mayor que cero."
-        elif self._state.adding and self.producto_id and self.cantidad:
-            if self.cantidad > self.producto.stock:
-                errores["cantidad"] = f"No hay stock suficiente (quedan {self.producto.stock})."
+        elif self.producto_id and self.cantidad:
+            disponible = self.stock_disponible()
+            if self.cantidad > disponible:
+                errores["cantidad"] = f"No hay stock suficiente (quedan {disponible})."
         if self.fecha and self.fecha > timezone.localdate():
             errores["fecha"] = "La fecha no puede ser futura."
         if errores:
