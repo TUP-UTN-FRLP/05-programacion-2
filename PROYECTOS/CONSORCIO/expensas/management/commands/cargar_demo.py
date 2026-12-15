@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from expensas.models import Expensa
+from expensas.models import CuponPago, Expensa
 from inquilinos.models import Inquilino
 from propietarios.models import Propietario
 from unidades.models import PORCENTAJE_MAXIMO, Unidad
@@ -136,6 +136,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         if options['borrar']:
+            CuponPago.objects.all().delete()   # PROTECT: antes que las expensas
             Expensa.objects.all().delete()
             Inquilino.objects.all().delete()   # PROTECT: antes que las unidades
             Unidad.objects.all().delete()
