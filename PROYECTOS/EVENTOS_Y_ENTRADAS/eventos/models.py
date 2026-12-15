@@ -20,6 +20,7 @@ class Evento(models.Model):
     capacidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio = models.DecimalField(max_digits=10, decimal_places=2,
         default=0, validators=[MinValueValidator(0)])
+    imagen = models.ImageField(upload_to='eventos/', blank=True)
 
     def __str__(self):
         return f'{self.nombre.title()}, {self.lugar.title()}, {self.fecha}'

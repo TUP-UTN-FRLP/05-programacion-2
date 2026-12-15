@@ -91,6 +91,77 @@ html {
   html { scroll-behavior: auto; }
 }
 
+.slide__imagen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #2a2c30;
+}
+
+.slide__imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.slide {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.slide__fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+/* Velo oscuro para que el título y los datos se lean encima de la foto */
+.slide__velo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    rgba(18, 18, 22, 0.95) 0%,
+    rgba(18, 18, 22, 0.6) 50%,
+    rgba(18, 18, 22, 0.2) 100%
+  );
+}
+
+.panel--evento {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.panel__fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+/* Velo más oscuro que en el carrusel, para que el texto se lea sobre cualquier foto */
+.panel__velo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 18, 22, 0.75) 0%,
+    rgba(18, 18, 22, 0.88) 60%,
+    rgba(18, 18, 22, 0.95) 100%
+  );
+}
+
 body {
   margin: 0;
   background: var(--fondo);

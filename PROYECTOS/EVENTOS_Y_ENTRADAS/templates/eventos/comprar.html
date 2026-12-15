@@ -7,7 +7,11 @@
 <section class="pagina">
   <div class="dos-columnas">
 
-    <article class="panel panel--evento" style="--matiz: {{ evento.matiz }}">
+      <article class="panel panel--evento" style="--matiz: {{ evento.matiz }}">
+        {% if evento.imagen %}
+          <img class="panel__fondo" src="{{ evento.imagen.url }}" alt="" loading="lazy">
+        {% endif %}
+        <div class="panel__velo"></div>
       <div class="panel__fecha">
         <div class="tarjeta__fecha">
           <span class="tarjeta__dia">{{ evento.fecha|date:"d" }}</span>

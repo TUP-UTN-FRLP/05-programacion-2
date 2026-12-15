@@ -11,6 +11,7 @@ class EventoForm(forms.ModelForm):
         fields = ['nombre', 'lugar', 'categoria', 'fecha', 'capacidad', 'precio']
         widgets = {
             'fecha': forms.DateInput(attrs={'type': 'date'}, format='%Y/%m/%d'),
+            'imagen': forms.ClearableFileInput(attrs={'accept': 'image/*'}),
         }
 
 

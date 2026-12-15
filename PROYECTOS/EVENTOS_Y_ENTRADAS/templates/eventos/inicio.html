@@ -14,6 +14,11 @@
   <div class="carrusel__pista" tabindex="0">
     {% for e in destacados %}
     <article class="slide" style="--matiz: {{ e.matiz }}">
+      {% if e.imagen %}
+        <img class="slide__fondo" src="{{ e.imagen.url }}" alt="" loading="lazy">
+      {% endif %}
+      <div class="slide__velo"></div>
+
       <div class="slide__cabecera">
         {% if e.agotado %}
           <span class="etiqueta etiqueta--agotado">Agotado</span>
@@ -21,6 +26,7 @@
           <span class="etiqueta etiqueta--pocas">¡Quedan pocas entradas!</span>
         {% endif %}
       </div>
+
 
       <h2 class="slide__titulo">{{ e.nombre }}</h2>
 
