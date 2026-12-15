@@ -519,12 +519,6 @@ class AccesoDesdeElAdminTests(TestCase):
         self.assertTrue(PersonaFisica.objects.filter(dni='30111222').exists())
         self.assertFalse(User.objects.filter(username='30111222').exists())
 
-    def test_no_se_puede_pedir_acceso_y_elegir_usuario_a_la_vez(self):
-        otro = User.objects.create_user(username='11111111', password='otra-clave-123')
-        respuesta = self.alta(crear_acceso='on', user=otro.pk)
-        self.assertEqual(respuesta.status_code, 200)
-        self.assertIn('crear_acceso', respuesta.context['adminform'].form.errors)
-        self.assertFalse(PersonaFisica.objects.filter(dni='30111222').exists())
 
     def test_la_accion_crea_accesos_para_las_personas_elegidas(self):
         ana = crear_persona()
@@ -649,43 +643,13 @@ class CambioDeClaveObligatorioTests(TestCase):
         self.assertEqual(self.client.get(reverse('home')).status_code, 200)
 
 
-class AltaDeUsuarioEnElAdminTests(TestCase):
-    """En el admin, Usuarios -> Agregar pide el DNI como nombre de usuario."""
-
-    def setUp(self):
-        User = get_user_model()
-        self.admin = User.objects.create_superuser('neilen', password='Clave-Admin-77')
-        self.client.force_login(self.admin)
-        self.url = reverse('admin:auth_user_add')
-
-    def datos(self, **cambios):
-        datos = {
-            'username': '30111222', 'first_name': 'Ana', 'last_name': 'Pérez',
-            'usable_password': 'true',
-            'password1': 'Clave-Segura-77', 'password2': 'Clave-Segura-77',
-        }
-        datos.update(cambios)
-        return datos
-
-    def test_el_formulario_pide_dni(self):
-        respuesta = self.client.get(self.url)
-        self.assertContains(respuesta, 'DNI')
-        self.assertContains(respuesta, 'name="first_name"')
-
-    def test_crea_el_usuario_con_dni_valido(self):
-        self.client.post(self.url, self.datos())
-        usuario = get_user_model().objects.get(username='30111222')
-        self.assertEqual(usuario.first_name, 'Ana')
-        self.assertTrue(usuario.check_password('Clave-Segura-77'))
-
-    def test_rechaza_un_usuario_que_no_es_dni(self):
-        for invalido in ('admin', '123456', '12.345.678'):
-            respuesta = self.client.post(self.url, self.datos(username=invalido))
-            self.assertContains(respuesta, 'El DNI debe tener 7 u 8 dígitos')
-            self.assertFalse(get_user_model().objects.filter(username=invalido).exists())
+class EdicionDeUsuarioEnElAdminTests(TestCase):
+    """El alta de usuarios no se hace desde Usuarios -> Agregar, pero editar sigue andando."""
 
     def test_se_sigue_pudiendo_editar_un_usuario_con_otro_nombre(self):
-        url = reverse('admin:auth_user_change', args=[self.admin.pk])
+        admin = get_user_model().objects.create_superuser('neilen', password='Clave-Admin-77')
+        self.client.force_login(admin)
+        url = reverse('admin:auth_user_change', args=[admin.pk])
         self.assertEqual(self.client.get(url).status_code, 200)
 
 
@@ -736,59 +700,3 @@ class ListadoDeUsuariosEnElAdminTests(TestCase):
                 respuesta = self.client.get(reverse('admin:auth_user_changelist'), {'q': busqueda})
                 self.assertContains(respuesta, 'Ana Pérez')
                 self.assertNotContains(respuesta, 'Neilen Coral')
-
-
-class AltaDePersonaDesdeUnUsuarioExistenteTests(TestCase):
-    """Al elegir un usuario, los datos que tiene no se vuelven a tipear."""
-
-    datos_alta = AccesoDesdeElAdminTests.datos_alta
-    alta = AccesoDesdeElAdminTests.alta
-
-    def setUp(self):
-        self.admin = User.objects.create_superuser(username='admin', password='clave-admin-123')
-        self.client.force_login(self.admin)
-        self.usuario = User.objects.create_user(
-            username='30111222', password='x-Clave-123',
-            first_name='ana maría', last_name='pérez', email='ana@example.com',
-        )
-
-    def alta_con_usuario(self, **cambios):
-        vacios = {'apellido': '', 'nombre': '', 'dni': '', 'email': ''}
-        return self.alta(user=self.usuario.pk, **{**vacios, **cambios})
-
-    def test_toma_apellido_nombre_dni_y_email_del_usuario(self):
-        self.alta_con_usuario()
-        persona = PersonaFisica.objects.get(user=self.usuario)
-        self.assertEqual(
-            (persona.apellido, persona.nombre, persona.dni, persona.email),
-            ('Pérez', 'Ana María', '30111222', 'ana@example.com'),
-        )
-
-    def test_lo_que_se_escribe_tiene_prioridad(self):
-        self.alta_con_usuario(nombre='Anita')
-        persona = PersonaFisica.objects.get(user=self.usuario)
-        self.assertEqual(persona.nombre, 'Anita')
-        self.assertEqual(persona.apellido, 'Pérez')
-
-    def test_sin_usuario_siguen_siendo_obligatorios(self):
-        respuesta = self.alta(apellido='', nombre='', dni='')
-        form = respuesta.context['adminform'].form
-        for campo in ('apellido', 'nombre', 'dni'):
-            self.assertIn(campo, form.errors)
-        self.assertEqual(PersonaFisica.objects.count(), 0)
-
-    def test_si_el_usuario_no_tiene_un_dato_lo_pide(self):
-        otro = User.objects.create_user(username='sinnombre', password='x-Clave-123')
-        respuesta = self.alta(user=otro.pk, apellido='', nombre='', dni='', email='')
-        form = respuesta.context['adminform'].form
-        for campo in ('apellido', 'nombre', 'dni'):
-            self.assertIn(campo, form.errors)
-        self.assertEqual(PersonaFisica.objects.count(), 0)
-
-    def test_el_dni_de_otra_ficha_sigue_siendo_unico(self):
-        PersonaFisica.objects.create(
-            nombre='Luis', apellido='Gómez', dni='30111222', cuit_cuil='20111111112',
-            fecha_nacimiento=date(1990, 1, 1),
-        )
-        respuesta = self.alta_con_usuario()
-        self.assertIn('dni', respuesta.context['adminform'].form.errors)

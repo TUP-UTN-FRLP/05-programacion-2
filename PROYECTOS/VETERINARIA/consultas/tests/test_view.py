@@ -1,4 +1,5 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -46,7 +47,7 @@ class PantallasDeConsultasTests(TestCase):
     def setUp(self):
         self.usuario = Usuario.objects.create_user(username='recepcion', password='x', is_staff=True)
         self.client.force_login(self.usuario)
-        self.vet = Veterinario.objects.create(nombre='Lopez', apellido='Lopez', matricula='MP-1')
+        self.vet = Veterinario.objects.create(nombre='Lopez', apellido='Lopez', dni='41000001', matricula='MP-1')
         dueno = PersonaFisica.objects.create(
             nombre='Ana', apellido='Garcia', dni='30111222',
             cuit_cuil=cuit_valido('2730111222'), fecha_nacimiento='1990-01-01')
@@ -73,14 +74,68 @@ class PantallasDeConsultasTests(TestCase):
         self.assertEqual(respuesta.status_code, 302)
         self.assertIn('login', respuesta.url)
 
-    def test_por_atender_muestra_solo_pendientes_con_la_hora_llegada(self):
-        listo = self._turno(horas=-3)
-        self._turno(horas=5)                                          # todavía no llegó
-        self._turno(horas=-4, estado=Turno.Estado.ATENDIDO)           # ya atendido
+    def _por_atender(self, usuario, ahora):
+        """Pide la pantalla como `usuario`, con el reloj fijo en `ahora`."""
+        self.client.force_login(usuario)
+        with patch('django.utils.timezone.now', return_value=ahora):
+            return self.client.get(reverse('consultas:por_atender'))
+
+    def _armar_el_dia(self):
+        """Hoy son las 15:00. Devuelve (turnos que se ven, turnos que no se ven)."""
+        ahora = timezone.make_aware(datetime(2026, 12, 15, 15, 0))
+
+        def turno(dia, hora, vet=None, mascota=None, estado=Turno.Estado.PENDIENTE):
+            return Turno.objects.create(
+                mascota=mascota or self.mascota, veterinario=vet or self.vet, motivo='Control',
+                fecha_hora=timezone.make_aware(datetime(2026, 12, dia, hora, 0)), estado=estado)
+
+        otro_vet = Veterinario.objects.create(
+            nombre='Sosa', apellido='Sosa', dni='41000002', matricula='MP-2')
         inactiva = Mascota.objects.create(raza=self.raza, nombre='Vieja', sexo='H', activa=False)
-        self._turno(horas=-5, mascota=inactiva)                       # mascota inactiva
-        respuesta = self.client.get(reverse('consultas:por_atender'))
-        self.assertEqual(list(respuesta.context['turnos']), [listo])
+        a_las_18 = turno(15, 18)
+        a_las_9 = turno(15, 9)
+        del_otro_vet = turno(15, 12, vet=otro_vet)
+        visibles = [a_las_9, del_otro_vet, a_las_18]                  # ordenados por hora
+        ocultos = [
+            turno(14, 20),                                            # de ayer
+            turno(16, 9),                                             # de mañana
+            turno(15, 10, estado=Turno.Estado.ATENDIDO),              # ya atendido
+            turno(15, 11, mascota=inactiva),                          # mascota inactiva
+        ]
+        return ahora, visibles, ocultos
+
+    def test_por_atender_el_administrador_ve_los_turnos_pendientes_del_dia_de_todos(self):
+        ahora, visibles, _ = self._armar_el_dia()
+        admin = Usuario.objects.create_superuser(username='admin', password='x')
+        respuesta = self._por_atender(admin, ahora)
+        self.assertEqual(list(respuesta.context['turnos']), visibles)
+
+    def test_por_atender_el_veterinario_ve_los_turnos_del_dia_de_todos(self):
+        ahora, visibles, _ = self._armar_el_dia()
+        respuesta = self._por_atender(self.vet.user, ahora)
+        self.assertEqual(list(respuesta.context['turnos']), visibles)
+
+    def test_por_atender_no_muestra_otros_dias_ni_atendidos_ni_mascotas_inactivas(self):
+        ahora, _, ocultos = self._armar_el_dia()
+        admin = Usuario.objects.create_superuser(username='admin', password='x')
+        mostrados = list(self._por_atender(admin, ahora).context['turnos'])
+        for turno in ocultos:
+            self.assertNotIn(turno, mostrados)
+
+    def test_por_atender_el_personal_que_no_es_veterinario_no_ve_turnos(self):
+        ahora, _, _ = self._armar_el_dia()
+        respuesta = self._por_atender(self.usuario, ahora)             # 'recepcion'
+        self.assertEqual(list(respuesta.context['turnos']), [])
+
+    def test_por_atender_solo_ofrece_atender_cuando_ya_llego_la_hora(self):
+        ahora, visibles, _ = self._armar_el_dia()
+        admin = Usuario.objects.create_superuser(username='admin', password='x')
+        respuesta = self._por_atender(admin, ahora)
+        a_las_9, del_otro_vet, a_las_18 = visibles
+        self.assertContains(respuesta, self._url_registrar(a_las_9))
+        self.assertContains(respuesta, self._url_registrar(del_otro_vet))
+        self.assertNotContains(respuesta, self._url_registrar(a_las_18))
+        self.assertContains(respuesta, 'Todavía no es la hora', count=1)
 
     # ---------- registrar ----------
     def test_registrar_muestra_el_formulario_con_los_datos_del_turno(self):
