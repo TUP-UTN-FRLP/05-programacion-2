@@ -12,6 +12,7 @@ from unidades.models import Unidad
 from . import servicios
 from .forms import ExpensaForm, GastoForm, GenerarExpensasForm, PeriodoForm, periodo_elegido
 from .models import Expensa, Gasto
+from .pdf import respuesta_pdf
 
 
 class ExpensaListView(SoloStaffMixin, ListView):
@@ -292,3 +293,12 @@ class GastoDeleteView(SoloStaffMixin, PeriodoAbiertoMixin, DeleteView):
         else:
             messages.success(self.request, 'Gasto eliminado.')
         return redirect(url_gastos(self.object.mes, self.object.anio))
+
+
+class ExpensaPdfView(SoloStaffMixin, DetailView):
+    """PDF de cualquier expensa, para la administración (solo staff)."""
+    model = Expensa
+    http_method_names = ['get']
+
+    def get(self, request, *args, **kwargs):
+        return respuesta_pdf(self.get_object())

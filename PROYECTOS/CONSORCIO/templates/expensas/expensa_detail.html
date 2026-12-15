@@ -43,7 +43,8 @@
     </div>
   </div></div>
 
-  {% include 'includes/detalle_gastos.html' %}
+  {% url 'expensas:pdf' expensa.pk as url_pdf %}
+  {% include 'includes/detalle_gastos.html' with url_pdf=url_pdf %}
 
   <div class="card mt-3">
     <div class="card-header"><h2 class="card-titulo">Cupones de pago</h2></div>
