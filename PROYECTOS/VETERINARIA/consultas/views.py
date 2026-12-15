@@ -30,9 +30,10 @@ class PorAtenderView(LoginRequiredMixin, ListView):
                 estado=Turno.Estado.PENDIENTE,
                 fecha_hora__lte=timezone.now(),
                 mascota__activa=True,
+                veterinario__user=self.request.user,
             )
             .select_related('mascota', 'veterinario')
-            .order_by('fecha_hora')
+            .order_by('-fecha_hora')
         )
 
 

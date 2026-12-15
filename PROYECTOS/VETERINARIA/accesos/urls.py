@@ -18,6 +18,5 @@ urlpatterns = [
     ),
     # LogoutView solo acepta POST (Django 5+): el botón vive en base.html.
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
-    path('registro/', views.RegistroView.as_view(), name='registro'),
     path('cambiar-clave/', views.CambiarClaveView.as_view(), name='password_change'),
 ]

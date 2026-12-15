@@ -31,7 +31,7 @@ class PersonaFisicaAdmin(AccesoPortalAdminMixin, admin.ModelAdmin):
             'fields': ('apellido', 'nombre', 'dni', 'cuit_cuil', 'fecha_nacimiento')
         }),
         ('Contacto y acceso', {
-            'fields': ('email', 'telefono', 'direccion', 'user')
+            'fields': ('email', 'telefono', 'direccion')
         }),
         ('Estado y suspension', {
             'fields': ('activo', 'fecha_suspension', 'motivo_suspension'),

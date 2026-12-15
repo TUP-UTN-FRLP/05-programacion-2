@@ -1,4 +1,5 @@
 import re
+from datetime import date
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
@@ -219,119 +220,26 @@ class LogoutTests(LoginBaseTestCase):
         self.assertIn('csrfmiddlewaretoken', html)
 
 
-class RegistroTests(TestCase):
-    CLAVE = 'una-clave-larga-987'
+class SinAutoRegistroTests(TestCase):
+    """Los dueños no se registran solos: la cuenta la crea la veterinaria desde el admin."""
 
-    @classmethod
-    def setUpTestData(cls):
-        cls.url = reverse('accesos:registro')
-
-    def datos(self, **cambios):
-        datos = {
-            'dni': '30111222',
-            'nombre': 'Ana',
-            'apellido': 'Pérez',
-            'password1': self.CLAVE,
-            'password2': self.CLAVE,
-        }
-        datos.update(cambios)
-        return datos
-
-    def registrar(self, **cambios):
-        return self.client.post(self.url, self.datos(**cambios))
-
-    def assertNoSeCreoNada(self):
+    def test_la_url_de_registro_ya_no_existe(self):
+        self.assertEqual(self.client.get('/accesos/registro/').status_code, 404)
+        self.assertEqual(self.client.post('/accesos/registro/', {
+            'dni': '30111222', 'nombre': 'Ana', 'apellido': 'Pérez',
+            'password1': 'una-clave-larga-987', 'password2': 'una-clave-larga-987',
+        }).status_code, 404)
         self.assertEqual(User.objects.count(), 0)
-        self.assertEqual(PerfilSeguridad.objects.count(), 0)
-        self.assertNotIn('_auth_user_id', self.client.session)
 
-    def test_get_muestra_el_formulario(self):
-        respuesta = self.client.get(self.url)
-        self.assertEqual(respuesta.status_code, 200)
-        self.assertTemplateUsed(respuesta, 'registration/registro.html')
-
-    def test_registro_crea_el_usuario_con_el_dni_como_username(self):
-        respuesta = self.registrar()
-        self.assertRedirects(respuesta, '/', fetch_redirect_response=False)
-        user = User.objects.get(username='30111222')
-        self.assertEqual((user.first_name, user.last_name), ('Ana', 'Pérez'))
-        self.assertTrue(user.check_password(self.CLAVE))
-        self.assertFalse(user.is_staff)
-        self.assertFalse(user.is_superuser)
-
-    def test_registro_crea_el_perfil_de_seguridad_sin_cambio_de_clave(self):
-        self.registrar()
-        perfil = PerfilSeguridad.objects.get(user__username='30111222')
-        self.assertFalse(perfil.debe_cambiar_clave)
-        self.assertEqual(perfil.intentos_fallidos, 0)
-        self.assertFalse(perfil.bloqueado)
-
-    def test_registro_inicia_sesion(self):
-        self.registrar()
-        user = User.objects.get(username='30111222')
-        self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
-
-    def test_no_crea_ni_toca_personas_fisicas(self):
-        self.registrar()
-        self.assertEqual(PersonaFisica.objects.count(), 0)
-
-    def test_se_puede_entrar_despues_con_dni_y_clave(self):
-        self.registrar()
-        self.client.post(reverse('accesos:logout'))
-        respuesta = self.client.post(
-            reverse('accesos:login'), {'username': '30111222', 'password': self.CLAVE}
-        )
-        self.assertRedirects(respuesta, '/', fetch_redirect_response=False)
-
-    def test_dni_ya_registrado(self):
-        User.objects.create_user(username='30111222', password='otra-clave-123')
-        respuesta = self.registrar()
-        self.assertEqual(respuesta.status_code, 200)
-        self.assertContains(respuesta, 'Ya existe una cuenta con ese DNI.')
-        self.assertEqual(User.objects.count(), 1)
-
-    def test_acepta_un_dni_de_7_digitos(self):
-        self.registrar(dni='1234567')
-        self.assertTrue(User.objects.filter(username='1234567').exists())
-
-    def test_dni_invalido(self):
-        for dni in ('', '123456', '123456789', '1234567a', '12.345.678'):
-            with self.subTest(dni=dni):
-                respuesta = self.registrar(dni=dni)
-                self.assertEqual(respuesta.status_code, 200)
-                self.assertIn('dni', respuesta.context['form'].errors)
-        self.assertNoSeCreoNada()
-
-    def test_claves_distintas(self):
-        respuesta = self.registrar(password2='otra-clave-larga-1')
-        self.assertIn('password2', respuesta.context['form'].errors)
-        self.assertNoSeCreoNada()
-
-    def test_claves_debiles(self):
-        for clave in ('corta1', '1234567890123', 'password', '30111222'):
-            with self.subTest(clave=clave):
-                respuesta = self.registrar(password1=clave, password2=clave)
-                self.assertEqual(respuesta.status_code, 200)
-                self.assertIn('password1', respuesta.context['form'].errors)
-        self.assertNoSeCreoNada()
-
-    def test_faltan_campos_obligatorios(self):
-        for campo in ('dni', 'nombre', 'apellido', 'password1', 'password2'):
-            with self.subTest(campo=campo):
-                respuesta = self.registrar(**{campo: ''})
-                self.assertEqual(respuesta.status_code, 200)
-                self.assertIn(campo, respuesta.context['form'].errors)
-        self.assertNoSeCreoNada()
-
-    def test_usuario_autenticado_es_redirigido(self):
-        user = User.objects.create_user(username='11111111', password=self.CLAVE)
-        self.client.force_login(user)
-        respuesta = self.client.get(self.url)
-        self.assertRedirects(respuesta, '/', fetch_redirect_response=False)
-
-    def test_el_login_tiene_link_al_registro(self):
+    def test_el_login_no_ofrece_registrarse_y_dice_donde_pedir_la_cuenta(self):
         respuesta = self.client.get(reverse('accesos:login'))
-        self.assertContains(respuesta, self.url)
+        self.assertNotContains(respuesta, 'Registrate')
+        self.assertContains(respuesta, 'Pedila en la veterinaria')
+
+    def test_el_inicio_no_ofrece_crear_cuenta(self):
+        respuesta = self.client.get(reverse('home'))
+        self.assertNotContains(respuesta, 'creá tu cuenta')
+        self.assertContains(respuesta, 'pedila en la veterinaria')
 
     def test_el_login_tiene_link_al_ingreso_de_administrador(self):
         respuesta = self.client.get(reverse('accesos:login'))
@@ -434,13 +342,6 @@ class RedireccionAInicioTests(LoginBaseTestCase):
         respuesta = self.intentar()
         self.assertRedirects(respuesta, reverse('home'))
 
-    def test_registro_lleva_al_inicio_y_este_carga(self):
-        respuesta = self.client.post(reverse('accesos:registro'), {
-            'dni': '30111222', 'nombre': 'Ana', 'apellido': 'Pérez',
-            'password1': 'una-clave-larga-987', 'password2': 'una-clave-larga-987',
-        })
-        self.assertRedirects(respuesta, reverse('home'))
-
     def test_inicio_saluda_al_usuario_logueado(self):
         self.user.first_name, self.user.last_name = 'Ana', 'Pérez'
         self.user.save()
@@ -453,7 +354,6 @@ class DisenoPantallasDeAccesoTests(LoginBaseTestCase):
         respuesta = self.client.get(self.url)
         self.assertContains(respuesta, 'auth-card')
         self.assertContains(respuesta, 'bi-person-vcard')   # ícono del DNI
-        self.assertContains(respuesta, 'Registrate')
 
     def test_login_tiene_boton_para_ver_la_clave(self):
         respuesta = self.client.get(self.url)
@@ -463,15 +363,6 @@ class DisenoPantallasDeAccesoTests(LoginBaseTestCase):
         respuesta = self.client.get(self.url)
         self.assertNotContains(respuesta, 'Recordarme')
         self.assertNotContains(respuesta, 'Olvidó')
-
-    def test_registro_tiene_boton_para_ver_las_dos_claves(self):
-        respuesta = self.client.get(reverse('accesos:registro'))
-        self.assertContains(respuesta, 'data-mostrar-clave="id_password1"')
-        self.assertContains(respuesta, 'data-mostrar-clave="id_password2"')
-
-    def test_registro_muestra_los_requisitos_reales_de_la_clave(self):
-        respuesta = self.client.get(reverse('accesos:registro'))
-        self.assertContains(respuesta, 'por lo menos 8 caracteres')
 
     def test_error_de_campo_se_muestra_con_el_estilo_de_error(self):
         respuesta = self.intentar(dni='123')
@@ -796,3 +687,108 @@ class AltaDeUsuarioEnElAdminTests(TestCase):
     def test_se_sigue_pudiendo_editar_un_usuario_con_otro_nombre(self):
         url = reverse('admin:auth_user_change', args=[self.admin.pk])
         self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class ListadoDeUsuariosEnElAdminTests(TestCase):
+    """El listado muestra el nombre de la persona y su DNI en columnas separadas."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser(
+            'neilen', password='Clave-Admin-77', first_name='Neilen', last_name='Coral',
+        )
+        cls.cliente = User.objects.create_user(
+            username='30111222', password='x-Clave-123', first_name='Ana', last_name='Pérez',
+        )
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def listado(self):
+        return self.client.get(reverse('admin:auth_user_changelist'))
+
+    def test_hay_columnas_de_nombre_y_dni(self):
+        respuesta = self.listado()
+        self.assertContains(respuesta, 'column-nombre_completo')
+        self.assertContains(respuesta, 'column-dni')
+        self.assertNotContains(respuesta, 'column-username')
+
+    def test_el_cliente_muestra_nombre_y_dni(self):
+        respuesta = self.listado()
+        self.assertContains(respuesta, 'Ana Pérez')
+        self.assertContains(respuesta, '<td class="field-dni">30111222</td>', html=True)
+
+    def test_el_admin_muestra_su_nombre_y_no_tiene_dni(self):
+        respuesta = self.listado()
+        self.assertContains(respuesta, 'Neilen Coral')
+        self.assertContains(respuesta, '<td class="field-dni">-</td>', html=True)
+
+    def test_el_dni_sale_de_la_ficha_si_el_usuario_tiene_otro_nombre(self):
+        PersonaFisica.objects.create(
+            nombre='Luis', apellido='Gómez', dni='20222333', user=self.admin,
+            fecha_nacimiento=date(1990, 1, 1),
+        )
+        self.assertContains(self.listado(), '<td class="field-dni">20222333</td>', html=True)
+
+    def test_se_puede_buscar_por_nombre_y_por_dni(self):
+        for busqueda in ('Ana', '30111222'):
+            with self.subTest(busqueda=busqueda):
+                respuesta = self.client.get(reverse('admin:auth_user_changelist'), {'q': busqueda})
+                self.assertContains(respuesta, 'Ana Pérez')
+                self.assertNotContains(respuesta, 'Neilen Coral')
+
+
+class AltaDePersonaDesdeUnUsuarioExistenteTests(TestCase):
+    """Al elegir un usuario, los datos que tiene no se vuelven a tipear."""
+
+    datos_alta = AccesoDesdeElAdminTests.datos_alta
+    alta = AccesoDesdeElAdminTests.alta
+
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username='admin', password='clave-admin-123')
+        self.client.force_login(self.admin)
+        self.usuario = User.objects.create_user(
+            username='30111222', password='x-Clave-123',
+            first_name='ana maría', last_name='pérez', email='ana@example.com',
+        )
+
+    def alta_con_usuario(self, **cambios):
+        vacios = {'apellido': '', 'nombre': '', 'dni': '', 'email': ''}
+        return self.alta(user=self.usuario.pk, **{**vacios, **cambios})
+
+    def test_toma_apellido_nombre_dni_y_email_del_usuario(self):
+        self.alta_con_usuario()
+        persona = PersonaFisica.objects.get(user=self.usuario)
+        self.assertEqual(
+            (persona.apellido, persona.nombre, persona.dni, persona.email),
+            ('Pérez', 'Ana María', '30111222', 'ana@example.com'),
+        )
+
+    def test_lo_que_se_escribe_tiene_prioridad(self):
+        self.alta_con_usuario(nombre='Anita')
+        persona = PersonaFisica.objects.get(user=self.usuario)
+        self.assertEqual(persona.nombre, 'Anita')
+        self.assertEqual(persona.apellido, 'Pérez')
+
+    def test_sin_usuario_siguen_siendo_obligatorios(self):
+        respuesta = self.alta(apellido='', nombre='', dni='')
+        form = respuesta.context['adminform'].form
+        for campo in ('apellido', 'nombre', 'dni'):
+            self.assertIn(campo, form.errors)
+        self.assertEqual(PersonaFisica.objects.count(), 0)
+
+    def test_si_el_usuario_no_tiene_un_dato_lo_pide(self):
+        otro = User.objects.create_user(username='sinnombre', password='x-Clave-123')
+        respuesta = self.alta(user=otro.pk, apellido='', nombre='', dni='', email='')
+        form = respuesta.context['adminform'].form
+        for campo in ('apellido', 'nombre', 'dni'):
+            self.assertIn(campo, form.errors)
+        self.assertEqual(PersonaFisica.objects.count(), 0)
+
+    def test_el_dni_de_otra_ficha_sigue_siendo_unico(self):
+        PersonaFisica.objects.create(
+            nombre='Luis', apellido='Gómez', dni='30111222', cuit_cuil='20111111112',
+            fecha_nacimiento=date(1990, 1, 1),
+        )
+        respuesta = self.alta_con_usuario()
+        self.assertIn('dni', respuesta.context['adminform'].form.errors)
