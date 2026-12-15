@@ -72,6 +72,93 @@ class Expensa(models.Model):
         return f'{self.unidad} - {self.periodo}'
 
 
+def armar_concepto(categoria, descripcion):
+    """'Agua' o 'Otros — Reparación del portón' (la descripción, si hay)."""
+    return f'{categoria} — {descripcion}' if descripcion else categoria
+
+
+class Gasto(models.Model):
+    """Un gasto del edificio en un período. Las expensas del mes se calculan con estos."""
+
+    class Categoria(models.TextChoices):
+        AGUA = 'agua', 'Agua'
+        LUZ = 'luz', 'Luz'
+        GAS = 'gas', 'Gas'
+        LIMPIEZA = 'limpieza', 'Limpieza'
+        ASCENSOR = 'ascensor', 'Ascensor'
+        SEGURO = 'seguro', 'Seguro'
+        SUELDOS = 'sueldos', 'Sueldos'
+        ADMINISTRACION = 'administracion', 'Administración'
+        MANTENIMIENTO = 'mantenimiento', 'Mantenimiento'
+        OTROS = 'otros', 'Otros'
+
+    mes = models.PositiveSmallIntegerField(
+        choices=MESES,
+        validators=[MinValueValidator(1), MaxValueValidator(12)],
+    )
+    anio = models.PositiveSmallIntegerField('año', validators=[MinValueValidator(2000)])
+    categoria = models.CharField('categoría', max_length=20, choices=Categoria.choices)
+    descripcion = models.CharField('descripción', max_length=200, blank=True)
+    monto = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.01'))],
+    )
+
+    class Meta:
+        verbose_name = 'gasto'
+        verbose_name_plural = 'gastos'
+        ordering = ['-anio', '-mes', 'pk']
+
+    def clean(self):
+        # (Que el período no esté emitido lo valida servicios.validar_periodo_abierto.)
+        if self.categoria == self.Categoria.OTROS and not (self.descripcion or '').strip():
+            raise ValidationError(
+                {'descripcion': 'Con la categoría "Otros" la descripción es obligatoria.'}
+            )
+
+    @property
+    def periodo(self):
+        return f'{self.mes:02d}/{self.anio}'
+
+    @property
+    def concepto(self):
+        return armar_concepto(self.get_categoria_display(), self.descripcion)
+
+    def __str__(self):
+        return f'{self.periodo} - {self.concepto}'
+
+
+class ItemExpensa(models.Model):
+    """
+    Un renglón del detalle de una expensa: lo que la unidad paga de UN gasto.
+    Todo es COPIA del momento en que se generó: si después cambia el gasto o el
+    porcentaje de la unidad, el detalle ya emitido no cambia.
+    """
+    expensa = models.ForeignKey(Expensa, on_delete=models.CASCADE, related_name='items')
+    categoria = models.CharField('categoría', max_length=20, choices=Gasto.Categoria.choices)
+    descripcion = models.CharField('descripción', max_length=200, blank=True)
+    monto_gasto = models.DecimalField('total del edificio', max_digits=10, decimal_places=2)
+    porcentaje = models.DecimalField('porcentaje aplicado', max_digits=5, decimal_places=2)
+    # Puede ser 0,00: un gasto chico prorrateado puede no llegar a un centavo.
+    monto = models.DecimalField(
+        'paga la unidad', max_digits=10, decimal_places=2,
+        validators=[MinValueValidator(Decimal('0'))],
+    )
+
+    class Meta:
+        verbose_name = 'ítem de expensa'
+        verbose_name_plural = 'detalle de gastos'
+        ordering = ['pk']
+
+    @property
+    def concepto(self):
+        return armar_concepto(self.get_categoria_display(), self.descripcion)
+
+    def __str__(self):
+        return self.concepto
+
+
 PREFIJO_CUPON = 'CS-'
 DIGITOS_CUPON = 10
 DIAS_VIGENCIA_CUPON = 7

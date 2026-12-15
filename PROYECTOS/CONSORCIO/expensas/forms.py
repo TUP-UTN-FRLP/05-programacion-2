@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from django import forms
 from django.core.exceptions import ValidationError
 
@@ -45,15 +43,8 @@ class ExpensaForm(EstiloBootstrapMixin, forms.ModelForm):
         return datos
 
 class GenerarExpensasForm(EstiloBootstrapMixin, forms.Form):
+    """El período a generar. El gasto total sale de la suma de sus Gastos."""
     mes = forms.TypedChoiceField(label='Mes', choices=MESES, coerce=int)
     anio = forms.IntegerField(
         label='Año', min_value=2000, widget=forms.NumberInput(attrs={'min': 2000})
-    )
-    gasto_total = forms.DecimalField(
-        label='Gasto total del edificio ($)',
-        max_digits=10,
-        decimal_places=2,
-        min_value=Decimal('0.01'),
-        widget=forms.NumberInput(attrs={'step': '0.01', 'min': '0.01'}),
-        help_text='Se reparte entre las unidades según su porcentaje.',
     )
