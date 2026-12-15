@@ -39,7 +39,7 @@ class EdificioForm(forms.ModelForm):
         widgets = {
             'nombre': forms.TextInput(attrs={'placeholder': 'Ej. Edificio Confluencia'}),
             'ubicacion': forms.TextInput(attrs={'placeholder': 'Ej. Santa Fe 640, Neuquén'}),
-            'entrega_estimada': forms.DateInput(attrs={'type': 'date'}),
+            'entrega_estimada': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         }
 
     def clean(self):
@@ -117,7 +117,7 @@ class ContratoForm(forms.ModelForm):
         widgets = {
             'anticipo_pct': _numeric_input('Ej. 30'),
             'cuotas_totales': _numeric_input('Ej. 48'),
-            'fecha_inicio_pagos': forms.DateInput(attrs={'type': 'date'}),
+            'fecha_inicio_pagos': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         }
 
     def __init__(self, *args, **kwargs):
@@ -145,7 +145,7 @@ class AvanceUnidadForm(forms.ModelForm):
     fecha_certificado = forms.DateField(
         label='Fecha del certificado',
         initial=date.today,
-        widget=forms.DateInput(attrs={'type': 'date'}),
+        widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
     )
 
     class Meta:
@@ -184,4 +184,4 @@ class PagoForm(forms.ModelForm):
     class Meta:
         model = Pago
         fields = ['fecha_pago', 'comprobante']
-        widgets = {'fecha_pago': forms.DateInput(attrs={'type': 'date'})}
+        widgets = {'fecha_pago': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')}

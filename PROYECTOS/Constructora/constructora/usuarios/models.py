@@ -7,8 +7,8 @@ class Comprador(models.Model):
     Campos obligatorios: nombre, dni (único) y email.
     Campos opcionales: telefono y notas.
     """
-    nombre = models.CharField('Nombre y apellido', max_length=120)
-    dni = models.CharField('DNI / CUIT', max_length=30, unique=True)
+    nombre = models.CharField('Nombre y apellido / Razón social', max_length=120)
+    dni = models.CharField('DNI o CUIT', max_length=30, unique=True)
     email = models.EmailField('Correo electrónico')
     telefono = models.CharField('Teléfono', max_length=50, blank=True, default='')
     notas = models.CharField('Domicilio / Notas', max_length=250, blank=True, default='')

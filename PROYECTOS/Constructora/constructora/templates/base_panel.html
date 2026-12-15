@@ -58,8 +58,8 @@
     {% block content %}{% endblock %}
 
     <footer class="foot">
-      <span>Limay Desarrollos · Gestión de Obra y Portal de Compradores</span>
-      <span class="mono">Django MVT · UTN Programación II</span>
+      <span>ObraClara · Limay Desarrollos</span>
+      <span class="mono">Desarrollado por RS Software</span>
     </footer>
   </main>
 
@@ -142,6 +142,13 @@
       document.querySelectorAll('input[data-only-digits]').forEach(function (input) {
         input.addEventListener('input', function () {
           const clean = input.value.replace(/\D/g, '');
+          if (input.value !== clean) input.value = clean;
+        });
+      });
+
+      document.querySelectorAll('input[data-no-digits]').forEach(function (input) {
+        input.addEventListener('input', function () {
+          const clean = input.value.replace(/\d/g, '');
           if (input.value !== clean) input.value = clean;
         });
       });

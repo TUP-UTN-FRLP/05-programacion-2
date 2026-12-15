@@ -7,6 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 from obras.forms import AvanceUnidadForm, UnidadForm
 from obras.models import Edificio, Pago, Unidad
+from usuarios.forms import CompradorForm
 from usuarios.models import Comprador
 
 
@@ -134,3 +135,35 @@ class ConstructoraNegocioTests(TestCase):
         self.assertEqual(res.status_code, 404)
         self.assertContains(res, 'Página no encontrada', status_code=404)
         self.assertNotContains(res, 'Edificios y Unidades', status_code=404)
+
+    def test_comprador_nombre_no_acepta_numeros(self):
+        form_malo = CompradorForm(data={
+            'nombre': 'Juan Perez 123',
+            'dni': '35.000.111',
+            'email': 'juan@example.com',
+        })
+        self.assertFalse(form_malo.is_valid())
+        self.assertIn('nombre', form_malo.errors)
+
+        form_ok = CompradorForm(data={
+            'nombre': 'Estudio Neuquén S.R.L.',
+            'dni': '30-71548299-8',
+            'email': 'estudio@example.com',
+        })
+        self.assertTrue(form_ok.is_valid(), form_ok.errors)
+
+    def test_validacion_dni_y_cuit(self):
+        # DNI válido (7 y 8 dígitos)
+        for dni_val in ('7.123.456', '34.812.905'):
+            f = CompradorForm(data={'nombre': 'Ana López', 'dni': dni_val, 'email': 'ana@example.com'})
+            self.assertTrue(f.is_valid(), f.errors)
+
+        # CUIT válido (Módulo 11 correcto)
+        f_cuit_ok = CompradorForm(data={'nombre': 'Constructora Sur S.A.', 'dni': '20-34812901-6', 'email': 'sur@example.com'})
+        self.assertTrue(f_cuit_ok.is_valid(), f_cuit_ok.errors)
+
+        # Casos inválidos: longitud incorrecta, letras o dígito verificador erróneo
+        for malo in ('12345', '123456789', '34A812901', '30-71548299-1'):
+            f_bad = CompradorForm(data={'nombre': 'Ana López', 'dni': malo, 'email': 'ana@example.com'})
+            self.assertFalse(f_bad.is_valid(), f'Debía rechazar {malo}')
+            self.assertIn('dni', f_bad.errors)

@@ -1,6 +1,6 @@
-# Limay Desarrollos — Gestión de Obra y Portal de Compradores - Ringuelet Emilia y Soto Elio
+# ObraClara — Limay Desarrollos (RS Software)
 
-Aplicación web desarrollada en **Django** para la cátedra **Programación II (UTN)** que centraliza la gestión de edificios, unidades, compradores, avances de obra y pagos de una constructora, brindando transparencia en tiempo real a los compradores de unidades en pozo.
+Aplicación web desarrollada en **Django** por **RS Software** (Ringuelet Emilia y Soto Elio) que centraliza la gestión de edificios, unidades, compradores, avances de obra y pagos de una constructora, brindando transparencia en tiempo real a los compradores de unidades en pozo.
 
 ## Qué problema soluciona
 
