@@ -1,192 +1,556 @@
 ﻿{% extends "base.html" %}
 
-{% block titulo %}Reservar Cancha - Canchero{% endblock %}
+{% block titulo %}Canchero — Reserva tu cancha al instante{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-atc {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        padding: 3.2rem 2rem 2.8rem;
+        background:
+            radial-gradient(circle at 82% 28%, rgba(255, 255, 255, 0.35) 0%, transparent 32%),
+            linear-gradient(115deg, rgba(248, 250, 252, 0.96) 0%, rgba(241, 245, 249, 0.90) 46%, rgba(30, 58, 138, 0.78) 100%),
+            repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0, rgba(255, 255, 255, 0.14) 2px, transparent 2px, transparent 90px),
+            linear-gradient(135deg, #dbeafe 0%, #3b82f6 55%, #1e3a8a 100%);
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .hero-atc-title {
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        font-weight: 800;
+        line-height: 1.08;
+        color: #16a34a;
+        letter-spacing: -1px;
+    }
+    .hero-atc-subtitle {
+        font-size: 1.05rem;
+        color: #334155;
+        max-width: 460px;
+    }
+    .search-pill-bar {
+        background: #ffffff;
+        border-radius: 999px;
+        padding: 0.6rem 0.75rem 0.6rem 1.4rem;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+        border: 1px solid #e2e8f0;
+        max-width: 840px;
+    }
+    @media (max-width: 767.98px) {
+        .search-pill-bar {
+            border-radius: 18px;
+            padding: 1rem;
+        }
+    }
+    .search-pill-field {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #1e293b;
+        padding-left: 0.25rem;
+    }
+    .search-pill-divider {
+        width: 1px;
+        height: 28px;
+        background-color: #e2e8f0;
+    }
+    .atc-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .atc-grid-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 860px;
+    }
+    .atc-grid-table th {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #475569;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 12px 4px;
+        background-color: #ffffff;
+    }
+    .atc-cancha-col {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background-color: #ffffff;
+        min-width: 215px;
+        max-width: 245px;
+        text-align: left;
+        padding: 12px 14px;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .atc-slot-cell {
+        padding: 6px 4px;
+        border-bottom: 1px solid #f1f5f9;
+        border-right: 1px solid #f8fafc;
+        min-width: 56px;
+        height: 68px;
+        vertical-align: middle;
+    }
+    .ball-slot-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background-color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .ball-slot-btn:hover {
+        transform: scale(1.12);
+        background-color: #dcfce7;
+        border-color: #16a34a;
+        box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+    }
+    .ball-slot-btn.is-selected {
+        transform: scale(1.14);
+        background-color: #16a34a;
+        border-color: #15803d;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.3);
+    }
+    .ball-slot-occupied {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background-color: #f1f5f9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        filter: grayscale(100%);
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+    .ball-icon {
+        width: 34px;
+        height: 34px;
+        display: block;
+    }
+    .legend-ball {
+        width: 24px;
+        height: 24px;
+        vertical-align: middle;
+    }
+</style>
+{% endblock %}
 
 {% block contenido %}
-<div class="mb-4">
-    <h1 class="h3 mb-1">Nuestras canchas y disponibilidad</h1>
-    <p class="text-muted small mb-0">
-        Horario de atención: <strong>{{ config_horario }}</strong> (turnos de 1 a 3 horas en punto).
-    </p>
+<!-- Definiciones SVG reutilizables para pelotas nítidas -->
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+    <defs>
+        <clipPath id="clip-pelota-futbol">
+            <circle cx="32" cy="32" r="27"/>
+        </clipPath>
+        <g id="icon-pelota-futbol">
+            <circle cx="32" cy="32" r="27" fill="#ffffff"/>
+            <g clip-path="url(#clip-pelota-futbol)">
+                <polygon points="32,20 43,28 39,41 25,41 21,28" fill="#1e293b"/>
+                <polygon points="32,3 41,9 37,15 27,15 23,9" fill="#1e293b"/>
+                <polygon points="57,22 61,32 54,38 48,31 51,22" fill="#1e293b"/>
+                <polygon points="7,22 13,22 16,31 10,38 3,32" fill="#1e293b"/>
+                <polygon points="48,55 41,60 35,53 41,46 49,48" fill="#1e293b"/>
+                <polygon points="16,55 15,48 23,46 29,53 23,60" fill="#1e293b"/>
+                <path d="M32 20V15M43 28l5 3M39 41l2 5M25 41l-2 5M21 28l-5 3" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(15,23,42,0.12)" stroke-width="5"/>
+            </g>
+            <circle cx="32" cy="32" r="27" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        </g>
+
+        <g id="icon-pelota-basquet">
+            <circle cx="32" cy="32" r="27" fill="#f97316" stroke="#7c2d12" stroke-width="2.8"/>
+            <path d="M5 32h54M32 5v54M13 13c11 11 11 27 0 38M51 13c-11 11-11 27 0 38" fill="none" stroke="#7c2d12" stroke-width="2.6"/>
+        </g>
+    </defs>
+</svg>
+
+<!-- HERO PRINCIPAL ESTILO ATC -->
+<section class="hero-atc mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="hero-atc-title mb-3">
+                Reserva tu cancha<br>al instante
+            </h1>
+            <p class="hero-atc-subtitle mb-4">
+                Explorá las canchas disponibles en nuestro complejo y reservá tu turno en tiempo real sin necesidad de registrarte.
+            </p>
+        </div>
+    </div>
+
+    <!-- Barra buscadora flotante en forma de píldora -->
+    <form method="get" action="#seccion-grilla" class="search-pill-bar mt-2">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <label class="form-label text-muted mb-0 ps-1" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Deporte</label>
+                <select name="deporte" class="form-select form-select-sm search-pill-field">
+                    <option value="" {% if not deporte_filtro %}selected{% endif %}>Todos los deportes</option>
+                    <option value="futbol" {% if deporte_filtro == "futbol" %}selected{% endif %}>Fútbol</option>
+                    <option value="basquet" {% if deporte_filtro == "basquet" %}selected{% endif %}>Básquet</option>
+                </select>
+            </div>
+
+            <div class="col-auto d-none d-md-flex justify-content-center">
+                <div class="search-pill-divider"></div>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label text-muted mb-0 ps-1" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Fecha</label>
+                <input
+                    type="date"
+                    name="fecha"
+                    value="{{ fecha_grilla|date:'Y-m-d' }}"
+                    class="form-control form-control-sm search-pill-field"
+                >
+            </div>
+
+            <div class="col-auto d-none d-md-flex justify-content-center">
+                <div class="search-pill-divider"></div>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label text-muted mb-0 ps-1" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Hora</label>
+                <select name="hora" class="form-select form-select-sm search-pill-field">
+                    <option value="">Cualquiera</option>
+                    {% for fila in filas_grilla %}
+                        {% with h_str=fila.hora|time:"H:i" %}
+                            <option value="{{ h_str }}" {% if hora_filtro == h_str %}selected{% endif %}>{{ h_str }} hs</option>
+                        {% endwith %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3 text-md-end mt-3 mt-md-0">
+                <button type="submit" class="btn btn-canchero rounded-pill px-4 py-2 w-100">
+                    Buscar canchas
+                </button>
+            </div>
+        </div>
+    </form>
+</section>
+
+<!-- MODAL CENTRADO DE COMPROBANTE DE RESERVA -->
+{% if reserva_confirmada %}
+    <div class="modal fade" id="modalComprobanteReserva" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="tituloModalComprobante" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-success text-white py-3 px-4">
+                    <div>
+                        <span class="badge bg-white text-success mb-1">Reserva registrada</span>
+                        <h2 class="h4 fw-bold mb-0" id="tituloModalComprobante">
+                            Comprobante de reserva #{{ reserva_confirmada.pk }}
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="modal-body p-4">
+                    <!-- Resumen del turno -->
+                    <div class="bg-light rounded-3 p-3 mb-4 border">
+                        <div class="row g-2 small">
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Cliente</span>
+                                <strong>{{ reserva_confirmada.cliente.nombre }} (DNI {{ reserva_confirmada.cliente.dni }})</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Cancha</span>
+                                <strong>{{ reserva_confirmada.cancha.nombre }} ({{ reserva_confirmada.cancha.tipo_deporte }})</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Fecha y horario</span>
+                                <strong>{{ reserva_confirmada.fecha|date:"d/m/Y" }} · {{ reserva_confirmada.hora_inicio|time:"H:i" }} a {{ reserva_confirmada.hora_fin|time:"H:i" }} ({{ reserva_confirmada.horas }}h)</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Total del turno</span>
+                                <strong class="text-dark">${{ reserva_confirmada.monto_total_formateado }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instrucciones de seña y alias -->
+                    <div class="alert alert-warning border-warning-subtle rounded-3 mb-3">
+                        <div class="fw-bold text-dark mb-1">
+                            Transferir seña:
+                            <span class="fs-5 text-success ms-1">${{ reserva_confirmada.monto_sena_formateado }}</span>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 bg-white p-2 px-3 rounded-2 border">
+                            <div>
+                                <span class="text-muted small me-1">Alias:</span>
+                                <strong class="font-monospace text-dark" id="texto-alias-sena">{{ config_horario.alias_transferencia }}</strong>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" id="btn-copiar-alias">
+                                Copiar alias
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- WhatsApp directo -->
+                    <div class="p-3 rounded-3 border bg-success-subtle text-center">
+                        <p class="small text-dark mb-2 fw-medium">
+                            Enviá el comprobante de transferencia a nuestro WhatsApp para confirmar la seña:
+                        </p>
+                        <a
+                            href="https://wa.me/{{ config_horario.whatsapp_numero_limpio }}?text=Hola!%20Env%C3%ADo%20el%20comprobante%20de%20se%C3%B1a%20para%20la%20Reserva%20%23{{ reserva_confirmada.pk }}%20({{ reserva_confirmada.cancha.nombre|urlencode }}%20-%20{{ reserva_confirmada.fecha|date:'d/m/Y' }}%20{{ reserva_confirmada.hora_inicio|time:'H:i' }}hs)."
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-success rounded-pill px-4 fw-semibold"
+                        >
+                            Enviar comprobante por WhatsApp ({{ config_horario.whatsapp_contacto }})
+                        </a>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light justify-content-center py-3">
+                    <a href="{% url 'reservas:publica' %}" class="btn btn-canchero rounded-pill px-5 py-2">
+                        Volver al inicio
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- SECCIÓN: ELEGÍ TU TURNO (GRILLA CON PELOTAS POR DEPORTE) -->
+<div id="seccion-grilla" class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Elegí tu turno</h2>
+        <p class="text-muted small mb-0">
+            Atención: <strong class="text-dark">{{ config_horario }}</strong> · Turnos de 1 a 3 horas en punto
+        </p>
+    </div>
+    {% if deporte_filtro %}
+        <a href="?fecha={{ fecha_grilla|date:'Y-m-d' }}#seccion-grilla" class="btn btn-sm btn-outline-canchero rounded-pill px-3">
+            Ver todos los deportes
+        </a>
+    {% endif %}
 </div>
 
-<!-- Tarjetas de canchas disponibles en fila horizontal -->
-{% if canchas_disponibles %}
-    <div class="row g-3 mb-4">
-        {% for cancha in canchas_disponibles %}
-            <div class="col-md-6 col-lg-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <h2 class="h6 mb-1">{{ cancha.nombre }}</h2>
-                            <span class="badge bg-success">${{ cancha.precio_hora }}/h</span>
-                        </div>
-                        <p class="text-muted small mb-0">
-                            {{ cancha.tipo_deporte }} · {{ cancha.capacidad_jugadores }} jugadores ·
-                            {% if cancha.es_techada %}Techada{% else %}Descubierta{% endif %}
-                        </p>
+<div class="atc-card p-3 p-md-4 mb-4">
+    <!-- Barra de navegación rápida por fecha -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-2 border-bottom">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                {% if deporte_filtro == "futbol" %}Fútbol{% elif deporte_filtro == "basquet" %}Básquet{% else %}Fútbol &amp; Básquet{% endif %}
+            </span>
+            <div class="btn-group btn-group-sm">
+                <a href="?fecha={{ fecha_anterior|date:'Y-m-d' }}{% if deporte_filtro %}&deporte={{ deporte_filtro }}{% endif %}#seccion-grilla" class="btn btn-light border rounded-start-pill px-3">&lsaquo; Anterior</a>
+                <a href="?fecha={% now 'Y-m-d' %}{% if deporte_filtro %}&deporte={{ deporte_filtro }}{% endif %}#seccion-grilla" class="btn btn-light border px-3 fw-semibold">Hoy</a>
+                <a href="?fecha={{ fecha_siguiente|date:'Y-m-d' }}{% if deporte_filtro %}&deporte={{ deporte_filtro }}{% endif %}#seccion-grilla" class="btn btn-light border rounded-end-pill px-3">Siguiente &rsaquo;</a>
+            </div>
+        </div>
+
+        <div class="small text-muted">
+            Disponibilidad del <strong class="text-dark">{{ fecha_grilla|date:"d/m/Y" }}</strong>
+        </div>
+    </div>
+
+    {% if canchas_disponibles and filas_grilla %}
+        <div class="table-responsive">
+            <table class="atc-grid-table w-100 text-center">
+                <thead>
+                    <tr>
+                        <th class="atc-cancha-col">Cancha</th>
+                        {% for fila in filas_grilla %}
+                            <th>{{ fila.hora|time:"H:i" }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cancha in canchas_disponibles %}
+                        {% with idx_cancha=forloop.counter0 %}
+                            <tr>
+                                <td class="atc-cancha-col">
+                                    <div class="fw-bold text-dark">{{ cancha.nombre }}</div>
+                                    <div class="text-muted" style="font-size: 0.74rem; line-height: 1.3;">
+                                        {{ cancha.tipo_deporte }} · {{ cancha.capacidad_jugadores }} jug. ·
+                                        {% if cancha.es_techada %}Techada{% else %}Descubierta{% endif %}
+                                    </div>
+                                    <div class="text-success fw-bold mt-1" style="font-size: 0.76rem;">
+                                        ${{ cancha.precio_hora }}/h <span class="text-muted fw-normal">· Seña ${{ cancha.monto_sena_formateado }}</span>
+                                    </div>
+                                </td>
+
+                                {% for fila in filas_grilla %}
+                                    {% for celda in fila.celdas %}
+                                        {% if forloop.counter0 == idx_cancha %}
+                                            {% with h_celda=fila.hora|time:"H:i" %}
+                                                <td class="atc-slot-cell">
+                                                    {% if celda.res_info %}
+                                                        <div class="ball-slot-occupied" title="Turno ocupado ({{ cancha.nombre }} - {{ h_celda }} hs)">
+                                                            <svg class="ball-icon" viewBox="0 0 64 64" aria-hidden="true">
+                                                                {% if cancha.tipo_deporte == "Básquet" %}
+                                                                    <use href="#icon-pelota-basquet"/>
+                                                                {% else %}
+                                                                    <use href="#icon-pelota-futbol"/>
+                                                                {% endif %}
+                                                            </svg>
+                                                        </div>
+                                                    {% else %}
+                                                        <button
+                                                            type="button"
+                                                            class="ball-slot-btn js-seleccionar-turno{% if hora_filtro == h_celda %} is-selected{% endif %}"
+                                                            data-cancha="{{ cancha.id }}"
+                                                            data-cancha-nombre="{{ cancha.nombre }}"
+                                                            data-fecha="{{ fecha_grilla|date:'Y-m-d' }}"
+                                                            data-hora="{{ h_celda }}"
+                                                            title="Disponible: Reservar {{ cancha.nombre }} a las {{ h_celda }} hs"
+                                                        >
+                                                            <svg class="ball-icon" viewBox="0 0 64 64" aria-hidden="true">
+                                                                {% if cancha.tipo_deporte == "Básquet" %}
+                                                                    <use href="#icon-pelota-basquet"/>
+                                                                {% else %}
+                                                                    <use href="#icon-pelota-futbol"/>
+                                                                {% endif %}
+                                                            </svg>
+                                                        </button>
+                                                    {% endif %}
+                                                </td>
+                                            {% endwith %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </tr>
+                        {% endwith %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pie de grilla con leyenda -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 mt-2 border-top small text-muted">
+            <div>
+                Hacé clic en una pelota disponible para seleccionar el horario y completá tus datos abajo.
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <span>
+                    <svg class="legend-ball me-1" style="filter: grayscale(100%); opacity: 0.38;" viewBox="0 0 64 64" aria-hidden="true">
+                        <use href="#icon-pelota-futbol"/>
+                    </svg>
+                    Ocupado
+                </span>
+                <span>
+                    <svg class="legend-ball me-1" viewBox="0 0 64 64" aria-hidden="true">
+                        <use href="#icon-pelota-basquet"/>
+                    </svg>
+                    Básquet libre
+                </span>
+                <span>
+                    <svg class="legend-ball me-1" viewBox="0 0 64 64" aria-hidden="true">
+                        <use href="#icon-pelota-futbol"/>
+                    </svg>
+                    Fútbol libre
+                </span>
+                <span>
+                    <span class="d-inline-block rounded-2 me-1" style="width: 18px; height: 18px; background-color: #16a34a; vertical-align: middle;"></span>
+                    Tu turno
+                </span>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-warning mb-0 mt-2">
+            Por el momento no hay canchas o turnos disponibles para el filtro seleccionado.
+        </div>
+    {% endif %}
+</div>
+
+<!-- FORMULARIO DE CONFIRMACIÓN -->
+<div class="atc-card p-3 p-md-4" id="card-solicitar-reserva">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-4">
+        <div>
+            <h2 class="h5 fw-bold mb-0">Completá tu reserva</h2>
+            <p class="text-muted small mb-0" id="resumen-turno-seleccionado">
+                Seleccioná una pelota libre en la grilla superior o elegí manualmente los datos del turno.
+            </p>
+        </div>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <h3 class="h6 fw-bold text-uppercase text-muted mb-3">1. Tus datos</h3>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="{{ form.nombre.id_for_label }}" class="form-label small fw-semibold">{{ form.nombre.label }}</label>
+                        {{ form.nombre }}
+                        {% for error in form.nombre.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.dni.id_for_label }}" class="form-label small fw-semibold">{{ form.dni.label }}</label>
+                        {{ form.dni }}
+                        {% for error in form.dni.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.telefono.id_for_label }}" class="form-label small fw-semibold">{{ form.telefono.label }}</label>
+                        {{ form.telefono }}
+                        {% for error in form.telefono.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
-        {% endfor %}
-    </div>
-{% else %}
-    <div class="alert alert-warning mb-4">
-        Por el momento no hay canchas disponibles para reservar.
-    </div>
-{% endif %}
 
-{% if reserva_confirmada %}
-    <div class="card border-success shadow-sm mb-4">
-        <div class="card-header bg-success text-white">
-            <h2 class="h5 mb-0">Comprobante de reserva #{{ reserva_confirmada.pk }}</h2>
-        </div>
-        <div class="card-body">
-            <p class="mb-2"><strong>Cliente:</strong> {{ reserva_confirmada.cliente.nombre }} (DNI: {{ reserva_confirmada.cliente.dni }})</p>
-            <p class="mb-2"><strong>Cancha:</strong> {{ reserva_confirmada.cancha.nombre }} ({{ reserva_confirmada.cancha.tipo_deporte }})</p>
-            <p class="mb-2"><strong>Fecha y horario:</strong> {{ reserva_confirmada.fecha|date:"d/m/Y" }} de {{ reserva_confirmada.hora_inicio|time:"H:i" }} a {{ reserva_confirmada.hora_fin|time:"H:i" }} ({{ reserva_confirmada.horas }}h)</p>
-            <p class="mb-0"><strong>Total a abonar en el predio:</strong> ${{ reserva_confirmada.monto_total }}</p>
-        </div>
-    </div>
-{% endif %}
-
-<!-- Sección superior: Grilla ancha de disponibilidad -->
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-dark text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <h2 class="h6 mb-0">Disponibilidad del {{ fecha_grilla|date:"d/m/Y" }}</h2>
-        <div class="btn-group btn-group-sm">
-            <a href="?fecha={{ fecha_anterior|date:'Y-m-d' }}" class="btn btn-outline-light">&laquo; Ayer</a>
-            <a href="?fecha={% now 'Y-m-d' %}" class="btn btn-outline-light">Hoy</a>
-            <a href="?fecha={{ fecha_siguiente|date:'Y-m-d' }}" class="btn btn-outline-light">Mañana &raquo;</a>
-        </div>
-    </div>
-    <div class="card-body p-0">
-        {% if canchas_disponibles and filas_grilla %}
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle mb-0 text-center small">
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width: 90px;">Hora</th>
-                            {% for cancha in canchas_disponibles %}
-                                <th>{{ cancha.nombre }}</th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for fila in filas_grilla %}
-                            <tr>
-                                <td class="fw-semibold bg-light text-secondary">{{ fila.hora|time:"H:i" }}</td>
-                                {% for celda in fila.celdas %}
-                                    {% if celda.res_info %}
-                                        <td class="bg-secondary-subtle text-muted fw-medium py-2">
-                                            Ocupado
-                                        </td>
-                                    {% else %}
-                                        <td class="p-1">
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-outline-success w-100 py-1 js-seleccionar-turno"
-                                                data-cancha="{{ celda.cancha.id }}"
-                                                data-fecha="{{ fecha_grilla|date:'Y-m-d' }}"
-                                                data-hora="{{ fila.hora|time:'H:i' }}"
-                                            >
-                                                Disponible
-                                            </button>
-                                        </td>
-                                    {% endif %}
-                                {% endfor %}
-                            </tr>
+            <div class="col-lg-6">
+                <h3 class="h6 fw-bold text-uppercase text-muted mb-3">2. Datos del turno</h3>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label for="{{ form.cancha.id_for_label }}" class="form-label small fw-semibold">{{ form.cancha.label }}</label>
+                        {{ form.cancha }}
+                        {% for error in form.cancha.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="p-3 text-muted small mb-0">
-                No hay turnos o canchas disponibles para la fecha seleccionada.
-            </div>
-        {% endif %}
-    </div>
-</div>
-
-<!-- Sección inferior: Formulario de reserva -->
-<div class="card shadow-sm" id="card-solicitar-reserva">
-    <div class="card-header bg-dark text-white">
-        <h2 class="h5 mb-0">Solicitar una reserva</h2>
-    </div>
-    <div class="card-body">
-        <form method="post" novalidate>
-            {% csrf_token %}
-
-            {% if form.non_field_errors %}
-                <div class="alert alert-danger">
-                    {% for error in form.non_field_errors %}
-                        <div>{{ error }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-
-            <h3 class="h6 text-muted border-bottom pb-2 mb-3">Tus datos</h3>
-            <div class="row g-3 mb-4">
-                <div class="col-md-12">
-                    <label for="{{ form.nombre.id_for_label }}" class="form-label">{{ form.nombre.label }}</label>
-                    {{ form.nombre }}
-                    {% for error in form.nombre.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.dni.id_for_label }}" class="form-label">{{ form.dni.label }}</label>
-                    {{ form.dni }}
-                    {% for error in form.dni.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.telefono.id_for_label }}" class="form-label">{{ form.telefono.label }}</label>
-                    {{ form.telefono }}
-                    {% for error in form.telefono.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.fecha.id_for_label }}" class="form-label small fw-semibold">{{ form.fecha.label }}</label>
+                        {{ form.fecha }}
+                        {% for error in form.fecha.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.hora_inicio.id_for_label }}" class="form-label small fw-semibold">{{ form.hora_inicio.label }}</label>
+                        {{ form.hora_inicio }}
+                        {% for error in form.hora_inicio.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.horas.id_for_label }}" class="form-label small fw-semibold">{{ form.horas.label }}</label>
+                        {{ form.horas }}
+                        {% for error in form.horas.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
+        </div>
 
-            <h3 class="h6 text-muted border-bottom pb-2 mb-3">Datos del turno</h3>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="{{ form.cancha.id_for_label }}" class="form-label">{{ form.cancha.label }}</label>
-                    {{ form.cancha }}
-                    {% for error in form.cancha.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.fecha.id_for_label }}" class="form-label">{{ form.fecha.label }}</label>
-                    {{ form.fecha }}
-                    {% for error in form.fecha.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.hora_inicio.id_for_label }}" class="form-label">{{ form.hora_inicio.label }}</label>
-                    {{ form.hora_inicio }}
-                    {% for error in form.hora_inicio.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.horas.id_for_label }}" class="form-label">{{ form.horas.label }}</label>
-                    {{ form.horas }}
-                    {% for error in form.horas.errors %}
-                        <div class="text-danger small mt-1">{{ error }}</div>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <div class="d-grid mt-4">
-                <button type="submit" class="btn btn-primary">Confirmar reserva</button>
-            </div>
-        </form>
-    </div>
+        <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+            <button type="submit" class="btn btn-canchero px-4 py-2 rounded-pill">Confirmar reserva</button>
+        </div>
+    </form>
 </div>
 
 <script>
@@ -196,10 +560,17 @@
         const inputFecha = document.getElementById("id_fecha");
         const selectHora = document.getElementById("id_hora_inicio");
         const cardReserva = document.getElementById("card-solicitar-reserva");
+        const resumenTexto = document.getElementById("resumen-turno-seleccionado");
 
         botones.forEach(function (btn) {
             btn.addEventListener("click", function () {
+                botones.forEach(function (otro) {
+                    otro.classList.remove("is-selected");
+                });
+                btn.classList.add("is-selected");
+
                 const canchaId = btn.dataset.cancha;
+                const canchaNombre = btn.dataset.canchaNombre;
                 const fechaVal = btn.dataset.fecha;
                 const horaVal = btn.dataset.hora;
 
@@ -212,12 +583,37 @@
                 if (selectHora && horaVal) {
                     selectHora.value = horaVal;
                 }
+                if (resumenTexto) {
+                    resumenTexto.innerHTML =
+                        'Turno seleccionado: <strong class="text-success">' +
+                        canchaNombre + '</strong> el <strong>' + fechaVal +
+                        '</strong> a las <strong>' + horaVal + ' hs</strong>.';
+                }
 
                 if (cardReserva) {
                     cardReserva.scrollIntoView({ behavior: "smooth", block: "start" });
                 }
             });
         });
+
+        const modalEl = document.getElementById("modalComprobanteReserva");
+        if (modalEl && typeof bootstrap !== "undefined") {
+            const modalComprobante = new bootstrap.Modal(modalEl);
+            modalComprobante.show();
+        }
+
+        const btnCopiarAlias = document.getElementById("btn-copiar-alias");
+        const textoAlias = document.getElementById("texto-alias-sena");
+        if (btnCopiarAlias && textoAlias) {
+            btnCopiarAlias.addEventListener("click", function () {
+                navigator.clipboard.writeText(textoAlias.textContent.trim()).then(function () {
+                    btnCopiarAlias.textContent = "¡Copiado!";
+                    setTimeout(function () {
+                        btnCopiarAlias.textContent = "Copiar alias";
+                    }, 2000);
+                });
+            });
+        }
     });
 </script>
 {% endblock %}

@@ -1,11 +1,5 @@
 ﻿{% extends "base.html" %}
 
-<!--
-   Muestra la ficha completa de una cancha (nombre, deporte, capacidad de
-   jugadores, precio por hora y estado disponible/no disponible) con accesos
-   para editar, eliminar o volver al listado.
--->
-
 {% block titulo %}{{ cancha.nombre }} - Detalle de Cancha{% endblock %}
 
 {% block contenido %}
@@ -35,6 +29,9 @@
 
             <dt class="col-sm-3">Precio por hora</dt>
             <dd class="col-sm-9">${{ cancha.precio_hora }}</dd>
+
+            <dt class="col-sm-3">Monto de seña</dt>
+            <dd class="col-sm-9">${{ cancha.monto_sena_formateado }}</dd>
 
             <dt class="col-sm-3">Estado</dt>
             <dd class="col-sm-9">
