@@ -43,13 +43,15 @@ Aplicación web desarrollada por el equipo **CraftCode** con **Django 5.2**, **P
   - CRUD administrativo completo protegido (`reservas/views.py`), rutas con namespace (`reservas`) y plantillas en `templates/reservas/`.
   - Suite de pruebas unitarias, de reglas de negocio y de vistas en `reservas/tests.py`.
 
+
 ## Puesta en marcha local
 ```bash
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py test
 python manage.py runserver
-
+```
+```text
 ALQUILER_DE_CANCHA_TUP11_G4/
 ├── alquiler_canchas/
 │   ├── asgi.py
@@ -111,3 +113,4 @@ ALQUILER_DE_CANCHA_TUP11_G4/
 ├── .gitignore
 ├── manage.py
 └── README.md
+```
