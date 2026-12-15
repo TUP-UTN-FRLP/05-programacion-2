@@ -11,7 +11,7 @@
     <title>{% block titulo %}Cancha Libre{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=7">
-    <link rel="stylesheet" href="{% static 'css/ajustes.css' %}?v=15">
+    <link rel="stylesheet" href="{% static 'css/ajustes.css' %}?v=26">
 </head>
 <body{% if user.is_authenticated and user.is_staff %} class="theme-staff"{% endif %}>
 
@@ -24,16 +24,15 @@
             <nav class="nav-central" aria-label="Navegación principal">
                 <a class="{% if request.resolver_match.url_name == 'inicio' %}activo{% endif %}" href="{% url 'inicio' %}">Inicio</a>
                 <a class="{% if request.resolver_match.url_name == 'list' %}activo{% endif %}" href="{% url 'canchas:list' %}">Nuestras canchas</a>
-                <a class="{% if request.resolver_match.url_name == 'conocenos' %}activo{% endif %}" href="{% url 'conocenos' %}">Conocenos</a>
+                <a class="{% if request.resolver_match.namespace == 'reservas' and request.resolver_match.url_name in 'disponibilidad crear' %}activo{% endif %}" href="{% url 'reservas:disponibilidad' %}">Reservas</a>
                 {% if user.is_authenticated and user.is_staff %}
-                    <details class="menu-desplegable menu-gestion{% if request.resolver_match.url_name == 'gestion' or request.resolver_match.url_name == 'deporte_lista' or request.resolver_match.url_name == 'todas' or request.resolver_match.url_name == 'lista' %} activo{% endif %}">
-                        <summary>Gestión <span aria-hidden="true">⌄</span></summary>
+                    <details class="menu-desplegable menu-gestion{% if request.resolver_match.url_name == 'gestion' or request.resolver_match.url_name == 'deporte_lista' or request.resolver_match.url_name == 'todas' or request.resolver_match.url_name == 'pendientes' or request.resolver_match.url_name == 'lista' %} activo{% endif %}">
+                        <summary>Gestión{% if cantidad_reservas_pendientes %}<span class="contador-pendientes">{{ cantidad_reservas_pendientes }}</span>{% endif %}<span aria-hidden="true">⌄</span></summary>
                         <div class="menu-flotante">
-                            <a class="{% if request.resolver_match.url_name == 'gestion' %}activo{% endif %}" href="{% url 'canchas:gestion' %}">Canchas</a>
+                            <a class="{% if request.resolver_match.url_name == 'pendientes' %}activo{% endif %}" href="{% url 'reservas:pendientes' %}">Pendientes de confirmar{% if cantidad_reservas_pendientes %}<span class="contador-pendientes">{{ cantidad_reservas_pendientes }}</span>{% endif %}</a>
+                            <a class="{% if request.resolver_match.url_name == 'todas' %}activo{% endif %}" href="{% url 'reservas:todas' %}">Agenda de reservas</a>
                             <a class="{% if request.resolver_match.url_name == 'deporte_lista' %}activo{% endif %}" href="{% url 'canchas:deporte_lista' %}">Deportes</a>
-                            <a class="{% if request.resolver_match.url_name == 'todas' %}activo{% endif %}" href="{% url 'reservas:todas' %}">Reservas</a>
                             <a class="{% if request.resolver_match.url_name == 'lista' and request.resolver_match.namespace == 'usuarios' %}activo{% endif %}" href="{% url 'usuarios:lista' %}">Usuarios</a>
-                            <span class="menu-no-disponible" title="No hay un módulo de pagos implementado">Pagos</span>
                             <a href="/admin/">Administración</a>
                         </div>
                     </details>
@@ -51,8 +50,9 @@
                     </summary>
                     <div class="menu-flotante">
                         {% if not user.is_staff %}
-                            <a href="{% url 'reservas:crear' %}">Reservá tu cancha</a>
                             <a href="{% url 'reservas:mias' %}">Mis reservas</a>
+                            <a href="{% url 'usuarios:mis_datos' %}">Mis datos</a>
+                            <a href="{% url 'usuarios:cambiar_contrasena' %}">Cambiar contraseña</a>
                         {% endif %}
                         <a class="cerrar-sesion" href="{% url 'cerrar_sesion' %}">Cerrar sesión</a>
                     </div>
@@ -77,6 +77,7 @@
         
     <footer>
         <a class="marca marca-footer" href="{% url 'inicio' %}"><span class="marca-icono">⚽</span><span>Cancha<span>Libre</span></span></a>
+        <a href="{% url 'conocenos' %}">Conocenos</a>
         <p>Tu próximo partido empieza acá &middot; Proyecto final — Programación II — TUP UTN FRLP</p>
     </footer>
 

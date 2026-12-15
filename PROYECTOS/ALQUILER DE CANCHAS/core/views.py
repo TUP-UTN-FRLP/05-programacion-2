@@ -32,7 +32,7 @@ def ingresar(request):
         usuario = authenticate(request, email=email, password=password)
         if usuario is not None:
             login(request, usuario)
-            return redirect(destino_seguro(request, '/admin/' if usuario.is_staff else 'reservas:crear'))
+            return redirect(destino_seguro(request, '/admin/' if usuario.is_staff else 'reservas:disponibilidad'))
         messages.error(request, 'Correo electrónico o contraseña incorrectos.')
 
     return render(request, 'core/ingresar.html', {'next': request.GET.get('next', '')})

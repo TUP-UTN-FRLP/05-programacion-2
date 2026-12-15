@@ -18,6 +18,11 @@ class CircuitoReservasTests(TestCase):
             nombre='Clara', apellido='Cliente', dni='42123456',
             telefono='2215551234', fecha_nacimiento='2000-01-01',
         )
+        self.staff = Usuario.objects.create_user(
+            email='staff@canchaya.test', password='ClaveSegura#2026', is_staff=True,
+            nombre='Sofía', apellido='Staff', dni='40123456',
+            telefono='2215551235', fecha_nacimiento='1990-01-01',
+        )
 
     def datos_reserva(self, **cambios):
         datos = {
@@ -64,6 +69,45 @@ class CircuitoReservasTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Ese horario ya está reservado')
         self.assertEqual(Reserva.objects.count(), 1)
+
+    def test_post_de_confirmacion_crea_la_reserva(self):
+        """Evita que la vista se invoque a sí misma en vez del servicio."""
+        self.client.force_login(self.cliente)
+
+        response = self.client.post(reverse('reservas:crear'), self.datos_reserva())
+
+        self.assertRedirects(response, reverse('reservas:mias'))
+        reserva = Reserva.objects.get()
+        self.assertEqual(reserva.usuario, self.cliente)
+        self.assertEqual(reserva.cancha, self.cancha)
+        self.assertEqual(reserva.hora_inicio, time(18, 0))
+        self.assertEqual(reserva.hora_fin, time(19, 0))
+        self.assertEqual(reserva.estado, Reserva.Estado.PENDIENTE)
+
+    def test_staff_crea_reserva_confirmada_para_cliente(self):
+        self.client.force_login(self.staff)
+        datos = self.datos_reserva(usuario=self.cliente.pk)
+
+        response = self.client.post(reverse('reservas:crear'), datos)
+
+        self.assertRedirects(response, reverse('reservas:todas'))
+        self.assertEqual(Reserva.objects.get().estado, Reserva.Estado.CONFIRMADA)
+        self.assertEqual(Reserva.objects.get().usuario, self.cliente)
+
+    def test_staff_ve_y_confirma_las_reservas_pendientes(self):
+        reserva = Reserva.objects.create(
+            usuario=self.cliente, cliente=str(self.cliente), cancha=self.cancha,
+            fecha=date.today() + timedelta(days=2), hora_inicio=time(18, 0), hora_fin=time(19, 0),
+        )
+        self.client.force_login(self.staff)
+
+        bandeja = self.client.get(reverse('reservas:pendientes'))
+        respuesta = self.client.post(reverse('reservas:confirmar', args=[reserva.pk]), {'next': 'pendientes'})
+
+        self.assertContains(bandeja, 'Pendientes de confirmar')
+        self.assertRedirects(respuesta, reverse('reservas:pendientes'))
+        reserva.refresh_from_db()
+        self.assertEqual(reserva.estado, Reserva.Estado.CONFIRMADA)
 
     def test_usuario_desactivado_no_puede_autenticarse(self):
         self.cliente.is_active = False

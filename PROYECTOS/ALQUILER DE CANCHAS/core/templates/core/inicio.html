@@ -14,7 +14,7 @@
                 <div class="hero-acciones"><a class="boton boton-grande" href="/admin/">Ir al panel de administración <span>→</span></a></div>
             {% else %}
                 <div class="hero-acciones">
-                    <a class="boton boton-grande" href="{% url 'reservas:crear' %}">Reservá tu cancha <span>→</span></a>
+                    <a class="boton boton-grande" href="{% url 'reservas:disponibilidad' %}">Reservá tu cancha <span>→</span></a>
                     <a class="boton boton-secundario" href="{% url 'reservas:mias' %}">Mis reservas</a>
                 </div>
             {% endif %}

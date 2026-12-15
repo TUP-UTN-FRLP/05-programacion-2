@@ -1,13 +1,29 @@
 {% extends 'base.html' %}
-{% block titulo %}Reservá tu cancha | Cancha Libre{% endblock %}
+{% load cancha_extras %}
+{% block titulo %}Confirmar turno | Cancha Libre{% endblock %}
 {% block contenido %}
-<div class="pagina-cabecera form-cabecera"><div><p class="eyebrow">Nueva reserva</p><h1>Reservá tu cancha</h1><p>Elegí el deporte, horario y fecha que más te convenga.</p></div><a class="boton boton-secundario" href="{% url 'reservas:disponibilidad' %}">Consultar disponibilidad</a></div>
-<section class="form-card">
-    <form method="post" class="formulario formulario-amplio">
+<div class="pagina-cabecera reserva-confirmacion-cabecera"><div><p class="eyebrow">Nueva reserva</p><h1>Confirmar turno</h1><p>El horario ya está elegido. Confirmá los datos para registrar la reserva.</p></div><a class="boton" href="{% url 'reservas:disponibilidad' %}">← Volver a la grilla</a></div>
+<section class="confirmacion-turno">
+    {% if resumen %}
+    <aside class="turno-resumen">
+        <p class="turno-resumen-eyebrow">Turno elegido</p><h2>{{ resumen.cancha.nombre }}</h2><p>{{ resumen.cancha.deporte }} · {{ resumen.cancha.tipo }}</p>
+        <dl><dt>Fecha</dt><dd>{{ resumen.fecha|date:'d/m/Y' }}</dd><dt>Horario</dt><dd>{{ resumen.inicio|time:'H:i' }} a {{ resumen.fin|time:'H:i' }}</dd><dt>Duración</dt><dd>{{ resumen.duracion }} h</dd><dt>Precio por hora</dt><dd>{{ resumen.precio_hora|ars }}</dd></dl>
+        <div class="turno-resumen-total"><span>Total informativo</span><strong>{{ resumen.total|ars }}</strong></div>
+        <p class="turno-resumen-aviso">✓ Disponible: seleccionaste este horario en la grilla. La disponibilidad se comprobará nuevamente al confirmar.</p>
+    </aside>
+    {% endif %}
+    <form method="post" class="formulario confirmacion-turno-formulario">
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="form-errores">{{ form.non_field_errors }}</div>{% endif %}
-        <div class="form-seccion"><div class="form-seccion-titulo"><h2>Datos de la reserva</h2><p>La disponibilidad se valida nuevamente al confirmar.</p></div><div class="form-grilla form-grilla-reserva">{% for campo in form %}<div class="campo">{{ campo.label_tag }}{{ campo }}{% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>{% endfor %}</div></div>
-        <div class="formulario-acciones formulario-acciones-derecha"><button class="boton" type="submit">Crear reserva</button></div>
+        {% if resumen %}
+            {% for campo in form %}
+                {% if campo.name == 'usuario' %}
+                    <div class="confirmacion-seccion"><h2>Cliente</h2><p>La reserva queda a nombre de esta persona.</p><div class="campo">{{ campo.label_tag }}{{ campo }}{% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}</div><a class="enlace-nuevo-cliente" href="{% url 'usuarios:crear' %}">Registrar cliente nuevo</a></div>
+                {% else %}{{ campo.as_hidden }}{% endif %}
+            {% endfor %}
+            {% if not user.is_staff %}<div class="confirmacion-seccion"><h2>Tus datos</h2><p>{{ user.nombre }} {{ user.apellido }} · DNI {{ user.dni }}</p><p>{{ user.email }} · {{ user.telefono }}</p><a href="{% url 'usuarios:mis_datos' %}">Actualizar mis datos</a></div>{% endif %}
+        {% endif %}
+        <div class="formulario-acciones confirmacion-acciones"><a href="{% url 'reservas:disponibilidad' %}">Cancelar</a><button class="boton" type="submit">Confirmar reserva</button></div>
     </form>
 </section>
 {% endblock %}
