@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrar guardia{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-hospital"></i> Registrar guardia</h1>
+
+<div class="alert alert-info">
+    La guardia se registra con la fecha y hora de este momento.
+    Al guardar, pasás directo a cargar la consulta.
+</div>
+
+<form method="post" class="row g-3">
+    {% csrf_token %}
+    <div class="col-md-6">
+        <label class="form-label" for="{{ form.mascota.id_for_label }}">Mascota</label>
+        {{ form.mascota }}
+        {{ form.mascota.errors }}
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="{{ form.veterinario.id_for_label }}">Veterinario</label>
+        {{ form.veterinario }}
+        {{ form.veterinario.errors }}
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="{{ form.motivo.id_for_label }}">Motivo</label>
+        {{ form.motivo }}
+        {{ form.motivo.errors }}
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-danger">Registrar guardia</button>
+        <a href="{% url 'turnos:lista' %}" class="btn btn-outline-secondary">Volver</a>
+    </div>
+</form>
+{% endblock %}

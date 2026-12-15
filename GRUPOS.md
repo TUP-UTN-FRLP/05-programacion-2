@@ -231,9 +231,9 @@ LOREA Manuel - 36726 - dibulorea
 
 TOVIO Joaquin - 36615 - joacodust7
 
-### TUP13 - Grupo 5
+### TUP13 - Grupo 5 - Nubia Solutions
 
-Proyecto: Veterinaria 
+Proyecto: Veterinaria - PatitasVet
 
 Integrantes:
 

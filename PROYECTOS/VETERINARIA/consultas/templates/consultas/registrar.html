@@ -7,11 +7,17 @@
 
 {# Los datos del turno ya están cargados: no se vuelven a escribir. #}
 <div class="card mb-4">
-    <div class="card-body">
-        <p class="mb-1"><strong>Mascota:</strong> {{ turno.mascota }}</p>
-        <p class="mb-1"><strong>Veterinario:</strong> {{ turno.veterinario }}</p>
-        <p class="mb-1"><strong>Fecha y hora:</strong> {{ turno.fecha_hora|date:"d/m/Y H:i" }}</p>
-        <p class="mb-0"><strong>Motivo del turno:</strong> {{ turno.motivo }}</p>
+    <div class="card-body d-flex justify-content-between align-items-start gap-3">
+        <div>
+            <p class="mb-1"><strong>Mascota:</strong> {{ turno.mascota }}</p>
+            <p class="mb-1"><strong>Veterinario:</strong> {{ turno.veterinario }}</p>
+            <p class="mb-1"><strong>Fecha y hora:</strong> {{ turno.fecha_hora|date:"d/m/Y H:i" }}</p>
+            <p class="mb-0"><strong>Motivo del turno:</strong> {{ turno.motivo }}</p>
+        </div>
+
+        <a href="{% url 'portal:historia_clinica' turno.mascota.pk %}" target="_blank" class="btn btn-outline-primary btn-sm text-nowrap">
+            <i class="bi bi-file-medical"></i> Historia clínica
+        </a>
     </div>
 </div>
 
