@@ -1,0 +1,186 @@
+{% extends 'sistema_gestion_babel/base.html' %}
+{% load static %}
+
+{% block title %}Babel · Manejo de cursos{% endblock %}
+{% block logo %}
+  <img
+    class="logo"
+    src="{% static 'cursos/babel_curso.svg' %}"
+    alt="Babel · Inscripciones"
+  />
+{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'cursos/styles.css' %}" />
+{% endblock %}
+
+{% block content %}
+
+{# ===== Errores de validación ===== #}
+{% if errores %}
+<div class="errores" role="alert" data-dismissible-message>
+  <button type="button" class="mensaje-cerrar" data-dismiss-message aria-label="Cerrar mensaje de error">×</button>
+  <h2>Hay errores:</h2>
+  {% for campo, mensajes in errores.items %}
+    {% for msg in mensajes %}
+      <p><strong>{{ campo }}:</strong> {{ msg }}</p>
+    {% endfor %}
+  {% endfor %}
+</div>
+{% endif %}
+
+{# ===== Mensajes de feedback (django.contrib.messages) ===== #}
+{% if messages %}
+<ul class="messages">
+  {% for m in messages %}
+    <li class="{{ m.tags }}">{{ m }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{# ===== MODO EDICIÓN: CURSO ===== #}
+{% if curso %}
+<div class="editar">
+  <h1>Editando curso: {{ curso.nombre }}</h1>
+  <form action="{% url 'editar_curso' curso.pk %}" method="post">
+    {% csrf_token %}
+    <input name="nombre" value="{{ curso.nombre }}" placeholder="Nombre" />
+    <input name="idioma" value="{{ curso.idioma }}" placeholder="Idioma" />
+    <input name="nivel" value="{{ curso.nivel }}" placeholder="Nivel" />
+    <input name="horario" value="{{ curso.horario }}" placeholder="Horario (ej: 14:00-16:00)" />
+    <input name="cupo" type="number" min="1" max="100" value="{{ curso.cupo }}" placeholder="Cupo" />
+    <input name="descripcion" value="{{ curso.descripcion }}" placeholder="Descripción" />
+    <input name="cuota_mensual" type="number" min="0.01" step="0.01" value="{{ curso.cuota_mensual }}" placeholder="Cuota mensual" />
+    <button type="submit">Guardar</button>
+    <a href="{% url 'lista_cursos' %}">Cancelar</a>
+  </form>
+</div>
+
+{# ===== MODO EDICIÓN: PROFESOR ===== #}
+{% elif profesor %}
+<div class="editar">
+  <h1>Editando profesor: {{ profesor.nombre }} {{ profesor.apellido }}</h1>
+  <form action="{% url 'editar_profesor' profesor.pk %}" method="post">
+    {% csrf_token %}
+    <input name="legajo" value="{{ profesor.legajo }}" placeholder="Legajo" />
+    <input name="DNI" value="{{ profesor.DNI }}" placeholder="DNI" />
+    <input name="nombre" value="{{ profesor.nombre }}" placeholder="Nombre" />
+    <input name="apellido" value="{{ profesor.apellido }}" placeholder="Apellido" />
+    <input name="telefono" value="{{ profesor.telefono }}" placeholder="Teléfono" />
+    <input name="mail" value="{{ profesor.mail }}" placeholder="Mail" type="email" />
+    <input name="direccion" value="{{ profesor.direccion }}" placeholder="Dirección" />
+    <button type="submit">Guardar</button>
+    <a href="{% url 'lista_cursos' %}">Cancelar</a>
+  </form>
+</div>
+
+{# ===== VISTA NORMAL: listas + formularios de alta ===== #}
+{% else %}
+
+<div class="cursosDisponible">
+  <h1>Cursos</h1>
+  {% for curso in cursos %}
+  <div class="cursos">
+    <h1>
+      {{ curso.nombre }} · {{ curso.idioma }} · {{ curso.nivel }} · Cupo {{ curso.cupo }} ·
+      ${{ curso.cuota_mensual }} · {{ curso.horario }}
+    </h1>
+    <p>{{ curso.descripcion }}</p>
+
+    {% if curso.profesor %}
+    <div class="profesorAsignado">
+      <span>{{ curso.profesor.nombre }} {{ curso.profesor.apellido }}</span>
+      <form action="{% url 'quitar_profesor' curso.pk %}" method="post" style="display: inline">
+        {% csrf_token %}
+        <button type="submit">Quitar prof.</button>
+      </form>
+    </div>
+    {% else %}
+    <form action="{% url 'asignar_profesor' curso.pk %}" method="post" class="asignarProfForm">
+      {% csrf_token %}
+      <select name="profesor_pk" required>
+        <option value="">-- Elegir profesor --</option>
+        {% for profe in profesores_disponibles %}
+        <option value="{{ profe.pk }}">{{ profe.nombre }} {{ profe.apellido }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Asignar</button>
+    </form>
+    {% endif %}
+
+    <a href="{% url 'editar_curso' curso.pk %}">Editar</a>
+
+    <form action="{% url 'eliminar_curso' curso.pk %}" method="post" style="display: inline">
+      {% csrf_token %}
+      <button type="submit">Eliminar</button>
+    </form>
+  </div>
+  {% empty %}
+  <div class="cursos">
+    <h1>No hay cursos disponibles.</h1>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="infoCursos">
+  <div class="añadir-modificar-profes">
+    <div class="addMenu">
+      <h1>Añadir profesor</h1>
+      <form action="{% url 'crear_profesor' %}" method="post">
+        {% csrf_token %}
+        <input name="legajo" value="{{ form_profesor.legajo.value|default_if_none:'' }}" placeholder="Legajo" />
+        <input name="DNI" value="{{ form_profesor.DNI.value|default_if_none:'' }}" placeholder="DNI" />
+        <input name="nombre" value="{{ form_profesor.nombre.value|default_if_none:'' }}" placeholder="Nombre" />
+        <input name="apellido" value="{{ form_profesor.apellido.value|default_if_none:'' }}" placeholder="Apellido" />
+        <input name="telefono" value="{{ form_profesor.telefono.value|default_if_none:'' }}" placeholder="Teléfono" />
+        <input name="mail" value="{{ form_profesor.mail.value|default_if_none:'' }}" placeholder="Mail" type="email" />
+        <input name="direccion" value="{{ form_profesor.direccion.value|default_if_none:'' }}" placeholder="Dirección" />
+        <button type="submit">Añadir</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="profesores">
+    <h1>Profesores</h1>
+    {% for profesor in profesores %}
+    <div class="profesor">
+      <h1>
+        {{ profesor.nombre }} {{ profesor.apellido }} · Legajo {{ profesor.legajo }}
+      </h1>
+      <p>
+        DNI: {{ profesor.DNI }} · Tel: {{ profesor.telefono }} · {{ profesor.mail }}
+      </p>
+      <p>Dirección: {{ profesor.direccion }}</p>
+      <a href="{% url 'editar_profesor' profesor.pk %}">Editar</a>
+      <form action="{% url 'eliminar_profesor' profesor.pk %}" method="post" style="display: inline">
+        {% csrf_token %}
+        <button type="submit">Eliminar</button>
+      </form>
+    </div>
+    {% empty %}
+    <div class="profesor">
+      <h1>No hay profesores cargados.</h1>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="añadirCursos">
+  <div class="addMenu">
+    <h1>Añadir curso</h1>
+    <form action="{% url 'crear_curso' %}" method="post">
+      {% csrf_token %}
+      <input name="nombre" value="{{ form_curso.nombre.value|default_if_none:'' }}" placeholder="Nombre" />
+      <input name="idioma" value="{{ form_curso.idioma.value|default_if_none:'' }}" placeholder="Idioma" />
+      <input name="nivel" value="{{ form_curso.nivel.value|default_if_none:'' }}" placeholder="Nivel" />
+      <input name="horario" value="{{ form_curso.horario.value|default_if_none:'' }}" placeholder="Horario (ej: 14:00-16:00)" />
+      <input name="cupo" value="{{ form_curso.cupo.value|default_if_none:'' }}" placeholder="Cupo" type="number" min="1" max="100" />
+      <input name="descripcion" value="{{ form_curso.descripcion.value|default_if_none:'' }}" placeholder="Descripción" />
+      <input name="cuota_mensual" value="{{ form_curso.cuota_mensual.value|default_if_none:'' }}" placeholder="Cuota mensual" type="number" min="0.01" step="0.01" />
+      <button type="submit">Añadir</button>
+    </form>
+  </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

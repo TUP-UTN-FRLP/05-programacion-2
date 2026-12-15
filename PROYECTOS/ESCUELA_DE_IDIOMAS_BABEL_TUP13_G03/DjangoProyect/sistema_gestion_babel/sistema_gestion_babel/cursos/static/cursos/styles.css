@@ -1,0 +1,647 @@
+:root {
+  --bg-cream: #faf6f0;
+  --bg-cream-alt: #f3ece2;
+  --ink-primary: #1e293b;
+  --ink-secondary: #475569;
+  --brand-coral: #f06449;
+  --brand-coral-dark: #d94e34;
+  --border-soft: #e5d9cb;
+  --panel-white: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--ink-primary);
+  background: linear-gradient(160deg, var(--bg-cream) 0%, var(--bg-cream-alt) 100%);
+}
+
+.globalPage {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  overflow: auto;
+  background: linear-gradient(160deg, var(--bg-cream) 0%, var(--bg-cream-alt) 100%);
+}
+
+/* ----- Barra superior (flexbox, sin absolutos) ----- */
+
+.topGrid {
+  width: 100%;
+  min-height: 65px;
+  background-color: var(--panel-white);
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+}
+
+.topGrid .logo {
+  height: 50px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.topGrid > h1 {
+  margin: 0;
+  font-size: 19px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.topGrid > h1 + h1 {
+  padding-left: 14px;
+  border-left: 1px solid var(--border-soft);
+  font-size: 13px;
+  font-weight: 400;
+  font-family: "Inter", sans-serif;
+  color: var(--ink-secondary);
+}
+
+/* ----- Botonera ----- */
+
+.botonera {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.botonera .btn,
+.botonera button {
+  padding: 9px 18px;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.25s ease;
+}
+
+.botonera .btn:hover,
+.botonera button:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-2px);
+}
+
+/* ----- Paneles principales ----- */
+
+.cursosDisponible,
+.infoCursos,
+.añadirCursos {
+  height: 80%;
+  background-color: var(--panel-white);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  position: absolute;
+  top: calc(65px + 4%);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d6c6b5 transparent;
+  box-shadow: 0 8px 24px rgba(30, 41, 59, 0.06);
+}
+
+.cursosDisponible {
+  width: 25%;
+  left: 2%;
+}
+
+.cursosDisponible > h1:first-child {
+  margin: 0;
+  padding: 16px;
+  font-size: 16px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.infoCursos {
+  width: 42%;
+  left: 29%;
+}
+
+.añadirCursos {
+  width: 25%;
+  left: 73%;
+}
+
+/* ----- Cursos disponibles (grid: título/profe full, editar/eliminar 2 cols) ----- */
+
+.cursos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border-soft);
+  transition: background-color 0.2s;
+}
+
+.cursos:hover {
+  background-color: var(--bg-cream);
+}
+
+.cursos h1,
+.cursos .profesorAsignado,
+.cursos .asignarProfForm {
+  grid-column: 1 / -1;
+}
+
+.cursos h1 {
+  margin: 0;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.4;
+}
+
+/* Botones y links "Editar/Eliminar" del curso */
+
+.cursos button,
+.cursos a {
+  width: 100%;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.2s ease;
+}
+
+.cursos button:hover,
+.cursos a:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-1px);
+}
+
+.cursos form {
+  margin: 0;
+  width: 100%;
+}
+
+/* ----- Profesor asignado ----- */
+
+.profesorAsignado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background-color: #edf5eb;
+  border-left: 3px solid #78a878;
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  color: #426b42;
+}
+
+.profesorAsignado span {
+  flex: 1;
+}
+
+.profesorAsignado button {
+  width: auto;
+  background-color: #78a878;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profesorAsignado button:hover {
+  background-color: var(--brand-coral-dark);
+}
+
+/* ----- Formulario de asignación ----- */
+
+.asignarProfForm {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.asignarProfForm select {
+  flex: 1;
+  padding: 8px;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  color: var(--ink-primary);
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.asignarProfForm select:focus {
+  outline: 2px solid var(--brand-coral);
+}
+
+.asignarProfForm select option {
+  background-color: white;
+  color: var(--ink-primary);
+}
+
+.asignarProfForm button {
+  width: auto;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.asignarProfForm button:hover {
+  background-color: var(--brand-coral-dark);
+}
+
+/* ----- Profesores (flex column, NO grid 2 columnas) ----- */
+
+.profesores {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px;
+}
+
+.profesores > h1:first-child {
+  margin: 0 0 6px;
+  padding-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: "Fraunces", Georgia, serif;
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.profesor {
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background-color: var(--bg-cream);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profesor h1 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.profesor p {
+  margin: 0;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  font-weight: 400;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.profesor > div,
+.profesor > a,
+.profesor > form {
+  margin-top: 6px;
+}
+
+.profesor a,
+.profesor button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: 0.2s ease;
+  width: auto;
+}
+
+.profesor a:hover,
+.profesor button:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-1px);
+}
+
+.profesor form {
+  display: inline-block;
+  margin-left: 6px;
+}
+
+/* ----- Formularios de alta ----- */
+
+.añadir-modificar-profes {
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.addMenu {
+  padding: 16px;
+}
+
+.addMenu h1 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.addMenu input {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin: 8px 0;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  color: var(--ink-primary);
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+
+.addMenu input::placeholder {
+  color: #94a3b8;
+}
+
+.addMenu input:focus {
+  outline: 2px solid var(--brand-coral);
+}
+
+.addMenu button {
+  width: 100%;
+  padding: 11px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.addMenu button:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-2px);
+}
+
+/* ----- Modo edición (curso / profesor) ----- */
+
+.editar {
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 28px;
+  background-color: var(--panel-white);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(30, 41, 59, 0.06);
+}
+
+.editar h1 {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.editar form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.editar input {
+  padding: 10px 12px;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  color: var(--ink-primary);
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+
+.editar input:focus {
+  outline: 2px solid var(--brand-coral);
+}
+
+.editar button {
+  padding: 11px;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.editar button:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-2px);
+}
+
+.editar a {
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding: 8px;
+}
+
+.editar a:hover {
+  color: var(--brand-coral);
+}
+
+/* ----- Errores y mensajes de Django ----- */
+
+/* ----- Errores y mensajes de Django (esquina inferior derecha) ----- */
+
+.errores,
+.messages {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  left: auto;
+  top: auto;
+  transform: none;
+  z-index: 100;
+  width: 340px;
+  max-width: calc(100% - 32px);
+  max-height: 50vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d6c6b5 transparent;
+  animation: slideInRight 0.3s ease-out;
+}
+
+.errores {
+  padding: 14px 16px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(220, 38, 38, 0.18);
+}
+
+.errores h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #dc2626;
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.errores p {
+  margin: 4px 0;
+  font-size: 12.5px;
+  color: #7f1d1d;
+  line-height: 1.4;
+}
+
+.messages {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.messages li {
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  background-color: #dbeafe;
+  border: 1px solid #93c5fd;
+  border-left: 4px solid #2563eb;
+  border-radius: 12px;
+  color: #1e40af;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.15);
+}
+
+.messages li.error {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  border-left-color: #dc2626;
+  color: #991b1b;
+}
+
+.messages li.success {
+  background-color: #dcfce7;
+  border-color: #86efac;
+  border-left-color: #16a34a;
+  color: #166534;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ----- Responsive ----- */
+
+@media (max-width: 900px) {
+  .globalPage {
+    overflow: auto;
+  }
+
+  .topGrid {
+    padding: 10px 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .topGrid .logo {
+    height: 42px;
+  }
+
+  .topGrid > h1 {
+    font-size: 16px;
+  }
+
+  .topGrid > h1 + h1 {
+    font-size: 12px;
+    padding-left: 10px;
+  }
+
+  .botonera {
+    padding: 0;
+  }
+
+  .botonera .btn,
+  .botonera button {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  .cursosDisponible,
+  .infoCursos,
+  .añadirCursos {
+    position: relative;
+    width: 94%;
+    height: auto;
+    max-height: 500px;
+    left: auto;
+    top: auto;
+    margin: 16px auto;
+  }
+
+  .editar {
+    margin: 20px auto;
+    padding: 20px;
+  }
+}
