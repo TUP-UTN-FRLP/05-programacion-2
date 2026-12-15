@@ -121,4 +121,4 @@ class RazaFormularioTests(TestCase):
         )
         self.assertRedirects(respuesta, reverse('mascotas:raza_lista'))
         self.shar_pei.refresh_from_db()
-        self.assertEqual(self.shar_pei.nombre, 'SHAR PEI')
+        self.assertEqual(self.shar_pei.nombre, 'Shar Pei')

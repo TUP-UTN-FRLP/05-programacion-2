@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views import View
+from django.db.models.functions import Coalesce, Lower
 
 
 #listado con buscador
@@ -34,6 +35,11 @@ class DuenioListView(ListView):
             queryset = queryset.filter(activo=True)
         elif estado == 'suspendidos':
             queryset = queryset.filter(activo=False)
+        # Orden de la A a la Z: apellido (personas físicas) o razón social (jurídicas),
+        # y después el nombre.
+        queryset = queryset.annotate(
+            clave_orden=Lower(Coalesce('personafisica__apellido', 'nombre'))
+        ).order_by('clave_orden', 'nombre')
         return queryset
 
     def get_context_data(self, **kwargs):
@@ -74,6 +80,11 @@ class MascotaDelDuenioCreateView(SuccessMessageMixin, CreateView):
             return redirect('duenios:detalle', pk=self.duenio.pk)
         return super().dispatch(request, *args, **kwargs)
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['duenio'] = self.duenio
+        return kwargs
+    
     @transaction.atomic
     def form_valid(self, form):
         respuesta = super().form_valid(form)
