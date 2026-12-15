@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ object.apellido }}, {{ object.nombre }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+    <h1 class="h3 mb-0">{{ object.apellido }}, {{ object.nombre }}</h1>
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-primary" href="{% url 'cliente:editar' object.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+        <a class="btn btn-outline-danger" href="{% url 'cliente:eliminar' object.pk %}"><i class="bi bi-trash"></i> Eliminar</a>
+        <a class="btn btn-outline-secondary" href="{% url 'cliente:lista' %}">Volver</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-secondary fw-normal">DNI</dt>
+            <dd class="col-sm-9">{{ object.dni }}</dd>
+            <dt class="col-sm-3 text-secondary fw-normal">Teléfono</dt>
+            <dd class="col-sm-9">{{ object.telefono }}</dd>
+            <dt class="col-sm-3 text-secondary fw-normal">Ciudad de residencia</dt>
+            <dd class="col-sm-9">{{ object.ciudad|default:"No cargada" }}</dd>
+            <dt class="col-sm-3 text-secondary fw-normal mb-0">Ciudad donde está ahora</dt>
+            <dd class="col-sm-9 mb-0">{{ object.ciudad_actual|default:"No cargada" }}</dd>
+        </dl>
+    </div>
+</div>
+
+{# "reservas" la manda la vista (None si la app reserva todavía no existe) #}
+{% if reservas is not None %}
+<h2 class="h5 mb-3">Reservas del cliente</h2>
+<div class="table-responsive shadow-sm rounded mb-3">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-light">
+            <tr><th>Cancha</th><th>Fecha</th><th>Inicio</th><th>Duración</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for r in reservas %}
+            <tr>
+                <td>{{ r.cancha }}</td>
+                <td>{{ r.fecha|date:"d/m/Y" }}</td>
+                <td>{{ r.hora_inicio|time:"H:i" }}</td>
+                <td>{{ r.duracion_horas }} hs</td>
+                <td>{% url 'reserva:reserva_detail' r.pk as u_reserva %}{% if u_reserva %}<a href="{{ u_reserva }}" class="btn btn-outline-secondary btn-sm">Ver</a>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-secondary py-4">Este cliente todavía no tiene reservas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% url 'reserva:reserva_create' as u_nueva %}
+{% if u_nueva %}<a class="btn btn-primary" href="{{ u_nueva }}?cliente={{ object.pk }}"><i class="bi bi-plus-lg"></i> Nueva reserva para este cliente</a>{% endif %}
+{% endif %}
+{% endblock %}

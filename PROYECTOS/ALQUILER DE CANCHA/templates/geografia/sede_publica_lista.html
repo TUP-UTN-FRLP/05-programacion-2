@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Sedes disponibles{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Sedes disponibles</h1>
+        <p class="text-secondary mb-0">Dónde están ubicadas nuestras canchas.</p>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-4 align-items-end">
+    <div class="col-auto">
+        <label class="form-label mb-0" for="ciudad">Ciudad</label>
+        <select name="ciudad" id="ciudad" class="form-select" onchange="this.form.submit()">
+            <option value="">Todas las ciudades</option>
+            {% for ciudad in ciudades %}
+                <option value="{{ ciudad.pk }}" {% if ciudad_seleccionada == ciudad.pk|stringformat:"s" %}selected{% endif %}>
+                    {{ ciudad.nombre }} ({{ ciudad.provincia.nombre }})
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    {% if ciudad_seleccionada %}
+        <div class="col-auto">
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'geografia:sede_publica' %}">Limpiar</a>
+        </div>
+    {% endif %}
+</form>
+
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Sede</th>
+                <th>Ciudad</th>
+                <th>Provincia</th>
+                <th>Dirección</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sede in sedes %}
+            <tr>
+                <td><strong>{{ sede.nombre }}</strong></td>
+                <td>{{ sede.ciudad.nombre }}</td>
+                <td>{{ sede.ciudad.provincia.nombre }}</td>
+                <td>{{ sede.direccion|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center text-secondary py-4">No se encontraron sedes para la ciudad seleccionada.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
