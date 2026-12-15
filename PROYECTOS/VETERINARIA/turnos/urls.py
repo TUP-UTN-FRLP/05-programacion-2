@@ -12,5 +12,6 @@ urlpatterns = [
     path('<int:pk>/', views.TurnoDetailView.as_view(), name='detalle'),
     path('<int:pk>/cancelar/', views.CancelarTurnoView.as_view(), name='cancelar'),
     path('semana/', views.AgendaSemanaView.as_view(), name='semana'),
+    path('guardia/', views.GuardiaView.as_view(), name='guardia'),
 
 ]

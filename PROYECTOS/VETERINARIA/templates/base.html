@@ -54,7 +54,10 @@
                         <a class="nav-link" href="{% url 'turnos:lista' %}"><i class="bi bi-calendar-check"></i> Turnos</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'consultas:lista' %}"></i> Consultas</a>
+                        <a class="nav-link" href="{% url 'turnos:guardia' %}"><i class="bi bi-hospital"></i> Urgencias</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'consultas:lista' %}"><i class="bi bi-clipboard2-pulse"></i> Consultas</a>
                     </li>
                     {% elif user.is_authenticated %}
                     <li class="nav-item">

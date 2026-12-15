@@ -18,6 +18,16 @@ class MascotaDuenioFormSet(BaseInlineFormSet):
         if principales != 1:
             raise ValidationError('Tiene que haber exactamente un responsable principal.')
 
+        mascota = self.instance
+        if mascota.activa:
+            for fila in filas:
+                duenio = fila.get('duenio')
+                if duenio and mascota.mascotas_iguales_de(duenio).exists():
+                    raise ValidationError(
+                        f'{duenio} ya tiene una mascota activa con los mismos datos '
+                        '(nombre, raza, sexo, nacimiento, color y castrado). '
+                        'Si es la misma, no la cargues de nuevo.'
+                    )
 
 class MascotaDuenioInline(admin.TabularInline):
     model = MascotaDuenio

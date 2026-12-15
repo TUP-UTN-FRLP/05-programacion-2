@@ -117,7 +117,8 @@ class MascotaDelDuenioForm(forms.ModelForm):
             'microchip': forms.TextInput(attrs={'inputmode': 'numeric'}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, duenio=None, **kwargs):
+        self.duenio = duenio
         super().__init__(*args, **kwargs)
         self.fields['raza'].queryset = Raza.objects.select_related('especie')
         self.fields['raza'].empty_label = 'Elegí una raza'
@@ -129,4 +130,24 @@ class MascotaDelDuenioForm(forms.ModelForm):
             else:
                 campo.widget.attrs['class'] = 'form-control'
 
+    def clean(self):
+        datos = super().clean()
+        # Si algún campo ya tiene error, no comparamos todavía.
+        if self.errors or self.duenio is None:
+            return datos
+
+        candidata = Mascota(
+            nombre=datos.get('nombre'),
+            raza=datos.get('raza'),
+            sexo=datos.get('sexo'),
+            fecha_nacimiento=datos.get('fecha_nacimiento'),
+            color=datos.get('color', ''),
+            castrado=datos.get('castrado', False),
+        )
+        if candidata.mascotas_iguales_de(self.duenio).exists():
+            raise forms.ValidationError(
+                f'{self.duenio} ya tiene una mascota activa con los mismos datos. '
+                'Si es la misma, no la cargues de nuevo.'
+            )
+        return datos
     
