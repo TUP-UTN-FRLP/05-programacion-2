@@ -11,6 +11,20 @@
 
 {% block content %}
 
+<div class="mb-3">
+    {% with principal=mascota.mascota_duenios.first %}
+        {% if principal %}
+            <a href="{% url 'duenios:detalle' principal.duenio.pk %}" class="btn btn-success btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver a la ficha de {{ principal.duenio }}
+            </a>
+        {% else %}
+            <a href="{% url 'duenios:lista' %}" class="btn btn-success btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver al listado de dueños
+            </a>
+        {% endif %}
+    {% endwith %}
+</div>
+
 <!-- Encabezado de la página -->
 <div class="mb-4">
     <div class="ficha-etiqueta text-success mb-1">
