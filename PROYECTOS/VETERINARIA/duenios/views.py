@@ -80,6 +80,11 @@ class MascotaDelDuenioCreateView(SuccessMessageMixin, CreateView):
             return redirect('duenios:detalle', pk=self.duenio.pk)
         return super().dispatch(request, *args, **kwargs)
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['duenio'] = self.duenio
+        return kwargs
+    
     @transaction.atomic
     def form_valid(self, form):
         respuesta = super().form_valid(form)
