@@ -1,0 +1,208 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Portal de soporte técnico{% endblock %} | te.ayudo</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/logo/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/logo/apple-touch-icon.png' %}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    {# ---------- Portada: fotos de fondo que se van fundiendo (carousel de Bootstrap con efecto fade) ---------- #}
+    <header class="portada">
+        <div id="portadaFondos" class="carousel slide carousel-fade portada-fondos"
+             data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="false" aria-hidden="true">
+            <div class="carousel-inner h-100">
+                <div class="carousel-item h-100 active">
+                    <div class="portada-imagen" style="background-image: url('{% static 'img/portada/fondo1.jpg' %}');"></div>
+                </div>
+                <div class="carousel-item h-100">
+                    <div class="portada-imagen" style="background-image: url('{% static 'img/portada/fondo2.jpg' %}');"></div>
+                </div>
+                <div class="carousel-item h-100">
+                    <div class="portada-imagen" style="background-image: url('{% static 'img/portada/fondo3.jpg' %}');"></div>
+                </div>
+            </div>
+        </div>
+        <div class="portada-velo"></div>
+
+        <div class="container-xxl portada-contenido">
+            <div>
+                <h1 class="portada-titulo">Portal de soporte técnico</h1>
+                <p class="portada-subtitulo">Que ningún pedido de su equipo se pierda</p>
+            </div>
+            <div class="portada-logo d-none d-sm-flex" aria-hidden="true">
+                <img class="portada-logo-img" src="{% static 'img/logo/teayudo-icono.png' %}" alt="">
+            </div>
+        </div>
+    </header>
+
+    {# ---------- Menú: queda montado sobre la portada y se fija arriba al hacer scroll (sticky-top) ---------- #}
+    <div class="menu-contenedor sticky-top">
+        <div class="container-xxl">
+            <nav class="navbar navbar-expand-lg menu-pildora" data-bs-theme="dark" aria-label="Menú principal">
+                <a class="navbar-brand menu-marca" href="{% url 'inicio' %}">
+                    <img class="menu-marca-texto" src="{% static 'img/logo/teayudo-texto.png' %}" alt="te.ayudo">
+                </a>
+
+                {% if perfil %}
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                        aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menu">
+                    {% with app=request.resolver_match.app_name vista=request.resolver_match.url_name filtro=request.GET.asignacion %}
+                    <ul class="navbar-nav me-auto align-items-lg-center gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link menu-inicio{% if not app %} active{% endif %}" href="{% url 'inicio' %}" aria-label="Inicio">
+                                <i class="bi bi-house-door"></i><span class="d-lg-none ms-2">Inicio</span>
+                            </a>
+                        </li>
+                        {% if perfil.es_interno %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if app == 'tickets' and filtro != 'mios' %} active{% endif %}" href="{% url 'tickets:listado' %}">
+                                <i class="bi bi-ticket-detailed me-1"></i> Tickets
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if app == 'tickets' and filtro == 'mios' %} active{% endif %}" href="{% url 'tickets:listado' %}?asignacion=mios">
+                                <i class="bi bi-person-check me-1"></i> Asignados a mí
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle{% if app == 'usuarios' or app == 'categorias' %} active{% endif %}" href="#"
+                               role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-gear me-1"></i> Gestión
+                            </a>
+                            <ul class="dropdown-menu shadow border-0" data-bs-theme="light">
+                                <li><a class="dropdown-item" href="{% url 'usuarios:listado' %}"><i class="bi bi-people me-2"></i>Usuarios</a></li>
+                                <li><a class="dropdown-item" href="{% url 'usuarios:roles' %}"><i class="bi bi-diagram-3 me-2"></i>Roles y áreas</a></li>
+                                <li><a class="dropdown-item" href="{% url 'categorias:listado' %}"><i class="bi bi-tags me-2"></i>Categorías</a></li>
+                                {% if request.user.is_staff %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-shield-lock me-2"></i>Admin de Django</a></li>
+                                {% endif %}
+                            </ul>
+                        </li>
+                        {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if app == 'tickets' and vista == 'alta' %} active{% endif %}" href="{% url 'tickets:alta' %}" data-modal>
+                                <i class="bi bi-plus-circle me-1"></i> Generar ticket
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link{% if app == 'tickets' and vista != 'alta' %} active{% endif %}" href="{% url 'tickets:listado' %}">
+                                <i class="bi bi-search me-1"></i> Mis tickets
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    {% endwith %}
+
+                    <div class="d-flex align-items-center gap-3 py-2 py-lg-0">
+                        <a class="menu-circulo position-relative me-2"
+                           href="{% url 'tickets:listado' %}{% if perfil.es_interno %}?asignacion=sin_asignar{% endif %}"
+                           title="{{ avisos_texto }}" aria-label="{{ avisos_texto }}: {{ avisos }}">
+                            <i class="bi bi-bell"></i>
+                            {% if avisos %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ avisos }}</span>
+                            {% endif %}
+                        </a>
+                        {# Nombre + avatar: al hacer clic se despliega la tarjeta con los datos del usuario. #}
+                        <div class="dropdown">
+                            <button type="button" class="menu-usuario" data-bs-toggle="dropdown" data-bs-display="static"
+                                    aria-expanded="false" aria-label="Ver mis datos">
+                                <span class="menu-saludo">Hola, {{ perfil.nombre_corto }}!</span>
+                                <span class="menu-avatar{% if perfil.es_interno %} soporte{% endif %}">{{ perfil.iniciales }}</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end shadow border-0 tarjeta-usuario" data-bs-theme="light">
+                                <div class="tarjeta-usuario-cab">
+                                    <span class="menu-avatar tarjeta-usuario-avatar{% if perfil.es_interno %} soporte{% endif %}">{{ perfil.iniciales }}</span>
+                                    <div class="min-w-0">
+                                        <div class="tarjeta-usuario-nombre">{{ perfil.nombre }}</div>
+                                        <span class="badge rounded-pill tarjeta-usuario-rol">
+                                            <i class="bi {% if perfil.es_interno %}bi-headset{% else %}bi-person{% endif %} me-1"></i>{{ perfil.rol }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <dl class="tarjeta-usuario-datos">
+                                    <dt><i class="bi bi-person-vcard"></i>Legajo</dt>
+                                    <dd>{{ perfil.legajo }}</dd>
+                                    <dt><i class="bi bi-envelope"></i>Email</dt>
+                                    <dd><a href="mailto:{{ perfil.email }}">{{ perfil.email }}</a></dd>
+                                    <dt><i class="bi bi-building"></i>Tipo</dt>
+                                    <dd>{% if perfil.es_interno %}Personal interno{% else %}Usuario externo{% endif %}</dd>
+                                    <dt><i class="bi bi-clock-history"></i>Último ingreso</dt>
+                                    <dd>{{ user.last_login|date:"d/m/Y H:i"|default:"—" }}</dd>
+                                </dl>
+                                <div class="tarjeta-usuario-pie">
+                                    <form method="post" action="{% url 'logout' %}" class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary w-100">
+                                            <i class="bi bi-box-arrow-right me-1"></i> Salir
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <form method="post" action="{% url 'logout' %}" class="m-0 menu-salir">
+                            {% csrf_token %}
+                            <button type="submit" class="menu-circulo" title="Salir" aria-label="Salir">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            </nav>
+        </div>
+    </div>
+
+    <main class="container-xxl py-4 flex-grow-1">
+        {# Si la página se pidió desde el modal, los mensajes se guardan para cuando se cargue de verdad. #}
+        {% if not es_modal %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% block cabecera %}{% endblock %}
+        {% block contenido %}{% endblock %}
+        {% block pie %}{% endblock %}
+    </main>
+
+    <footer class="container-xxl pie-portal">
+        <div class="pie-producto">
+            <img src="{% static 'img/logo/teayudo-texto.png' %}" alt="te.ayudo">
+            <span class="pie-separador" aria-hidden="true"></span>
+            <span>Portal de soporte técnico</span>
+        </div>
+        <div class="pie-empresa">
+            <span>Un producto de</span>
+            <img src="{% static 'img/logo/globalsoft.png' %}" alt="GlobalSoft · Enterprise Software">
+        </div>
+    </footer>
+
+    {% if perfil %}
+    {# Modal donde se abren los tickets y el formulario de nuevo ticket (lo maneja js/modal-tickets.js). #}
+    <div class="modal fade" id="modalTicket" tabindex="-1" aria-label="Ticket" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-md-down">
+            <div class="modal-content" id="modalTicketContenido"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/selects.js' %}"></script>
+    <script src="{% static 'js/modal-tickets.js' %}"></script>
+    <script src="{% static 'js/tooltips.js' %}"></script>
+</body>
+</html>

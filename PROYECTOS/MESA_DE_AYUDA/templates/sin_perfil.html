@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Sin perfil{% endblock %}
+{% block contenido %}
+<div class="card" style="max-width: 640px;">
+    <div class="card-body">
+        <h1 class="h4">Tu cuenta no tiene perfil en la Mesa de ayuda</h1>
+        <p>La cuenta <strong>{{ request.user.username }}</strong> puede entrar al sistema pero no está dada de alta como usuario externo ni interno.</p>
+        <p class="mb-0">
+            {% if request.user.is_staff %}<a class="btn btn-primary" href="{% url 'admin:index' %}">Ir al admin</a>{% endif %}
+            <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button class="btn btn-outline-secondary">Salir</button></form>
+        </p>
+    </div>
+</div>
+{% endblock %}

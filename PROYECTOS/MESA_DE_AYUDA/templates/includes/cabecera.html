@@ -1,0 +1,13 @@
+{% comment %}
+Cabecera con ícono, rótulo, título y explicación. En el modal es el encabezado (con botón de cerrar);
+en la página, una tarjeta. Uso: include "includes/cabecera.html" with clase=... icono=... rotulo=... titulo=... explica=...
+{% endcomment %}
+<div class="{% if es_modal %}modal-header{% else %}estado-cab-pagina mb-4{% endif %} estado-cabecera {{ clase|default:'estado-cab-nuevo' }}">
+    <span class="estado-cab-icono" aria-hidden="true"><i class="bi {{ icono }}"></i></span>
+    <div class="flex-grow-1 min-w-0">
+        <div class="estado-cab-nombre">{{ rotulo }}</div>
+        <h1 class="estado-cab-titulo">{{ titulo }}</h1>
+        {% if explica %}<div class="estado-cab-explica">{{ explica }}</div>{% endif %}
+    </div>
+    {% if es_modal %}<button type="button" class="btn-close ms-3 align-self-start" data-bs-dismiss="modal" aria-label="Cerrar"></button>{% endif %}
+</div>
