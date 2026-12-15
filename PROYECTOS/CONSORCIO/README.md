@@ -68,3 +68,16 @@ Contraseña de todos los usuarios de la demo: `consorcio123`.
 - Estas reglas valen también en el admin de Django.
 - El PDF de la expensa se descarga desde su detalle (administración y portal). Cada
   vecino solo puede ver y descargar las expensas de sus unidades.
+
+## Mejoras futuras
+
+- **Gasto cargado mientras se generan las expensas.** Guardar un gasto primero
+  comprueba que el período no esté emitido y después lo guarda. Si justo en ese
+  momento otra persona genera las expensas de ese mes, el gasto podría quedar en un
+  período ya emitido. Con SQLite y un solo administrador es muy poco probable. Se
+  resolvería bloqueando una fila que represente al período (`select_for_update`)
+  tanto al guardar gastos como al generar.
+- **`cargar_demo` y un usuario `gaston` ajeno.** Si la base tiene un usuario
+  `gaston` que no es el de la demo, que está desactivado y no tiene inquilinos, la
+  demo lo reactiva al crear el inquilino. Es un comando solo para desarrollo; se
+  resolvería con un nombre de usuario reservado para la demo o pidiendo confirmación.
