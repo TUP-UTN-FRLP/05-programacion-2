@@ -40,9 +40,14 @@
            {% if app == 'unidades' %}aria-current="page"{% endif %}>
           <i class="bi bi-door-open"></i>Unidades
         </a>
-        <a class="sidebar-link{% if app == 'expensas' %} activo{% endif %}" href="{% url 'expensas:lista' %}"
-           {% if app == 'expensas' %}aria-current="page"{% endif %}>
+        {# Gastos vive en la app expensas: sus vistas se llaman gastos, gasto_crear, ... #}
+        <a class="sidebar-link{% if app == 'expensas' and 'gasto' not in vista %} activo{% endif %}" href="{% url 'expensas:lista' %}"
+           {% if app == 'expensas' and 'gasto' not in vista %}aria-current="page"{% endif %}>
           <i class="bi bi-receipt"></i>Expensas
+        </a>
+        <a class="sidebar-link{% if app == 'expensas' and 'gasto' in vista %} activo{% endif %}" href="{% url 'expensas:gastos' %}"
+           {% if app == 'expensas' and 'gasto' in vista %}aria-current="page"{% endif %}>
+          <i class="bi bi-wallet2"></i>Gastos
         </a>
         {% if user.is_staff %}
           <span class="sidebar-seccion">Sistema</span>

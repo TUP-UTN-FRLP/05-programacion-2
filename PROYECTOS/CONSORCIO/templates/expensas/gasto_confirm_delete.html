@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load l10n %}{# unlocalize: el año en URLs y campos ocultos va como 2027, no 2.027 #}
+
+{% block titulo %}Eliminar gasto{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Gastos</p>{% endblock %}
+{% block encabezado_titulo %}Eliminar gasto{% endblock %}
+{% block encabezado_subtitulo %}Esta acción no se puede deshacer{% endblock %}
+
+{% block contenido %}
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <form method="post" class="card card-body">
+      {% csrf_token %}
+      <div class="d-flex gap-3 align-items-start">
+        <span class="kpi-icono kpi-peligro"><i class="bi bi-exclamation-triangle"></i></span>
+        <p class="mb-0">¿Seguro que querés eliminar el gasto <strong>{{ gasto.concepto }}</strong>,
+          período <strong>{{ gasto.periodo }}</strong>, por <strong>${{ gasto.monto }}</strong>?</p>
+      </div>
+      <div class="form-botones">
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i>Sí, eliminar</button>
+        <a href="{% url 'expensas:gastos' %}?mes={{ gasto.mes|unlocalize }}&amp;anio={{ gasto.anio|unlocalize }}" class="btn btn-light">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+{% endblock %}

@@ -207,6 +207,9 @@ class AdministracionAnulaCuponesTests(CuponesTestCase):
             'cupones-TOTAL_FORMS': 1, 'cupones-INITIAL_FORMS': 1,
             'cupones-MIN_NUM_FORMS': 0, 'cupones-MAX_NUM_FORMS': 1000,
             'cupones-0-id': self.pendiente.pk, 'cupones-0-expensa': self.expensa.pk,
+            # Inline del detalle de gastos (de solo lectura; esta expensa no tiene ítems).
+            'items-TOTAL_FORMS': 0, 'items-INITIAL_FORMS': 0,
+            'items-MIN_NUM_FORMS': 0, 'items-MAX_NUM_FORMS': 1000,
         })
         self.assertEqual(respuesta.status_code, 302)
         self.assert_anulado()

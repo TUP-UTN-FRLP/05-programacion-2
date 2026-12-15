@@ -79,6 +79,7 @@ class MiExpensaView(SoloPortalMixin, DetailView):
         cupones = self.object.cupones.select_related('pagado_por__propietario')
         contexto['cupon_pago'] = cupones.filter(estado=CuponPago.Estado.PAGADO).first()
         contexto['cupon_pendiente'] = next((c for c in cupones if c.vigente), None)
+        contexto['detalle'] = servicios.detalle_de_expensa(self.object)
         return contexto
 
 

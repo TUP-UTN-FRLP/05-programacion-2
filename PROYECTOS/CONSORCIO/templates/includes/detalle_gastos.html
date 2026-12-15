@@ -1,0 +1,40 @@
+{% comment %}
+  Detalle de gastos de una expensa (administración y portal). Uso:
+  {% include 'includes/detalle_gastos.html' with url_pdf=url_pdf %}
+  Necesita `expensa` y `detalle` (servicios.detalle_de_expensa) en el contexto.
+  Sin detalle (expensas viejas o cargadas a mano) no se muestra ningún porcentaje.
+{% endcomment %}
+<div class="card mt-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h2 class="card-titulo">Detalle de gastos</h2>
+    {% if url_pdf %}
+      <a href="{{ url_pdf }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-pdf"></i>Descargar PDF</a>
+    {% endif %}
+  </div>
+  {% if detalle.items %}
+    <div class="card-body pb-0">
+      <p class="dato-secundario mb-0">Porcentaje aplicado a la unidad: {{ detalle.porcentaje }}%</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table tabla">
+        <thead>
+          <tr><th>Concepto</th><th class="text-end">Total del edificio</th><th class="text-end">Paga la unidad</th></tr>
+        </thead>
+        <tbody>
+          {% for item in detalle.items %}
+            <tr>
+              <td>{{ item.concepto }}</td>
+              <td class="monto">${{ item.monto_gasto }}</td>
+              <td class="monto">${{ item.monto }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td>Total</td><td class="monto">${{ detalle.total_edificio }}</td><td class="monto">${{ expensa.monto }}</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  {% else %}
+    {% include 'includes/vacio.html' with icono='list-ul' titulo='Esta expensa no tiene detalle de gastos' %}
+  {% endif %}
+</div>

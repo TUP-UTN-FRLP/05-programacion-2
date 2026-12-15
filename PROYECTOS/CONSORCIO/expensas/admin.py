@@ -2,7 +2,17 @@ from django.contrib import admin, messages
 from django.db import transaction
 
 from . import servicios
-from .models import CuponPago, Expensa
+from .forms import ExpensaAdminForm, GastoAdminForm
+from .models import CuponPago, Expensa, Gasto, ItemExpensa
+
+
+def sin_borrado_masivo(acciones):
+    """
+    Saca la acción "Eliminar seleccionados": borra en bloque sin pasar por las
+    reglas de cada objeto. Gastos y expensas se borran de a uno.
+    """
+    acciones.pop('delete_selected', None)
+    return acciones
 
 
 class SoloLecturaMixin:
@@ -26,6 +36,41 @@ class CuponPagoInline(SoloLecturaMixin, admin.TabularInline):
     show_change_link = True
 
 
+class ItemExpensaInline(SoloLecturaMixin, admin.TabularInline):
+    """
+    El detalle de gastos se crea solo al generar las expensas: acá, solo lectura.
+    (ItemExpensa no se registra aparte: si estuviera registrado sin permiso de
+    borrar, el admin no dejaría borrar una expensa impaga que tiene detalle.)
+    """
+    model = ItemExpensa
+    fields = ['categoria', 'descripcion', 'monto_gasto', 'porcentaje', 'monto']
+    readonly_fields = fields
+    extra = 0
+
+
+@admin.register(Gasto)
+class GastoAdmin(admin.ModelAdmin):
+    # Las reglas (período emitido) están en GastoAdminForm.clean(): se ven como
+    # mensaje en el formulario.
+    form = GastoAdminForm
+    list_display = ['periodo', 'categoria', 'descripcion', 'monto']
+    list_filter = ['anio', 'mes', 'categoria']
+    search_fields = ['descripcion']
+
+    @admin.display(description='Período', ordering='anio')
+    def periodo(self, gasto):
+        return gasto.periodo
+
+    def has_delete_permission(self, request, obj=None):
+        # Borrar no tiene formulario: el gasto de un período emitido no se puede borrar.
+        if obj is not None and servicios.periodo_emitido(obj.mes, obj.anio):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        return sin_borrado_masivo(super().get_actions(request))
+
+
 @admin.register(CuponPago)
 class CuponPagoAdmin(SoloLecturaMixin, admin.ModelAdmin):
     list_display = ['codigo', 'expensa', 'monto', 'estado', 'pagado_por', 'pagado_en']
@@ -38,6 +83,9 @@ class CuponPagoAdmin(SoloLecturaMixin, admin.ModelAdmin):
 
 @admin.register(Expensa)
 class ExpensaAdmin(admin.ModelAdmin):
+    # ExpensaAdminForm.clean(): una pagada no cambia nada y una con detalle no
+    # cambia unidad, período ni monto (mensaje en el formulario, no error 500).
+    form = ExpensaAdminForm
     list_display = ['unidad', 'titular', 'periodo', 'monto', 'pagada', 'fecha_pago']
     list_filter = ['pagada', 'anio', 'mes']
     list_select_related = ['unidad__titular']
@@ -45,7 +93,16 @@ class ExpensaAdmin(admin.ModelAdmin):
     autocomplete_fields = ['unidad']
     list_per_page = 50
     actions = ['marcar_como_pagadas']
-    inlines = [CuponPagoInline]
+    inlines = [ItemExpensaInline, CuponPagoInline]
+
+    def has_delete_permission(self, request, obj=None):
+        # Una expensa pagada no se borra (como en la pantalla de administración).
+        if obj is not None and obj.pagada:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        return sin_borrado_masivo(super().get_actions(request))
 
     def save_model(self, request, obj, form, change):
         # Editar a mano (monto, período, o marcarla pagada) deja sin efecto los

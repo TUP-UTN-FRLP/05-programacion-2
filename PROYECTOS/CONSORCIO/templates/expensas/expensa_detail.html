@@ -9,7 +9,10 @@
   <a href="{% url 'expensas:lista' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i>Volver</a>
   {% if not expensa.pagada %}
     <a href="{% url 'expensas:eliminar' expensa.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i>Eliminar</a>
-    <a href="{% url 'expensas:editar' expensa.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i>Editar</a>
+    {# Con detalle de gastos no se edita: se elimina y se vuelve a generar #}
+    {% if not detalle.items %}
+      <a href="{% url 'expensas:editar' expensa.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i>Editar</a>
+    {% endif %}
     <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-success"><i class="bi bi-cash-coin"></i>Registrar pago</a>
   {% endif %}
 {% endblock %}
@@ -39,6 +42,8 @@
       </div>
     </div>
   </div></div>
+
+  {% include 'includes/detalle_gastos.html' %}
 
   <div class="card mt-3">
     <div class="card-header"><h2 class="card-titulo">Cupones de pago</h2></div>

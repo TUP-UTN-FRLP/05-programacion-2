@@ -10,15 +10,15 @@ from consorcio.permisos import SoloStaffMixin
 from unidades.models import Unidad
 
 from . import servicios
-from .forms import ExpensaForm, GenerarExpensasForm
-from .models import Expensa
+from .forms import ExpensaForm, GastoForm, GenerarExpensasForm, PeriodoForm, periodo_elegido
+from .models import Expensa, Gasto
 
 
 class ExpensaListView(SoloStaffMixin, ListView):
     model = Expensa
 
     def get_queryset(self):
-        expensas = Expensa.objects.select_related('unidad__titular')
+        expensas = servicios.con_marca_de_detalle(Expensa.objects.select_related('unidad__titular'))
         return servicios.filtrar_por_estado(expensas, self.request.GET.get('estado'))
 
     def get_context_data(self, **kwargs):
@@ -36,6 +36,7 @@ class ExpensaDetailView(SoloStaffMixin, DetailView):
         contexto['cupones'] = self.object.cupones.select_related(
             'generado_por__propietario', 'pagado_por__propietario',
         )
+        contexto['detalle'] = servicios.detalle_de_expensa(self.object)
         return contexto
 
 
@@ -74,14 +75,34 @@ class SoloImpagaMixin:
         return super().dispatch(request, *args, **kwargs)
 
 
-class ExpensaUpdateView(SoloStaffMixin, SoloImpagaMixin, UpdateView):
+class SinDetalleMixin:
+    """
+    Una expensa generada con detalle de gastos no se edita (regla:
+    servicios.validar_sin_detalle): se elimina si está impaga y se vuelve a generar.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        expensa = self.get_object()
+        try:
+            servicios.validar_sin_detalle(expensa)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            return redirect('expensas:detalle', pk=expensa.pk)
+        return super().dispatch(request, *args, **kwargs)
+
+
+class ExpensaUpdateView(SoloStaffMixin, SoloImpagaMixin, SinDetalleMixin, UpdateView):
     """Cambia unidad, período y monto. El pago se registra aparte (RegistrarPagoView)."""
     model = Expensa
     form_class = ExpensaForm          # sus campos no incluyen pagada ni fecha_pago
 
     def form_valid(self, form):
         # El servicio guarda y anula los cupones pendientes (tenían el monto viejo).
-        self.object = servicios.actualizar_expensa(form.save(commit=False))
+        try:
+            self.object = servicios.actualizar_expensa(form.save(commit=False))
+        except ValidationError as error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
         messages.success(self.request, 'Expensa actualizada.')
         return redirect(self.get_success_url())
 
@@ -115,18 +136,36 @@ class RegistrarPagoView(SoloStaffMixin, DetailView):
 
 
 class GenerarExpensasView(SoloStaffMixin, FormView):
+    """
+    Dos pasos en la misma pantalla:
+    1. GET ?mes=&anio=: muestra los gastos del período elegido y su total.
+    2. POST (con ese mes y año ocultos): confirma y genera.
+    """
     form_class = GenerarExpensasForm
     template_name = 'expensas/expensa_generar.html'
 
-    def get_initial(self):
-        hoy = timezone.localdate()
-        return {'mes': hoy.month, 'anio': hoy.year}
+    def periodo(self, form):
+        """El período que se está mirando: el del POST si es válido; si no, el de la URL."""
+        if form.is_bound and form.is_valid():
+            return form.cleaned_data['mes'], form.cleaned_data['anio']
+        return periodo_elegido(self.request.GET)
 
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
+        mes, anio = self.periodo(contexto['form'])
+        gastos = list(servicios.gastos_del_periodo(mes, anio))
         unidades = Unidad.objects.select_related('titular')
-        contexto['unidades'] = unidades
-        contexto['suma_porcentajes'] = unidades.aggregate(total=Sum('porcentaje'))['total'] or 0
+        contexto.update({
+            'selector': PeriodoForm(initial={'mes': mes, 'anio': anio}),
+            'mes': mes,
+            'anio': anio,
+            'periodo': f'{mes:02d}/{anio}',
+            'gastos': gastos,
+            'total_gastos': servicios.total_de_gastos(gastos),
+            'emitido': servicios.periodo_emitido(mes, anio),
+            'unidades': unidades,
+            'suma_porcentajes': unidades.aggregate(total=Sum('porcentaje'))['total'] or 0,
+        })
         return contexto
 
     def form_valid(self, form):
@@ -150,3 +189,106 @@ class GenerarExpensasView(SoloStaffMixin, FormView):
             unidades = ', '.join(str(u) for u in resultado.sin_porcentaje)
             messages.info(self.request, f'Sin porcentaje asignado (no se generó): {unidades}.')
         return redirect('expensas:lista')
+
+
+# ---------------------------------------------------------------------------
+# Gastos del edificio (solo administración)
+# ---------------------------------------------------------------------------
+
+def url_gastos(mes, anio):
+    """El listado de Gastos parado en ese período."""
+    return f"{reverse('expensas:gastos')}?mes={mes}&anio={anio}"
+
+
+class GastoListView(SoloStaffMixin, ListView):
+    template_name = 'expensas/gasto_list.html'
+    context_object_name = 'gastos'
+
+    def get_queryset(self):
+        self.mes, self.anio = periodo_elegido(self.request.GET)
+        return servicios.gastos_del_periodo(self.mes, self.anio)
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        gastos = list(contexto['gastos'])
+        mes_siguiente, anio_siguiente = servicios.periodo_siguiente(self.mes, self.anio)
+        contexto.update({
+            'gastos': gastos,
+            'selector': PeriodoForm(initial={'mes': self.mes, 'anio': self.anio}),
+            'mes': self.mes,
+            'anio': self.anio,
+            'periodo': f'{self.mes:02d}/{self.anio}',
+            'periodo_siguiente': f'{mes_siguiente:02d}/{anio_siguiente}',
+            'url_periodo_siguiente': url_gastos(mes_siguiente, anio_siguiente),
+            'total': servicios.total_de_gastos(gastos),
+            'emitido': servicios.periodo_emitido(self.mes, self.anio),
+        })
+        return contexto
+
+
+class PeriodoAbiertoMixin:
+    """
+    Editar y eliminar un gasto solo si su período no está emitido (la regla está
+    en servicios.validar_gasto_modificable). Corta en dispatch: vale para GET y POST.
+    Va DESPUÉS de SoloStaffMixin, como SoloImpagaMixin.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        gasto = self.get_object()
+        try:
+            servicios.validar_gasto_modificable(gasto)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            return redirect(url_gastos(gasto.mes, gasto.anio))
+        return super().dispatch(request, *args, **kwargs)
+
+
+class GuardarGastoMixin:
+    """Alta y edición guardan por el servicio (que vuelve a validar el período)."""
+    model = Gasto
+    form_class = GastoForm
+    template_name = 'expensas/gasto_form.html'
+
+    def form_valid(self, form):
+        try:
+            self.object = servicios.guardar_gasto(form.save(commit=False))
+        except ValidationError as error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
+        messages.success(self.request, f'Gasto "{self.object.concepto}" guardado en {self.object.periodo}.')
+        return redirect(url_gastos(self.object.mes, self.object.anio))
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        contexto['categoria_otros'] = Gasto.Categoria.OTROS.value
+        if self.object is not None:
+            contexto['url_volver'] = url_gastos(self.object.mes, self.object.anio)
+        else:
+            contexto['url_volver'] = url_gastos(*periodo_elegido(self.request.GET))
+        return contexto
+
+
+class GastoCreateView(SoloStaffMixin, GuardarGastoMixin, CreateView):
+    def get_initial(self):
+        mes, anio = periodo_elegido(self.request.GET)
+        return {'mes': mes, 'anio': anio}
+
+
+class GastoUpdateView(SoloStaffMixin, PeriodoAbiertoMixin, GuardarGastoMixin, UpdateView):
+    pass
+
+
+class GastoDeleteView(SoloStaffMixin, PeriodoAbiertoMixin, DeleteView):
+    """GET: confirmación. POST (con CSRF): elimina."""
+    model = Gasto
+    template_name = 'expensas/gasto_confirm_delete.html'
+    context_object_name = 'gasto'
+
+    def form_valid(self, form):
+        try:
+            servicios.eliminar_gasto(self.object)
+        except ValidationError as error:
+            messages.error(self.request, error.messages[0])
+        else:
+            messages.success(self.request, 'Gasto eliminado.')
+        return redirect(url_gastos(self.object.mes, self.object.anio))

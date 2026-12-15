@@ -12,4 +12,8 @@ urlpatterns = [
     path('<int:pk>/editar/', views.ExpensaUpdateView.as_view(), name='editar'),
     path('<int:pk>/eliminar/', views.ExpensaDeleteView.as_view(), name='eliminar'),
     path('<int:pk>/pagar/', views.RegistrarPagoView.as_view(), name='pagar'),
+    path('gastos/', views.GastoListView.as_view(), name='gastos'),
+    path('gastos/nuevo/', views.GastoCreateView.as_view(), name='gasto_crear'),
+    path('gastos/<int:pk>/editar/', views.GastoUpdateView.as_view(), name='gasto_editar'),
+    path('gastos/<int:pk>/eliminar/', views.GastoDeleteView.as_view(), name='gasto_eliminar'),
 ]

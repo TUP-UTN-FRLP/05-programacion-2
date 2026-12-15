@@ -191,6 +191,16 @@ def con_cupon_vigente(expensas):
     return expensas.annotate(tiene_cupon_vigente=Exists(vigentes))
 
 
+def con_marca_de_detalle(expensas):
+    """
+    Marca cada expensa con `tiene_detalle` en la MISMA consulta (Exists), para que
+    el listado no haga una consulta por fila al decidir si muestra "Editar".
+    """
+    return expensas.annotate(
+        tiene_detalle=Exists(ItemExpensa.objects.filter(expensa=OuterRef('pk')))
+    )
+
+
 def nombre_de_usuario(usuario):
     """Cómo mostrar quién generó o pagó un cupón: su nombre según el rol."""
     if usuario is None:
@@ -287,7 +297,7 @@ def generar_expensas_del_mes(mes, anio):
             f'No hay gastos cargados para {mes:02d}/{anio}. Cargalos en "Gastos" antes de generar.'
         )
     montos_gastos = [gasto.monto for gasto in gastos]
-    gasto_total = sum(montos_gastos, Decimal('0'))
+    gasto_total = total_de_gastos(gastos)
 
     resultado = ResultadoGeneracion()
     con_expensa = set(
@@ -346,8 +356,13 @@ def gastos_del_periodo(mes, anio):
 
 
 def total_de_gastos(gastos):
-    """Con 2 decimales siempre (ver sumar_montos)."""
-    return sumar_montos(gastos)
+    """Suma de una lista de gastos ya cargada (sin otra consulta), con 2 decimales."""
+    return sum((gasto.monto for gasto in gastos), Decimal('0')).quantize(CENTAVO)
+
+
+def periodo_siguiente(mes, anio):
+    """(4, 2026) para (3, 2026); (1, 2027) para (12, 2026)."""
+    return (1, anio + 1) if mes == 12 else (mes + 1, anio)
 
 
 def periodo_emitido(mes, anio):
