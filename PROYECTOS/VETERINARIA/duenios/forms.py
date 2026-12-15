@@ -59,18 +59,18 @@ class PersonaFisicaForm(LimpiezaDuenioMixin, forms.ModelForm):
         validar_dni(dni_limpio)
         return dni_limpio
 
-    def clan(self):
+    def clean(self):
         cleaned_data = super().clean()
         dni = cleaned_data.get('dni')
         cuit = cleaned_data.get('cuit_cuil')
 
-        # Combrobar que dni coincida con cuit/cuil 
+        # Comprobar que el DNI coincida con el que está dentro del CUIT/CUIL
         if dni and cuit and len(cuit) == 11:
-            dni_en_cuit = cuit[2,10].lstrip('0')
+            dni_en_cuit = cuit[2:10].lstrip('0')
             if dni_en_cuit != dni.lstrip('0'):
-                self.add_error ('cuit_cuil', 'El CUIT/CUIL no corresponde al DNI cargado.')
-        return cleaned_data    
-
+                self.add_error('cuit_cuil', 'El CUIT/CUIL no corresponde al DNI cargado.')
+        return cleaned_data
+    
 class PersonaJuridicaForm(LimpiezaDuenioMixin, forms.ModelForm):
     class Meta:
         model = PersonaJuridica

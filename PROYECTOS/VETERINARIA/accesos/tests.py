@@ -77,8 +77,8 @@ class ValidacionDNITests(LoginBaseTestCase):
     def test_dni_vacio(self):
         self.assertDNIRechazado('')
 
-    def test_dni_con_menos_de_8_digitos(self):
-        self.assertDNIRechazado('1234567')
+    def test_dni_con_menos_de_7_digitos(self):
+        self.assertDNIRechazado('123456')
 
     def test_dni_con_mas_de_8_digitos(self):
         self.assertDNIRechazado('123456789')
@@ -94,15 +94,41 @@ class ValidacionDNITests(LoginBaseTestCase):
 
     def test_dni_invalido_muestra_el_mensaje_del_validador(self):
         respuesta = self.intentar(dni='123')
-        self.assertContains(respuesta, 'El DNI tiene que tener 8 dígitos, sin puntos.')
+        self.assertContains(respuesta, 'El DNI debe tener 7 u 8 dígitos')
+
+    def test_dni_de_7_digitos_se_acepta(self):
+        usuario = User.objects.create_user(username='1234567', password=CLAVE)
+        self.intentar(dni='1234567')
+        self.assertEqual(int(self.client.session['_auth_user_id']), usuario.pk)
 
     def test_dni_con_espacios_alrededor_se_acepta(self):
         respuesta = self.intentar(dni=f'  {DNI} ')
         self.assertRedirects(respuesta, '/', fetch_redirect_response=False)
 
     def test_dni_invalido_no_suma_intentos_fallidos(self):
-        self.intentar(dni='abc')
+        self.intentar(dni='123')
         self.assertFalse(PerfilSeguridad.objects.filter(user=self.user).exists())
+
+
+class LoginConDNIDeFichaTests(LoginBaseTestCase):
+    """Una cuenta con otro nombre de usuario entra con el DNI de su ficha."""
+
+    def setUp(self):
+        self.empleado = User.objects.create_user(username='recepcion', password=CLAVE, is_staff=True)
+        crear_persona(user=self.empleado)
+
+    def test_con_el_dni_de_su_ficha(self):
+        self.intentar(dni='30111222')
+        self.assertEqual(int(self.client.session['_auth_user_id']), self.empleado.pk)
+
+    def test_con_el_nombre_de_usuario_no_entra(self):
+        respuesta = self.intentar(dni='recepcion')
+        self.assertIn('username', respuesta.context['form'].errors)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_con_clave_mala_suma_el_intento_a_esa_cuenta(self):
+        self.intentar(dni='30111222', clave='mala')
+        self.assertEqual(PerfilSeguridad.objects.get(user=self.empleado).intentos_fallidos, 1)
 
 
 class LoginFallidoTests(LoginBaseTestCase):
@@ -264,8 +290,12 @@ class RegistroTests(TestCase):
         self.assertContains(respuesta, 'Ya existe una cuenta con ese DNI.')
         self.assertEqual(User.objects.count(), 1)
 
+    def test_acepta_un_dni_de_7_digitos(self):
+        self.registrar(dni='1234567')
+        self.assertTrue(User.objects.filter(username='1234567').exists())
+
     def test_dni_invalido(self):
-        for dni in ('', '1234567', '123456789', '1234567a', '12.345.678'):
+        for dni in ('', '123456', '123456789', '1234567a', '12.345.678'):
             with self.subTest(dni=dni):
                 respuesta = self.registrar(dni=dni)
                 self.assertEqual(respuesta.status_code, 200)
@@ -302,6 +332,10 @@ class RegistroTests(TestCase):
     def test_el_login_tiene_link_al_registro(self):
         respuesta = self.client.get(reverse('accesos:login'))
         self.assertContains(respuesta, self.url)
+
+    def test_el_login_tiene_link_al_ingreso_de_administrador(self):
+        respuesta = self.client.get(reverse('accesos:login'))
+        self.assertContains(respuesta, reverse('admin:login'))
 
 
 class CambiarClaveTests(TestCase):
@@ -754,9 +788,9 @@ class AltaDeUsuarioEnElAdminTests(TestCase):
         self.assertTrue(usuario.check_password('Clave-Segura-77'))
 
     def test_rechaza_un_usuario_que_no_es_dni(self):
-        for invalido in ('admin', '1234567', '12.345.678'):
+        for invalido in ('admin', '123456', '12.345.678'):
             respuesta = self.client.post(self.url, self.datos(username=invalido))
-            self.assertContains(respuesta, 'El DNI tiene que tener 8 dígitos')
+            self.assertContains(respuesta, 'El DNI debe tener 7 u 8 dígitos')
             self.assertFalse(get_user_model().objects.filter(username=invalido).exists())
 
     def test_se_sigue_pudiendo_editar_un_usuario_con_otro_nombre(self):
