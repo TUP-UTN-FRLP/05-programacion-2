@@ -88,6 +88,14 @@ class HabitacionModeloTest(TestCase):
         with self.assertRaises(ValidationError) as ctx:
             habitacion.full_clean()
         self.assertIn("precio_noche", ctx.exception.message_dict)
+        
+    def test_str_muestra_numero_camas_y_precio(self):
+        habitacion = Habitacion(
+            numero="301",
+            camas=2,
+            precio_por_noche=Decimal('18000.00'),
+        )
+        self.assertEqual(str(habitacion), "Habitación 301 (2 camas - $18000.00)")
 
 
 class ComodidadModeloTest(TestCase):
