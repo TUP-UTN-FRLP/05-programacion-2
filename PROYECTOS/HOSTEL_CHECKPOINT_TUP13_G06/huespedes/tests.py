@@ -285,6 +285,10 @@ class HuespedVistasTest(TestCase):
         respuesta = self.client.get(reverse("huespedes:detalle_huesped", args=[9999]))
 
         self.assertEqual(respuesta.status_code, 404)
+    
+    def test_listado_muestra_total_de_huespedes(self):
+        response = self.client.get(reverse('huespedes:lista'))
+        self.assertContains(response, "Total de huéspedes: 1")
 
 
 class HuespedAdminTest(TestCase):
