@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
+from .validators import normalizar_nombre
 
 
 class Especie(models.Model):
@@ -21,6 +22,10 @@ class Especie(models.Model):
         repetida = Especie.objects.filter(nombre__iexact=self.nombre).exclude(pk=self.pk)
         if repetida.exists():
             raise ValidationError({'nombre': 'Ya existe una especie con ese nombre.'})
+
+    def save(self, *args, **kwargs):
+        self.nombre = normalizar_nombre(self.nombre)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.nombre
@@ -57,6 +62,10 @@ class Raza(models.Model):
         repetida = Raza.objects.filter(especie_id=self.especie_id, nombre__iexact=self.nombre).exclude(pk=self.pk)
         if repetida.exists():
             raise ValidationError({'nombre': 'Ya existe una raza con ese nombre para esa especie.'})
+
+    def save(self, *args, **kwargs):
+        self.nombre = normalizar_nombre(self.nombre)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.especie} - {self.nombre}'

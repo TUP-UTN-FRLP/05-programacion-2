@@ -90,4 +90,4 @@ class EspecieFormularioTests(TestCase):
         respuesta = self.client.post(reverse('mascotas:especie_editar', args=[self.canino.pk]), {'nombre': 'CANINO'})
         self.assertRedirects(respuesta, reverse('mascotas:especie_lista'))
         self.canino.refresh_from_db()
-        self.assertEqual(self.canino.nombre, 'CANINO')
+        self.assertEqual(self.canino.nombre, 'Canino')
