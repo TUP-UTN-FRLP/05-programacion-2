@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block titulo %}Registrar pago | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera form-cabecera">
+    <div>
+        <p class="eyebrow">Pagos</p>
+        <h1>Registrar pago</h1>
+        <p>Reserva #{{ reserva.pk }} · {{ reserva.cancha.nombre }} · {{ reserva.fecha|date:'d/m/Y' }} · Saldo pendiente: <strong>${{ resumen.saldo|floatformat:"2g" }}</strong></p>
+    </div>
+    <a class="boton boton-secundario" href="{% url 'pagos:reserva' reserva.pk %}">Volver a los pagos</a>
+</div>
+<section class="form-card">
+    <form method="post" class="formulario formulario-amplio">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errores"><p>{{ form.non_field_errors.0 }}</p></div>{% endif %}
+        <div class="form-seccion">
+            <div class="form-seccion-titulo"><h2>Datos del pago</h2><p>Puede ser el total o una parte del saldo.</p></div>
+            <div class="form-grilla form-grilla-reserva">
+                {% for campo in form %}
+                    <div class="campo">{{ campo.label_tag }}{{ campo }}{% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="formulario-acciones formulario-acciones-derecha"><button class="boton" type="submit">Registrar pago</button></div>
+    </form>
+</section>
+{% endblock %}

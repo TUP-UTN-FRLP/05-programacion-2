@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block titulo %}Caja del día | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera gestion-cabecera">
+    <div>
+        <p class="eyebrow">Gestión administrativa</p>
+        <h1>Caja del día</h1>
+        <p>Lo cobrado el {{ fecha|date:'d/m/Y' }}, por medio de pago.</p>
+    </div>
+</div>
+
+{% include 'partials/admin_stats.html' with estadisticas=estadisticas %}
+
+<section class="gestion-listado admin-listado">
+    <form method="get" class="formulario formulario-filtros admin-filtros">
+        <div class="campo"><label for="fecha">Fecha</label><input id="fecha" name="fecha" type="date" value="{{ fecha|date:'Y-m-d' }}"></div>
+        <div class="filtros-acciones"><button class="boton" type="submit">Ver caja</button><a class="boton boton-secundario" href="{% url 'pagos:caja' %}">Hoy</a></div>
+    </form>
+
+    <h2>Total por medio de pago</h2>
+    <div class="tabla-contenedor">
+        <table>
+            <thead><tr><th>Medio de pago</th><th>Cantidad</th><th>Total</th></tr></thead>
+            <tbody>
+                {% for fila in resumen.por_medio %}
+                    <tr>
+                        <td data-etiqueta="Medio de pago">{{ fila.medio }}</td>
+                        <td data-etiqueta="Cantidad">{{ fila.cantidad }}</td>
+                        <td data-etiqueta="Total">${{ fila.total|floatformat:"2g" }}</td>
+                    </tr>
+                {% endfor %}
+                <tr><td data-etiqueta="Medio de pago"><strong>Total</strong></td><td data-etiqueta="Cantidad"><strong>{{ resumen.cantidad }}</strong></td><td data-etiqueta="Total"><strong>${{ resumen.total|floatformat:"2g" }}</strong></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Pagos del día</h2>
+    {% if resumen.pagos %}
+        <div class="tabla-contenedor">
+            <table>
+                <thead><tr><th>Reserva</th><th>Cliente</th><th>Cancha</th><th>Importe</th><th>Medio de pago</th><th>Registró</th></tr></thead>
+                <tbody>
+                    {% for pago in resumen.pagos %}
+                        <tr>
+                            <td data-etiqueta="Reserva"><a href="{% url 'pagos:reserva' pago.reserva_id %}">#{{ pago.reserva_id }}</a></td>
+                            <td data-etiqueta="Cliente">{{ pago.reserva.usuario.email|default:pago.reserva.cliente }}</td>
+                            <td data-etiqueta="Cancha">{{ pago.reserva.cancha.nombre }}</td>
+                            <td data-etiqueta="Importe">${{ pago.importe|floatformat:"2g" }}</td>
+                            <td data-etiqueta="Medio de pago">{{ pago.get_medio_pago_display }}</td>
+                            <td data-etiqueta="Registró">{{ pago.registrado_por.nombre }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="estado-vacio">No hay pagos registrados en esta fecha.</p>
+    {% endif %}
+
+    {% if resumen.anulados %}
+        <h2>Pagos anulados</h2>
+        <div class="tabla-contenedor">
+            <table>
+                <thead><tr><th>Reserva</th><th>Importe</th><th>Motivo</th><th>Anuló</th></tr></thead>
+                <tbody>
+                    {% for pago in resumen.anulados %}
+                        <tr>
+                            <td data-etiqueta="Reserva"><a href="{% url 'pagos:reserva' pago.reserva_id %}">#{{ pago.reserva_id }}</a></td>
+                            <td data-etiqueta="Importe"><s>${{ pago.importe|floatformat:"2g" }}</s></td>
+                            <td data-etiqueta="Motivo">{{ pago.motivo_anulacion }}</td>
+                            <td data-etiqueta="Anuló">{{ pago.anulado_por.nombre }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
