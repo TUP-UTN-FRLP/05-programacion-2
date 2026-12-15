@@ -1,3 +1,4 @@
+from ventas.servicios import registrar_venta
 from datetime import timedelta
 
 from django.core.exceptions import ValidationError
@@ -52,3 +53,30 @@ class VentaModeloTests(TestCase):
 
     def test_producto_es_obligatorio(self):
         self._assert_error(self._venta(producto=None), 'producto')
+
+class VentaEdicionModeloTests(TestCase):
+    def setUp(self):
+        cliente = crear_cliente()
+        self.producto = crear_producto(stock=10)
+        self.otro = crear_producto(nombre='Jean', talle='L', stock=4)
+        # Vende 3: el stock del producto queda en 7.
+        registrar_venta(cliente, self.producto, 3)
+        self.venta = Venta.objects.get()
+
+    def test_puede_subir_hasta_el_stock_total(self):
+        # 7 en stock + las 3 de esta venta = 10.
+        self.venta.cantidad = 10
+        self.venta.full_clean()
+
+    def test_no_puede_pasar_el_stock_total(self):
+        self.venta.cantidad = 11
+        with self.assertRaises(ValidationError) as contexto:
+            self.venta.full_clean()
+        self.assertIn('cantidad', contexto.exception.message_dict)
+
+    def test_cambiar_a_producto_sin_stock_suficiente(self):
+        self.venta.producto = self.otro
+        self.venta.cantidad = 5
+        with self.assertRaises(ValidationError) as contexto:
+            self.venta.full_clean()
+        self.assertIn('cantidad', contexto.exception.message_dict)
