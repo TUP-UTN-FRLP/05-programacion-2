@@ -1,0 +1,587 @@
+:root {
+  --bg-cream: #faf6f0;
+  --bg-cream-alt: #f3ece2;
+  --ink-primary: #1e293b;
+  --ink-secondary: #475569;
+  --brand-coral: #f06449;
+  --brand-coral-dark: #d94e34;
+  --border-soft: #e5d9cb;
+  --panel-white: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ----- Errores y mensajes de Django (esquina inferior derecha) ----- */
+
+.errores,
+.messages {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  left: auto;
+  top: auto;
+  transform: none;
+  z-index: 100;
+  width: 340px;
+  max-width: calc(100% - 32px);
+  max-height: 50vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d6c6b5 transparent;
+  animation: slideInRight 0.3s ease-out;
+}
+
+.errores {
+  padding: 14px 16px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(220, 38, 38, 0.18);
+}
+
+.errores h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #dc2626;
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.errores p {
+  margin: 4px 0;
+  font-size: 12.5px;
+  color: #7f1d1d;
+  line-height: 1.4;
+}
+
+.errores[data-dismissible-message] {
+  padding-right: 42px;
+}
+
+.crear_inscripcion .alert-danger[data-dismissible-message] {
+  position: relative;
+  padding-right: 42px;
+}
+
+.mensaje-cerrar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mensaje-cerrar:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.mensaje-cerrar:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.messages {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.messages li {
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  background-color: #dbeafe;
+  border: 1px solid #93c5fd;
+  border-left: 4px solid #2563eb;
+  border-radius: 12px;
+  color: #1e40af;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.15);
+}
+
+.messages li.error {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  border-left-color: #dc2626;
+  color: #991b1b;
+}
+
+.messages li.success {
+  background-color: #dcfce7;
+  border-color: #86efac;
+  border-left-color: #16a34a;
+  color: #166534;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--ink-primary);
+  background: linear-gradient(
+    160deg,
+    var(--bg-cream) 0%,
+    var(--bg-cream-alt) 100%
+  );
+}
+
+.backgroud {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  overflow: auto;
+  background: linear-gradient(
+    160deg,
+    var(--bg-cream) 0%,
+    var(--bg-cream-alt) 100%
+  );
+}
+
+/* ----- Barra superior ----- */
+
+.topbar {
+  width: 100%;
+  min-height: 65px;
+  padding: 0 24px;
+  background-color: var(--panel-white);
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-left > h1 {
+  margin: 0;
+  font-size: 19px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.topbar .logo {
+  height: 55px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+/* ----- Botonera ----- */
+
+.botonera {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.botonera .btn,
+.botonera button {
+  padding: 9px 18px;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.25s ease;
+}
+
+.botonera .btn:hover,
+.botonera button:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-2px);
+}
+
+/* ----- Paneles principales ----- */
+
+.ListaAlumnos,
+.AñadirAlumnos {
+  background-color: var(--panel-white);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  position: absolute;
+  top: calc(65px + 4%);
+  height: 80%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d6c6b5 transparent;
+  box-shadow: 0 8px 24px rgba(30, 41, 59, 0.06);
+}
+
+.ListaAlumnos {
+  width: 58%;
+  left: 2%;
+}
+
+.AñadirAlumnos {
+  width: 36%;
+  left: 62%;
+}
+
+/* Títulos de cada panel (igual que en cursos) */
+
+.ListaAlumnos > div > h1,
+.AñadirAlumnos > div > h1 {
+  margin: 0;
+  padding: 16px;
+  font-size: 16px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+/* ----- Lista de alumnos ----- */
+
+.alumnos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.alumno {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  background-color: var(--panel-white);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.alumno:hover {
+  box-shadow: 0 6px 16px rgba(30, 41, 59, 0.08);
+  transform: translateY(-1px);
+}
+
+.alumno-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.alumno h2 {
+  margin: 0;
+  font-size: 15px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.alumno-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.alumno-datos strong {
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+/* Etiqueta de estado */
+
+.estado {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  border-radius: 50px;
+}
+
+.estado-activo {
+  background-color: #e7f7ee;
+  color: #1f9d55;
+}
+
+.estado-inactivo {
+  background-color: #fdecec;
+  color: var(--brand-coral-dark);
+}
+
+/* Botón eliminar */
+
+.alumno-acciones {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.alumno button,
+.alumnos button {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.alumno button:hover,
+.alumnos button:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-1px);
+}
+
+/* Estado vacío */
+
+.alumno-vacio {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--ink-secondary);
+  font-size: 14px;
+  font-style: italic;
+}
+
+.alumno-vacio p {
+  margin: 0;
+}
+
+/* ----- Formulario de alta de alumnos ----- */
+
+.addMenu {
+  padding: 16px;
+}
+
+.addMenu h1 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--ink-primary);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.AñadirAlumnos label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.AñadirAlumnos input,
+.AñadirAlumnos select {
+  position: center;
+  display: block;
+  width: 95%;
+  padding: 10px 12px;
+  margin: 8px 2.4%;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  color: var(--ink-primary);
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+
+.AñadirAlumnos .campo-fecha {
+  position: relative;
+  width: 95%;
+  margin: 8px 2.4%;
+}
+
+.AñadirAlumnos .campo-fecha input[type="date"] {
+  width: 100%;
+  margin: 0;
+}
+
+.AñadirAlumnos .campo-fecha span {
+  position: absolute;
+  top: 50%;
+  left: 100px;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.AñadirAlumnos .campo-fecha input[type="date"]:focus + span,
+.AñadirAlumnos .campo-fecha input[type="date"]:valid + span {
+  display: none;
+}
+
+.AñadirAlumnos input::placeholder {
+  color: #94a3b8;
+}
+
+.AñadirAlumnos input:focus,
+.AñadirAlumnos select:focus {
+  outline: 2px solid var(--brand-coral);
+}
+
+.textoEstado {
+  text-align: center;
+  margin: 10px 0 4px;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.AñadirAlumnos button,
+.addMenu button {
+  width: 100%;
+  padding: 11px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: white;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.AñadirAlumnos button:hover,
+.addMenu button:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-2px);
+}
+
+
+
+.buscador {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.buscador input {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  color: var(--ink-primary);
+  background-color: var(--bg-cream);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+
+.buscador input:focus {
+  outline: 2px solid var(--brand-coral);
+}
+
+.buscador button {
+  padding: 9px 18px;
+  font-size: 13px;
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  color: #fff;
+  background-color: var(--brand-coral);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.buscador button:hover {
+  background-color: var(--brand-coral-dark);
+  transform: translateY(-2px);
+}
+
+.buscador a {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  padding: 0 4px;
+}
+
+.buscador a:hover {
+  color: var(--brand-coral-dark);
+  text-decoration: underline;
+}
+/* ----- Adaptación a pantallas pequeñas ----- */
+
+@media (max-width: 900px) {
+  .background {
+    overflow: auto;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .topbar > h1 {
+    font-size: 17px;
+  }
+
+  .topbar .logo {
+    height: 44px;
+    margin-right: 0;
+  }
+
+  .botonera {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .ListaAlumnos,
+  .AñadirAlumnos {
+    position: relative;
+    width: 94%;
+    height: auto;
+    max-height: 500px;
+    left: auto;
+    top: auto;
+    margin: 16px auto;
+  }
+}
+
+  .alumno {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .alumno-acciones {
+    align-self: flex-end;
+  }
+
