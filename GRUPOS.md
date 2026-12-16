@@ -169,6 +169,10 @@ UGARTE Matias - 935556 - MatiasUgarte
 
 Proyecto: Tienda de ropa
 
+Nombre del proyecto: Trastienda
+
+Nombre del equipo de desarrollo: Pistacho Software
+
 Integrantes:
 
 DE LA TORRE Magdalena Regina - 36863 - Magdlt
@@ -237,9 +241,9 @@ LOREA Manuel - 36726 - dibulorea
 
 TOVIO Joaquin - 36615 - joacodust7
 
-### TUP13 - Grupo 5
+### TUP13 - Grupo 5 - Nubia Solutions
 
-Proyecto: Veterinaria 
+Proyecto: Veterinaria - PatitasVet
 
 Nombre del proyecto: PatitasVet
 

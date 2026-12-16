@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Babel · Inicio</title>
+    <link
+      rel="stylesheet"
+      href="{% static 'sistema_gestion_babel/styles.css' %}"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="{% static 'sistema_gestion_babel/babel-logo.svg' %}"
+    />
+  </head>
+  <body>
+    <div class="globalPage">
+      <div class="bienvenida">
+        <div class="logoPrincipal">
+          <img
+            src="{% static 'sistema_gestion_babel/babel-logo.svg' %}"
+            alt="Logo Babel"
+          />
+        </div>
+        <h1>Babel</h1>
+        <div class="botonera">
+          <a href="{% url 'lista_cursos' %}" class="btn">Cursos</a>
+          <a href="{% url 'alumnos_inicio' %}" class="btn">Alumnos</a>
+          <a href="{% url 'inscripciones_inicio' %}" class="btn"
+            >Inscripciones</a
+          >
+        </div>
+        <p class="textoPrincipal">
+          Software para institutos de idiomas a medida
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

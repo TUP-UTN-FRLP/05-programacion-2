@@ -1,13 +1,13 @@
-nombre,apellido,matricula,especialidad
-Laura,Benítez,MP-1001,Clínica general
-Martín,Quiroga,MP-1002,Cirugía
-Sofía,Aguirre,MP-1003,Felinos
-Diego,Paredes,MP-1004,Traumatología
-Valeria,Ibarra,MP-1005,Dermatología
-Gonzalo,Sosa,MP-1006,Cardiología
-Camila,Rojas,MP-1007,Oftalmología
-Federico,Luna,MP-1008,Animales exóticos
-Julieta,Méndez,MP-1009,Odontología
-Ramiro,Cabrera,MP-1010,Medicina interna
-Paula,Domínguez,MP-1011,Clínica general
-Nicolás,Vega,MP-1012,
+nombre,apellido,dni,matricula,especialidad
+Laura,Benítez,30111001,MP-1001,Clínica general
+Martín,Quiroga,30111002,MP-1002,Cirugía
+Sofía,Aguirre,30111003,MP-1003,Felinos
+Diego,Paredes,30111004,MP-1004,Traumatología
+Valeria,Ibarra,30111005,MP-1005,Dermatología
+Gonzalo,Sosa,30111006,MP-1006,Cardiología
+Camila,Rojas,30111007,MP-1007,Oftalmología
+Federico,Luna,30111008,MP-1008,Animales exóticos
+Julieta,Méndez,30111009,MP-1009,Odontología
+Ramiro,Cabrera,30111010,MP-1010,Medicina interna
+Paula,Domínguez,30111011,MP-1011,Clínica general
+Nicolás,Vega,30111012,MP-1012,

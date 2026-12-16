@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -63,6 +64,10 @@ class EspecieFormularioTests(TestCase):
     def setUpTestData(cls):
         cls.canino = Especie.objects.create(nombre='Canino')
 
+    def setUp(self):
+        # Estas pantallas son solo para el personal.
+        self.client.force_login(get_user_model().objects.create_user('recepcion', password='x', is_staff=True))
+
     def test_alta_con_un_nombre_repetido_muestra_el_error_y_no_guarda(self):
         respuesta = self.client.post(reverse('mascotas:especie_crear'), {'nombre': 'canino'})
         self.assertEqual(respuesta.status_code, 200)
@@ -85,4 +90,4 @@ class EspecieFormularioTests(TestCase):
         respuesta = self.client.post(reverse('mascotas:especie_editar', args=[self.canino.pk]), {'nombre': 'CANINO'})
         self.assertRedirects(respuesta, reverse('mascotas:especie_lista'))
         self.canino.refresh_from_db()
-        self.assertEqual(self.canino.nombre, 'CANINO')
+        self.assertEqual(self.canino.nombre, 'Canino')

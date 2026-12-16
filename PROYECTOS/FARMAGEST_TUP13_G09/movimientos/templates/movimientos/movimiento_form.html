@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registrar movimiento | Stock Farmacia{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Registrar movimiento</h1>
+<p class="text-muted mb-3">Paso 2 de 2: completá los datos.</p>
+
+<div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div>
+    <strong>{% if form.tipo_elegido == "SALIDA" %}Salida{% else %}Entrada{% endif %}</strong>
+    de <strong>{{ form.medicamento_elegido }}</strong>
+  </div>
+  <a href="{% url 'movimientos:crear' %}" class="btn btn-sm btn-outline-secondary">Cambiar</a>
+</div>
+
+<form method="post" class="card card-body" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+  <div class="alert alert-danger">
+    {% for error in form.non_field_errors %}
+      <div>{{ error }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% for campo in form.hidden_fields %}
+    {{ campo }}
+    {% for error in campo.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  {% endfor %}
+
+  {% if form.sin_proveedores %}
+  <div class="alert alert-warning">
+    Este medicamento no tiene proveedores activos asociados.
+    Asociá uno desde Medicamentos antes de registrar la entrada.
+  </div>
+  {% endif %}
+
+  {% for campo in form.visible_fields %}
+  <div class="mb-3">
+    <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}</label>
+    {{ campo }}
+    {% if campo.help_text %}
+      <div class="form-text">{{ campo.help_text }}</div>
+    {% endif %}
+    {% for error in campo.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a href="{% url 'movimientos:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

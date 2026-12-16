@@ -1,8 +1,7 @@
 from django.contrib import admin
-
 from accesos.admin_mixins import AccesoPortalAdminMixin
-
 from .models import Duenio, PersonaFisica, PersonaJuridica
+from django.db.models.functions import Coalesce, Lower
 
 
 @admin.register(Duenio)
@@ -16,6 +15,11 @@ class DuenioAdmin(admin.ModelAdmin):
         # Evita una consulta por fila al armar el texto "Apellido, Nombre (DNI ...)".
         return super().get_queryset(request).select_related('personafisica', 'personajuridica')
 
+    def get_ordering(self, request):
+        # Orden de la A a la Z: apellido (persona física) o razón social (jurídica),
+        # y después el nombre.
+        return [Lower(Coalesce('personafisica__apellido', 'nombre')), Lower('nombre')]   
+   
     def has_add_permission(self, request):
         # Las altas se hacen como persona fisica o juridica.
         return False
@@ -31,7 +35,7 @@ class PersonaFisicaAdmin(AccesoPortalAdminMixin, admin.ModelAdmin):
             'fields': ('apellido', 'nombre', 'dni', 'cuit_cuil', 'fecha_nacimiento')
         }),
         ('Contacto y acceso', {
-            'fields': ('email', 'telefono', 'direccion', 'user')
+            'fields': ('email', 'telefono', 'direccion')
         }),
         ('Estado y suspension', {
             'fields': ('activo', 'fecha_suspension', 'motivo_suspension'),

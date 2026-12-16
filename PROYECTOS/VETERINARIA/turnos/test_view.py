@@ -33,7 +33,7 @@ class PantallasDeTurnosTests(TestCase):
     def setUp(self):
         self.usuario = Usuario.objects.create_user(username='recepcion', password='x', is_staff=True)
         self.client.force_login(self.usuario)
-        self.vet = Veterinario.objects.create(nombre='Lopez', apellido='Lopez', matricula='MP-1')
+        self.vet = Veterinario.objects.create(nombre='Lopez', apellido='Lopez', dni='41000001', matricula='MP-1')
         dueno = PersonaFisica.objects.create(
             nombre='Ana', apellido='Garcia', dni='30111222',
             cuit_cuil=cuit_valido('2730111222'), fecha_nacimiento='1990-01-01')

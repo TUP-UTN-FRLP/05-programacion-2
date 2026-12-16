@@ -1,31 +1,45 @@
-# Entorno virtual
+# Entornos virtuales
 .venv/
 venv/
 env/
 ENV/
 
-# Bytecode de Python y cachés
+# Caché y compilados de Python
 __pycache__/
 *.py[cod]
 *$py.class
-*.egg-info/
-.pytest_cache/
-.ruff_cache/
+*.so
+.Python
 
-# Base de datos local SQLite y cobertura de tests
+# Django / Base de datos local
+*.log
+local_settings.py
 db.sqlite3
 db.sqlite3-journal
-.coverage
-htmlcov/
+/media/
+/staticfiles/
 
-# Archivos de entorno / secretos / estáticos recolectados
+# Variables de entorno y secretos
 .env
 .env.*
-staticfiles/
-media/
+!.env.example
 
-# Editores y sistema operativo
+# Testing y cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# IDEs y editores (VS Code / PyCharm)
 .vscode/
 .idea/
-.DS_Store
+*.swp
+*.swo
+*~
+
+# Sistema operativo (Windows / macOS)
 Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

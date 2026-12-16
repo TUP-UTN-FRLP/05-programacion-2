@@ -25,6 +25,7 @@ urlpatterns = [
     path('usuarios/', include('usuarios.urls')),
     path('canchas/', include('canchas.urls')),
     path('reservas/', include('reservas.urls')),
+    path('pagos/', include('pagos.urls')),
 ]
 
 # El entorno de entrega usa DEBUG=False, por lo que django.conf.urls.static()

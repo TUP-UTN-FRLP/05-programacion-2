@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from clientes.forms import ClienteForm
 from clientes.models import Cliente
@@ -81,21 +82,31 @@ def cliente_editar(request, pk):
 @login_required
 def cliente_eliminar(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
-    reservas_asociadas = cliente.reservas.select_related("cancha").order_by(
-        "fecha", "hora_inicio"
-    )
-    cantidad_reservas = reservas_asociadas.count()
+    hoy = timezone.localdate()
+
+    reservas_activas = cliente.reservas.filter(fecha__gte=hoy).select_related(
+        "cancha"
+    ).order_by("fecha", "hora_inicio")
+    reservas_historicas = cliente.reservas.filter(
+        fecha__lt=hoy
+        ).select_related(
+        "cancha"
+    ).order_by("-fecha", "-hora_inicio")
+
+    cantidad_activas = reservas_activas.count()
+    cantidad_historicas = reservas_historicas.count()
 
     if request.method == "POST":
         nombre_cliente = cliente.nombre
         with transaction.atomic():
-            cliente.reservas.all().delete()
+            reservas_activas.delete()
             cliente.delete()
 
         messages.success(
             request,
-            f"Cliente '{nombre_cliente}' y sus {cantidad_reservas} "
-            "reserva(s) asociada(s) fueron eliminados correctamente.",
+            f"Cliente '{nombre_cliente}' eliminado. Se eliminaron "
+            f"{cantidad_activas} reserva(s) activa(s) y se conservaron "
+            f"{cantidad_historicas} reserva(s) histórica(s).",
         )
         return redirect("clientes:lista")
 
@@ -104,7 +115,10 @@ def cliente_eliminar(request, pk):
         "clientes/confirmar_eliminar.html",
         {
             "cliente": cliente,
-            "reservas_asociadas": reservas_asociadas,
-            "cantidad_reservas": cantidad_reservas,
+            "reservas_activas": reservas_activas,
+            "reservas_historicas": reservas_historicas,
+            "cantidad_activas": cantidad_activas,
+            "cantidad_historicas": cantidad_historicas,
+            "cantidad_reservas": cantidad_activas + cantidad_historicas,
         },
     )

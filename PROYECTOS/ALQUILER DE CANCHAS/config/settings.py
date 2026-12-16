@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'usuarios',
     'canchas',
     'reservas',
+    'pagos',
 ]
 
 

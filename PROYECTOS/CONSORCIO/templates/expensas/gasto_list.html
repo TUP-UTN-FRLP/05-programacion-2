@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load l10n %}{# unlocalize: el año en URLs y campos ocultos va como 2027, no 2.027 #}
+
+{% block titulo %}Gastos {{ periodo }}{% endblock %}
+{% block encabezado_titulo %}Gastos{% endblock %}
+{% block encabezado_subtitulo %}Gastos del edificio por período: con ellos se generan las expensas del mes{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'expensas:generar' %}?mes={{ mes|unlocalize }}&amp;anio={{ anio|unlocalize }}" class="btn btn-acento"><i class="bi bi-lightning-charge"></i>Generar expensas de {{ periodo }}</a>
+  {% if not emitido %}
+    <a href="{% url 'expensas:gasto_crear' %}?mes={{ mes|unlocalize }}&amp;anio={{ anio|unlocalize }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nuevo gasto</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenido %}
+  <form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="{{ selector.mes.id_for_label }}">Mes</label>
+        {{ selector.mes }}
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label" for="{{ selector.anio.id_for_label }}">Año</label>
+        {{ selector.anio }}
+      </div>
+      <div class="col-12 col-md-auto">
+        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i>Ver período</button>
+      </div>
+    </div>
+  </form>
+
+  {% if emitido %}
+    <div class="alert alert-info" role="alert">
+      <i class="bi bi-lock-fill"></i>
+      <div>
+        Las expensas de <strong>{{ periodo }}</strong> ya se generaron con este detalle de gastos:
+        sus gastos no se pueden agregar, editar ni eliminar.
+        Si llega un gasto tardío (por ejemplo, una factura atrasada), cargalo en el período siguiente,
+        <a href="{{ url_periodo_siguiente }}">{{ periodo_siguiente }}</a>.
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-titulo">Gastos de {{ periodo }}</h2></div>
+    {% if gastos %}
+      <div class="table-responsive">
+        <table class="table tabla table-hover">
+          <thead>
+            <tr><th>Concepto</th><th class="text-end">Monto</th>{% if not emitido %}<th class="text-end"><span class="oculto-en-movil">Acciones</span></th>{% endif %}</tr>
+          </thead>
+          <tbody>
+            {% for gasto in gastos %}
+              <tr>
+                <td>{{ gasto.concepto }}</td>
+                <td class="monto">${{ gasto.monto }}</td>
+                {% if not emitido %}
+                  <td class="acciones">
+                    <a href="{% url 'expensas:gasto_editar' gasto.pk %}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i><span class="oculto-en-movil">Editar</span></a>
+                    <a href="{% url 'expensas:gasto_eliminar' gasto.pk %}" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i><span class="oculto-en-movil">Eliminar</span></a>
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><td>Total del mes</td><td class="monto">${{ total }}</td>{% if not emitido %}<td></td>{% endif %}</tr>
+          </tfoot>
+        </table>
+      </div>
+    {% elif emitido %}
+      {% include 'includes/vacio.html' with icono='wallet2' titulo='No hay gastos en este período' %}
+    {% else %}
+      {% url 'expensas:gasto_crear' as url_crear %}
+      {% include 'includes/vacio.html' with icono='wallet2' titulo='No hay gastos en este período' texto='Cargá los gastos del edificio del mes antes de generar las expensas.' url=url_crear accion='Nuevo gasto' %}
+    {% endif %}
+  </div>
+{% endblock %}

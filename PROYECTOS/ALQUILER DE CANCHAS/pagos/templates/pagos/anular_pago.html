@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Anular pago | Cancha Libre{% endblock %}
+{% block contenido %}
+<section class="confirmacion">
+    <h1>Anular pago</h1>
+    <p>¿Querés anular el pago de <strong>${{ pago.importe|floatformat:"2g" }}</strong> del {{ pago.fecha|date:'d/m/Y' }} ({{ pago.get_medio_pago_display }}) de la reserva #{{ pago.reserva_id }}?</p>
+    <p>El pago no se borra: queda en el historial como anulado y deja de contar para el saldo y la caja.</p>
+    <form method="post" class="formulario">
+        {% csrf_token %}
+        <div class="campo">{{ form.motivo.label_tag }}{{ form.motivo }}{% for error in form.motivo.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>
+        <button class="boton peligro-boton" type="submit">Sí, anular</button>
+        <a href="{% url 'pagos:reserva' pago.reserva_id %}">Volver</a>
+    </form>
+</section>
+{% endblock %}

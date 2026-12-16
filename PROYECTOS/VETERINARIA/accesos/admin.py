@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import AdminUserCreationForm
+from django.core.exceptions import ValidationError
 
 from duenios.validators import validar_dni
 
@@ -37,6 +38,10 @@ class UsuarioDNICreationForm(AdminUserCreationForm):
 
 
 class UsuarioAdmin(UserAdmin):
+    # El listado separa el nombre de la persona de su DNI. El nombre de usuario
+    # (que para los clientes es el DNI) no se repite como columna aparte.
+    list_display = ('nombre_completo', 'dni', 'email', 'is_staff')
+    list_display_links = ('nombre_completo',)
     add_form = UsuarioDNICreationForm
     add_fieldsets = (
         (None, {
@@ -45,6 +50,32 @@ class UsuarioAdmin(UserAdmin):
                        'usable_password', 'password1', 'password2'),
         }),
     )
+
+    def get_queryset(self, request):
+        # Evita una consulta por fila al buscar el DNI de la ficha.
+        return super().get_queryset(request).select_related('persona_fisica')
+
+    @admin.display(description='Nombre', ordering='last_name')
+    def nombre_completo(self, usuario):
+        return usuario.get_full_name() or usuario.username
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description='DNI', ordering='username')
+    def dni(self, usuario):
+        """DNI de la ficha vinculada; si no hay, el usuario si es un DNI.
+
+        Un usuario de administración (ej. "neilen") no tiene DNI: se muestra "-".
+        """
+        ficha = getattr(usuario, 'persona_fisica', None)
+        if ficha is not None:
+            return ficha.dni
+        try:
+            validar_dni(usuario.username)
+        except ValidationError:
+            return '-'
+        return usuario.username
 
 
 admin.site.unregister(get_user_model())

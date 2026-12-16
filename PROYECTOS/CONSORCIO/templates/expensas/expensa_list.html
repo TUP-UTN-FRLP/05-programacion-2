@@ -38,7 +38,9 @@
                   <a href="{% url 'expensas:detalle' expensa.pk %}" class="btn btn-sm btn-outline-primary d-none d-md-inline-block" title="Ver"><i class="bi bi-eye"></i><span class="oculto-en-movil">Ver</span></a>
                   {% if not expensa.pagada %}
                     {# En celular no entran: se editan/eliminan desde el detalle (el período es link) #}
-                    <a href="{% url 'expensas:editar' expensa.pk %}" class="btn btn-sm btn-outline-primary d-none d-md-inline-block" title="Editar"><i class="bi bi-pencil"></i><span class="oculto-en-movil">Editar</span></a>
+                    {% if not expensa.tiene_detalle %}
+                      <a href="{% url 'expensas:editar' expensa.pk %}" class="btn btn-sm btn-outline-primary d-none d-md-inline-block" title="Editar"><i class="bi bi-pencil"></i><span class="oculto-en-movil">Editar</span></a>
+                    {% endif %}
                     <a href="{% url 'expensas:eliminar' expensa.pk %}" class="btn btn-sm btn-outline-danger d-none d-md-inline-block" title="Eliminar"><i class="bi bi-trash"></i><span class="oculto-en-movil">Eliminar</span></a>
                     <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-sm btn-success" title="Registrar pago"><i class="bi bi-cash-coin"></i><span class="oculto-en-movil">Registrar pago</span></a>
                   {% endif %}

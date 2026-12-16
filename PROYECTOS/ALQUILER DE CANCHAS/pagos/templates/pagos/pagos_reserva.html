@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block titulo %}Pagos de la reserva #{{ reserva.pk }} | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera gestion-cabecera">
+    <div>
+        <p class="eyebrow">Pagos</p>
+        <h1>Reserva #{{ reserva.pk }}</h1>
+        <p>{{ reserva.usuario.email|default:reserva.cliente }} · {{ reserva.cancha.nombre }} ({{ reserva.cancha.deporte.nombre }}) · {{ reserva.fecha|date:'d/m/Y' }} de {{ reserva.hora_inicio|time:'H:i' }} a {{ reserva.hora_fin|time:'H:i' }}</p>
+    </div>
+    {% if puede_pagar %}
+        <a class="boton" href="{% url 'pagos:registrar' reserva.pk %}">Registrar pago</a>
+    {% endif %}
+</div>
+
+{% include 'partials/admin_stats.html' with estadisticas=estadisticas %}
+
+<section class="gestion-listado admin-listado">
+    {% if reserva.estado == 'Cancelada' %}
+        <p class="estado-vacio">La reserva está cancelada: no se pueden registrar pagos nuevos.</p>
+    {% endif %}
+
+    {% if pagos %}
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr><th>Fecha</th><th>Importe</th><th>Medio de pago</th><th>Registró</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody>
+                    {% for pago in pagos %}
+                        <tr{% if pago.esta_anulado %} class="pago-anulado"{% endif %}>
+                            <td data-etiqueta="Fecha">{{ pago.fecha|date:'d/m/Y' }}</td>
+                            <td data-etiqueta="Importe">{% if pago.esta_anulado %}<s>${{ pago.importe|floatformat:"2g" }}</s>{% else %}${{ pago.importe|floatformat:"2g" }}{% endif %}</td>
+                            <td data-etiqueta="Medio de pago">{{ pago.get_medio_pago_display }}{% if pago.observacion %}<br><small>{{ pago.observacion }}</small>{% endif %}</td>
+                            <td data-etiqueta="Registró">{{ pago.registrado_por.nombre }} {{ pago.registrado_por.apellido }}</td>
+                            <td data-etiqueta="Estado">
+                                <span class="estado {% if pago.esta_anulado %}inactivo{% else %}activo{% endif %}">{{ pago.get_estado_display }}</span>
+                                {% if pago.esta_anulado %}<br><small>{{ pago.motivo_anulacion }} ({{ pago.anulado_por.nombre }}, {{ pago.anulado_en|date:'d/m/Y H:i' }})</small>{% endif %}
+                            </td>
+                            <td data-etiqueta="Acciones">
+                                <div class="acciones">
+                                    {% if not pago.esta_anulado %}
+                                        <a class="accion accion-peligrosa" href="{% url 'pagos:anular' pago.pk %}">Anular</a>
+                                    {% else %}<span>—</span>{% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="estado-vacio">Todavía no hay pagos registrados para esta reserva.</p>
+    {% endif %}
+
+    <p><a class="boton boton-secundario" href="{% url 'reservas:todas' %}">Volver a reservas</a></p>
+</section>
+{% endblock %}

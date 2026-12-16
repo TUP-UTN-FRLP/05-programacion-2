@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="92 18 164 252" width="64" height="64" role="img" aria-label="BABEL — C">
+  <defs>
+    <clipPath id="babel-c-clip">
+      <path d="
+        M 232 62
+        C 214 34, 184 20, 152 20
+        C 110 20, 92 48, 92 94
+        V 174
+        C 92 220, 112 248, 154 248
+        C 188 248, 216 232, 234 202
+        L 204 182
+        C 192 202, 174 212, 154 212
+        C 132 212, 124 196, 124 170
+        V 98
+        C 124 72, 132 56, 154 56
+        C 174 56, 190 66, 202 84
+        Z
+      " />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#babel-c-clip)">
+    <rect x="86" y="14" width="176" height="242" fill="#E8504A" />
+    <path d="M 86 14 H 168 C 176 46, 156 84, 122 108 L 86 132 Z" fill="#F49D37" />
+    <path d="M 164 14 H 255 V 112 C 228 92, 202 64, 164 14 Z" fill="#EE6C3B" />
+    <path d="M 86 130 L 148 92 C 174 84, 198 94, 214 114 L 122 162 L 86 176 Z" fill="#EE6C3B" />
+    <path d="M 204 176 H 258 V 256 H 152 C 148 232, 162 208, 188 194 Z" fill="#6EB4D1" />
+  </g>
+
+  
+  <circle cx="156" cy="96" r="24" fill="#FFFFFF" />
+  <path d="M 134 94 Q 156 103 178 93" fill="none" stroke="#EE6C3B" stroke-width="3" stroke-linecap="round" />
+  <path d="M 156 72 Q 150 96 156 120" fill="none" stroke="#EE6C3B" stroke-width="2.8" stroke-linecap="round" />
+
+  <path d="M 142 142 H 178 C 189 142, 196 149, 196 159 C 196 169, 189 176, 178 176 H 156 L 146 185 V 175 C 138 172, 134 166, 134 159 C 134 149, 137 142, 142 142 Z" fill="#FFFFFF" />
+  <circle cx="153" cy="159" r="3" fill="#EE6C3B" />
+  <circle cx="165" cy="159" r="3" fill="#EE6C3B" />
+  <circle cx="177" cy="159" r="3" fill="#EE6C3B" />
+</svg>

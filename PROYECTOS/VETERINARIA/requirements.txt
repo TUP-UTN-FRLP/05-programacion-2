@@ -1,4 +1,4 @@
-﻿asgiref==3.13.0
+asgiref==3.13.0
 Django==6.1.2
 python-dotenv==1.2.4
 sqlparse==0.6.1

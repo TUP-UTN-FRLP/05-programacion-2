@@ -1,4 +1,5 @@
 from datetime import time
+from django.db import transaction
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -26,7 +27,7 @@ def _construir_choices_horas(horas_time):
 
 
 class ConfiguracionHorarioForm(forms.ModelForm):
-    """Formulario para configurar apertura, cierre y corte al mediodía."""
+    """Formulario para configurar horarios, alias y WhatsApp."""
 
     OPCIONES_HORA_PICO = [
         (time(h, 0).strftime("%H:%M"), time(h, 0).strftime("%H:%M"))
@@ -64,13 +65,29 @@ class ConfiguracionHorarioForm(forms.ModelForm):
             "cierre_mediodia",
             "apertura_tarde",
             "hora_cierre",
+            "alias_transferencia",
+            "whatsapp_contacto",
         ]
         labels = {
             "abre_de_corrido": "Atiende de corrido (sin cerrar al mediodía)",
+            "alias_transferencia": "Alias para transferir la seña",
+            "whatsapp_contacto": "WhatsApp para recibir comprobantes",
         }
         widgets = {
             "abre_de_corrido": forms.CheckboxInput(
                 attrs={"class": "form-check-input"}
+            ),
+            "alias_transferencia": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Ej: canchero.complejo.mp",
+                }
+            ),
+            "whatsapp_contacto": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Ej: +54 9 221 555-1234",
+                }
             ),
         }
 
@@ -110,6 +127,21 @@ class ConfiguracionHorarioForm(forms.ModelForm):
 
     def clean_apertura_tarde(self):
         return self._parsear_hora(self.cleaned_data.get("apertura_tarde"))
+
+    def clean_alias_transferencia(self):
+        alias = self.cleaned_data.get("alias_transferencia", "").strip()
+        if not alias:
+            raise ValidationError("Ingresá un alias para recibir la seña.")
+        return alias
+
+    def clean_whatsapp_contacto(self):
+        telefono = self.cleaned_data.get("whatsapp_contacto", "").strip()
+        digitos = "".join(c for c in telefono if c.isdigit())
+        if len(digitos) < 8:
+            raise ValidationError(
+                "Ingresá un número de WhatsApp válido con código de área/país."
+            )
+        return telefono
 
     @staticmethod
     def _minutos_config(hora, es_cierre=False):
@@ -166,33 +198,56 @@ class _CampoHoraEnPuntoMixin:
     """Configura `hora_inicio` como selector de horas en punto válidas."""
 
     def _configurar_selector_horas(
-        self, cancha=None, fecha=None, horas=1, excluir_reserva=None
+        self,
+        cancha=None,
+        fecha=None,
+        horas=1,
+        excluir_reserva=None,
+        hora_actual=None,
     ):
         from datetime import date
 
         config = ConfiguracionHorario.obtener_activa()
         fecha_consulta = fecha if fecha is not None else date.today()
-        cancha_consulta = cancha if fecha is not None else None
+        cancha_consulta = cancha
 
-        disponibles = obtener_horas_en_punto_disponibles(
-            fecha=fecha_consulta,
-            cancha=cancha_consulta,
-            horas=horas,
-            excluir_reserva=excluir_reserva,
-            config=config,
+        disponibles = list(
+            obtener_horas_en_punto_disponibles(
+                fecha=fecha_consulta,
+                cancha=cancha_consulta,
+                horas=horas,
+                excluir_reserva=excluir_reserva,
+                config=config,
+            )
         )
+
+        # Garantiza que la hora original de la reserva siempre
+        # esté en el desplegable
+        if hora_actual is not None and hora_actual not in disponibles:
+            disponibles.append(hora_actual)
+            disponibles.sort(
+                key=lambda h: (24 if h == time(0, 0) else h.hour, h.minute)
+            )
 
         choices = _construir_choices_horas(disponibles)
         if not choices:
             choices = [("", "Sin horarios disponibles")]
 
+        initial_hora = (
+            hora_actual.strftime("%H:%M") if hora_actual is not None else None
+        )
+
         self.fields["hora_inicio"] = forms.ChoiceField(
             label="Hora de inicio (en punto)",
             choices=choices,
+            initial=initial_hora,
             required=True,
             widget=forms.Select(attrs={"class": "form-select"}),
             help_text="Solo horarios en punto dentro del horario abierto.",
         )
+
+        if initial_hora and not self.is_bound:
+            self.initial["hora_inicio"] = initial_hora
 
     def clean_hora_inicio(self):
         valor = self.cleaned_data.get("hora_inicio")
@@ -264,6 +319,11 @@ class ReservaForm(_CampoHoraEnPuntoMixin, forms.ModelForm):
         cancha_sel = None
         fecha_sel = None
         horas_sel = 1
+        hora_sel = (
+            self.instance.hora_inicio
+            if self.instance and self.instance.pk
+            else None
+        )
         excluir = (
             self.instance if self.instance and self.instance.pk else None
         )
@@ -271,7 +331,14 @@ class ReservaForm(_CampoHoraEnPuntoMixin, forms.ModelForm):
         if self.is_bound:
             cancha_id = self.data.get("cancha")
             if cancha_id:
-                cancha_sel = Cancha.objects.filter(pk=cancha_id).first()
+                try:
+                    cancha_pk = int(cancha_id)
+                    if cancha_pk > 0:
+                        cancha_sel = Cancha.objects.filter(
+                            pk=cancha_pk
+                        ).first()
+                except (ValueError, TypeError):
+                    cancha_sel = None
             fecha_txt = self.data.get("fecha")
             if fecha_txt:
                 try:
@@ -294,6 +361,7 @@ class ReservaForm(_CampoHoraEnPuntoMixin, forms.ModelForm):
             fecha=fecha_sel,
             horas=horas_sel,
             excluir_reserva=excluir,
+            hora_actual=hora_sel,
         )
 
     def clean(self):
@@ -399,7 +467,14 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
         if self.is_bound:
             cancha_id = self.data.get("cancha")
             if cancha_id:
-                cancha_sel = Cancha.objects.filter(pk=cancha_id).first()
+                try:
+                    cancha_pk = int(cancha_id)
+                    if cancha_pk > 0:
+                        cancha_sel = Cancha.objects.filter(
+                            pk=cancha_pk
+                        ).first()
+                except (ValueError, TypeError):
+                    cancha_sel = None
             fecha_txt = self.data.get("fecha")
             if fecha_txt:
                 try:
@@ -454,18 +529,15 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
 
         return cleaned_data
 
+    @transaction.atomic
     def guardar_reserva(self):
-        cliente, creado = Cliente.objects.get_or_create(
+        cliente, _ = Cliente.objects.get_or_create(
             dni=self.cleaned_data["dni"],
             defaults={
                 "nombre": self.cleaned_data["nombre"],
                 "telefono": self.cleaned_data["telefono"],
             },
         )
-        if not creado:
-            cliente.nombre = self.cleaned_data["nombre"]
-            cliente.telefono = self.cleaned_data["telefono"]
-            cliente.save()
 
         return crear_reserva(
             cliente=cliente,

@@ -218,6 +218,10 @@ small, .small, .form-text { font-size: 0.75rem; line-height: 1.125rem; }  /* bod
 
 .invalid-feedback { font-size: 0.75rem; margin-top: 0.25rem; }
 
+/* Campo con error: borde rojo, igual que el mensaje que va debajo */
+.campo-con-error .form-control,
+.campo-con-error .form-select { border-color: #dc3545; }
+
 
 /* 7. Cards ----------------------------------------------------------------- */
 

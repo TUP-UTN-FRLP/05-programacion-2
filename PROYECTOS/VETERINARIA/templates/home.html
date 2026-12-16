@@ -18,7 +18,7 @@
         {% endif %}
     </h1>
 
-    {% if user.is_authenticated %}
+    {% if user.is_staff %}
     <div class="row g-3 mb-3">
     <div class="col-6 col-md-4">
         <div class="card border-success">
@@ -47,7 +47,7 @@
         </a>
     </div>
     <div class="col-6 col-md-4">
-        <a href="#" class="card h-100 text-decoration-none">
+        <a href="{% url 'mascotas:raza_lista' %}" class="card h-100 text-decoration-none">
             <div class="card-body text-center">
                 <i class="bi bi-balloon-heart fs-1 text-success"></i>
                 <h2 class="h5 mt-2 text-dark">Mascotas</h2>
@@ -55,7 +55,7 @@
         </a>
     </div>
     <div class="col-6 col-md-4">
-        <a href="#" class="card h-100 text-decoration-none">
+        <a href="{% url 'veterinarios:lista' %}" class="card h-100 text-decoration-none">
             <div class="card-body text-center">
                 <i class="bi bi-person-badge fs-1 text-success"></i>
                 <h2 class="h5 mt-2 text-dark">Veterinarios</h2>
@@ -71,7 +71,7 @@
         </a>
     </div>
     <div class="col-6 col-md-4">
-        <a href="#" class="card h-100 text-decoration-none">
+        <a href="{% url 'consultas:lista' %}" class="card h-100 text-decoration-none">
             <div class="card-body text-center">
                 <i class="bi bi-clipboard2-pulse fs-1 text-success"></i>
                 <h2 class="h5 mt-2 text-dark">Consultas</h2>
@@ -79,10 +79,37 @@
         </a>
     </div>
 </div>
+    {% elif user.is_authenticated %}
+    <div class="row g-3">
+        <div class="col-6 col-md-4">
+            <a href="{% url 'portal:mis_mascotas' %}" class="card h-100 text-decoration-none">
+                <div class="card-body text-center">
+                    <i class="bi bi-balloon-heart fs-1 text-success"></i>
+                    <h2 class="h5 mt-2 text-dark">Mis mascotas</h2>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4">
+            <a href="{% url 'turnos:agenda' %}" class="card h-100 text-decoration-none">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-plus fs-1 text-success"></i>
+                    <h2 class="h5 mt-2 text-dark">Sacar turno</h2>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4">
+            <a href="{% url 'turnos:lista' %}" class="card h-100 text-decoration-none">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-check fs-1 text-success"></i>
+                    <h2 class="h5 mt-2 text-dark">Mis turnos</h2>
+                </div>
+            </a>
+        </div>
+    </div>
     {% else %}
         <p class="text-muted">
-            <a href="{% url 'accesos:login' %}">Iniciá sesión</a> o
-            <a href="{% url 'accesos:registro' %}">creá tu cuenta</a> para continuar.
+            <a href="{% url 'accesos:login' %}">Iniciá sesión</a> para continuar.
+            Si todavía no tenés cuenta, pedila en la veterinaria.
         </p>
     {% endif %}
 </div>

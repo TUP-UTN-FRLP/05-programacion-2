@@ -1,0 +1,127 @@
+:root {
+  --bg-cream: #faf6f0;
+  --bg-cream-alt: #f3ece2;
+  --ink-primary: #1e293b;
+  --ink-secondary: #475569;
+  --brand-coral: #f06449;
+  --brand-coral-dark: #d94e34;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--ink-primary);
+  background: linear-gradient(
+    160deg,
+    var(--bg-cream) 0%,
+    var(--bg-cream-alt) 100%
+  );
+}
+
+.globalPage {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.bienvenida {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.logoPrincipal {
+  width: 148px;
+  height: 148px;
+  margin-bottom: 28px;
+  filter: drop-shadow(0 12px 24px rgba(240, 100, 73, 0.22));
+}
+
+.logoPrincipal img,
+.logoPrincipal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  top: 20%;
+}
+
+.bienvenida h1 {
+  margin: 0 0 24px;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 50px;
+  letter-spacing: -0.02em;
+}
+
+/* --- Botonera: botones del mismo tamaño y centrados con el logo --- */
+.botonera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto 32px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  min-height: 44px;
+  padding: 10px 16px;
+  text-align: center;
+
+  border-radius: 50px;
+  background: var(--brand-coral);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(240, 100, 73, 0.3);
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  background: var(--brand-coral-dark);
+  box-shadow: 0 14px 28px rgba(217, 78, 52, 0.36);
+}
+
+.textoPrincipal {
+  margin: 0;
+  max-width: 620px;
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.nota {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--brand-coral-dark);
+}

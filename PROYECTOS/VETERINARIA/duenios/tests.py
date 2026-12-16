@@ -1,5 +1,6 @@
 from datetime import date
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -19,6 +20,10 @@ class MascotasDelDuenioTests(TestCase):
         cls.raza = Raza.objects.create(especie=Especie.objects.create(nombre='Perro'), nombre='Mestizo')
         cls.url = reverse('duenios:agregar_mascota', args=[cls.duenio.pk])
         cls.detalle = reverse('duenios:detalle', args=[cls.duenio.pk])
+
+    def setUp(self):
+        # Estas pantallas son solo para el personal.
+        self.client.force_login(get_user_model().objects.create_user('recepcion', password='x', is_staff=True))
 
     def datos(self, **extra):
         return {'nombre': 'Thor', 'raza': self.raza.pk, 'sexo': 'M', 'castrado': 'on', **extra}
@@ -89,6 +94,10 @@ class DuenioSuspendidoTests(TestCase):
         cls.raza = Raza.objects.create(especie=Especie.objects.create(nombre='Perro'), nombre='Mestizo')
         cls.url = reverse('duenios:agregar_mascota', args=[cls.duenio.pk])
         cls.detalle = reverse('duenios:detalle', args=[cls.duenio.pk])
+
+    def setUp(self):
+        # Estas pantallas son solo para el personal.
+        self.client.force_login(get_user_model().objects.create_user('recepcion', password='x', is_staff=True))
 
     def test_el_boton_aparece_deshabilitado(self):
         respuesta = self.client.get(self.detalle)

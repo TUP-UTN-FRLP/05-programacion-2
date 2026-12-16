@@ -18,6 +18,7 @@ from consorcio.permisos import (
 from expensas import servicios
 from inquilinos import servicios as servicios_inquilinos
 from expensas.models import CuponPago
+from expensas.pdf import respuesta_pdf
 from inquilinos.models import Inquilino
 from unidades.models import Unidad
 
@@ -79,7 +80,20 @@ class MiExpensaView(SoloPortalMixin, DetailView):
         cupones = self.object.cupones.select_related('pagado_por__propietario')
         contexto['cupon_pago'] = cupones.filter(estado=CuponPago.Estado.PAGADO).first()
         contexto['cupon_pendiente'] = next((c for c in cupones if c.vigente), None)
+        contexto['detalle'] = servicios.detalle_de_expensa(self.object)
         return contexto
+
+
+class MiExpensaPdfView(SoloPortalMixin, View):
+    """
+    PDF de una expensa del portal. Igual que MiExpensaView, se busca SIEMPRE
+    dentro de las unidades visibles del usuario: una ajena da 404.
+    """
+    http_method_names = ['get']
+
+    def get(self, request, pk):
+        expensa = get_object_or_404(servicios.expensas_de_unidades(self.unidades), pk=pk)
+        return respuesta_pdf(expensa)
 
 
 class CuponesDelPortalMixin(SoloPortalMixin):

@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin
 
+from expensas.forms import ExpensaAdminForm
 from expensas.models import Expensa
 from expensas.servicios import deuda_de_unidad
 from inquilinos.models import Inquilino
@@ -10,7 +11,14 @@ from .models import Unidad
 
 
 class ExpensaInline(admin.TabularInline):
+    """
+    Mismas reglas que ExpensaAdmin (ExpensaAdminForm). can_delete = False: las
+    expensas se borran desde su propia pantalla (protege las pagadas y las que
+    tienen cupones).
+    """
     model = Expensa
+    form = ExpensaAdminForm
+    can_delete = False
     fields = ['mes', 'anio', 'monto', 'pagada', 'fecha_pago']
     extra = 0
     ordering = ['-anio', '-mes']

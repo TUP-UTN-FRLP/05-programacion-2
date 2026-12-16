@@ -1,12 +1,11 @@
-from decimal import Decimal
-
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from consorcio.formularios import EstiloBootstrapMixin
 
 from . import servicios
-from .models import MESES, Expensa
+from .models import MESES, Expensa, Gasto
 
 
 class ExpensaForm(EstiloBootstrapMixin, forms.ModelForm):
@@ -44,16 +43,84 @@ class ExpensaForm(EstiloBootstrapMixin, forms.ModelForm):
                 self.add_error('mes', error)
         return datos
 
-class GenerarExpensasForm(EstiloBootstrapMixin, forms.Form):
+
+class PeriodoForm(EstiloBootstrapMixin, forms.Form):
+    """Mes y año: para elegir qué período mirar (Gastos, Generar expensas)."""
     mes = forms.TypedChoiceField(label='Mes', choices=MESES, coerce=int)
     anio = forms.IntegerField(
         label='Año', min_value=2000, widget=forms.NumberInput(attrs={'min': 2000})
     )
-    gasto_total = forms.DecimalField(
-        label='Gasto total del edificio ($)',
-        max_digits=10,
-        decimal_places=2,
-        min_value=Decimal('0.01'),
-        widget=forms.NumberInput(attrs={'step': '0.01', 'min': '0.01'}),
-        help_text='Se reparte entre las unidades según su porcentaje.',
-    )
+
+
+def periodo_elegido(datos):
+    """
+    (mes, anio) que viene en la URL (?mes=3&anio=2026), si es válido;
+    si no viene o es inválido, el mes actual.
+    """
+    form = PeriodoForm(datos)
+    if 'mes' in datos and form.is_valid():
+        return form.cleaned_data['mes'], form.cleaned_data['anio']
+    hoy = timezone.localdate()
+    return hoy.month, hoy.year
+
+
+class GenerarExpensasForm(PeriodoForm):
+    """El período a generar. El gasto total sale de la suma de sus Gastos."""
+
+
+class GastoAdminForm(forms.ModelForm):
+    """
+    Lo usa el admin de Django (y, con estilos, la pantalla de Gastos). Las reglas
+    van en clean(): un error acá se ve como mensaje en el formulario.
+    """
+
+    class Meta:
+        model = Gasto
+        fields = ['mes', 'anio', 'categoria', 'descripcion', 'monto']
+
+    def clean(self):
+        datos = super().clean()
+        try:
+            # Al editar: el período GUARDADO tiene que estar abierto...
+            servicios.validar_gasto_modificable(self.instance)
+            # ...y también el período nuevo.
+            if datos.get('mes') and datos.get('anio'):
+                servicios.validar_periodo_abierto(datos['mes'], datos['anio'])
+        except ValidationError as error:
+            self.add_error(None, error)
+        return datos
+
+
+class GastoForm(EstiloBootstrapMixin, GastoAdminForm):
+    class Meta(GastoAdminForm.Meta):
+        labels = {'monto': 'Monto ($)'}
+        widgets = {
+            'anio': forms.NumberInput(attrs={'min': 2000}),
+            'monto': forms.NumberInput(attrs={'step': '0.01', 'min': '0.01'}),
+        }
+        help_texts = {'descripcion': 'Obligatoria si la categoría es "Otros".'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['categoria'].choices = [('', 'Seleccioná una categoría')] + Gasto.Categoria.choices
+
+
+class ExpensaAdminForm(forms.ModelForm):
+    """
+    Para ExpensaAdmin y para el inline de expensas de Unidad. clean() aplica las
+    reglas de servicios.validar_cambios_expensa: una pagada no cambia nada y una
+    con detalle no cambia unidad, período ni monto. Si no se tocó nada
+    (changed_data vacío), no hay error: se puede guardar la unidad tranquilo.
+    """
+
+    class Meta:
+        model = Expensa
+        fields = ['unidad', 'mes', 'anio', 'monto', 'pagada', 'fecha_pago']
+
+    def clean(self):
+        datos = super().clean()
+        try:
+            servicios.validar_cambios_expensa(self.instance, self.changed_data)
+        except ValidationError as error:
+            self.add_error(None, error)
+        return datos
