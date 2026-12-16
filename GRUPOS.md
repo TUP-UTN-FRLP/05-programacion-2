@@ -169,6 +169,10 @@ UGARTE Matias - 935556 - MatiasUgarte
 
 Proyecto: Tienda de ropa
 
+Nombre del proyecto: Trastienda
+
+Nombre del equipo de desarrollo: Pistacho Software
+
 Integrantes:
 
 DE LA TORRE Magdalena Regina - 36863 - Magdlt
