@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -12,21 +12,42 @@ from .models import Huesped
 
 @login_required
 def listar_huespedes(request):
-    """Lista paginada de huéspedes con búsqueda (q) y filtro de estado."""
+    """Lista paginada de huéspedes con búsqueda (q), filtro de estado y país."""
     q = request.GET.get("q", "").strip()
     estado = request.GET.get("estado", "activos")
+    pais = request.GET.get("pais", "").strip()
+
     if estado not in ("activos", "inactivos", "todos"):
         estado = "activos"
-    huespedes = Huesped.objects.all()
+
+    huespedes = Huesped.objects.annotate(total_reservas=Count("reservas"))
+
     if estado == "activos":
         huespedes = huespedes.filter(activo=True)
     elif estado == "inactivos":
         huespedes = huespedes.filter(activo=False)
+
+    if pais:
+        huespedes = huespedes.filter(pais__iexact=pais)
+
     if q:
-        huespedes = huespedes.filter(Q(nombre__icontains=q) | Q(documento__icontains=q))
+        huespedes = huespedes.filter(
+            Q(nombre__icontains=q) | Q(documento__icontains=q) | Q(pais__icontains=q)
+        )
+
+    paises_disponibles = (
+        Huesped.objects.values_list("pais", flat=True)
+        .distinct()
+        .order_by("pais")
+    )
+
     page_obj = Paginator(huespedes, 10).get_page(request.GET.get("page"))
     return render(request, "huespedes/listar_huespedes.html", {
-        "page_obj": page_obj, "q": q, "estado": estado,
+        "page_obj": page_obj,
+        "q": q,
+        "estado": estado,
+        "pais": pais,
+        "paises_disponibles": paises_disponibles,
     })
 
 

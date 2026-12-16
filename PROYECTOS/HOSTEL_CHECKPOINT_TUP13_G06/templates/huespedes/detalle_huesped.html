@@ -3,57 +3,204 @@
 {% block titulo %}{{ huesped.nombre }}{% endblock %}
 
 {% block contenido %}
-<nav aria-label="Ruta de navegación" class="mb-3">
-  <a href="{% url 'huespedes:listar_huespedes' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Huéspedes</a>
-</nav>
+<style>
+  .cp-huesped-detalle-tema {
+    --hb-fondo: #141a1e;
+    --hb-superficie: #1c242b;
+    --hb-superficie-alt: #232d36;
+    --hb-borde: #2f3d48;
+    --hb-texto: #eef2f5;
+    --hb-texto-suave: #9fb0be;
+    --hb-acento: #d9823b;
+    --hb-acento-hover: #e59450;
+  }
 
-<article class="cp-ficha">
-  <div class="cp-ficha__cabecera">
-    <span class="cp-avatar cp-avatar--lg" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span>
-    <h1>{{ huesped.nombre }}</h1>
-    {% if huesped.activo %}
-      <span class="cp-badge cp-badge--activo">Activo</span>
-    {% else %}
-      <span class="cp-badge cp-badge--inactivo">Inactivo</span>
-    {% endif %}
-  </div>
-  <div class="cp-ficha__cuerpo">
-    <dl class="cp-ficha__datos">
-      <div class="cp-ficha__item"><dt>Documento</dt><dd>{{ huesped.documento }}</dd></div>
-      <div class="cp-ficha__item"><dt>País</dt><dd>{{ huesped.pais }}</dd></div>
-      <div class="cp-ficha__item"><dt>Email</dt>
-      <dd>{% if huesped.email %}<a href="mailto:{{ huesped.email }}">{{ huesped.email }}</a>{% else %}<span class="text-muted">No informado</span>{% endif %}</dd></div>
-    </dl>
+  .cp-huesped-detalle-tema nav a {
+    color: var(--hb-acento);
+    text-decoration: none;
+    font-weight: 500;
+  }
 
-    {% if not huesped.activo %}
-      <p class="text-muted">Este huésped está dado de baja: no aparece al cargar reservas nuevas, pero su historial se conserva.</p>
-    {% endif %}
+  .cp-huesped-detalle-tema nav a:hover {
+    color: var(--hb-acento-hover);
+    text-decoration: underline;
+  }
 
-    <div class="cp-ficha__acciones">
+  .cp-huesped-detalle-tema .cp-ficha {
+    background: linear-gradient(165deg, var(--hb-superficie) 0%, var(--hb-fondo) 100%);
+    color: var(--hb-texto);
+    border: 1px solid var(--hb-borde);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .cp-huesped-detalle-tema .cp-ficha__cabecera {
+    background-color: var(--hb-superficie-alt);
+    border-bottom: 1px solid var(--hb-borde);
+    padding: 1.5rem;
+  }
+
+  .cp-huesped-detalle-tema .cp-ficha__cabecera h1 {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .cp-huesped-detalle-tema .cp-avatar--lg {
+    background: linear-gradient(135deg, var(--hb-acento), #9c521e);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(217, 130, 59, 0.3);
+  }
+
+  .cp-huesped-detalle-tema .cp-ficha__cuerpo {
+    padding: 1.75rem;
+  }
+
+  .cp-huesped-detalle-tema .cp-ficha__item {
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--hb-borde);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+  }
+
+  .cp-huesped-detalle-tema .cp-ficha__item dt {
+    color: var(--hb-texto-suave);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.35rem;
+  }
+
+  .cp-huesped-detalle-tema .cp-ficha__item dd {
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 0;
+  }
+
+  .cp-huesped-detalle-tema .cp-ficha__item dd a {
+    color: var(--hb-acento-hover);
+  }
+
+  .cp-huesped-detalle-tema code {
+    background-color: var(--hb-fondo);
+    color: #f0b27a;
+    padding: 0.2rem 0.5rem;
+    border-radius: 5px;
+    border: 1px solid var(--hb-borde);
+  }
+
+  .cp-huesped-detalle-tema .cp-badge--activo {
+    background-color: rgba(46, 125, 91, 0.2);
+    color: #6ee7b7;
+    border: 1px solid rgba(110, 231, 183, 0.3);
+  }
+
+  .cp-huesped-detalle-tema .cp-badge--inactivo {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(252, 165, 165, 0.25);
+  }
+
+  .cp-huesped-detalle-tema .cp-btn-cta {
+    background-color: var(--hb-acento);
+    border-color: var(--hb-acento);
+    color: #121619;
+    font-weight: 600;
+  }
+
+  .cp-huesped-detalle-tema .cp-btn-cta:hover {
+    background-color: var(--hb-acento-hover);
+    border-color: var(--hb-acento-hover);
+    color: #121619;
+  }
+
+  .cp-huesped-detalle-tema .btn-outline-primary {
+    color: var(--hb-texto);
+    border-color: var(--hb-borde);
+  }
+
+  .cp-huesped-detalle-tema .btn-outline-primary:hover {
+    background-color: var(--hb-superficie-alt);
+    border-color: var(--hb-acento);
+    color: #ffffff;
+  }
+
+  .cp-huesped-detalle-tema .text-muted {
+    color: var(--hb-texto-suave) !important;
+  }
+</style>
+
+<div class="cp-huesped-detalle-tema">
+  <nav aria-label="Ruta de navegación" class="mb-3">
+    <a href="{% url 'huespedes:listar_huespedes' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a huéspedes</a>
+  </nav>
+
+  <article class="cp-ficha">
+    <div class="cp-ficha__cabecera">
+      <span class="cp-avatar cp-avatar--lg" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span>
+      <div>
+        <h1 class="mb-1">{{ huesped.nombre }}</h1>
+        <small class="text-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Viajero de {{ huesped.pais }}</small>
+      </div>
       {% if huesped.activo %}
-        <a href="{% url 'reservas:crear_reserva' %}?huesped={{ huesped.pk }}" class="btn cp-btn-cta">
-          <i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva reserva
-        </a>
-      {% endif %}
-      <a href="{% url 'reservas:listar_reservas' %}?huesped={{ huesped.pk }}" class="btn btn-outline-primary">
-        <i class="bi bi-journal-text" aria-hidden="true"></i> Ver reservas
-      </a>
-      <a href="{% url 'huespedes:editar_huesped' huesped.pk %}" class="btn btn-outline-primary">
-        <i class="bi bi-pencil" aria-hidden="true"></i> Editar
-      </a>
-      {% if huesped.activo %}
-        <a href="{% url 'huespedes:dar_de_baja_huesped' huesped.pk %}" class="btn btn-outline-danger">
-          <i class="bi bi-person-dash" aria-hidden="true"></i> Dar de baja
-        </a>
+        <span class="cp-badge cp-badge--activo ms-auto">Activo</span>
       {% else %}
-        <form method="post" action="{% url 'huespedes:reactivar_huesped' huesped.pk %}" class="d-inline">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-outline-primary">
-            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reactivar
-          </button>
-        </form>
+        <span class="cp-badge cp-badge--inactivo ms-auto">Inactivo</span>
       {% endif %}
     </div>
-  </div>
-</article>
+
+    <div class="cp-ficha__cuerpo">
+      <dl class="cp-ficha__datos">
+        <div class="cp-ficha__item">
+          <dt>Documento</dt>
+          <dd><code>{{ huesped.documento }}</code></dd>
+        </div>
+        <div class="cp-ficha__item">
+          <dt>País</dt>
+          <dd>{{ huesped.pais }}</dd>
+        </div>
+        <div class="cp-ficha__item">
+          <dt>Email</dt>
+          <dd>{% if huesped.email %}<a href="mailto:{{ huesped.email }}">{{ huesped.email }}</a>{% else %}<span class="text-muted">No informado</span>{% endif %}</dd>
+        </div>
+        <div class="cp-ficha__item">
+          <dt>Estadías registradas</dt>
+          <dd>{{ huesped.reservas.count }}</dd>
+        </div>
+      </dl>
+
+      {% if not huesped.activo %}
+        <p class="text-muted mt-3">Este huésped está dado de baja: no aparece al cargar reservas nuevas, pero su historial se conserva.</p>
+      {% endif %}
+
+      <div class="cp-ficha__acciones mt-4">
+        {% if huesped.activo %}
+          <a href="{% url 'reservas:crear_reserva' %}?huesped={{ huesped.pk }}" class="btn cp-btn-cta">
+            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva reserva
+          </a>
+        {% endif %}
+        <a href="{% url 'reservas:listar_reservas' %}?huesped={{ huesped.pk }}" class="btn btn-outline-primary">
+          <i class="bi bi-journal-text" aria-hidden="true"></i> Ver reservas
+        </a>
+        <a href="{% url 'huespedes:editar_huesped' huesped.pk %}" class="btn btn-outline-primary">
+          <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+        </a>
+        {% if huesped.activo %}
+          <a href="{% url 'huespedes:dar_de_baja_huesped' huesped.pk %}" class="btn btn-outline-danger">
+            <i class="bi bi-person-dash" aria-hidden="true"></i> Dar de baja
+          </a>
+        {% else %}
+          <form method="post" action="{% url 'huespedes:reactivar_huesped' huesped.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary">
+              <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reactivar
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+</div>
 {% endblock %}

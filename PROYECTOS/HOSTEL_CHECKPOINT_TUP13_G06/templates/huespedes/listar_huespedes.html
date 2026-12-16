@@ -3,89 +3,281 @@
 {% block titulo %}Huéspedes{% endblock %}
 
 {% block contenido %}
-<div class="cp-cabecera">
-  <div>
-    <h1>Huéspedes</h1>
-    <p class="text-muted">Total de huéspedes: {{ huespedes|length }}</p>
-    <p class="cp-sub">Quiénes pasaron, quiénes están y quiénes vuelven.</p>
+<style>
+  .cp-huespedes-tema {
+    --hb-fondo: #141a1e;
+    --hb-superficie: #1c242b;
+    --hb-superficie-alt: #232d36;
+    --hb-borde: #2f3d48;
+    --hb-texto: #eef2f5;
+    --hb-texto-suave: #9fb0be;
+    --hb-acento: #d9823b;
+    --hb-acento-hover: #e59450;
+    --hb-verde: #2e7d5b;
+    --hb-verde-suave: rgba(46, 125, 91, 0.2);
+
+    background: linear-gradient(160deg, var(--hb-fondo) 0%, #182127 100%);
+    color: var(--hb-texto);
+    padding: 1.75rem;
+    border-radius: 14px;
+    border: 1px solid var(--hb-borde);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .cp-huespedes-tema h1 {
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .cp-huespedes-tema .cp-sub,
+  .cp-huespedes-tema .text-muted {
+    color: var(--hb-texto-suave) !important;
+  }
+
+  .cp-huespedes-tema .btn-primary {
+    background-color: var(--hb-acento);
+    border-color: var(--hb-acento);
+    color: #121619;
+    font-weight: 600;
+  }
+
+  .cp-huespedes-tema .btn-primary:hover {
+    background-color: var(--hb-acento-hover);
+    border-color: var(--hb-acento-hover);
+    color: #121619;
+  }
+
+  .cp-huespedes-tema .btn-secondary {
+    background-color: var(--hb-superficie-alt);
+    border-color: var(--hb-borde);
+    color: var(--hb-texto);
+  }
+
+  .cp-huespedes-tema .btn-secondary:hover {
+    background-color: #2c3843;
+    border-color: #3f505e;
+  }
+
+  .cp-huespedes-tema .cp-filtros {
+    background-color: var(--hb-superficie);
+    padding: 1.25rem;
+    border-radius: 10px;
+    border: 1px solid var(--hb-borde);
+  }
+
+  .cp-huespedes-tema .form-label {
+    color: var(--hb-texto-suave);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .cp-huespedes-tema .form-control,
+  .cp-huespedes-tema .form-select {
+    background-color: var(--hb-fondo);
+    border-color: var(--hb-borde);
+    color: var(--hb-texto);
+  }
+
+  .cp-huespedes-tema .form-control::placeholder {
+    color: #6b7d8c;
+  }
+
+  .cp-huespedes-tema .form-control:focus,
+  .cp-huespedes-tema .form-select:focus {
+    background-color: var(--hb-fondo);
+    border-color: var(--hb-acento);
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(217, 130, 59, 0.25);
+  }
+
+  .cp-huespedes-tema .cp-tabla-envoltorio {
+    background-color: var(--hb-superficie);
+    border-radius: 10px;
+    border: 1px solid var(--hb-borde);
+    overflow: hidden;
+  }
+
+  .cp-huespedes-tema .cp-tabla {
+    margin-bottom: 0;
+    color: var(--hb-texto);
+  }
+
+  .cp-huespedes-tema .cp-tabla thead th {
+    background-color: var(--hb-superficie-alt);
+    color: var(--hb-texto-suave);
+    border-bottom: 1px solid var(--hb-borde);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.9rem 1rem;
+  }
+
+  .cp-huespedes-tema .cp-tabla tbody td {
+    background-color: transparent;
+    color: var(--hb-texto);
+    border-bottom: 1px solid var(--hb-borde);
+    padding: 0.9rem 1rem;
+  }
+
+  .cp-huespedes-tema .cp-tabla tbody tr:hover td {
+    background-color: rgba(255, 255, 255, 0.03);
+  }
+
+  .cp-huespedes-tema .cp-avatar {
+    background: linear-gradient(135deg, var(--hb-acento), #9c521e);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .cp-huespedes-tema a.fw-semibold {
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .cp-huespedes-tema a.fw-semibold:hover {
+    color: var(--hb-acento-hover);
+    text-decoration: underline;
+  }
+
+  .cp-huespedes-tema code {
+    background-color: var(--hb-fondo);
+    color: #f0b27a;
+    padding: 0.2rem 0.45rem;
+    border-radius: 5px;
+    border: 1px solid var(--hb-borde);
+  }
+
+  .cp-huespedes-tema .cp-badge--activo {
+    background-color: var(--hb-verde-suave);
+    color: #6ee7b7;
+    border: 1px solid rgba(110, 231, 183, 0.3);
+  }
+
+  .cp-huespedes-tema .cp-badge--inactivo {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(252, 165, 165, 0.25);
+  }
+
+  .cp-huespedes-tema .btn-outline-primary {
+    color: var(--hb-texto);
+    border-color: var(--hb-borde);
+  }
+
+  .cp-huespedes-tema .btn-outline-primary:hover {
+    background-color: var(--hb-acento);
+    border-color: var(--hb-acento);
+    color: #121619;
+  }
+
+  .cp-huespedes-tema .pagination .page-link {
+    background-color: var(--hb-superficie);
+    border-color: var(--hb-borde);
+    color: var(--hb-texto);
+  }
+
+  .cp-huespedes-tema .pagination .page-item.active .page-link {
+    background-color: var(--hb-acento);
+    border-color: var(--hb-acento);
+    color: #121619;
+    font-weight: 600;
+  }
+</style>
+
+<div class="cp-huespedes-tema">
+  <div class="cp-cabecera">
+    <div>
+      <h1>Huéspedes</h1>
+      <p class="text-muted mb-1">Mostrando <strong>{{ page_obj.paginator.count }}</strong> viajero{{ page_obj.paginator.count|pluralize:"s" }} en bitácora</p>
+      <p class="cp-sub">Quiénes pasaron, quiénes están y quiénes vuelven al refugio.</p>
+    </div>
+    <div class="cp-cabecera__acciones">
+      <a href="{% url 'huespedes:crear_huesped' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo huésped
+      </a>
+    </div>
   </div>
-  <div class="cp-cabecera__acciones">
-    <a href="{% url 'huespedes:crear_huesped' %}" class="btn btn-primary">
-      <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo huésped
-    </a>
-  </div>
+
+  <form method="get" action="{% url 'huespedes:listar_huespedes' %}" class="cp-filtros mb-4" role="search">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="id_q" class="form-label">Buscar por nombre o documento</label>
+        <input type="search" name="q" id="id_q" value="{{ q }}" class="form-control" placeholder="Ej.: Lucía o AB123456">
+      </div>
+      <div class="col-12 col-sm-6 col-md-3">
+        <label for="id_estado" class="form-label">Estado</label>
+        <select name="estado" id="id_estado" class="form-select">
+          <option value="activos"{% if estado == "activos" %} selected{% endif %}>Activos</option>
+          <option value="inactivos"{% if estado == "inactivos" %} selected{% endif %}>Inactivos</option>
+          <option value="todos"{% if estado == "todos" %} selected{% endif %}>Todos</option>
+        </select>
+      </div>
+      <div class="col-12 col-sm-6 col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-fill">
+          <i class="bi bi-search" aria-hidden="true"></i> Buscar
+        </button>
+        <a href="{% url 'huespedes:listar_huespedes' %}" class="btn btn-secondary flex-fill">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  {% if page_obj %}
+    <div class="cp-tabla-envoltorio">
+      <table class="table cp-tabla cp-tabla--apilable align-middle">
+        <caption class="visually-hidden">Listado de huéspedes</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Documento</th>
+            <th scope="col">País</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="cp-acciones">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for huesped in page_obj %}
+          <tr>
+            <td data-label="Nombre">
+              <span class="cp-persona">
+                <span class="cp-avatar" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span>
+                <span>
+                  <a href="{% url 'huespedes:detalle_huesped' huesped.pk %}" class="fw-semibold d-block">{{ huesped.nombre }}</a>
+                  {% if huesped.email %}
+                    <small class="text-muted">{{ huesped.email }}</small>
+                  {% endif %}
+                </span>
+              </span>
+            </td>
+            <td data-label="Documento"><code>{{ huesped.documento }}</code></td>
+            <td data-label="País"><i class="bi bi-geo-alt text-muted me-1" aria-hidden="true"></i>{{ huesped.pais }}</td>
+            <td data-label="Estado">
+              {% if huesped.activo %}
+                <span class="cp-badge cp-badge--activo">Activo</span>
+              {% else %}
+                <span class="cp-badge cp-badge--inactivo">Inactivo</span>
+              {% endif %}
+            </td>
+            <td data-label="Acciones" class="cp-acciones">
+              <a href="{% url 'huespedes:detalle_huesped' huesped.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye" aria-hidden="true"></i> Ver<span class="visually-hidden"> a {{ huesped.nombre }}</span>
+              </a>
+              <a href="{% url 'huespedes:editar_huesped' huesped.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> a {{ huesped.nombre }}</span>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "_paginacion.html" with page_obj=page_obj %}
+  {% elif q or estado != "activos" %}
+    {% url 'huespedes:listar_huespedes' as url_todos %}
+    {% include "_estado_vacio.html" with icono="bi-search" titulo="No hay huéspedes con esos filtros" texto="Probá con otro nombre o documento, o cambiá el estado." url=url_todos accion="Ver todos los activos" %}
+  {% else %}
+    {% url 'huespedes:crear_huesped' as url_nuevo %}
+    {% include "_estado_vacio.html" with icono="bi-people" titulo="Todavía no hay huéspedes" texto="Cargá el primer huésped y aparece acá." url=url_nuevo accion="Nuevo huésped" %}
+  {% endif %}
 </div>
-
-<form method="get" action="{% url 'huespedes:listar_huespedes' %}" class="cp-filtros mb-4" role="search">
-  <div class="row g-3 align-items-end">
-    <div class="col-12 col-md-5">
-      <label for="id_q" class="form-label">Buscar por nombre o documento</label>
-      <input type="search" name="q" id="id_q" value="{{ q }}" class="form-control" placeholder="Ej.: Lucía o AB123456">
-    </div>
-    <div class="col-12 col-sm-6 col-md-3">
-      <label for="id_estado" class="form-label">Estado</label>
-      <select name="estado" id="id_estado" class="form-select">
-        <option value="activos"{% if estado == "activos" %} selected{% endif %}>Activos</option>
-        <option value="inactivos"{% if estado == "inactivos" %} selected{% endif %}>Inactivos</option>
-        <option value="todos"{% if estado == "todos" %} selected{% endif %}>Todos</option>
-      </select>
-    </div>
-    <div class="col-12 col-sm-6 col-md-4 d-flex gap-2">
-      <button type="submit" class="btn btn-primary flex-fill">
-        <i class="bi bi-search" aria-hidden="true"></i> Buscar
-      </button>
-      <a href="{% url 'huespedes:listar_huespedes' %}" class="btn btn-secondary flex-fill">Limpiar</a>
-    </div>
-  </div>
-</form>
-
-{% if page_obj %}
-  <div class="cp-tabla-envoltorio">
-    <table class="table cp-tabla cp-tabla--apilable align-middle">
-      <caption class="visually-hidden">Listado de huéspedes</caption>
-      <thead>
-        <tr>
-          <th scope="col">Nombre</th>
-          <th scope="col">Documento</th>
-          <th scope="col">País</th>
-          <th scope="col">Estado</th>
-          <th scope="col" class="cp-acciones">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for huesped in page_obj %}
-        <tr>
-          <td data-label="Nombre">
-            <span class="cp-persona"><span class="cp-avatar" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span><a href="{% url 'huespedes:detalle_huesped' huesped.pk %}" class="fw-semibold">{{ huesped.nombre }}</a></span>
-          </td>
-          <td data-label="Documento">{{ huesped.documento }}</td>
-          <td data-label="País">{{ huesped.pais }}</td>
-          <td data-label="Estado">
-            {% if huesped.activo %}
-              <span class="cp-badge cp-badge--activo">Activo</span>
-            {% else %}
-              <span class="cp-badge cp-badge--inactivo">Inactivo</span>
-            {% endif %}
-          </td>
-          <td data-label="Acciones" class="cp-acciones">
-            <a href="{% url 'huespedes:detalle_huesped' huesped.pk %}" class="btn btn-sm btn-outline-primary">
-              <i class="bi bi-eye" aria-hidden="true"></i> Ver<span class="visually-hidden"> a {{ huesped.nombre }}</span>
-            </a>
-            <a href="{% url 'huespedes:editar_huesped' huesped.pk %}" class="btn btn-sm btn-outline-primary">
-              <i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> a {{ huesped.nombre }}</span>
-            </a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% include "_paginacion.html" with page_obj=page_obj %}
-{% elif q or estado != "activos" %}
-  {% url 'huespedes:listar_huespedes' as url_todos %}
-  {% include "_estado_vacio.html" with icono="bi-search" titulo="No hay huéspedes con esos filtros" texto="Probá con otro nombre o documento, o cambiá el estado." url=url_todos accion="Ver todos los activos" %}
-{% else %}
-  {% url 'huespedes:crear_huesped' as url_nuevo %}
-  {% include "_estado_vacio.html" with icono="bi-people" titulo="Todavía no hay huéspedes" texto="Cargá el primer huésped y aparece acá." url=url_nuevo accion="Nuevo huésped" %}
-{% endif %}
 {% endblock %}
