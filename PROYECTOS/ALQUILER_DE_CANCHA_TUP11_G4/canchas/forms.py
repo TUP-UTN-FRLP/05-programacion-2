@@ -56,6 +56,21 @@ class CanchaForm(forms.Form):
             }
         ),
     )
+    monto_sena = forms.IntegerField(
+        label="Monto de seña ($)",
+        required=False,
+        initial=10000,
+        min_value=0,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Ej: 10000",
+                "step": "500",
+                "min": "0",
+            }
+        ),
+        help_text="Monto fijo en pesos que se solicita como seña para reservar esta cancha.",
+    )
     cantidad_jugadores = forms.IntegerField(
         label="Cantidad de jugadores",
         required=False,
@@ -86,6 +101,16 @@ class CanchaForm(forms.Form):
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
 
+    def clean_monto_sena(self):
+        valor = self.cleaned_data.get("monto_sena")
+        if valor is None:
+            return (
+                self.instance.monto_sena
+                if self.instance is not None
+                else 10000
+            )
+        return valor
+
     def __init__(self, *args, instance=None, **kwargs):
         self.instance = instance
         super().__init__(*args, **kwargs)
@@ -99,6 +124,7 @@ class CanchaForm(forms.Form):
             self.fields["tipo_deporte"].disabled = True
             self.fields["nombre"].initial = self.instance.nombre
             self.fields["precio_hora"].initial = self.instance.precio_hora
+            self.fields["monto_sena"].initial = self.instance.monto_sena
             self.fields["estado"].initial = self.instance.estado
             self.fields["es_techada"].initial = (
                 self.TECHO_SI if techada_actual else self.TECHO_NO
@@ -175,6 +201,7 @@ class CanchaForm(forms.Form):
     def save(self):
         nombre = self.cleaned_data["nombre"]
         precio_hora = self.cleaned_data["precio_hora"]
+        monto_sena = self.cleaned_data["monto_sena"]
         estado = self.cleaned_data["estado"]
         tipo = self.cleaned_data["tipo_deporte"]
         es_techada = self.cleaned_data["es_techada_bool"]
@@ -184,6 +211,7 @@ class CanchaForm(forms.Form):
                 return CanchaFutbol.objects.create(
                     nombre=nombre,
                     precio_hora=precio_hora,
+                    monto_sena=monto_sena,
                     estado=estado,
                     cantidad_jugadores=self.cleaned_data["cantidad_jugadores"],
                     es_techada=es_techada,
@@ -191,6 +219,7 @@ class CanchaForm(forms.Form):
             return CanchaBasquet.objects.create(
                 nombre=nombre,
                 precio_hora=precio_hora,
+                monto_sena=monto_sena,
                 estado=estado,
                 es_techada=es_techada,
             )
@@ -199,6 +228,7 @@ class CanchaForm(forms.Form):
             cancha_especifica = self.instance.canchafutbol
             cancha_especifica.nombre = nombre
             cancha_especifica.precio_hora = precio_hora
+            cancha_especifica.monto_sena = monto_sena
             cancha_especifica.estado = estado
             cancha_especifica.cantidad_jugadores = (
                 self.cleaned_data["cantidad_jugadores"]
@@ -210,6 +240,7 @@ class CanchaForm(forms.Form):
         cancha_especifica = self.instance.canchabasquet
         cancha_especifica.nombre = nombre
         cancha_especifica.precio_hora = precio_hora
+        cancha_especifica.monto_sena = monto_sena
         cancha_especifica.estado = estado
         cancha_especifica.es_techada = es_techada
         cancha_especifica.save()

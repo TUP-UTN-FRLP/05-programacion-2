@@ -84,9 +84,15 @@
                                                     style="position: absolute; top: 4px; right: 4px; bottom: 4px; left: 4px;">
 
                                                     <div class="d-flex justify-content-between align-items-start gap-2">
-                                                        <a href="{% url 'reservas:detalle' r.pk %}" class="fw-semibold text-decoration-none text-dark small text-truncate stretched-link">
-                                                            {{ r.cliente.nombre }}
-                                                        </a>
+                                                        {% if r.cliente %}
+                                                            <a href="{% url 'reservas:detalle' r.pk %}" class="fw-semibold text-decoration-none text-dark small text-truncate stretched-link">
+                                                                {{ r.cliente.nombre }}
+                                                            </a>
+                                                        {% else %}
+                                                            <a href="{% url 'reservas:detalle' r.pk %}" class="fw-semibold text-decoration-none text-muted fst-italic small text-truncate stretched-link">
+                                                                Cliente eliminado
+                                                            </a>
+                                                        {% endif %}
                                                         <span class="badge rounded-pill flex-shrink-0
                                                             {% if r.estado == 'PAGADO' %}bg-success text-white
                                                             {% elif r.estado == 'RESERVADO_SENA' %}bg-info text-dark

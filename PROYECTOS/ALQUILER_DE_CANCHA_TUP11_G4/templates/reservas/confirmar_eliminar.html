@@ -11,7 +11,7 @@
             </div>
             <div class="card-body">
                 <p class="mb-3">
-                    ¿Estás seguro de que querés eliminar la reserva de <strong>{{ reserva.cancha.nombre }}</strong> para <strong>{{ reserva.cliente.nombre }}</strong> el <strong>{{ reserva.fecha|date:"d/m/Y" }}</strong> a las <strong>{{ reserva.hora_inicio|time:"H:i" }}</strong>?
+                    ¿Estás seguro de que querés eliminar la reserva de <strong>{{ reserva.cancha.nombre }}</strong> para <strong>{% if reserva.cliente %}{{ reserva.cliente.nombre }}{% else %}Cliente eliminado{% endif %}</strong> el <strong>{{ reserva.fecha|date:"d/m/Y" }}</strong> a las <strong>{{ reserva.hora_inicio|time:"H:i" }}</strong>?
                 </p>
                 <p class="text-muted small mb-4">
                     Esta acción no se puede deshacer.

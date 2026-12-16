@@ -1,17 +1,17 @@
 """Pruebas unitarias y de vistas para la aplicación clientes."""
 
+from datetime import time, timedelta
+
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
+from canchas.models import CanchaBasquet
 from clientes.models import Cliente
 from clientes.validaciones import validar_dni, validar_nombre, validar_telefono
-
-from django.contrib.auth import get_user_model
-
 from reservas.models import Reserva
-from datetime import date, time
-from canchas.models import CanchaBasquet
 
 
 class ValidacionesClienteTest(TestCase):
@@ -133,7 +133,7 @@ class ClienteCrudViewsTest(TestCase):
         self.assertEqual(Cliente.objects.count(), 1)
         self.assertContains(
             response, "El nombre debe tener al menos 3 caracteres."
-            )
+        )
 
     def test_crear_cliente_dni_duplicado(self):
         url = reverse("clientes:crear")
@@ -163,12 +163,10 @@ class ClienteCrudViewsTest(TestCase):
     def test_eliminar_cliente_flujo_completo(self):
         url = reverse("clientes:eliminar", kwargs={"pk": self.cliente.pk})
 
-        # GET muestra confirmación y no borra todavía
         response_get = self.client.get(url)
         self.assertEqual(response_get.status_code, 200)
         self.assertEqual(Cliente.objects.count(), 1)
 
-        # POST elimina el registro y redirige al listado
         response_post = self.client.post(url)
         self.assertEqual(response_post.status_code, 302)
         self.assertEqual(Cliente.objects.count(), 0)
@@ -180,26 +178,48 @@ class ClienteCrudViewsTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("iniciar_sesion"), response["Location"])
 
-    def test_eliminar_cliente_con_reservas_asociadas(self):
+    def test_eliminar_cliente_elimina_activas_y_conserva_historicas(self):
         cancha = CanchaBasquet.objects.create(
             nombre="Cancha Básquet Test",
             precio_hora=15000,
             estado=True,
             es_techada=True,
         )
-        Reserva.objects.create(
+        hoy = timezone.localdate()
+        fecha_historica = hoy - timedelta(days=5)
+        fecha_activa = hoy + timedelta(days=3)
+
+        reserva_historica = Reserva.objects.create(
             cliente=self.cliente,
             cancha=cancha,
-            fecha=date(2026, 12, 20),
+            fecha=fecha_historica,
             hora_inicio=time(10, 0),
             horas=1,
+            estado=Reserva.ESTADO_PAGADO,
+        )
+        reserva_activa = Reserva.objects.create(
+            cliente=self.cliente,
+            cancha=cancha,
+            fecha=fecha_activa,
+            hora_inicio=time(18, 0),
+            horas=2,
             estado=Reserva.ESTADO_RESERVADO,
         )
 
         url = reverse("clientes:eliminar", kwargs={"pk": self.cliente.pk})
-        response = self.client.post(url)
+        response_get = self.client.get(url)
+        self.assertEqual(response_get.status_code, 200)
+        self.assertContains(
+            response_get, "reservas activas" if False else "activa(s)")
+        self.assertContains(response_get, "histórica(s)")
 
+        response = self.client.post(url)
         self.assertEqual(response.status_code, 302)
         self.assertRedirects(response, reverse("clientes:lista"))
         self.assertFalse(Cliente.objects.filter(pk=self.cliente.pk).exists())
-        self.assertEqual(Reserva.objects.count(), 0)
+
+        # La reserva activa se elimina; la histórica queda con cliente=None
+        self.assertFalse(Reserva.objects.filter(pk=reserva_activa.pk).exists())
+        reserva_historica.refresh_from_db()
+        self.assertIsNone(reserva_historica.cliente)
+        self.assertEqual(Reserva.objects.count(), 1)
