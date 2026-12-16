@@ -562,11 +562,26 @@
         const selectHoras = document.getElementById("id_horas");
         const cardReserva = document.getElementById("card-solicitar-reserva");
         const resumenTexto = document.getElementById("resumen-turno-seleccionado");
+        const urlHorasDisponibles = "{% url 'reservas:horas_disponibles' %}";
 
         function limpiarSeleccionGrilla() {
             botones.forEach(function (btn) {
                 btn.classList.remove("is-selected");
             });
+        }
+
+        function asegurarOpcionHora(horaVal) {
+            if (!selectHora || !horaVal) return;
+            const existe = Array.from(selectHora.options).some(function (opt) {
+                return opt.value === horaVal;
+            });
+            if (!existe) {
+                const opt = document.createElement("option");
+                opt.value = horaVal;
+                opt.textContent = horaVal;
+                selectHora.appendChild(opt);
+            }
+            selectHora.value = horaVal;
         }
 
         function actualizarResumen(canchaId, fechaVal, horaVal, canchaNombreExplicit) {
@@ -630,7 +645,7 @@
             }
         }
 
-        async function actualizarSelectHorasDisponibles(horaPreferida) {
+        async function refrescarHorasLibres(horaPreferida, forzarHoraPreferida) {
             if (!selectHora || !selectCancha || !inputFecha) return;
 
             const canchaVal = selectCancha.value;
@@ -639,7 +654,6 @@
             const horaObjetivo = horaPreferida || selectHora.value;
 
             if (!canchaVal || !fechaVal) {
-                selectHora.innerHTML = '<option value="">Sin horarios disponibles</option>';
                 sincronizarGrillaDesdeFormulario();
                 return;
             }
@@ -651,41 +665,43 @@
             });
 
             try {
-                const resp = await fetch("{% url 'reservas:horas_disponibles' %}?" + params.toString());
+                const resp = await fetch(urlHorasDisponibles + "?" + params.toString());
                 if (resp.ok) {
                     const data = await resp.json();
-                    const horasLibres = Array.isArray(data.horas) ? data.horas : [];
+                    if (Array.isArray(data.horas) && data.horas.length > 0) {
+                        const lista = forzarHoraPreferida && horaObjetivo && !data.horas.includes(horaObjetivo)
+                            ? data.horas.concat(horaObjetivo).sort()
+                            : data.horas;
 
-                    selectHora.innerHTML = "";
-
-                    if (horasLibres.length === 0) {
-                        const opt = document.createElement("option");
-                        opt.value = "";
-                        opt.textContent = "Sin horarios disponibles";
-                        selectHora.appendChild(opt);
-                    } else {
-                        horasLibres.forEach(function (hStr) {
+                        selectHora.innerHTML = "";
+                        lista.forEach(function (hStr) {
                             const opt = document.createElement("option");
                             opt.value = hStr;
                             opt.textContent = hStr;
                             selectHora.appendChild(opt);
                         });
 
-                        if (horaObjetivo && horasLibres.includes(horaObjetivo)) {
+                        if (horaObjetivo && lista.includes(horaObjetivo)) {
                             selectHora.value = horaObjetivo;
                         }
+                    } else if (forzarHoraPreferida && horaObjetivo) {
+                        asegurarOpcionHora(horaObjetivo);
                     }
+                } else if (forzarHoraPreferida && horaObjetivo) {
+                    asegurarOpcionHora(horaObjetivo);
                 }
             } catch (err) {
-                console.error("Error consultando horarios disponibles:", err);
+                if (forzarHoraPreferida && horaObjetivo) {
+                    asegurarOpcionHora(horaObjetivo);
+                }
             }
 
             sincronizarGrillaDesdeFormulario();
         }
 
-        // 1) Clic en pelota de la grilla -> completa formulario, actualiza horas y pinta en verde
+        // 1) Clic en pelota de la grilla -> siempre setea cancha, fecha y hora y pinta de verde
         botones.forEach(function (btn) {
-            btn.addEventListener("click", async function () {
+            btn.addEventListener("click", function () {
                 const canchaId = btn.dataset.cancha;
                 const canchaNombre = btn.dataset.canchaNombre;
                 const fechaVal = btn.dataset.fecha;
@@ -697,9 +713,15 @@
                 if (inputFecha && fechaVal) {
                     inputFecha.value = fechaVal;
                 }
+                if (selectHora && horaVal) {
+                    asegurarOpcionHora(horaVal);
+                }
 
-                await actualizarSelectHorasDisponibles(horaVal);
+                limpiarSeleccionGrilla();
+                btn.classList.add("is-selected");
                 actualizarResumen(canchaId, fechaVal, horaVal, canchaNombre);
+
+                refrescarHorasLibres(horaVal, true);
 
                 if (cardReserva) {
                     cardReserva.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -707,20 +729,20 @@
             });
         });
 
-        // 2) Cambios en el formulario -> filtra horas ocupadas y sincroniza grilla
+        // 2) Cambios desde el formulario -> actualiza horas libres y sincroniza la pelota verde
         if (selectCancha) {
             selectCancha.addEventListener("change", function () {
-                actualizarSelectHorasDisponibles();
+                refrescarHorasLibres("", false);
             });
         }
         if (inputFecha) {
             inputFecha.addEventListener("change", function () {
-                actualizarSelectHorasDisponibles();
+                refrescarHorasLibres("", false);
             });
         }
         if (selectHoras) {
             selectHoras.addEventListener("change", function () {
-                actualizarSelectHorasDisponibles();
+                refrescarHorasLibres("", false);
             });
         }
         if (selectHora) {
@@ -729,8 +751,7 @@
             });
         }
 
-        // Sincronizar al cargar la página respetando la hora inicial si está libre
-        actualizarSelectHorasDisponibles(selectHora ? selectHora.value : "");
+        sincronizarGrillaDesdeFormulario();
 
         const modalEl = document.getElementById("modalComprobanteReserva");
         if (modalEl && typeof bootstrap !== "undefined") {
