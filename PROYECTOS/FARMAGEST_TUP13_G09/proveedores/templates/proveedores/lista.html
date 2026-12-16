@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block titulo %}Proveedores | FarmaGest{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center
+            flex-wrap gap-2 mb-4">
+
+    <h1 class="h3 mb-0">
+        <i class="bi bi-truck text-primary me-2"></i>
+        Proveedores
+    </h1>
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        <a href="{% url 'inicio' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Volver al inicio
+        </a>
+
+        <a href="{% url 'proveedores:crear' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Nuevo proveedor
+        </a>
+
+    </div>
+</div>
+
+<!-- Tabla de proveedores -->
+
+<div class="card border-0 shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Proveedor</th>
+                    <th>CUIT</th>
+                    <th>Teléfono</th>
+                    <th>Email</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center pe-3">Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for proveedor in proveedores %}
+
+                    <tr>
+
+                        <td class="ps-3">
+                            {% if proveedor.nombre_fantasia %}
+                                <span class="fw-semibold">
+                                    {{ proveedor.nombre_fantasia }}
+                                </span>
+                                <br>
+                                <small class="text-secondary">
+                                    {{ proveedor.razon_social }}
+                                </small>
+                            {% else %}
+                                <span class="fw-semibold">
+                                    {{ proveedor.razon_social }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-secondary">
+                            {{ proveedor.cuit }}
+                        </td>
+
+                        <td class="text-secondary">
+                            {{ proveedor.telefono|default:"—" }}
+                        </td>
+
+                        <td class="text-secondary">
+                            {{ proveedor.email|default:"—" }}
+                        </td>
+
+                        <td class="text-center">
+
+                            {% if proveedor.activo %}
+
+                                <span class="badge rounded-pill
+                                             bg-success-subtle
+                                             text-success-emphasis px-3 py-2">
+                                    Activo
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge rounded-pill
+                                             bg-secondary-subtle
+                                             text-secondary-emphasis px-3 py-2">
+                                    Inactivo
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-center pe-3">
+
+                            <div class="d-flex justify-content-center gap-1">
+
+                                <a href="{% url 'proveedores:detalle' proveedor.pk %}"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Ver detalle"
+                                   aria-label="Ver detalle de {{ proveedor }}">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a href="{% url 'proveedores:editar' proveedor.pk %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Editar proveedor"
+                                   aria-label="Editar {{ proveedor }}">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                {% if proveedor.activo %}
+
+                                    <a href="{% url 'proveedores:dar_de_baja' proveedor.pk %}"
+                                       class="btn btn-sm btn-outline-danger"
+                                       title="Dar de baja"
+                                       aria-label="Dar de baja {{ proveedor }}">
+                                        <i class="bi bi-slash-circle"></i>
+                                    </a>
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6"
+                            class="text-center text-muted py-5">
+
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+
+                            Todavía no hay proveedores registrados.
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

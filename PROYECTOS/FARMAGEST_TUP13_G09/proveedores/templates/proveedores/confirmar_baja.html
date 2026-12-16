@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Confirmar baja | FarmaGest{% endblock %}
+
+{% block content %}
+
+<div class="py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-danger text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Confirmar baja
+                    </h3>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-circle"></i>
+                        ¿Estás seguro de que querés dar de baja este proveedor?
+                    </div>
+
+                    {% if proveedor.nombre_fantasia %}
+                        <p>
+                            <strong>Nombre de fantasía:</strong>
+                            {{ proveedor.nombre_fantasia }}
+                        </p>
+                    {% endif %}
+
+                    <p>
+                        <strong>Razón social:</strong>
+                        {{ proveedor.razon_social }}
+                    </p>
+
+                    <p>
+                        <strong>CUIT:</strong>
+                        {{ proveedor.cuit }}
+                    </p>
+
+                    <hr>
+
+                    <p class="text-muted">
+                        Esta acción cambiará su estado a inactivo.
+                        No se eliminarán sus datos.
+                    </p>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i>
+                            Confirmar baja
+                        </button>
+
+                        <a href="{% url 'proveedores:lista' %}"
+                           class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i>
+                            Cancelar
+                        </a>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

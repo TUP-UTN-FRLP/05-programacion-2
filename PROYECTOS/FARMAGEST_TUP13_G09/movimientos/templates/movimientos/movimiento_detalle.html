@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Movimiento #{{ movimiento.pk }} | Stock Farmacia{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">Movimiento #{{ movimiento.pk }}</h1>
+
+<div class="card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Tipo</dt>
+      <dd class="col-sm-9">{{ movimiento.get_tipo_display }}</dd>
+
+      <dt class="col-sm-3">Medicamento</dt>
+      <dd class="col-sm-9">{{ movimiento.medicamento }}</dd>
+
+      <dt class="col-sm-3">Cantidad</dt>
+      <dd class="col-sm-9">{{ movimiento.cantidad }}</dd>
+
+      <dt class="col-sm-3">Proveedor</dt>
+      <dd class="col-sm-9">{{ movimiento.proveedor|default:"—" }}</dd>
+
+      <dt class="col-sm-3">Fecha</dt>
+      <dd class="col-sm-9">{{ movimiento.fecha|date:"d/m/Y H:i" }}</dd>
+
+      <dt class="col-sm-3">Stock actual</dt>
+      <dd class="col-sm-9">{{ movimiento.medicamento.stock }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mt-3">
+  <a href="{% url 'movimientos:lista' %}" class="btn btn-outline-secondary">Volver al listado</a>
+  <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Volver al inicio</a>
+</div>
+{% endblock %}
