@@ -4,7 +4,7 @@ from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import models
 from .validators import(
     validar_cuit_cuil, validar_dni, validar_nombre_persona,
-    validar_razon_social, limpiar_telefono,
+    validar_razon_social, limpiar_telefono,  validar_dni_en_cuil,
 )
 
 
@@ -54,7 +54,7 @@ class Duenio(models.Model):
                    self.telefono = limpiar_telefono(self.telefono)
             except ValidationError as e:
                 errores['telefono'] = e
-                
+
         if self.activo and (self.fecha_suspension or self.motivo_suspension):
             errores['__all__'] = 'Un dueño activo no debe tener fecha ni motivo de suspensión.'
         if not self.activo and not (self.fecha_suspension and self.motivo_suspension):
@@ -108,6 +108,11 @@ class PersonaFisica(Duenio):
                     setattr(self, campo, valor.title())
                 except ValidationError as e:
                     errores[campo] = e                                  
+    
+        try:
+            validar_dni_en_cuil(self.dni, self.cuit_cuil)
+        except ValidationError as e:
+            errores['cuit_cuil'] = e
 
         if errores:
             raise ValidationError(errores)
