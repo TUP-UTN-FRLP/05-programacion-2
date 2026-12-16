@@ -390,8 +390,7 @@ class DisenoPantallasDeAccesoTests(LoginBaseTestCase):
         self.assertContains(respuesta, 'js/mostrar-clave.js')
 
 
-def crear_persona(dni='30111222', cuit='20123456786', nombre='Ana', apellido='Pérez', **extra):
-    return PersonaFisica.objects.create(
+def crear_persona(dni='30111222', cuit='20301112220', nombre='Ana', apellido='Pérez', **extra):    return PersonaFisica.objects.create(
         nombre=nombre, apellido=apellido, dni=dni, cuit_cuil=cuit,
         fecha_nacimiento='1990-05-10', **extra,
     )
@@ -475,7 +474,7 @@ class AccesoDesdeElAdminTests(TestCase):
     def datos_alta(self, **cambios):
         datos = {
             'apellido': 'Pérez', 'nombre': 'Ana', 'dni': '30111222',
-            'cuit_cuil': '20123456786', 'fecha_nacimiento': '1990-05-10',
+            'cuit_cuil': '20301112220', 'fecha_nacimiento': '1990-05-10',
             'email': 'ana@example.com', 'telefono': '', 'direccion': '', 'user': '',
             'activo': 'on', 'fecha_suspension_0': '', 'fecha_suspension_1': '',
             'motivo_suspension': '',
