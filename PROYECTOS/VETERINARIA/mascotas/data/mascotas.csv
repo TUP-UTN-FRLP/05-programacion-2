@@ -1,0 +1,32 @@
+nombre,especie,raza,sexo,fecha_nacimiento,peso,color,microchip,castrado,dueno_principal,otros_duenios
+Thor,Canino,Labrador Retriever,M,2019-04-10,32.5,Dorado,981020000000101,si,30214587,
+Luna,Canino,Mestizo,H,2020-09-21,14.2,Negro y blanco,981020000000102,si,33458216,30214587
+Max,Canino,Pastor Alemán,M,2018-01-15,36.0,Negro y fuego,981020000000103,si,27665410,
+Mora,Canino,Caniche,H,2021-06-03,6.8,Blanco,,no,36120987,
+Rocco,Canino,Bulldog Francés,M,2022-02-12,12.4,Atigrado,981020000000105,no,31987345,
+Kira,Canino,Golden Retriever,H,2017-11-30,29.7,Dorado claro,981020000000106,si,38214690,27665410
+Simón,Canino,Beagle,M,2020-05-25,11.3,Tricolor,,si,25489631,
+Lola,Canino,Boxer,H,2019-08-08,27.1,Marrón,981020000000108,si,39874512,
+Toby,Canino,Cocker Spaniel,M,2016-03-19,13.9,Canela,,si,32654871,37456123
+Nina,Canino,Dálmata,H,2021-12-01,23.5,Blanco con manchas negras,981020000000110,no,37456123,
+Bruno,Canino,Mestizo,M,2015-07-14,18.0,Marrón oscuro,,si,29874563,
+Maya,Canino,Mestizo,H,2023-01-20,9.6,Beige,,no,34785296,
+Milo,Felino,Siamés,M,2020-10-10,4.4,Crema y marrón,981020000000113,si,40125874,
+Mía,Felino,Persa,H,2018-05-05,3.9,Gris,981020000000114,si,35698741,
+Félix,Felino,Mestizo,M,2019-12-24,5.1,Atigrado,,si,24563187,
+Cleo,Felino,Maine Coon,H,2021-03-17,5.8,Marrón atigrado,981020000000116,si,36987412,24563187
+Garfield,Felino,Mestizo,M,2017-09-02,6.3,Naranja,,si,30214587,
+Pelusa,Felino,Angora,H,2022-07-28,3.2,Blanco,,no,33458216,
+Tigre,Felino,Mestizo,M,2023-04-04,2.7,Gris atigrado,,no,30307123459,
+Copito,Felino,Mestizo,H,2022-11-15,3.0,Blanco y negro,,si,30307123459,
+Piolín,Ave,Canario,M,2022-03-03,0.02,Amarillo,,no,27665410,
+Rio,Ave,Cacatúa,M,2014-08-20,0.35,Blanco,,no,31987345,
+Kiwi,Ave,Periquito,H,2023-02-09,0.04,Verde,,no,36120987,
+Chispa,Roedor,Hámster,H,2023-06-12,0.12,Marrón claro,,no,38214690,
+Panqueque,Roedor,Cobayo,M,2022-09-30,0.95,Tricolor,,no,25489631,
+Ñoquis,Roedor,Conejo,M,2021-04-22,2.3,Blanco,,si,39874512,35698741
+Manuelita,Reptil,Tortuga,H,2005-05-01,4.8,Verde oscuro,,no,32654871,
+Rex,Reptil,Iguana,M,2020-01-18,3.6,Verde,,no,29874563,
+Bobby,Canino,Mestizo,M,2020-10-31,20.4,Marrón y blanco,,si,30306987654,
+Estrella,Canino,Pastor Alemán,H,2021-05-09,28.2,Negro y fuego,,si,30306987654,
+Perla,Roedor,Conejo,H,2023-03-14,2.1,Gris,,no,30306543217,

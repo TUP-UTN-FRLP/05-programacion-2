@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, FormView
@@ -11,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views import View
 from django.db.models.functions import Coalesce, Lower
+from accesos.servicios import crear_acceso
 
 
 #listado con buscador
@@ -108,6 +110,22 @@ class PersonaFisicaCreateView(SuccessMessageMixin, CreateView):
     template_name = 'duenios/duenio_form.html'
     success_url = reverse_lazy('duenios:lista')
     success_message = "La Persona Física fue registrada exitosamente."
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        try:
+            user, clave = crear_acceso(self.object)
+        except ValidationError as error:
+            messages.warning(self.request, ' '.join(error.messages))
+            return response
+        if clave:
+            messages.info(
+                self.request,
+                f'Acceso al portal creado. Usuario: {user.username} · '
+                f'Contraseña temporal: {clave} · '
+                f'Se muestra una sola vez; el dueño deberá cambiarla al ingresar.',
+            )
+        return response
 
 
 class PersonaFisicaUpdateView(SuccessMessageMixin, UpdateView):
