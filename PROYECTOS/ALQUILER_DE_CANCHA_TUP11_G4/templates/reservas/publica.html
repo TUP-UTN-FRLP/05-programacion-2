@@ -562,13 +562,87 @@
         const cardReserva = document.getElementById("card-solicitar-reserva");
         const resumenTexto = document.getElementById("resumen-turno-seleccionado");
 
+        function limpiarSeleccionGrilla() {
+            botones.forEach(function (btn) {
+                btn.classList.remove("is-selected");
+            });
+        }
+
+        function actualizarResumen(canchaId, fechaVal, horaVal, canchaNombreExplicit) {
+            if (!resumenTexto) return;
+
+            let nombreCancha = canchaNombreExplicit;
+            if (!nombreCancha && selectCancha && selectCancha.selectedIndex >= 0) {
+                const opcionTexto = selectCancha.options[selectCancha.selectedIndex].text || "";
+                // Toma el nombre antes del paréntesis si existe, ej: "Cancha 1 (Básquet...)" -> "Cancha 1"
+                nombreCancha = opcionTexto.split(" (")[0].trim();
+            }
+
+            if (nombreCancha && fechaVal && horaVal) {
+                resumenTexto.innerHTML =
+                    'Turno seleccionado: <strong class="text-success">' +
+                    nombreCancha + '</strong> el <strong>' + fechaVal +
+                    '</strong> a las <strong>' + horaVal + ' hs</strong>.';
+            } else {
+                resumenTexto.textContent =
+                    "Seleccioná una pelota libre en la grilla superior o elegí manualmente los datos del turno.";
+            }
+        }
+
+        function sincronizarGrillaDesdeFormulario(hacerScroll) {
+            const canchaId = selectCancha ? selectCancha.value : "";
+            const fechaVal = inputFecha ? inputFecha.value : "";
+            const horaVal = selectHora ? selectHora.value : "";
+
+            limpiarSeleccionGrilla();
+
+            let botonCoincidente = null;
+            if (canchaId && fechaVal && horaVal) {
+                botones.forEach(function (btn) {
+                    if (
+                        btn.dataset.cancha === canchaId &&
+                        btn.dataset.fecha === fechaVal &&
+                        btn.dataset.hora === horaVal
+                    ) {
+                        botonCoincidente = btn;
+                    }
+                });
+            }
+
+            if (botonCoincidente) {
+                botonCoincidente.classList.add("is-selected");
+                actualizarResumen(
+                    canchaId,
+                    fechaVal,
+                    horaVal,
+                    botonCoincidente.dataset.canchaNombre
+                );
+                if (hacerScroll) {
+                    botonCoincidente.scrollIntoView({
+                        behavior: "smooth",
+                        block: "nearest",
+                        inline: "center"
+                    });
+                }
+            } else {
+                // Si la fecha no coincide con la grilla visible, o el turno está ocupado / no disponible,
+                // quitamos el verde de arriba y avisamos con claridad.
+                if (resumenTexto && canchaId && fechaVal && horaVal) {
+                    resumenTexto.innerHTML =
+                        'Selección actual en formulario: <strong>' +
+                        (selectCancha.options[selectCancha.selectedIndex]?.text.split(" (")[0] || "Cancha") +
+                        '</strong> el <strong>' + fechaVal +
+                        '</strong> a las <strong>' + horaVal +
+                        ' hs</strong> <span class="text-muted">(no resaltado en esta grilla)</span>.';
+                } else {
+                    actualizarResumen(canchaId, fechaVal, horaVal);
+                }
+            }
+        }
+
+        // 1) Grilla -> Formulario
         botones.forEach(function (btn) {
             btn.addEventListener("click", function () {
-                botones.forEach(function (otro) {
-                    otro.classList.remove("is-selected");
-                });
-                btn.classList.add("is-selected");
-
                 const canchaId = btn.dataset.cancha;
                 const canchaNombre = btn.dataset.canchaNombre;
                 const fechaVal = btn.dataset.fecha;
@@ -583,18 +657,36 @@
                 if (selectHora && horaVal) {
                     selectHora.value = horaVal;
                 }
-                if (resumenTexto) {
-                    resumenTexto.innerHTML =
-                        'Turno seleccionado: <strong class="text-success">' +
-                        canchaNombre + '</strong> el <strong>' + fechaVal +
-                        '</strong> a las <strong>' + horaVal + ' hs</strong>.';
-                }
+
+                limpiarSeleccionGrilla();
+                btn.classList.add("is-selected");
+                actualizarResumen(canchaId, fechaVal, horaVal, canchaNombre);
 
                 if (cardReserva) {
                     cardReserva.scrollIntoView({ behavior: "smooth", block: "start" });
                 }
             });
         });
+
+        // 2) Formulario -> Grilla
+        if (selectCancha) {
+            selectCancha.addEventListener("change", function () {
+                sincronizarGrillaDesdeFormulario(false);
+            });
+        }
+        if (inputFecha) {
+            inputFecha.addEventListener("change", function () {
+                sincronizarGrillaDesdeFormulario(false);
+            });
+        }
+        if (selectHora) {
+            selectHora.addEventListener("change", function () {
+                sincronizarGrillaDesdeFormulario(false);
+            });
+        }
+
+        // Sincronizar al cargar la página (por si vino preseleccionado por GET o POST con errores)
+        sincronizarGrillaDesdeFormulario(false);
 
         const modalEl = document.getElementById("modalComprobanteReserva");
         if (modalEl && typeof bootstrap !== "undefined") {
