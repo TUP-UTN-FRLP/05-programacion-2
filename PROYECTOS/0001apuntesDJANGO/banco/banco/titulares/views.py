@@ -1,3 +1,7 @@
-from django.shortcuts import render
+from django.http import HttpResponse
 
-# Create your views here.
+
+def inicio(request):
+    return HttpResponse(
+        "Titulares del Banco", content_type="text/plain; charset=utf-8"
+    )
