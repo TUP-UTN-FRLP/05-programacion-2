@@ -26,7 +26,7 @@
                 <a class="{% if request.resolver_match.url_name == 'list' %}activo{% endif %}" href="{% url 'canchas:list' %}">Nuestras canchas</a>
                 <a class="{% if request.resolver_match.url_name == 'conocenos' %}activo{% endif %}" href="{% url 'conocenos' %}">Conocenos</a>
                 {% if user.is_authenticated and user.is_staff %}
-                    <details class="menu-desplegable menu-gestion{% if request.resolver_match.url_name == 'gestion' or request.resolver_match.url_name == 'deporte_lista' or request.resolver_match.url_name == 'todas' or request.resolver_match.url_name == 'agenda' or request.resolver_match.url_name == 'lista' %} activo{% endif %}">
+                    <details class="menu-desplegable menu-gestion{% if request.resolver_match.url_name == 'gestion' or request.resolver_match.url_name == 'deporte_lista' or request.resolver_match.url_name == 'todas' or request.resolver_match.url_name == 'agenda' or request.resolver_match.url_name == 'lista' or request.resolver_match.namespace == 'pagos' %} activo{% endif %}">
                         <summary>Gestión <span aria-hidden="true">⌄</span></summary>
                         <div class="menu-flotante">
                             <a class="{% if request.resolver_match.url_name == 'gestion' %}activo{% endif %}" href="{% url 'canchas:gestion' %}">Canchas</a>
@@ -34,7 +34,7 @@
                             <a class="{% if request.resolver_match.url_name == 'todas' %}activo{% endif %}" href="{% url 'reservas:todas' %}">Reservas</a>
                             <a class="{% if request.resolver_match.url_name == 'agenda' %}activo{% endif %}" href="{% url 'reservas:agenda' %}">Agenda de reservas</a>
                             <a class="{% if request.resolver_match.url_name == 'lista' and request.resolver_match.namespace == 'usuarios' %}activo{% endif %}" href="{% url 'usuarios:lista' %}">Usuarios</a>
-                            <span class="menu-no-disponible" title="No hay un módulo de pagos implementado">Pagos</span>
+                            <a class="{% if request.resolver_match.namespace == 'pagos' %}activo{% endif %}" href="{% url 'pagos:caja' %}">Caja y pagos</a>
                             <a href="/admin/">Administración</a>
                         </div>
                     </details>
