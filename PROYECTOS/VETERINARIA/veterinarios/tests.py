@@ -70,15 +70,22 @@ class AltaYEdicionTests(VeterinarioBase):
         self.assertIn('dni', respuesta.context['form'].errors)
         self.assertEqual(Veterinario.objects.count(), 2)
 
-    def test_el_personal_ve_el_listado_pero_no_puede_crear_ni_editar(self):
+    def test_la_recepcionista_puede_crear_y_editar(self):
         self.client.force_login(self.personal)
         lista = self.client.get(reverse('veterinarios:lista'))
+        self.assertContains(lista, reverse('veterinarios:crear'))
+        self.assertContains(lista, reverse('veterinarios:editar', args=[self.laura.pk]))
+        respuesta = self.client.post(reverse('veterinarios:crear'), self.datos())
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(Veterinario.objects.count(), 3)
+
+    def test_el_veterinario_no_puede_crear_ni_editar(self):
+        self.client.force_login(self.laura.user)
+        lista = self.client.get(reverse('veterinarios:lista'))
         self.assertNotContains(lista, reverse('veterinarios:crear'))
-        self.assertNotContains(lista, reverse('veterinarios:editar', args=[self.laura.pk]))
         self.assertEqual(self.client.post(reverse('veterinarios:crear'), self.datos()).status_code, 403)
         self.assertEqual(
             self.client.get(reverse('veterinarios:editar', args=[self.laura.pk])).status_code, 403)
-        self.assertEqual(Veterinario.objects.count(), 2)
 
     def test_no_se_repite_la_matricula_aunque_cambien_las_mayusculas(self):
         self.client.force_login(self.admin)

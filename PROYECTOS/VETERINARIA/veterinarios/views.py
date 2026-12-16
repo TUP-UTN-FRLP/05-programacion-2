@@ -28,11 +28,15 @@ class VeterinarioListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['q'] = self.request.GET.get('q', '').strip()
+        user = self.request.user
+        context['puede_editar_veterinarios'] = (
+            user.is_superuser or (user.is_staff and not hasattr(user, 'veterinario'))
+        )
         return context
 
 
 class VeterinarioEdicionMixin(UserPassesTestMixin, SuccessMessageMixin):
-    """Crear y editar veterinarios es solo para el administrador (superusuario)."""
+    """Crear y editar veterinarios es solo para recepcionistas (staff sin perfil veterinario)."""
     model = Veterinario
     form_class = VeterinarioForm
     template_name = 'veterinarios/form.html'
@@ -40,7 +44,8 @@ class VeterinarioEdicionMixin(UserPassesTestMixin, SuccessMessageMixin):
     success_message = 'El veterinario se guardó.'
 
     def test_func(self):
-        return self.request.user.is_superuser
+        user = self.request.user
+        return user.is_superuser or (user.is_staff and not hasattr(user, 'veterinario'))
 
 
 class VeterinarioCreateView(VeterinarioEdicionMixin, CreateView):
