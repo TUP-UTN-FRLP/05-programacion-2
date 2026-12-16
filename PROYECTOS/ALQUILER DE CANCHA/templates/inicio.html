@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load cancha_extras static %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block hero %}
+<section class="hero-canchea">
+    <div class="container position-relative">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="mb-3">Reservá tu cancha de forma <span class="text-celeste">fácil y rápida</span></h1>
+                <p class="lead col-lg-9">Mirá la disponibilidad, elegí tu deporte favorito y reservá en segundos, desde cualquier dispositivo.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a class="btn btn-light btn-lg px-4" href="{% url 'cancha:lista' %}"><i class="bi bi-calendar-check"></i> Buscar canchas</a>
+                    {% if not request.user.is_authenticated %}
+                        <a class="btn btn-outline-light btn-lg px-4" href="{% url 'cuentas:registro' %}"><i class="bi bi-person-plus"></i> Crear cuenta</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="franja-beneficios py-3">
+    <div class="container">
+        <div class="row g-3 text-center text-lg-start">
+            <div class="col-6 col-lg-3 d-flex align-items-center gap-2 justify-content-center justify-content-lg-start">
+                <i class="bi bi-lightning-charge"></i> <span>Rápido y seguro</span>
+            </div>
+            <div class="col-6 col-lg-3 d-flex align-items-center gap-2 justify-content-center justify-content-lg-start">
+                <i class="bi bi-geo-alt"></i> <span>Múltiples sedes</span>
+            </div>
+            <div class="col-6 col-lg-3 d-flex align-items-center gap-2 justify-content-center justify-content-lg-start">
+                <i class="bi bi-shield-check"></i> <span>Reserva confiable</span>
+            </div>
+            <div class="col-6 col-lg-3 d-flex align-items-center gap-2 justify-content-center justify-content-lg-start">
+                <i class="bi bi-people"></i> <span>Comunidad deportiva</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <h2 class="h3 mb-1">Nuestras canchas</h2>
+            <p class="text-secondary mb-0">Encontrá el espacio perfecto para tu deporte favorito.</p>
+        </div>
+        <a href="{% url 'cancha:lista' %}" class="btn btn-outline-primary btn-sm d-none d-sm-inline-block">Ver todas <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    {% if canchas_destacadas %}
+    <div class="row g-3 mb-5">
+        {% for cancha in canchas_destacadas %}
+        <div class="col-12 col-md-4">
+            <div class="card card-cancha h-100 shadow-sm borde-{{ cancha.deporte|deporte_color }}">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="icono-deporte">{{ cancha.deporte|deporte_icono }}</span>
+                        <div>
+                            <h3 class="h6 mb-0">Cancha {{ cancha.numero_cancha }}</h3>
+                            <small class="text-secondary">{{ cancha.deporte }}</small>
+                        </div>
+                    </div>
+                    <p class="text-secondary small mb-3"><i class="bi bi-geo-alt"></i> {{ cancha.sede }}</p>
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                    <a href="{% url 'reserva:reserva_create' %}?cancha={{ cancha.pk }}" class="btn btn-primary btn-sm mt-auto">Reservar <i class="bi bi-arrow-right"></i></a>
+                    {% else %}
+                    <a href="{% url 'reserva:reserva_create_cliente' %}?cancha={{ cancha.pk }}" class="btn btn-primary btn-sm mt-auto">Reservar <i class="bi bi-arrow-right"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-secondary mb-5">Todavía no hay canchas cargadas.</p>
+    {% endif %}
+
+    <div class="cta-final p-4 p-md-5 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h3 class="h4 mb-1">¿Listo para jugar?</h3>
+            <p class="mb-0" style="color: rgba(255,255,255,.85)">Reservá ahora y viví la experiencia Canchas DLCA.</p>
+        </div>
+        <a href="{% url 'cancha:lista' %}" class="btn btn-light btn-lg">Reservar mi cancha <i class="bi bi-arrow-right"></i></a>
+    </div>
+{% endblock %}

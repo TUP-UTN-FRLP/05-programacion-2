@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Mis reservas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Mis reservas</h1>
+        <p class="text-secondary mb-0">Las canchas que reservaste con tu cuenta.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'reserva:reserva_create_cliente' %}"><i class="bi bi-plus-lg"></i> Nueva reserva</a>
+</div>
+
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-light">
+            <tr>
+                <th>Cancha</th>
+                <th>Sede</th>
+                <th>Fecha</th>
+                <th>Horario</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reserva in reservas %}
+            <tr>
+                <td>{{ reserva.cancha }}</td>
+                <td>{{ reserva.cancha.sede }}</td>
+                <td>{{ reserva.fecha|date:"d/m/Y" }}</td>
+                <td>{{ reserva.hora_inicio|time:"H:i" }} - {{ reserva.hora_fin|time:"H:i" }}</td>
+                <td><span class="estado estado-{{ reserva.estado }}">{{ reserva.get_estado_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-secondary py-4">Todavía no hiciste ninguna reserva. ¡Animate a reservar tu primera cancha!</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if is_paginated %}
+<div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+    {% if page_obj.has_previous %}
+    <a class="btn btn-outline-primary" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+    {% endif %}
+    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="btn btn-outline-primary" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

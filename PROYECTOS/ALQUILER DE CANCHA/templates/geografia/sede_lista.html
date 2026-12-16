@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Sedes{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h3 mb-0">Sedes</h1>
+    <a class="btn btn-primary" href="{% url 'geografia:sede_crear' %}"><i class="bi bi-plus-lg"></i> Nueva sede</a>
+</div>
+
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-light">
+            <tr><th>Nombre</th><th>Dirección</th><th>Ciudad</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+            {% for sede in object_list %}
+            <tr>
+                <td><a href="{% url 'geografia:sede_detalle' sede.pk %}">{{ sede.nombre }}</a></td>
+                <td>{{ sede.direccion }}</td>
+                <td><a href="{% url 'geografia:ciudad_detalle' sede.ciudad_id %}" class="text-secondary">{{ sede.ciudad }}</a></td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a class="btn btn-outline-primary" href="{% url 'geografia:sede_editar' sede.pk %}"><i class="bi bi-pencil"></i></a>
+                        <a class="btn btn-outline-danger" href="{% url 'geografia:sede_eliminar' sede.pk %}"><i class="bi bi-trash"></i></a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-secondary py-4">No hay sedes registradas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

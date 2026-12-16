@@ -8,7 +8,12 @@
         <div class="dato"><span>Cliente</span><span>{{ venta.cliente }}</span></div>
         <div class="dato"><span>Producto</span><span>{{ venta.producto }}</span></div>
         <div class="dato"><span>Cantidad</span><span>{{ venta.cantidad }}</span></div>
+        <div class="dato"><span>Monto</span><span>$ {{ venta.subtotal }}</span></div>
         <div class="dato"><span>Fecha</span><span>{{ venta.fecha|date:"d/m/Y" }}</span></div>
-        <p class="acciones"><a href="{% url 'ventas:listar' %}">Volver al listado</a></p>
+        <p class="acciones">
+            <a href="{% url 'ventas:editar' venta.pk %}">Editar</a>
+            <a href="{% url 'ventas:borrar' venta.pk %}">Borrar</a>
+            <a href="{% url 'ventas:listar' %}">Volver al listado</a>
+        </p>
     </div>
 {% endblock %}

@@ -1,3 +1,4 @@
 from django.contrib import admin
+from cancha.models import Cancha
 
-# Register your models here.
+admin.site.register(Cancha)
