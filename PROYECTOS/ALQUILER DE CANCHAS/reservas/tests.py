@@ -21,7 +21,7 @@ class CircuitoReservasTests(TestCase):
         self.staff = Usuario.objects.create_user(
             email='staff@canchaya.test', password='ClaveSegura#2026', is_staff=True,
             nombre='Sofía', apellido='Staff', dni='40123456',
-            telefono='2215551235', fecha_nacimiento='1990-01-01',
+            telefono='2215551299', fecha_nacimiento='1990-01-01',
         )
 
     def datos_reserva(self, **cambios):
