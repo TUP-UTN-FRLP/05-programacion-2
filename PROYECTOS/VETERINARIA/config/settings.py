@@ -155,7 +155,7 @@ DURACION_TURNO_MINUTOS = 60
 HORA_APERTURA_TURNOS = 9
 HORA_CIERRE_TURNOS = 18
 HORA_APERTURA_GUARDIA = 8
-HORA_CIERRE_GUARDIA = 21
+HORA_CIERRE_GUARDIA = 24
 
 import sys
 from django.contrib.messages import constants as messages

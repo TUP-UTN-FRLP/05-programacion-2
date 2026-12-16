@@ -1,72 +1,81 @@
-TUP13 - Nubia Solutions
-Proyecto: PatitasVet
+# TUP13 - Nubia Solutions · PatitasVet
 
-Integrantes:
+Sistema web de gestión veterinaria desarrollado con Django. Permite administrar dueños, mascotas, turnos, urgencias, consultas médicas e historias clínicas con control de acceso por roles.
 
-CASTRO Sanchez Liliana - 37099 - sanchezlylyana
+### Integrantes
+* **Castro Sánchez, Liliana** (37099) — `sanchezlylyana`
+* **Gronda, Anabella** (36718) — `AnaGronda`
+* **Monlezún, Neilen** (36734) — `NeilenC`
+* **Zoppoli, Luciano** (37105) — `luchozoppo`
 
-GRONDA Anabella - 36718 - AnaGronda
+---
 
-MONLEZUN Neilen - 36734 - NeilenC
+## Instalación rápida
 
-ZOPPOLI Luciano - 37105 - luchozoppo
+Requisitos: **Python 3.12+** y **Git**.
 
+```powershell
+# 1. Clonar e ingresar al proyecto
+git clone <URL-DEL-REPO>
+cd 05-programacion-2/PROYECTOS/VETERINARIA
 
-## Tema
+# 2. Crear y activar entorno virtual
+python -m venv venv
+venv\Scripts\activate
 
-Sistema de gestión para una veterinaria, hecho con Django. El personal administra dueños,
-mascotas, turnos y consultas; cada dueño entra para ver sus mascotas, su historia clínica
-y sacar turnos.
+# 3. Instalar dependencias y preparar base de datos
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
 
-## Requisitos
+# 4. (Opcional) Cargar datos iniciales de prueba y levantar servidor
+python manage.py cargar_veterinarios
+python manage.py cargar_veterinarios --clave MiClave123
+python manage.py cargar_duenios_mascotas
+python manage.py runserver
 
-| Herramienta | Versión | Verificar con |
-|-------------|---------|---------------|
-| Python      | 3.12 o superior | `python --version` |
-| Git         | cualquiera | `git --version` |
+Abrir en el navegador: `http://127.0.0.1:8000/`
 
-La base de datos es SQLite, no hace falta instalar nada más. Las pantallas cargan Bootstrap
-desde internet (CDN).
+---
 
-## Instalación
+## Roles y permisos
 
-1. Clonar el repositorio y entrar a la carpeta del proyecto:
+| Rol | Alta y acceso | Qué puede hacer en el sistema | Panel `/admin/` |
+| :--- | :--- | :--- | :---: |
+| **Dueño** (`PersonaFisica`) | Se carga en **Dueños** y se habilita su portal desde `/admin/` | Ver sus mascotas, historia clínica, reservar y cancelar sus turnos pendientes | ❌ No |
+| **Personal — Veterinario** (`is_staff` + `veterinario`) | Se carga directo desde **Veterinarios** (crea su usuario automáticamente) | Gestión operativa de la clínica, agenda, atención de consultas del día, vacunas/tratamientos e historias clínicas | ❌ No |
+| **Personal — Recepción** (`is_staff`) | Se crea desde `/admin/` > **Usuarios** marcando *Es staff* | Gestión de dueños, mascotas, especies/razas, turnos, agenda semanal y registro de urgencias | ❌ No |
+| **Superusuario** (`is_superuser`) | Por consola (`createsuperuser`) | Acceso total al sistema web y administración completa de usuarios y catálogos | ✅ Sí |
 
-   ```powershell
-   git clone <URL-DEL-REPO>
-   cd 05-programacion-2/PROYECTOS/VETERINARIA
-   ```
+Se inicia sesión con el **DNI** (o nombre de usuario para cuentas de administración). Las cuentas generadas desde la veterinaria exigen el cambio de contraseña en el primer ingreso.
 
-2. Crear y activar el entorno virtual:
+---
 
-   ```powershell
-   python -m venv venv
-   venv\Scripts\activate
-   ```
+## Funcionalidades principales
 
-   En macOS/Linux: `source venv/bin/activate`
+* **Dueños y Mascotas:** Gestión de personas físicas (con acceso al portal) y jurídicas (instituciones/refugios como responsables principales), co-titularidad de mascotas, suspensión de clientes y catálogo de especies y razas.
+* **Turnos y Urgencias:** Agenda horaria de lunes a sábado en bloques fijos (al cancelar un turno pendiente, su horario vuelve a quedar libre), filtro por estado y urgencias, y registro inmediato de urgencias fuera de grilla.
+* **Consultas e Historia Clínica:** Carga de diagnósticos, importes, vacunas aplicadas (con alerta de refuerzos próximos a vencer), tratamientos y consulta directa de la historia clínica de la mascota.
 
-3. Instalar las dependencias:
+---
 
-   ```powershell
-   pip install -r requirements.txt
-   ```
+## Estructura del proyecto
 
-4. Opcional: copiar `.env.example` como `.env` para definir `SECRET_KEY` y `DEBUG`.
-   Sin ese archivo se usan valores de desarrollo.
+* `config/`: Configuración general, rutas principales e inicio por rol.
+* `accesos/`: Autenticación, cambio obligatorio de clave y control de permisos.
+* `duenios/` y `mascotas/`: Gestión de clientes, especies, razas y mascotas.
+* `veterinarios/`: Gestión de profesionales matriculados y carga inicial desde CSV.
+* `turnos/`: Agenda horaria, reservas, cancelaciones y registro de urgencias.
+* `consultas/`: Registro clínico de atenciones, vacunas, tratamientos y vencimientos.
+* `portal/`: Ficha e historia clínica de mascotas.
 
-5. Crear la base de datos y un superusuario:
+## Tests
 
-   ```powershell
-   python manage.py migrate
-   python manage.py createsuperuser
-   ```
+```powershell
+python manage.py test
+```
 
-6. Levantar el servidor y abrir http://127.0.0.1:8000/
-
-   ```powershell
-   python manage.py runserver
-   ```
+<!-- ------------------------------------------------- -->
 
 ## Carga masiva de datos iniciales
 
@@ -83,8 +92,9 @@ Se pueden correr varias veces sin duplicar registros.
 
 2. **Veterinarios** (desde `veterinarios/data/veterinarios.csv`):
 
-   ```powershell
-   python manage.py cargar_veterinarios
+
+   ```
+   ## python manage.py cargar_veterinarios
    ```
 
    Crea cada veterinario junto con su cuenta de usuario (`is_staff=True`, DNI como
@@ -187,24 +197,3 @@ solo dato, en los modelos, formularios y validadores.
 El horario y la duración de los turnos se cambian en `config/settings.py`
 (`HORA_APERTURA_TURNOS`, `HORA_CIERRE_TURNOS`, `DURACION_TURNO_MINUTOS`).
 
-## Tests
-
-Con el entorno virtual activado:
-
-```powershell
-python manage.py test                 # todos (tarda unos minutos)
-python manage.py test turnos          # una sola app
-python manage.py test accesos.tests_permisos   # permisos por tipo de usuario
-```
-
-Los tests usan una base temporal: no tocan tus datos.
-
-## Problemas comunes
-
-- **`python` no se reconoce:** reinstalar Python marcando "Add Python to PATH".
-- **No se puede ejecutar `activate` en PowerShell:** correr una vez
-  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-- **`No module named django`:** el entorno virtual no está activado (debe verse `(venv)` en la terminal).
-- **`TemplateDoesNotExist` después de actualizar:** reiniciar `runserver`.
-
-El modelo de datos completo (DER) está en Notion, en la página VETERINARIA.

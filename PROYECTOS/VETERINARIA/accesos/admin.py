@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import AdminUserCreationForm
@@ -60,7 +60,20 @@ class UsuarioAdmin(UserAdmin):
         return usuario.get_full_name() or usuario.username
 
     def has_add_permission(self, request):
-        return False
+        return request.user.is_superuser
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if not change:
+            obj.is_staff = True
+            obj.save(update_fields=['is_staff'])
+            PerfilSeguridad.objects.get_or_create(
+                user=obj, defaults={'debe_cambiar_clave': True},
+            )
+            messages.success(
+                request,
+                f'Se creó el usuario «{obj.username}» como personal (recepcionista) con acceso al sistema.',
+            )
 
     @admin.display(description='DNI', ordering='username')
     def dni(self, usuario):

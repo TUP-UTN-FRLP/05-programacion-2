@@ -54,3 +54,11 @@ def limpiar_telefono(valor):
     if not 8 <= len(digitos) <= 15:
         raise ValidationError('El teléfono debe tener entre 8 y 15 dígitos.')
     return digitos        
+
+def validar_dni_en_cuil(dni, cuit_cuil):
+    dni = (dni or '').strip()
+    cuit = re.sub(r'\D', '', cuit_cuil or '')
+    if not dni.isdigit() or len(cuit) != 11:
+        return
+    if cuit[2:10].lstrip('0') != dni.lstrip('0'):
+        raise ValidationError('El CUIT/CUIL no corresponde al DNI cargado.')
