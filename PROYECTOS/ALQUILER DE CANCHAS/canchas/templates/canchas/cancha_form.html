@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo|default:'Nueva cancha' }} | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="pagina-cabecera form-cabecera">
+    <div>
+        <h1>{% if object %}Editar cancha{% else %}Nueva cancha{% endif %}</h1>
+        <p>Completá los datos de la cancha.</p>
+    </div>
+    <a class="enlace-volver" href="{% url 'canchas:gestion' %}">← Volver a canchas</a>
+</div>
+
+<section class="form-card">
+    <form method="post" enctype="multipart/form-data" class="formulario formulario-amplio">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errores">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="form-seccion">
+            <div class="form-seccion-titulo"><h2>Información general</h2><p>Definí las características y el valor de la cancha.</p></div>
+            <div class="form-grilla">
+                {% for campo in form %}
+                    {% if campo.name != 'imagen' %}
+                    <div class="campo{% if campo.name == 'estado' %} campo-ancho-completo{% endif %}">
+                        <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %}<span class="requerido" aria-hidden="true"> *</span>{% endif %}</label>{{ campo }}
+                        {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        <div class="form-seccion form-seccion-foto">
+            <div class="form-seccion-titulo"><h2>Fotografía de la cancha</h2><p>Adjuntá una imagen JPG, JPEG, PNG o WEBP de hasta 5 MB.</p></div>
+            <div class="form-grilla">
+                <div class="campo campo-ancho-completo">
+                    <label for="{{ form.imagen.id_for_label }}">Seleccionar imagen</label>
+                    <div class="carga-imagen" id="zona-carga-imagen">
+                        {{ form.imagen }}
+                        <p class="carga-imagen-ayuda">Arrastrá una imagen aquí o seleccionála desde tu computadora.</p>
+                        <p class="carga-imagen-nombre" id="nombre-archivo-imagen">{% if form.instance.imagen %}{{ form.instance.imagen.name }}{% else %}Ningún archivo seleccionado.{% endif %}</p>
+                    </div>
+                    {% for error in form.imagen.errors %}<p class="error">{{ error }}</p>{% endfor %}
+                </div>
+            </div>
+            <div class="previsualizacion-imagen"><img id="vista-previa-imagen" {% if form.instance.imagen %}src="{{ form.instance.imagen.url }}"{% endif %} alt="Previsualización de la cancha"><span id="sin-vista-previa"{% if form.instance.imagen %} hidden{% endif %}>La previsualización aparecerá acá.</span></div>
+        </div>
+        <div class="formulario-acciones formulario-acciones-derecha">
+            <a class="boton boton-secundario" href="{% url 'canchas:gestion' %}">Cancelar</a>
+            <button class="boton" type="submit">Guardar cancha</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const campoImagen = document.querySelector('#id_imagen');
+    const zonaCarga = document.querySelector('#zona-carga-imagen');
+    const nombreArchivo = document.querySelector('#nombre-archivo-imagen');
+    const vistaPrevia = document.querySelector('#vista-previa-imagen');
+    const sinVistaPrevia = document.querySelector('#sin-vista-previa');
+    function actualizarVistaPrevia() {
+        const archivo = campoImagen.files[0];
+        if (!archivo) return;
+        nombreArchivo.textContent = archivo.name;
+        const lector = new FileReader();
+        lector.onload = (evento) => {
+            vistaPrevia.src = evento.target.result;
+            vistaPrevia.hidden = false;
+            sinVistaPrevia.hidden = true;
+        };
+        lector.readAsDataURL(archivo);
+    }
+    campoImagen.addEventListener('change', actualizarVistaPrevia);
+    zonaCarga.addEventListener('dragover', (evento) => { evento.preventDefault(); zonaCarga.classList.add('arrastrando'); });
+    zonaCarga.addEventListener('dragleave', () => zonaCarga.classList.remove('arrastrando'));
+    zonaCarga.addEventListener('drop', (evento) => {
+        evento.preventDefault();
+        zonaCarga.classList.remove('arrastrando');
+        if (evento.dataTransfer.files.length) {
+            campoImagen.files = evento.dataTransfer.files;
+            actualizarVistaPrevia();
+        }
+    });
+    vistaPrevia.addEventListener('error', () => { vistaPrevia.hidden = true; sinVistaPrevia.hidden = false; });
+</script>
+{% endblock %}

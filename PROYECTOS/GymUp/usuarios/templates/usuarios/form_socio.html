@@ -1,0 +1,28 @@
+<!-- usuarios/templates/usuarios/form_socio.html -->
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo }} - GymUp{% endblock %}
+
+{% block contenido %}
+    <h1 class="h3 mb-3">{{ titulo }}</h1>
+
+    <div class="row">
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% include 'usuarios/_campos_formulario.html' %}
+
+                        <button type="submit" class="btn btn-gym">Guardar</button>
+                        {% if socio %}
+                            <a class="btn btn-outline-secondary" href="{% url 'usuarios:detalle_socio' socio.pk %}">Cancelar</a>
+                        {% else %}
+                            <a class="btn btn-outline-secondary" href="{% url 'usuarios:lista_socios' %}">Cancelar</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

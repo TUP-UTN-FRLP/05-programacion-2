@@ -1,0 +1,5 @@
+{% extends 'formulario.html' %}
+
+{% block titulo %}{% if object %}Editar estilista{% else %}Nuevo estilista{% endif %}{% endblock %}
+{% block encabezado %}<i class="bi bi-person-badge"></i> {% if object %}Editar estilista{% else %}Nuevo estilista{% endif %}{% endblock %}
+{% block url_cancelar %}{% url 'servicios:estilistas' %}{% endblock %}

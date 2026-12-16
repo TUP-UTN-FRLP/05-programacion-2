@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Reservas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Reservas</h1>
+        <p class="text-secondary mb-0">Consultá y administrá todas las reservas.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'reserva:reserva_create' %}"><i class="bi bi-plus-lg"></i> Nueva reserva</a>
+</div>
+
+<form method="get" class="row g-3 align-items-end mb-4">
+    <label class="col-md-4">
+        Estado
+        <select class="form-select" name="estado">
+            <option value="">Todos</option>
+            {% for valor, texto in estados %}
+            <option value="{{ valor }}"{% if estado_seleccionado == valor %} selected{% endif %}>{{ texto }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label class="col-md-4">
+        Fecha
+        <input class="form-control" type="date" name="fecha" value="{{ fecha_seleccionada }}">
+    </label>
+    <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Filtrar</button>
+        <a class="btn btn-outline-secondary" href="{% url 'reserva:reserva_list' %}">Limpiar</a>
+    </div>
+</form>
+
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-light">
+            <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Horario</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Cancha</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reserva in reservas %}
+            <tr>
+                <td>{{ reserva.fecha|date:"d/m/Y" }}</td>
+                <td>{{ reserva.hora_inicio|time:"H:i" }} - {{ reserva.hora_fin|time:"H:i" }}</td>
+                <td>{{ reserva.cliente }}</td>
+                <td>{{ reserva.cancha }}</td>
+                <td><span class="estado estado-{{ reserva.estado }}">{{ reserva.get_estado_display }}</span></td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <a class="btn btn-outline-secondary" href="{% url 'reserva:reserva_detail' reserva.pk %}"><i class="bi bi-eye"></i></a>
+                        <a class="btn btn-outline-primary" href="{% url 'reserva:reserva_update' reserva.pk %}"><i class="bi bi-pencil"></i></a>
+                        <a class="btn btn-outline-danger" href="{% url 'reserva:reserva_delete' reserva.pk %}"><i class="bi bi-trash"></i></a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-secondary py-4">No hay reservas que coincidan con los filtros.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if is_paginated %}
+<div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+    {% if page_obj.has_previous %}
+    <a class="btn btn-outline-primary" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+    {% endif %}
+    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="btn btn-outline-primary" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Eliminar país{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-body p-4">
+                <h1 class="h4 text-danger mb-3">Eliminar país</h1>
+                <p>¿Seguro que querés eliminar el país <strong>{{ object.nombre }}</strong>?</p>
+                <form method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'geografia:pais_detalle' object.pk %}">Volver al detalle</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

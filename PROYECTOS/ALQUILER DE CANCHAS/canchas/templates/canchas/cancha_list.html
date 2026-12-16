@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load cancha_extras %}
+
+{% block titulo %}Canchas | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="pagina-cabecera gestion-cabecera">
+    <div>
+        <p class="eyebrow">Gestión de instalaciones</p>
+        <h1>Canchas</h1>
+        <p>Administrá las instalaciones deportivas y su disponibilidad.</p>
+    </div>
+    <a class="boton" href="{% url 'canchas:create' %}">
+        Nueva cancha
+    </a>
+</div>
+
+<section class="panel-resumen court-stats-section" aria-label="Resumen de canchas">
+    <div class="court-stats-grid">
+        <article class="court-stat-card court-stat-card--total">
+            <span class="court-stat-label">Total de canchas</span>
+            <strong class="court-stat-value">{{ resumen.total }}</strong>
+        </article>
+        <article class="court-stat-card court-stat-card--enabled">
+            <span class="court-stat-label">Canchas habilitadas</span>
+            <strong class="court-stat-value court-stat-value--enabled">{{ resumen.habilitadas }}</strong>
+        </article>
+        <article class="court-stat-card court-stat-card--disabled">
+            <span class="court-stat-label">No habilitadas</span>
+            <strong class="court-stat-value court-stat-value--disabled">{{ resumen.deshabilitadas }}</strong>
+        </article>
+        <article class="court-stat-card court-stat-card--sports">
+            <span class="court-stat-label">Deportes disponibles</span>
+            <strong class="court-stat-value">{{ resumen.deportes }}</strong>
+        </article>
+    </div>
+</section>
+
+<section class="gestion-listado">
+    <form method="get" class="formulario formulario-filtros">
+        <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" value="{{ filtros.nombre }}" placeholder="Buscar cancha">
+        </div>
+        <div class="campo">
+            <label for="deporte">Deporte</label>
+            <select id="deporte" name="deporte">
+                <option value="">Todos</option>
+                {% for deporte in deportes %}
+                    <option value="{{ deporte.pk }}" {% if filtros.deporte == deporte.pk|stringformat:'s' %}selected{% endif %}>{{ deporte.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="campo">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                {% for valor, etiqueta in estados %}
+                    <option value="{{ valor }}" {% if filtros.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filtros-acciones">
+            <button class="boton" type="submit">Filtrar</button>
+            <a class="boton boton-secundario" href="{% url 'canchas:gestion' %}">Limpiar filtros</a>
+        </div>
+    </form>
+
+    <p class="resultados-encontrados">{{ page_obj.paginator.count }} resultado{{ page_obj.paginator.count|pluralize:"s" }} encontrado{{ page_obj.paginator.count|pluralize:"s" }}.</p>
+
+    {% if canchas %}
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cancha</th>
+                        <th>Deporte</th>
+                        <th>Tipo</th>
+                        <th class="columna-precio">Precio por hora</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cancha in canchas %}
+                    <tr>
+                        <td data-etiqueta="Cancha"><a href="{% url 'canchas:detail' cancha.pk %}">{{ cancha.nombre }}</a></td>
+                        <td data-etiqueta="Deporte">{{ cancha.deporte.nombre }}</td>
+                        <td data-etiqueta="Tipo">{{ cancha.tipo }}</td>
+                        <td class="columna-precio" data-etiqueta="Precio por hora">{{ cancha.precio_hora|ars }}</td>
+                        <td data-etiqueta="Estado"><span class="estado {% if cancha.estado == 'Habilitada' %}activo{% else %}inactivo{% endif %}">{{ cancha.get_estado_display }}</span></td>
+                        <td data-etiqueta="Acciones">
+                            <div class="acciones">
+                                <a class="accion" href="{% url 'canchas:detail' cancha.pk %}">Ver detalle</a>
+                                <a class="accion" href="{% url 'canchas:update' cancha.pk %}">Editar</a>
+                                <a class="accion accion-peligrosa" href="{% url 'canchas:delete' cancha.pk %}">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="estado-vacio">
+            {% if filtros.nombre or filtros.deporte or filtros.estado %}
+                No se encontraron canchas con los filtros aplicados.
+            {% else %}
+                Todavía no hay canchas registradas.
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if is_paginated %}
+        <nav class="paginacion" aria-label="Paginación de canchas">
+            {% if page_obj.has_previous %}<a href="?nombre={{ filtros.nombre|urlencode }}&deporte={{ filtros.deporte|urlencode }}&estado={{ filtros.estado|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+            <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}<a href="?nombre={{ filtros.nombre|urlencode }}&deporte={{ filtros.deporte|urlencode }}&estado={{ filtros.estado|urlencode }}&page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% endblock %}

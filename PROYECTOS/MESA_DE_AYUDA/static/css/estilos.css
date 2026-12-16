@@ -1,0 +1,903 @@
+/* Ajustes propios sobre Bootstrap. */
+
+:root {
+    --color-menu: #46b3c9;          /* turquesa del menú */
+    --color-menu-oscuro: #2f97ad;
+    --degradado-inicio: linear-gradient(135deg, #e0457b, #8e44ad);
+    --color-avatar: #f57c1f;
+    --fondo-pagina: #e3e7ea;
+    --alto-portada: 320px;
+    --solape-menu: 120px;           /* cuánto se monta el menú sobre la portada */
+}
+
+body { background-color: var(--fondo-pagina); }
+
+/* ================================================================
+   PORTADA con fondos que se funden (carousel-fade de Bootstrap)
+   ================================================================ */
+.portada {
+    position: relative;
+    height: var(--alto-portada);
+    overflow: hidden;
+    color: #fff;
+    pointer-events: none;   /* es solo decorativa: no tapa los clics del contenido que queda encima del fundido */
+}
+/* El contenido de la página se dibuja por encima de la parte desvanecida de la portada. */
+body > main { position: relative; z-index: 1; }
+/* z-index: 0 encierra las capas del carousel para que no tapen el título. */
+.portada-fondos { position: absolute; inset: 0; z-index: 0; }
+/* La imagen se desvanece de a poco hacia el color de fondo: sigue detrás del menú y se pierde debajo, sin corte. */
+.portada-fondos,
+.portada-velo {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, .55) 70%, rgba(0, 0, 0, .15) 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, .55) 70%, rgba(0, 0, 0, .15) 88%, transparent 100%);
+}
+
+/* Transición más lenta para que el fundido sea suave. */
+.portada .carousel-fade .carousel-item { transition: opacity 1.6s ease-in-out; }
+.portada .carousel-fade .active.carousel-item-start,
+.portada .carousel-fade .active.carousel-item-end { transition: opacity 0s 1.6s; }
+
+.portada-imagen {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+}
+/* Acercamiento lento sobre la imagen visible (efecto "Ken Burns"). */
+.portada .carousel-item.active .portada-imagen { animation: acercar 9s ease-out forwards; }
+@keyframes acercar {
+    from { transform: scale(1); }
+    to   { transform: scale(1.08); }
+}
+
+/* Velo oscuro para que el título se lea sobre cualquier imagen. */
+.portada-velo {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .15) 55%, rgba(0, 0, 0, .05) 100%);
+}
+
+.portada-contenido {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--solape-menu);
+}
+.portada-titulo {
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 400;
+    margin: 0;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+.portada-subtitulo {
+    font-size: clamp(1rem, 2vw, 1.35rem);
+    margin: 0 0 0 .2rem;
+    opacity: .95;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+}
+.portada-logo {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    color: var(--color-menu-oscuro);
+    align-items: center;
+    justify-content: center;
+    font-size: 3.2rem;
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, .3), 0 6px 18px rgba(0, 0, 0, .25);
+}
+
+/* ================================================================
+   MENÚ tipo píldora, montado sobre la portada y fijo al hacer scroll
+   ================================================================ */
+.menu-contenedor {
+    margin-top: calc(-1 * var(--solape-menu));
+    padding-top: .5rem;      /* aire arriba cuando queda fijo */
+    pointer-events: none;    /* el contenedor transparente no tapa clics... */
+}
+.menu-contenedor .menu-pildora { pointer-events: auto; }  /* ...pero el menú sí recibe clics */
+
+/* .navbar.menu-pildora le gana al tema oscuro de Bootstrap (más específico). */
+.navbar.menu-pildora {
+    background-color: var(--color-menu);
+    border-radius: 50rem;
+    padding: .55rem 1rem .55rem 1.6rem;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+    --bs-navbar-color: rgba(255, 255, 255, .92);
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+}
+.menu-marca {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .72rem;
+    line-height: 1.05;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-right: 1.25rem;
+}
+.menu-marca .bi { font-size: 1.9rem; }
+
+.menu-pildora .nav-link { border-radius: 50rem; padding-inline: .8rem !important; }
+.menu-pildora .nav-link.active:not(.menu-inicio) { background-color: rgba(255, 255, 255, .18); }
+/* Al pasar el mouse, cada opción se ilumina con la misma píldora que el nombre del usuario, de a poco. */
+.menu-pildora .nav-link { transition: background-color .3s ease, color .3s ease, opacity .3s ease; }
+.menu-pildora .nav-link:not(.menu-inicio):hover,
+.menu-pildora .nav-link.dropdown-toggle.show { background-color: rgba(255, 255, 255, .18); }
+
+/* Botón de inicio con degradado, como en el modelo. */
+.menu-inicio {
+    background: var(--degradado-inicio);
+    color: #fff !important;
+    padding-inline: 1.1rem !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+}
+.menu-inicio:not(.active) { opacity: .85; }
+.menu-inicio:hover { opacity: 1; }
+
+.menu-circulo {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    text-decoration: none;
+}
+.menu-circulo { transition: background-color .3s ease; }
+.menu-circulo:hover { background: rgba(255, 255, 255, .35); color: #fff; }
+.menu-saludo { color: #fff; white-space: nowrap; }
+.menu-avatar {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--color-avatar);
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .7);
+}
+.menu-avatar.soporte { background: #6f42c1; }
+
+.dropdown-menu { border-radius: .75rem; }
+
+/* En pantallas chicas la píldora pasa a ser un rectángulo redondeado. */
+@media (max-width: 991.98px) {
+    .navbar.menu-pildora { border-radius: 1.25rem; padding-left: 1rem; }
+    .menu-inicio { display: inline-flex; align-items: center; margin-bottom: .25rem; }
+}
+@media (max-width: 575.98px) {
+    :root { --alto-portada: 250px; --solape-menu: 100px; }
+    .acceso .acceso-icono { width: 60px; height: 60px; font-size: 1.8rem; }
+    .acceso .card-body { padding-block: 1rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .portada .carousel-item.active .portada-imagen { animation: none; }
+}
+
+/* ================================================================
+   INICIO: tarjetas de acceso con ícono grande
+   ================================================================ */
+.acceso {
+    text-decoration: none;
+    border: 0;
+    border-radius: 1rem;
+    background-color: #f7fbfc;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    transition: transform .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.acceso:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .1);
+}
+.acceso-icono {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+}
+.acceso-numero { font-size: 1.6rem; font-weight: 700; line-height: 1; }
+
+/* ================================================================
+   Tickets
+   ================================================================ */
+/* Etiquetas de estado de los tickets: fondo suave y texto de color. */
+.estado-abierto  { background-color: #e8f0fb; color: #1f5fa8; }
+.estado-en_curso { background-color: #fdf5e6; color: #b7791f; }
+.estado-cerrado  { background-color: #e6f4ea; color: #2f855a; }
+
+
+/* Las tarjetas y tablas se apoyan sobre el fondo gris de la página. */
+.card { border-color: rgba(0, 0, 0, .06); }
+
+/* Etiqueta del área (Soporte, Área Administrativa, ...) en el seguimiento y los comentarios. */
+.area-etiqueta { background-color: #e3f4f8; color: #1d6f80; font-weight: 600; }
+
+/* Botón "Volver": píldora turquesa, igual que el menú. */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 1.3rem;
+    border-radius: 50rem;
+    background-color: var(--color-menu);
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .15);
+    transition: background-color .15s ease-in-out, transform .15s ease-in-out;
+}
+.btn-volver:hover {
+    background-color: var(--color-menu-oscuro);
+    color: #fff;
+    transform: translateX(-2px);
+}
+
+/* ================================================================
+   Enlaces del contenido (asuntos, usuarios, roles, categorías...)
+   Solo los <a> sin clase: botones, menú y tarjetas tienen su propio estilo.
+   ================================================================ */
+main a:not([class]) {
+    color: #1d6f80;                 /* turquesa oscuro, legible sobre blanco */
+    font-weight: 600;
+    text-decoration: none;
+    /* Subrayado propio que crece al pasar el mouse. */
+    background-image: linear-gradient(var(--color-menu), var(--color-menu));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 2px;
+    padding-bottom: 1px;
+    transition: color .15s ease-in-out, background-size .25s ease-in-out;
+}
+main a:not([class]):hover,
+main a:not([class]):focus-visible {
+    color: var(--color-menu-oscuro);
+    background-size: 100% 2px;
+}
+main a:not([class]):focus-visible {
+    outline: 2px solid var(--color-menu);
+    outline-offset: 2px;
+    border-radius: .2rem;
+}
+
+/* ================================================================
+   Filtros en pestañas (nav-pills): cada grupo es una píldora blanca
+   y la opción elegida se pinta del turquesa del menú.
+   ================================================================ */
+main .nav-pills {
+    gap: .25rem;
+    padding: .3rem;
+    background-color: #fff;
+    border-radius: 50rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    --bs-nav-pills-border-radius: 50rem;
+    --bs-nav-pills-link-active-bg: var(--color-menu);
+    --bs-nav-pills-link-active-color: #fff;
+    --bs-nav-link-color: #1d6f80;
+    --bs-nav-link-hover-color: var(--color-menu-oscuro);
+    --bs-nav-link-padding-x: 1.1rem;
+    --bs-nav-link-padding-y: .4rem;
+}
+main .nav-pills .nav-link {
+    font-weight: 600;
+    transition: background-color .15s ease-in-out, color .15s ease-in-out;
+}
+main .nav-pills .nav-link:not(.active):hover { background-color: #e3f4f8; }
+main .nav-pills .nav-link.active { box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+
+/* En pantallas chicas el grupo pasa a ser un rectángulo redondeado. */
+@media (max-width: 575.98px) {
+    main .nav-pills { border-radius: 1.25rem; }
+}
+
+/* ================================================================
+   Tablas del portal (tickets, usuarios, roles, categorías)
+   ================================================================ */
+/* La tarjeta que envuelve la tabla: bordes redondeados y sombra suave. */
+.card:has(> .table-responsive) {
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+}
+main .table {
+    --bs-table-border-color: #edf1f3;
+    --bs-table-hover-bg: #f2fafc;
+    --bs-table-hover-color: inherit;
+}
+main .table > :not(caption) > * > * { padding: .85rem 1rem; }
+
+/* Encabezado: celeste del portal, texto chico en mayúsculas. */
+main .table > thead > tr > th,
+main .table > thead.table-light > tr > th {
+    background-color: #e3f4f8;
+    color: #1d6f80;
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    border-bottom: 0;
+    white-space: nowrap;
+}
+
+/* Al pasar el mouse, la fila se marca con una franja turquesa a la izquierda. */
+main .table > tbody > tr > :first-child { box-shadow: inset 3px 0 0 transparent; transition: box-shadow .15s ease-in-out; }
+main .table-hover > tbody > tr:hover > :first-child { box-shadow: inset 3px 0 0 var(--color-menu), inset 0 0 0 9999px var(--bs-table-hover-bg); }
+
+/* La última fila no necesita línea de cierre: ya la cierra la tarjeta. */
+main .table > tbody > tr:last-child > * { border-bottom: 0; }
+
+/* ================================================================
+   Etiquetas de los listados: mismo estilo suave que los estados de ticket
+   ================================================================ */
+.etiqueta-externo { background-color: #eef1f3; color: #5b6b73; font-weight: 600; }
+/* Prioridad de las categorías: 1 Alta, 2 Media, 3 Baja. */
+.prioridad-1 { background-color: #fbe9ee; color: #c0335f; }
+.prioridad-2 { background-color: #fdf5e6; color: #b7791f; }
+.prioridad-3 { background-color: #e6f4ea; color: #2f855a; }
+
+/* Píldoras de las tablas un poco más altas (mismo tamaño de texto). */
+main .table .badge { padding: .5em .9em; }
+
+/* ================================================================
+   INGRESO: página propia, sin el menú del sistema.
+   Los 3 fondos de la portada se funden a pantalla completa y el
+   formulario es una tarjeta de "vidrio" (translúcida con desenfoque).
+   ================================================================ */
+.pagina-ingreso { min-height: 100vh; overflow-x: hidden; color: #1b2a33; }
+
+.ingreso-fondos { position: fixed; inset: 0; z-index: 0; background: #0e3a4c; }
+.ingreso-fondos div {
+    position: absolute;
+    inset: -4%;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    animation: ingreso-fundido 18s infinite;
+}
+.ingreso-fondos div:nth-child(2) { animation-delay: 6s; }
+.ingreso-fondos div:nth-child(3) { animation-delay: 12s; }
+@keyframes ingreso-fundido {
+    0%   { opacity: 0; transform: scale(1); }
+    8%   { opacity: 1; }
+    33%  { opacity: 1; }
+    42%  { opacity: 0; transform: scale(1.08); }
+    100% { opacity: 0; }
+}
+.ingreso-velo {
+    position: fixed; inset: 0; z-index: 1;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .05), rgba(0, 0, 0, .45));
+}
+
+.ingreso-escena {
+    position: relative; z-index: 2;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4rem 1rem 2rem;
+}
+.ingreso-tarjeta {
+    position: relative;
+    width: 100%; max-width: 460px;
+    background: rgba(255, 255, 255, .78);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, .6);
+    border-radius: 1.5rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+    padding: 3.2rem 2.2rem 2rem;
+}
+.ingreso-logo {
+    position: absolute; top: -44px; left: 50%; transform: translateX(-50%);
+    width: 88px; height: 88px; border-radius: 50%;
+    background: #fff; color: var(--color-menu-oscuro);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.6rem;
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, .35), 0 8px 20px rgba(0, 0, 0, .25);
+}
+.ingreso-titulo { font-size: 1.6rem; font-weight: 700; color: #0e3a4c; }
+.ingreso-tarjeta .form-label { font-weight: 600; font-size: .85rem; color: #1d6f80; }
+.ingreso-aviso { border-radius: 1rem; font-size: .9rem; padding: .6rem 1rem; }
+
+/* Campos tipo píldora con ícono adentro. */
+.ingreso-campo { position: relative; }
+.ingreso-icono { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #7a9aa5; z-index: 1; }
+.ingreso-campo .form-control {
+    border-radius: 50rem;
+    padding: .7rem 1rem .7rem 2.6rem;
+    border-color: #d6e4e9;
+    background-color: rgba(255, 255, 255, .9);
+}
+.ingreso-campo .form-control:focus { border-color: var(--color-menu); box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25); }
+.ingreso-campo .form-control.is-invalid { border-color: var(--bs-form-invalid-border-color); }
+.ingreso-campo input[type="password"],
+.ingreso-campo input[name="password"] { padding-right: 3rem; background-image: none; }
+.ingreso-ver-clave {
+    position: absolute; right: .5rem; top: 50%; transform: translateY(-50%);
+    border: 0; background: none; color: #7a9aa5; padding: .3rem .6rem;
+}
+.ingreso-ver-clave:hover { color: var(--color-menu-oscuro); }
+
+.ingreso-boton {
+    border: 0; border-radius: 50rem; padding: .75rem;
+    font-weight: 600; color: #fff;
+    background: linear-gradient(135deg, var(--color-menu), var(--color-menu-oscuro));
+    box-shadow: 0 6px 16px rgba(47, 151, 173, .4);
+    transition: transform .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.ingreso-boton:hover,
+.ingreso-boton:focus-visible { color: #fff; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(47, 151, 173, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+    .ingreso-fondos div { animation: none; }
+    .ingreso-fondos div:first-child { opacity: 1; }
+}
+
+/* Puntos de la clave: más grandes y con un aro alrededor.
+   La fuente "Puntos Clave" solo tiene el carácter del punto (•), así que
+   únicamente cambia cómo se dibuja la clave oculta; el resto del texto queda igual. */
+@font-face {
+    font-family: "Puntos Clave";
+    src: url("../fonts/puntos-clave.woff2") format("woff2");
+    unicode-range: U+2022, U+25CF;
+}
+.ingreso-campo input[type="password"] {
+    font-family: "Puntos Clave", var(--bs-body-font-family);
+    font-size: 1.25rem;
+    color: #1d6f80;
+    letter-spacing: .1em;
+    padding-top: .55rem;
+    padding-bottom: .55rem;
+}
+.ingreso-campo input[type="password"]::placeholder { font-size: 1rem; letter-spacing: normal; }
+
+/* Edge agrega su propio ojito en los campos de clave: lo ocultamos para dejar solo el nuestro. */
+.ingreso-campo input::-ms-reveal,
+.ingreso-campo input::-ms-clear { display: none; }
+
+/* Legajo con un tamaño acorde a los puntos de la clave. */
+.ingreso-campo input[name="username"] { font-size: 1.2rem; font-weight: 500; letter-spacing: .06em; color: #1d6f80; }
+.ingreso-campo input[name="username"]::placeholder { font-size: 1rem; font-weight: 400; letter-spacing: normal; }
+
+/* ================================================================
+   Modal de tickets (ver y generar)
+   ================================================================ */
+#modalTicket .modal-content { border: 0; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+#modalTicket .modal-header { background-color: #e3f4f8; border-bottom: 0; padding: 1rem 1.5rem; }
+#modalTicket .modal-title { color: #0e3a4c; font-weight: 700; }
+#modalTicket .modal-body { background-color: var(--fondo-pagina); padding: 1.5rem; }
+/* Pie del modal (Cancelar / Abrir ticket): un tono más oscuro que la cabecera turquesa. */
+#modalTicket .modal-footer { border-top: 0; background-color: #e3e7ea; }
+.modal-backdrop.show { opacity: .45; }
+@media (max-width: 767.98px) { #modalTicket .modal-content { border-radius: 0; } }
+/* El contenido del modal llega envuelto en un div (y el alta en un form): se acomodan para que el cuerpo tenga scroll propio. */
+#modalTicket [data-modal-contenido],
+#modalTicket [data-modal-contenido] > form { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+#modalTicket .modal-body { overflow-y: auto; }
+
+/* ================================================================
+   Comentarios en formato chat (burbujas con colita + avatar con iniciales)
+   ================================================================ */
+.chat {
+    background: #f4f7f8; border-radius: 1rem; padding: 1rem 1.2rem;
+    display: flex; flex-direction: column; gap: .6rem;
+    max-height: 430px; overflow-y: auto;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
+}
+.chat-vacio { align-self: center; color: var(--bs-secondary-color); margin: 1.5rem 0; }
+/* Separador de día: discreto, para que no compita con los mensajes. */
+.chat-dia {
+    display: flex; align-items: center; gap: .6rem;
+    color: #9aa8b0; font-size: .66rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .05em;
+    margin: .3rem 0 0;
+}
+.chat-dia::before, .chat-dia::after { content: ""; flex: 1; height: 1px; background: #e1e8eb; }
+.chat-fila { display: flex; gap: .7rem; align-items: flex-start; max-width: 80%; }
+.chat-fila.mio { align-self: flex-end; flex-direction: row-reverse; }
+.chat-avatar {
+    width: 36px; height: 36px; flex: none; border-radius: 50%;
+    background: var(--color-avatar); color: #fff; font-size: .75rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, .15);
+}
+.chat-avatar.soporte { background: #6f42c1; }
+.chat-tanda { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.mio .chat-tanda { align-items: flex-end; }
+.chat-burbuja {
+    position: relative; padding: .5rem .75rem .35rem; border-radius: .9rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08); line-height: 1.35; overflow-wrap: anywhere;
+}
+.chat-quien { font-size: .8rem; font-weight: 700; color: var(--color-avatar); margin-bottom: .1rem; }
+.chat-quien.soporte { color: #6f42c1; }
+.chat-hora { float: right; font-size: .7rem; margin: .35rem 0 0 .8rem; }
+.otro .chat-burbuja { background: #fff; color: #1b2a33; }
+.otro .chat-hora { color: #7a8a93; }
+.mio .chat-burbuja { background: var(--color-menu); color: #fff; }
+.mio .chat-hora { color: rgba(255, 255, 255, .85); }
+/* Colita en la primera burbuja de cada tanda, apuntando al avatar */
+.otro .chat-burbuja:first-child { border-top-left-radius: .2rem; }
+.mio .chat-burbuja:first-child { border-top-right-radius: .2rem; }
+.chat-burbuja:first-child::before { content: ""; position: absolute; top: 0; width: 10px; height: 12px; }
+.otro .chat-burbuja:first-child::before { left: -8px; background: #fff; clip-path: polygon(100% 0, 0 0, 100% 100%); }
+.mio .chat-burbuja:first-child::before { right: -8px; background: var(--color-menu); clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+/* Barra para escribir */
+.chat-barra { display: flex; gap: .6rem; align-items: flex-end; margin-top: .8rem; }
+.chat-barra .chat-avatar { margin-bottom: 5px; }
+.chat-barra .chat-texto {
+    border-radius: 1.4rem; padding: .6rem 1rem; resize: none; border-color: #d6e4e9;
+    min-height: 46px; max-height: 140px;
+}
+.chat-barra .chat-texto:focus { border-color: var(--color-menu); box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25); }
+.chat-enviar {
+    width: 46px; height: 46px; flex: none; border-radius: 50%; border: 0;
+    background: var(--color-menu); color: #fff; font-size: 1.2rem;
+    box-shadow: 0 4px 10px rgba(47, 151, 173, .35);
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.chat-enviar:hover { background: var(--color-menu-oscuro); }
+@media (max-width: 575.98px) {
+    .chat-fila { max-width: 92%; }
+    .chat-avatar { width: 30px; height: 30px; font-size: .68rem; }
+}
+
+/* ================================================================
+   Ficha del ticket (solicitante, categoría, prioridad y descripción)
+   ================================================================ */
+/* Mismo fondo que el chat de comentarios, para que todo el ticket se vea parejo. */
+.ficha-ticket { background: #f4f7f8; border: 0; border-radius: 1rem; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04); }
+.ficha-ticket .card-body { padding: 1.5rem; }
+.ficha-cabecera { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.1rem; border-bottom: 1px solid #e1e8eb; }
+.ficha-avatar {
+    width: 52px; height: 52px; flex: none; border-radius: 50%;
+    background: var(--color-avatar); color: #fff; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0, 0, 0, .15);
+}
+.ficha-avatar.soporte { background: #6f42c1; }
+.ficha-rotulo { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #7a8a93; }
+.ficha-nombre { font-size: 1.15rem; font-weight: 700; color: #0e3a4c; line-height: 1.2; text-decoration: none; }
+a.ficha-nombre { color: #1d6f80; }
+a.ficha-nombre:hover { color: var(--color-menu-oscuro); text-decoration: underline; }
+.ficha-sub { color: #5b6b73; font-size: .88rem; }
+.ficha-fecha { text-align: right; color: #5b6b73; font-size: .88rem; white-space: nowrap; }
+.ficha-fecha strong { color: #1b2a33; }
+.ficha-etiquetas { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.1rem; }
+.ficha-etiqueta {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .35rem .8rem; border-radius: 50rem; font-size: .85rem; font-weight: 600;
+}
+.ficha-etiqueta.categoria { background: #e3f4f8; color: #1d6f80; }
+/* La descripción en blanco, como las burbujas de los comentarios. */
+.ficha-descripcion {
+    background: #fff; border-left: 4px solid var(--color-menu); box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    border-radius: .3rem .8rem .8rem .3rem; padding: .9rem 1.1rem;
+    font-size: 1.02rem; color: #1b2a33; overflow-wrap: anywhere;
+}
+@media (max-width: 575.98px) {
+    .ficha-cabecera { flex-wrap: wrap; }
+    .ficha-fecha { text-align: left; width: 100%; padding-left: calc(52px + 1rem); }
+}
+
+/* ================================================================
+   Campos de formulario unificados: el mismo estilo que la caja
+   "Escribí un comentario…" (redondeados, borde suave y foco turquesa).
+   No toca la pantalla de ingreso, que tiene su propio diseño.
+   ================================================================ */
+body:not(.pagina-ingreso) .form-control,
+body:not(.pagina-ingreso) .form-select {
+    border-radius: 1.4rem;
+    padding: .6rem 1rem;
+    border-color: #d6e4e9;
+    min-height: 46px;
+}
+body:not(.pagina-ingreso) .form-select { padding-right: 2.5rem; }
+body:not(.pagina-ingreso) textarea.form-control { border-radius: 1.2rem; }
+body:not(.pagina-ingreso) .form-control:focus,
+body:not(.pagina-ingreso) .form-select:focus {
+    border-color: var(--color-menu);
+    box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25);
+}
+/* Los campos con error siguen en rojo. */
+body:not(.pagina-ingreso) .form-control.is-invalid,
+body:not(.pagina-ingreso) .form-select.is-invalid { border-color: var(--bs-form-invalid-border-color); }
+body:not(.pagina-ingreso) .form-control.is-invalid:focus,
+body:not(.pagina-ingreso) .form-select.is-invalid:focus { box-shadow: 0 0 0 .25rem rgba(var(--bs-danger-rgb), .25); }
+
+/* ================================================================
+   Listas desplegables propias (js/selects.js): el botón usa el
+   estilo de los campos y la lista acompaña con bordes redondeados.
+   ================================================================ */
+.selector { position: relative; }
+.selector-boton { background-color: #fff; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector-boton.vacio { color: #7a8a93; }
+.selector.abierto .selector-boton { border-color: var(--color-menu); box-shadow: 0 0 0 .25rem rgba(70, 179, 201, .25); }
+.selector-lista {
+    display: none;
+    position: fixed; z-index: 1070;   /* la ubica js/selects.js, así puede salir por fuera del modal */
+    margin: 0; padding: .4rem; list-style: none;
+    background: #fff; border: 1px solid #d6e4e9; border-radius: 1.2rem;
+    box-shadow: 0 12px 30px rgba(14, 58, 76, .18);
+    max-height: 280px; overflow-y: auto;
+}
+.selector.abierto .selector-lista { display: block; animation: selector-aparecer .12s ease-out; }
+@keyframes selector-aparecer { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.selector-opcion {
+    padding: .55rem .9rem; border-radius: 50rem; cursor: pointer; color: #1b2a33;
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+}
+.selector-opcion.vacia { color: #7a8a93; }
+.selector-opcion:hover,
+.selector-opcion:focus { background: #e3f4f8; color: #1d6f80; outline: none; }
+.selector-opcion.elegida { background: var(--color-menu); color: #fff; font-weight: 600; }
+.selector-opcion.elegida::after { content: "\F26E"; font-family: "bootstrap-icons"; font-weight: normal; }
+@media (prefers-reduced-motion: reduce) { .selector.abierto .selector-lista { animation: none; } }
+
+/* ================================================================
+   Solución del ticket resuelto (sello verde + burbuja blanca)
+   ================================================================ */
+.solucion { background: #e8f5ec; border-radius: 1rem; padding: 1.2rem 1.4rem; display: flex; gap: 1.1rem; align-items: flex-start; }
+.solucion-sello {
+    width: 54px; height: 54px; flex: none; border-radius: 50%;
+    background: #2f855a; color: #fff; font-size: 1.7rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 5px rgba(47, 133, 90, .18);
+}
+.solucion-titulo { font-size: 1.1rem; font-weight: 700; color: #22643f; }
+.solucion-quien { font-size: .85rem; color: #4d7a5f; margin-bottom: .7rem; }
+.solucion-texto {
+    background: #fff; border-radius: .2rem 1rem 1rem 1rem; padding: .8rem 1rem;
+    font-size: 1.02rem; color: #1b2a33; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); overflow-wrap: anywhere;
+}
+@media (max-width: 575.98px) {
+    .solucion { padding: 1rem; gap: .8rem; }
+    .solucion-sello { width: 42px; height: 42px; font-size: 1.3rem; }
+}
+
+/* ================================================================
+   Cabecera del ticket con el color de su estado
+   ================================================================ */
+.estado-cab-abierto  { --e-fondo: #e8f0fb; --e-color: #1f5fa8; --e-fuerte: #2f6fbf; }
+.estado-cab-en_curso { --e-fondo: #fdf5e6; --e-color: #b7791f; --e-fuerte: #dd8a1c; }
+.estado-cab-cerrado  { --e-fondo: #e6f4ea; --e-color: #2f855a; --e-fuerte: #2f855a; }
+.estado-cab-nuevo    { --e-fondo: #e3f4f8; --e-color: #1d6f80; --e-fuerte: #2f97ad; }
+.estado-cab-peligro  { --e-fondo: #fbe9ee; --e-color: #c0335f; --e-fuerte: #d6406b; }
+.estado-cabecera { display: flex; align-items: center; gap: 1rem; background: var(--e-fondo); border-bottom: 3px solid var(--e-fuerte); }
+#modalTicket .modal-header.estado-cabecera { background: var(--e-fondo); border-bottom: 3px solid var(--e-fuerte); }
+.estado-cab-pagina { padding: 1rem 1.5rem; border-radius: 1rem; box-shadow: 0 1px 3px rgba(0, 0, 0, .05); }
+.estado-cab-icono {
+    width: 46px; height: 46px; flex: none; border-radius: 50%;
+    background: var(--e-fuerte); color: #fff; font-size: 1.35rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 4px #fff;
+}
+.estado-cab-nombre { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--e-color); }
+.estado-cab-titulo { font-size: 1.2rem; font-weight: 700; color: #0e3a4c; margin: 0; overflow-wrap: anywhere; }
+.estado-cab-explica { font-size: .85rem; color: #4a5d66; }
+.min-w-0 { min-width: 0; }
+@media (max-width: 575.98px) {
+    .estado-cab-icono { width: 38px; height: 38px; font-size: 1.1rem; }
+    .estado-cab-titulo { font-size: 1.05rem; }
+}
+
+/* ================================================================
+   Bandeja de tickets agrupada por estado (reemplaza la tabla)
+   Usa los colores de .estado-cab-* (abierto, en curso, cerrado).
+   ================================================================ */
+.bandeja { background: #fff; border-radius: 1rem; overflow: hidden; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); }
+.bandeja-grupo {
+    display: flex; align-items: center; gap: .6rem; padding: .55rem 1.2rem;
+    background: var(--e-fondo); color: var(--e-color);
+    font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
+}
+.bandeja-cuenta { background: var(--e-fuerte); color: #fff; border-radius: 50rem; padding: .05rem .55rem; font-size: .72rem; }
+.bandeja-fila {
+    display: flex; align-items: center; gap: 1rem; padding: .85rem 1.2rem;
+    border-bottom: 1px solid #edf1f3; text-decoration: none; color: inherit;
+    transition: background-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.bandeja-fila:last-child { border-bottom: 0; }
+/* Al pasar el mouse: fondo celeste y la franja turquesa a la izquierda, igual que en las tablas de usuarios, roles y categorías. */
+.bandeja-fila:hover, .bandeja-fila:focus-visible { background: #f2fafc; color: inherit; box-shadow: inset 3px 0 0 var(--color-menu); }
+.bandeja-fila:hover .bandeja-asunto { color: var(--color-menu-oscuro); }
+.bandeja-icono {
+    width: 42px; height: 42px; flex: none; border-radius: 50%;
+    /* Fondo suave del estado con el ícono en su color, y el aro blanco como en la cabecera del modal. */
+    background: var(--e-fondo); color: var(--e-fuerte);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--e-fondo), 0 2px 6px rgba(0, 0, 0, .12);
+}
+.bandeja-cuerpo { flex: 1; min-width: 0; }
+.bandeja-linea1 { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+.bandeja-asunto { font-weight: 700; color: #0e3a4c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
+.bandeja-numero { font-size: .75rem; font-weight: 700; color: #1d6f80; background: #e3f4f8; border-radius: 50rem; padding: .1rem .55rem; flex: none; }
+.bandeja-linea1 .bandeja-categoria { flex: none; }
+.bandeja-linea2 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-top: .25rem; font-size: .82rem; color: #5b6b73; }
+.bandeja-linea2 .bi-person { color: #9aa8b0; }
+.bandeja-categoria {
+    display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .7rem;
+    border-radius: 50rem; background: #e3f4f8; color: #1d6f80; font-weight: 600; font-size: .78rem;
+}
+.prioridad-cat-1 .bi { color: #c0335f; }
+.prioridad-cat-2 .bi { color: #b7791f; }
+.prioridad-cat-3 .bi { color: #2f855a; }
+.bandeja-lado { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; flex: none; }
+.bandeja-fecha { font-size: .78rem; color: #7a8a93; white-space: nowrap; }
+.bandeja-resp { display: flex; align-items: center; gap: .4rem; font-size: .8rem; color: #5b6b73; white-space: nowrap; }
+.bandeja-avatar {
+    width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: .6rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .15);
+}
+.bandeja-avatar.soporte { background: #6f42c1; }
+.bandeja-avatar.vacio { background: #fff; color: #9aa8b0; border: 1.5px dashed #b8c6cc; box-shadow: none; }
+.bandeja-vacia { text-align: center; color: var(--bs-secondary-color); padding: 2rem 1rem; margin: 0; }
+@media (max-width: 575.98px) {
+    .bandeja-fila { align-items: flex-start; gap: .75rem; padding: .8rem 1rem; }
+    .bandeja-icono { width: 36px; height: 36px; font-size: 1rem; }
+    .bandeja-asunto { white-space: normal; }
+    .bandeja-resp-nombre { display: none; }
+    .bandeja-fecha { white-space: normal; text-align: right; max-width: 70px; }
+}
+
+/* ================================================================
+   Pantallas de alta, edición, detalle y baja (usuarios, roles y categorías)
+   En el modal los botones van en el pie turquesa; en la página, en una fila.
+   ================================================================ */
+.pie-acciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: 1.5rem; max-width: 100%; }
+/* Todos los botones del portal en forma de píldora, como los del modal (el ingreso tiene los suyos). */
+body:not(.pagina-ingreso) .btn { border-radius: 50rem; padding-inline: 1.1rem; }
+body:not(.pagina-ingreso) .btn-sm { padding-inline: .8rem; }
+.ficha-cabecera.border-0 { border-bottom: 0; }
+.lista-avatar { width: 36px; height: 36px; font-size: .75rem; }
+
+/* ================================================================
+   Seguimiento del ticket: línea de tiempo con íconos y avatares
+   ================================================================ */
+.paso-abierto  { --p-fondo: #e8f0fb; --p-fuerte: #2f6fbf; }
+.paso-asignado { --p-fondo: #efe8f8; --p-fuerte: #6f42c1; }
+.paso-derivado { --p-fondo: #fdf5e6; --p-fuerte: #dd8a1c; }
+.paso-cerrado  { --p-fondo: #e6f4ea; --p-fuerte: #2f855a; }
+.linea-tiempo { list-style: none; margin: 0; padding: 0; }
+.paso { position: relative; display: flex; gap: .85rem; padding-bottom: 1.1rem; }
+.paso:last-child { padding-bottom: 0; }
+/* Línea que une cada paso con el siguiente (del color del paso hacia el gris). */
+.paso:not(:last-child)::before {
+    content: ""; position: absolute; left: 17px; top: 38px; bottom: 2px; width: 2px; background: #d3dde2;
+}
+.paso.hecho:not(:last-child)::before { background: linear-gradient(var(--p-fuerte), #d3dde2); }
+.paso-icono {
+    width: 36px; height: 36px; flex: none; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
+    background: var(--p-fondo); color: var(--p-fuerte); box-shadow: 0 0 0 3px #fff;
+}
+.paso.pendiente .paso-icono { background: #fff; color: #b8c6cc; border: 2px dashed #c9d5da; box-shadow: none; }
+.paso-titulo { font-weight: 700; line-height: 1.25; }
+.paso.pendiente .paso-titulo { color: #9aa8b0; font-weight: 600; }
+.paso-quien { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .88rem; margin-top: .15rem; }
+.paso-avatar {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--color-avatar); color: #fff;
+    font-size: .55rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+.paso-avatar.soporte { background: #6f42c1; }
+.paso-cuando { font-size: .78rem; color: #7a8a93; }
+
+/* ================================================================
+   Logo del portal (te.ayudo) en la portada, el menú y el ingreso
+   ================================================================ */
+.portada-logo-img { width: 64%; height: auto; }
+.menu-marca-logo {
+    width: 2.4rem; height: 2.4rem; flex: none; border-radius: 50%;
+    background: #fff; display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+.menu-marca-logo img { width: 70%; height: auto; }
+/* En el menú va solo el texto «te.ayudo», directo sobre el turquesa. */
+.menu-marca-texto { height: 1.9rem; width: auto; display: block; transform: translateY(9%); }
+/* En el ingreso va el logo completo (la marca): el círculo es más grande y la tarjeta deja lugar arriba. */
+.ingreso-logo { width: 150px; height: 150px; top: -75px; }
+.ingreso-logo img { width: 74%; height: auto; margin-top: -4%; }
+.ingreso-tarjeta { padding-top: 6.4rem; }
+.ingreso-escena { padding-top: 6rem; }
+
+/* En la portada, la marca «te.ayudo» reemplaza al título y al subtítulo, con el mismo alto que ocupaban los dos. */
+.portada-marca { margin: 0; line-height: 0; }
+.portada-marca img { height: clamp(3.8rem, 7.4vw, 6.6rem); width: auto; }
+
+/* ---------- Pie del portal: el producto a la izquierda y la empresa que lo desarrolla a la derecha ---------- */
+.pie-portal {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    padding-top: 1.4rem; padding-bottom: 1.75rem;
+    /* Línea separadora arriba, del mismo ancho que el contenido de la página. */
+    background: linear-gradient(rgba(31, 58, 68, .14), rgba(31, 58, 68, .14)) top center / calc(100% - var(--bs-gutter-x)) 1px no-repeat;
+}
+.pie-producto { display: flex; align-items: center; gap: .9rem; color: #6c7a80; font-size: .85rem; padding-left: 1.6rem; }
+.pie-producto img { height: 1.4rem; width: auto; transform: translateY(9%); }
+.pie-separador { width: 1px; height: 1.4rem; background: rgba(31, 58, 68, .18); }
+.pie-empresa {
+    display: flex; align-items: center; gap: .6rem;
+    padding-right: 1rem;
+    color: #6c7a80; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
+}
+.pie-empresa img { height: 1.9rem; width: auto; }
+@media (max-width: 575.98px) {
+    .pie-portal { justify-content: center; }
+    .pie-producto { padding-left: 0; }
+    .pie-empresa { padding-right: 0; }
+}
+
+/* ---------- Tarjeta con los datos del usuario (clic en el nombre o el avatar del menú) ---------- */
+.menu-usuario {
+    display: inline-flex; align-items: center; gap: .75rem;
+    background: none; border: 0; padding: .2rem .2rem .2rem .75rem; border-radius: 50rem;
+    transition: background-color .3s ease;
+}
+.menu-usuario:hover, .menu-usuario[aria-expanded="true"] { background: rgba(255, 255, 255, .18); }
+.menu-usuario:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tarjeta-usuario { width: 20rem; padding: 0; overflow: hidden; border-radius: 1rem; margin-top: .75rem !important; }
+.tarjeta-usuario-cab {
+    display: flex; align-items: center; gap: .85rem;
+    padding: 1rem 1.1rem; background: #cde8ef;
+}
+.tarjeta-usuario-avatar { width: 3rem; height: 3rem; font-size: 1rem; flex-shrink: 0; box-shadow: 0 0 0 3px #fff; }
+.tarjeta-usuario-nombre { font-weight: 600; color: #1f3a44; line-height: 1.2; margin-bottom: .3rem; }
+.tarjeta-usuario-rol { background: #fff; color: var(--color-menu-oscuro); font-weight: 600; }
+/* Cada dato: ícono a la izquierda, el rótulo chiquito arriba y el valor abajo. */
+.tarjeta-usuario-datos {
+    display: grid; grid-template-columns: 2rem 1fr; column-gap: .6rem;
+    margin: 0; padding: .9rem 1.1rem .4rem;
+}
+.tarjeta-usuario-datos dt {
+    grid-column: 2; font-size: .72rem; font-weight: 600; letter-spacing: .03em;
+    text-transform: uppercase; color: #8a989e; position: relative;
+}
+.tarjeta-usuario-datos dt .bi {
+    position: absolute; left: -2.6rem; top: .2rem;
+    width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+    background: #eaf5f8; color: var(--color-menu-oscuro); font-size: .95rem;
+}
+.tarjeta-usuario-datos dd { grid-column: 2; margin: 0 0 .7rem; font-size: .9rem; color: #24343a; overflow-wrap: anywhere; }
+/* El botón de salir queda pegado al nombre y el avatar (el resto del grupo mantiene su separación). */
+.menu-salir { margin-left: -.85rem !important; }
+.tarjeta-usuario-pie { padding: .75rem 1.1rem 1rem; border-top: 1px solid #eef1f3; }
+/* En el menú desplegado del celular la tarjeta ocupa el ancho del menú, sin salirse de la pantalla. */
+@media (max-width: 991.98px) {
+    .menu-pildora .dropdown:has(.tarjeta-usuario) { position: static; }
+    .tarjeta-usuario.dropdown-menu-end { left: .75rem; right: .75rem; width: auto; }
+}
+
+/* ---------- Tooltips de Bootstrap con los colores del portal ---------- */
+.tooltip {
+    --bs-tooltip-bg: #1f3a44;
+    --bs-tooltip-color: #fff;
+    --bs-tooltip-border-radius: .5rem;
+    --bs-tooltip-padding-x: .7rem;
+    --bs-tooltip-padding-y: .35rem;
+    --bs-tooltip-font-size: .8rem;
+    --bs-tooltip-opacity: .95;
+}
+
+/* Pie del ingreso: el logo de GlobalSoft dentro de la tarjeta, separado por una línea suave. */
+.ingreso-pie {
+    margin-top: 1.25rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(31, 58, 68, .1);
+    text-align: center;
+    line-height: 0;
+}
+.ingreso-pie img { height: 2.2rem; width: auto; }

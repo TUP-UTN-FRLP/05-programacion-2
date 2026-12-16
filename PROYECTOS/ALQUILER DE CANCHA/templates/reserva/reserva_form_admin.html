@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{% if reserva %}Editar reserva{% else %}Nueva reserva{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">{% if reserva %}Editar reserva{% else %}Nueva reserva{% endif %}</h1>
+
+                <form method="get" class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Cliente</label>
+                        <select name="cliente" class="form-select" onchange="this.form.submit()">
+                            <option value="">- Elegí un cliente -</option>
+                            {% for c in clientes %}
+                                <option value="{{ c.pk }}" {% if cliente_seleccionado == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.apellido }}, {{ c.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Cancha</label>
+                        <select name="cancha" class="form-select" onchange="this.form.submit()">
+                            <option value="">- Elegí una cancha -</option>
+                            {% for c in canchas %}
+                                <option value="{{ c.pk }}" {% if cancha_seleccionada.pk == c.pk %}selected{% endif %}>
+                                    Cancha {{ c.numero_cancha }} · {{ c.deporte }} · {{ c.sede }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha</label>
+                        <input type="date" name="fecha" class="form-control" value="{{ fecha_seleccionada }}" onchange="this.form.submit()">
+                    </div>
+                </form>
+
+                {% if cancha_seleccionada and fecha %}
+                    <h2 class="h6 mb-3">Elegí el turno (1 hora)</h2>
+                    {% if turnos %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="cliente" value="{{ cliente_seleccionado }}">
+                            <input type="hidden" name="cancha" value="{{ cancha_seleccionada.pk }}">
+                            <input type="hidden" name="fecha" value="{{ fecha_seleccionada }}">
+                            <div class="row row-cols-3 row-cols-sm-4 g-2 mb-4">
+                                {% for turno in turnos %}
+                                    <div class="col">
+                                        <input type="radio" class="btn-check" name="turno"
+                                               id="turno{{ forloop.counter }}" value="{{ turno|time:'H:i' }}"
+                                               {% if turno in ocupados %}disabled{% endif %}
+                                               {% if turno == turno_actual %}checked{% endif %} required>
+                                        <label class="btn btn-outline-primary w-100 py-2" for="turno{{ forloop.counter }}">
+                                            {{ turno|time:"H:i" }}
+                                            {% if turno in ocupados %}<br><small>Ocupado</small>
+                                            {% elif turno == turno_actual %}<br><small>Actual</small>{% endif %}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-4" style="max-width: 260px;">
+                                <label class="form-label">Estado</label>
+                                <select name="estado" class="form-select">
+                                    {% for valor, texto in estados %}
+                                        <option value="{{ valor }}" {% if estado_seleccionado == valor %}selected{% endif %}>{{ texto }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary" type="submit">{% if reserva %}Guardar cambios{% else %}Crear reserva{% endif %}</button>
+                                <a class="btn btn-outline-secondary" href="{% url 'reserva:reserva_list' %}">Cancelar</a>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p class="text-secondary">No hay turnos disponibles ese día.</p>
+                    {% endif %}
+                {% elif cancha_seleccionada %}
+                    <p class="text-secondary">Elegí una fecha para ver los turnos disponibles.</p>
+                {% else %}
+                    <p class="text-secondary">Elegí cliente, cancha y fecha para ver los turnos disponibles.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

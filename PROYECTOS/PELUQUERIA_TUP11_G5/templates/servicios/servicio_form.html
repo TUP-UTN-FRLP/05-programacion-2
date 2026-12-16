@@ -1,0 +1,5 @@
+{% extends 'formulario.html' %}
+
+{% block titulo %}{% if object %}Editar servicio{% else %}Nuevo servicio{% endif %}{% endblock %}
+{% block encabezado %}<i class="bi bi-scissors"></i> {% if object %}Editar servicio{% else %}Nuevo servicio{% endif %}{% endblock %}
+{% block url_cancelar %}{% url 'servicios:lista' %}{% endblock %}

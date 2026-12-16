@@ -1,0 +1,20 @@
+<header class="barra">
+    <a class="marca" href="{% url 'inicio' %}"><span>U</span>UTN FITNESS</a>
+    <nav class="apartados" aria-label="Apartados">
+        <a href="{% url 'inicio' %}#areas">Áreas</a>
+        {% if not user.is_authenticated %}<a href="{% url 'inicio' %}#inscribite">Inscribite</a>{% endif %}
+        <a href="{% url 'inicio' %}#nosotros">Quiénes somos</a>
+        <a href="{% url 'inicio' %}#contacto">Contacto</a>
+    </nav>
+    <nav class="cuenta-barra" aria-label="Tu cuenta">
+        {% if user.is_authenticated %}
+        <a href="{% url 'al_ingresar' %}" class="entrar">{{ user.is_staff|yesno:'Ir a Gestión,Ir a mis clases' }}</a>
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="salir">Cerrar sesión</button>
+        </form>
+        {% else %}
+        <a href="{% url 'login' %}" class="entrar">Ingresar</a>
+        {% endif %}
+    </nav>
+</header>

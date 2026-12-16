@@ -1,0 +1,20 @@
+{% extends 'base_gestion.html' %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block encabezado %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<form method="post" class="formulario panel">
+    {% csrf_token %}
+    <p><strong>{{ objeto }}</strong></p>
+    <p class="advertencia" data-tour="Leé qué va a pasar antes de confirmar.">{{ advertencia }}</p>
+    <div class="campos">
+        <div class="ancho" data-tour="Si escribís un motivo, los socios lo ven en la notificación.">
+            <label for="motivo">Motivo <span class="opcional">(opcional, lo van a ver los socios)</span></label>
+            <input type="text" name="motivo" id="motivo" maxlength="200" placeholder="el profesor no puede asistir">
+        </div>
+    </div>
+    <button type="submit" class="btn btn-danger">{{ boton }}</button>
+    <a href="{{ cancelar_url }}" class="btn" data-cerrar>Cancelar</a>
+</form>
+{% endblock %}

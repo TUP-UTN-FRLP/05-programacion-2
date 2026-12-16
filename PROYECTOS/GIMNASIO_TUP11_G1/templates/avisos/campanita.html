@@ -1,0 +1,10 @@
+<button type="button" id="campanita" popovertarget="notificaciones" data-novedades="{% url 'novedades' %}" data-leidas="{% url 'marcar_leidas' %}" data-limpiar="{% url 'limpiar_notificaciones' %}" data-token="{{ csrf_token }}" data-ultima="{{ ultima_notificacion }}" data-tour="Acá te llegan los avisos del gimnasio: promociones, clases nuevas o canceladas. El número rojo son los que no leíste.">
+    🔔 <span class="texto">Notificaciones</span> <span id="sin-leer" {% if not sin_leer %}hidden{% endif %}>{{ sin_leer }}</span>
+</button>
+<div id="notificaciones" popover>{% include 'avisos/notificaciones.html' %}</div>
+<div id="cartel" popover="manual" role="status">
+    Nueva notificación
+    <strong></strong>
+    <button type="button" popovertarget="notificaciones">Ver</button>
+    <button type="button" popovertarget="cartel" popovertargetaction="hide">Cerrar</button>
+</div>

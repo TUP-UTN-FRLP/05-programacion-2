@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block titulo %}Reservas | Administración{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera gestion-cabecera"><div><p class="eyebrow">Gestión administrativa</p><h1>Reservas</h1><p>Administrá las reservas y los turnos de las instalaciones deportivas.</p></div><a class="boton" href="{% url 'reservas:crear' %}">Nueva reserva</a></div>
+{% include 'partials/admin_stats.html' with estadisticas=estadisticas %}
+<section class="gestion-listado admin-listado">
+    <form method="get" class="formulario formulario-filtros admin-filtros admin-filtros-reservas">
+        <div class="campo"><label for="usuario">Usuario</label><select id="usuario" name="usuario"><option value="">Todos</option>{% for usuario in usuarios %}<option value="{{ usuario.pk }}" {% if filtros.usuario == usuario.pk|stringformat:'s' %}selected{% endif %}>{{ usuario.apellido }}, {{ usuario.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="cancha">Cancha</label><select id="cancha" name="cancha"><option value="">Todas</option>{% for cancha in canchas %}<option value="{{ cancha.pk }}" {% if filtros.cancha == cancha.pk|stringformat:'s' %}selected{% endif %}>{{ cancha.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="deporte">Deporte</label><select id="deporte" name="deporte"><option value="">Todos</option>{% for deporte in deportes %}<option value="{{ deporte.pk }}" {% if filtros.deporte == deporte.pk|stringformat:'s' %}selected{% endif %}>{{ deporte.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="fecha_desde">Desde</label><input id="fecha_desde" name="fecha_desde" type="date" value="{{ filtros.fecha_desde }}"></div>
+        <div class="campo"><label for="fecha_hasta">Hasta</label><input id="fecha_hasta" name="fecha_hasta" type="date" value="{{ filtros.fecha_hasta }}"></div>
+        <div class="campo"><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option>{% for valor, etiqueta in estados %}<option value="{{ valor }}" {% if filtros.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}</select></div>
+        <div class="filtros-acciones"><button class="boton" type="submit">Filtrar</button><a class="boton boton-secundario" href="{% url 'reservas:todas' %}">Limpiar filtros</a></div>
+    </form>
+    <p class="resultados-encontrados">{{ page_obj.paginator.count }} reserva{{ page_obj.paginator.count|pluralize:"s" }} encontrada{{ page_obj.paginator.count|pluralize:"s" }}.</p>
+    {% if reservas %}<div class="tabla-contenedor"><table><thead><tr><th>Número</th><th>Usuario</th><th>Cancha</th><th>Deporte</th><th>Fecha</th><th>Horario</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{% for reserva in reservas %}<tr><td data-etiqueta="Número">#{{ reserva.pk }}</td><td data-etiqueta="Usuario">{{ reserva.usuario.email|default:reserva.cliente }}</td><td data-etiqueta="Cancha">{{ reserva.cancha.nombre }}</td><td data-etiqueta="Deporte">{{ reserva.cancha.deporte.nombre }}</td><td data-etiqueta="Fecha">{{ reserva.fecha|date:'d/m/Y' }}</td><td data-etiqueta="Horario">{{ reserva.hora_inicio|time:'H:i' }}–{{ reserva.hora_fin|time:'H:i' }}</td><td data-etiqueta="Estado"><span class="estado {% if reserva.estado == 'Confirmada' %}activo{% elif reserva.estado == 'Cancelada' %}inactivo{% else %}pendiente{% endif %}">{{ reserva.get_estado_display }}</span></td><td data-etiqueta="Acciones"><div class="acciones"><a class="accion" href="{% url 'pagos:reserva' reserva.pk %}">Pagos</a>{% if reserva.estado != 'Cancelada' %}<a class="accion accion-peligrosa" href="{% url 'reservas:cancelar' reserva.pk %}">Cancelar</a>{% else %}<span>—</span>{% endif %}</div></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="estado-vacio">No se encontraron reservas con los filtros aplicados.</p>{% endif %}
+    {% include 'partials/pagination.html' with page_obj=page_obj %}
+</section>
+{% endblock %}

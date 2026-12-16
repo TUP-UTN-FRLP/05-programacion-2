@@ -1,0 +1,13 @@
+:root {
+    --farmagest-verde: #009B6B;
+    --farmagest-oscuro: #063940;
+}
+
+.hero-farmagest {
+    background: linear-gradient(135deg, #ffffff 0%, #f1faf6 100%);
+    border-color: #d7ede3 !important;
+}
+
+.navbar .nav-link:hover {
+    color: var(--farmagest-verde);
+}

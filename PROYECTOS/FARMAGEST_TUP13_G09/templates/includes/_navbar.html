@@ -1,0 +1,47 @@
+{% load static navegacion_tags %}
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'inicio' %}">
+            <img src="{% static 'img/logo-farmagest.png' %}" alt="FarmaGest" height="40">
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Alternar navegación">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav ms-auto fw-medium">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active text-success fw-semibold{% endif %}" href="{% url 'inicio' %}">
+                        Inicio
+                    </a>
+                </li>
+                {% url_segura 'medicamentos:lista' as url_medicamentos %}
+                {% if url_medicamentos %}
+                <li class="nav-item">
+                    <a class="nav-link {% if '/medicamentos/' in request.path %}active text-success fw-semibold{% endif %}" href="{{ url_medicamentos }}">
+                        Medicamentos
+                    </a>
+                </li>
+                {% endif %}
+                {% url_segura 'proveedores:lista' as url_proveedores %}
+                {% if url_proveedores %}
+                <li class="nav-item">
+                    <a class="nav-link {% if '/proveedores/' in request.path %}active text-success fw-semibold{% endif %}" href="{{ url_proveedores }}">
+                        Proveedores
+                    </a>
+                </li>
+                {% endif %}
+                {% url_segura 'movimientos:lista' as url_movimientos %}
+                {% if url_movimientos %}
+                <li class="nav-item">
+                    <a class="nav-link {% if '/movimientos/' in request.path %}active text-success fw-semibold{% endif %}" href="{{ url_movimientos }}">
+                        Movimientos
+                    </a>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/">Admin</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

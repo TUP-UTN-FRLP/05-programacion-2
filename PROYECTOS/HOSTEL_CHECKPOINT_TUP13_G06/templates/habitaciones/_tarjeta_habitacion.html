@@ -1,0 +1,25 @@
+{% load static %}
+{% comment %}Uso: {% include "habitaciones/_tarjeta_habitacion.html" with habitacion=habitacion %}. La foto se elige por cantidad de camas (sin tocar el modelo).{% endcomment %}
+<article class="cp-hab">
+  <div class="cp-hab__foto">
+    {% if habitacion.camas >= 3 %}<img src="{% static 'img/fotos/dormitorio.jpg' %}" alt="Dormitorio compartido con cuchetas de madera" loading="lazy">
+    {% elif habitacion.camas == 2 %}<img src="{% static 'img/fotos/habitacion_doble.jpg' %}" alt="Habitación con dos camas" loading="lazy">
+    {% else %}<img src="{% static 'img/fotos/habitacion_privada.jpg' %}" alt="Habitación privada con una cama" loading="lazy">{% endif %}
+  </div>
+  <div class="cp-hab__cuerpo">
+    <div class="cp-hab__linea">
+      <h3 class="cp-hab__numero">Hab. {{ habitacion.numero }}</h3>
+      <span class="cp-precio">$ {{ habitacion.precio_noche|floatformat:"2g" }} <small>/ noche</small></span>
+    </div>
+    <p class="cp-hab__camas"><i class="bi bi-people" aria-hidden="true"></i> {{ habitacion.camas }} cama{{ habitacion.camas|pluralize }}</p>
+    {% if habitacion.comodidades.all %}
+    <ul class="cp-chips" aria-label="Comodidades">
+      {% for c in habitacion.comodidades.all %}<li class="cp-chip">{{ c.nombre }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if habitacion.descripcion %}<p class="cp-hab__desc">{{ habitacion.descripcion|truncatewords:18 }}</p>{% endif %}
+  </div>
+  <div class="cp-hab__pie">
+    <a class="btn btn-secondary btn-sm" href="{% url 'habitaciones:detalle_habitacion' habitacion.pk %}">Ver detalle<span class="visually-hidden"> de la habitación {{ habitacion.numero }}</span></a>
+  </div>
+</article>

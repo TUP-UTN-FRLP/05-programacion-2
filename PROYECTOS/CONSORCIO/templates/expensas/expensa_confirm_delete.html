@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Eliminar expensa{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Expensas</p>{% endblock %}
+{% block encabezado_titulo %}Eliminar expensa{% endblock %}
+{% block encabezado_subtitulo %}Esta acción no se puede deshacer{% endblock %}
+
+{% block contenido %}
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <form method="post" class="card card-body">
+      {% csrf_token %}
+      <div class="d-flex gap-3 align-items-start">
+        <span class="kpi-icono kpi-peligro"><i class="bi bi-exclamation-triangle"></i></span>
+        <p class="mb-0">¿Seguro que querés eliminar la expensa de la unidad <strong>{{ expensa.unidad }}</strong>,
+          período <strong>{{ expensa.periodo }}</strong>, por <strong>${{ expensa.monto }}</strong>?</p>
+      </div>
+      <div class="form-botones">
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i>Sí, eliminar</button>
+        <a href="{% url 'expensas:detalle' expensa.pk %}" class="btn btn-light">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+{% endblock %}

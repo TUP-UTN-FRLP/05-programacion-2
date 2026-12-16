@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ estilista }}{% endblock %}
+
+{% block contenido %}
+  <div class="tarjeta p-4">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <span class="avatar avatar-grande">{{ estilista.nombre|first }}{{ estilista.apellido|first }}</span>
+      <div>
+        <h1 class="h3 m-0">{{ estilista }}</h1>
+        <span class="text-muted"><i class="bi bi-telephone"></i> {{ estilista.telefono }}</span>
+        {% if not estilista.activo %}<span class="badge text-bg-secondary ms-2">Inactivo</span>{% endif %}
+      </div>
+    </div>
+
+    <h2 class="h6">Servicios que realiza</h2>
+    <ul>
+      {% for servicio in estilista.servicios.all %}
+        <li><a href="{% url 'servicios:detalle' servicio.pk %}">{{ servicio.nombre }}</a> &middot; {{ servicio.duracion }} min</li>
+      {% empty %}
+        <li class="text-muted">No tiene servicios asignados.</li>
+      {% endfor %}
+    </ul>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      {% if user.is_authenticated %}
+        <a href="{% url 'turnos:lista' %}?estilista={{ estilista.pk }}&cuando=proximos" class="btn btn-sm btn-outline-success"><i class="bi bi-calendar3"></i> Ver su agenda</a>
+        <a href="{% url 'servicios:estilista_editar' estilista.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+        <a href="{% url 'servicios:estilista_eliminar' estilista.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</a>
+      {% endif %}
+      <a href="{% url 'servicios:estilistas' %}" class="btn btn-sm btn-outline-secondary">Volver</a>
+    </div>
+  </div>
+{% endblock %}

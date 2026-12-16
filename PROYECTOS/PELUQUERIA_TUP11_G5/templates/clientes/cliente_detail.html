@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ cliente.nombre_completo }}{% endblock %}
+
+{% block contenido %}
+  <div class="row g-4">
+    <div class="col-12 col-lg-4">
+      <div class="tarjeta p-4">
+        <h1 class="h4"><i class="bi bi-person"></i> {{ cliente.nombre_completo }}</h1>
+        <dl class="row small mb-0">
+          <dt class="col-5">DNI</dt><dd class="col-7">{{ cliente.dni }}</dd>
+          <dt class="col-5">Teléfono</dt><dd class="col-7">{{ cliente.telefono }}</dd>
+          <dt class="col-5">Email</dt><dd class="col-7">{{ cliente.email|default:'—' }}</dd>
+          <dt class="col-5">Cliente desde</dt><dd class="col-7">{{ cliente.fecha_alta|date:'d/m/Y' }}</dd>
+        </dl>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a href="{% url 'clientes:editar' cliente.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+          <a href="{% url 'clientes:eliminar' cliente.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</a>
+          <a href="{% url 'clientes:lista' %}" class="btn btn-sm btn-outline-secondary">Volver</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+      <div class="tarjeta p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 m-0"><i class="bi bi-calendar3"></i> Historial de turnos</h2>
+          <a href="{% url 'turnos:crear' %}?cliente={{ cliente.pk }}" class="btn btn-sm btn-primario"><i class="bi bi-calendar-plus"></i> Dar turno</a>
+        </div>
+        {% if turnos %}
+          {% include 'turnos/_tabla.html' with ocultar_cliente=True %}
+        {% else %}
+          <p class="text-muted m-0">Este cliente todavía no tiene turnos.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

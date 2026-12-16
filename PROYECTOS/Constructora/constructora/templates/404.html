@@ -1,0 +1,26 @@
+{% extends "base_panel.html" %}
+{% block title %}404 · Página no encontrada · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div>
+    <span class="chip chip-obra">Error 404</span>
+    <h1 style="margin-top:10px">Página no encontrada</h1>
+  </div>
+</div>
+
+<section class="card" style="max-width:640px">
+  <p style="font-size:16px;margin:0 0 10px">
+    La ruta que estás buscando no existe o el enlace fue modificado.
+  </p>
+  <p style="color:var(--muted);font-size:14px;margin:0 0 18px">
+    Si ingresaste desde un enlace único de comprador, verificá que la dirección esté completa.
+  </p>
+  {% if user.is_authenticated %}
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="{% url 'obras:panel' %}" class="btn btn-obra">Ir a Edificios y Unidades</a>
+      <a href="{% url 'portal:inicio' %}" class="btn">Ir al Portal</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="900" viewBox="0 0 660 900" role="img" aria-labelledby="title desc">
+  <title id="title">Letra I — identidad BABEL</title>
+  <desc id="desc">Letra I geométrica en coral, naranja y celeste, con un globo terráqueo y una burbuja de conversación.</desc>
+  <defs>
+    <clipPath id="letter-shape">
+      <path d="M150 45H510C565 45 600 80 600 135V195C600 250 565 285 510 285H465C425 285 405 305 405 345V555C405 595 425 615 465 615H510C565 615 600 650 600 705V765C600 820 565 855 510 855H150C95 855 60 820 60 765V705C60 650 95 615 150 615H195C235 615 255 595 255 555V345C255 305 235 285 195 285H150C95 285 60 250 60 195V135C60 80 95 45 150 45Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#letter-shape)">
+    <rect x="50" y="35" width="560" height="830" fill="#F0443E"/>
+    <!-- warm upper-right panel -->
+    <path d="M390 35H625V220C570 225 505 245 455 290C405 250 385 185 390 35Z" fill="#FF982B"/>
+    <!-- upper blue sweep -->
+    <path d="M660 95C555 115 480 165 425 235C375 300 350 365 345 445L450 420C475 335 520 285 600 275L660 275Z" fill="#76C7E2"/>
+    <!-- center orange band -->
+    <path d="M245 465C350 425 475 405 630 365V650H245Z" fill="#FF9B28"/>
+    <!-- lower coral sweep -->
+    <path d="M40 505C180 485 305 525 395 610C445 660 475 720 485 875H40Z" fill="#FF5B35"/>
+    <!-- lower blue sweep -->
+    <path d="M650 575C540 610 460 665 415 735C385 785 380 830 385 875H650Z" fill="#76C7E2"/>
+    <!-- lower orange corner -->
+    <path d="M410 735C475 690 545 675 625 685V875H390C380 820 385 775 410 735Z" fill="#FF982B"/>
+    <!-- subtle coral lower-left block -->
+    <path d="M40 690C150 650 260 665 330 715C390 755 420 815 425 875H40Z" fill="#F0443E"/>
+    <!-- globe icon -->
+    <g transform="translate(245 205)" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round">
+      <circle r="92"/>
+      <path d="M-88 -25C-42 -5 42 -5 88 -25M-91 20C-42 5 42 5 91 20M0 -91V91M-42 -81C-70 -35 -70 35 -42 81M42 -81C70 -35 70 35 42 81"/>
+    </g>
+    <!-- conversation bubble -->
+    <path d="M420 700C420 657 459 625 510 625C561 625 600 657 600 700C600 743 561 775 510 775C496 775 482 773 470 769L438 791C430 797 420 790 423 780L432 751C424 737 420 719 420 700Z" fill="#FFFFFF"/>
+    <g fill="#F45A35">
+      <circle cx="470" cy="700" r="12"/><circle cx="510" cy="700" r="12"/><circle cx="550" cy="700" r="12"/>
+    </g>
+  </g>
+</svg>
