@@ -29,8 +29,8 @@ def crear_acceso(persona):
       una clave temporal al azar. `debe_cambiar_clave` queda en True: la
       persona la tiene que cambiar al primer ingreso.
       `clave_temporal` es el único momento en que se conoce: no se guarda.
-    * Si ya existe un usuario con ese DNI sin ficha (alguien que se registró
-      solo), lo vincula a la ficha y devuelve `clave_temporal=None`: no toca
+    * Si ya existe un usuario con ese DNI sin ficha (por ejemplo, dado de alta
+      a mano desde el admin), lo vincula a la ficha y devuelve `clave_temporal=None`: no toca
       su contraseña. Así el personal confirma que la cuenta es de esa persona.
 
     Levanta ValidationError si no se puede.

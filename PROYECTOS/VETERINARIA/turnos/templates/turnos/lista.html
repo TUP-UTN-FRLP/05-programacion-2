@@ -4,9 +4,11 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0"><i class="bi bi-calendar-check"></i> Turnos</h1>
+    <h1 class="h3 mb-0"><i class="bi bi-calendar-check"></i> {% if user.is_staff %}Turnos{% else %}Mis turnos{% endif %}</h1>
     <div class="d-flex gap-2">
-        <a href="{% url 'turnos:semana' %}" class="btn btn-outline-success">Agenda semanal</a>
+        {% if user.is_staff %}
+            <a href="{% url 'turnos:semana' %}" class="btn btn-outline-success">Agenda semanal</a>
+        {% endif %}
         <a href="{% url 'turnos:agenda' %}" class="btn btn-success">Reservar un turno</a>
     </div>
 </div>
@@ -30,14 +32,10 @@
             <td>
                 {% if turno.estado == turno.Estado.PENDIENTE %}<span class="badge text-bg-warning">{{ turno.get_estado_display }}</span>
                 {% elif turno.estado == turno.Estado.ATENDIDO %}<span class="badge text-bg-success">{{ turno.get_estado_display }}</span>
-                {% else %}<span class="badge text-bg-secondary">{{ turno.get_estado_display }}</span>{% endif %}
+                {% else %}<span class="badge badge-soft-danger">{{ turno.get_estado_display }}</span>{% endif %}
             </td>
             <td class="text-end text-nowrap">
-                <a href="{% url 'turnos:detalle' turno.pk %}" class="me-2">Ver</a>
-                <a href="{% url 'portal:historia_clinica' turno.mascota_id %}" target="_blank" rel="noopener"
-                   class="btn btn-sm btn-outline-success">
-                    <i class="bi bi-journal-medical"></i> Historia clínica
-                </a>
+                <a href="{% url 'turnos:detalle' turno.pk %}">Ver</a>
             </td>
         </tr>
     {% empty %}
@@ -48,9 +46,9 @@
 
 {% if is_paginated %}
     <nav class="d-flex gap-2">
-        {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+        {% if page_obj.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="{% querystring page=page_obj.previous_page_number %}">Anterior</a>{% endif %}
         <span class="align-self-center">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-        {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}">Siguiente</a>{% endif %}
+        {% if page_obj.has_next %}<a class="btn btn-outline-secondary btn-sm" href="{% querystring page=page_obj.next_page_number %}">Siguiente</a>{% endif %}
     </nav>
 {% endif %}
 {% endblock %}

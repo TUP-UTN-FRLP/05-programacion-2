@@ -11,14 +11,35 @@
 
 {% block content %}
 
-<!-- Encabezado de la página -->
-<div class="mb-4">
-    <div class="ficha-etiqueta text-success mb-1">
-        <i class="bi bi-circle-fill" style="font-size:.5rem"></i> Historia clínica
-    </div>
-    <h1 class="mb-1">Historia clínica de {{ mascota.nombre }}</h1>
-    <p class="text-secondary mb-0">Consultas, vacunas y tratamientos registrados para esta mascota.</p>
+<div class="mb-3">
+    {% with principal=mascota.mascota_duenios.first %}
+        {% if principal %}
+            <a href="{% url 'duenios:detalle' principal.duenio.pk %}" class="btn btn-success btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver a la ficha de {{ principal.duenio }}
+            </a>
+        {% else %}
+            <a href="{% url 'duenios:lista' %}" class="btn btn-success btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver al listado de dueños
+            </a>
+        {% endif %}
+    {% endwith %}
 </div>
+
+<!-- Encabezado de la página -->
+<div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <div class="ficha-etiqueta text-success mb-1">
+            <i class="bi bi-circle-fill" style="font-size:.5rem"></i> Historia clínica
+        </div>
+        <h1 class="mb-1">Historia clínica de {{ mascota.nombre }}</h1>
+        <p class="text-secondary mb-0">Consultas, vacunas y tratamientos registrados para esta mascota.</p>
+    </div>
+
+    <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="btn btn-outline-secondary btn-sm text-nowrap">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
 
 <!-- Ficha de la mascota -->
 <div class="card shadow-sm mb-4">

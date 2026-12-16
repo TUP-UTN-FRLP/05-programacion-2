@@ -4,7 +4,7 @@ from mascotas.models import Mascota, Raza
 from .models import Duenio, PersonaFisica, PersonaJuridica
 from .validators import (
     validar_cuit_cuil, validar_dni, validar_nombre_persona, 
-    validar_razon_social, validar_telefono
+    validar_razon_social, limpiar_telefono
 )
 
 
@@ -18,13 +18,7 @@ class LimpiezaDuenioMixin:
         return cuit_limpio
 
     def clean_telefono(self):
-        tel_raw = self.cleaned_data.get('telefono', '').strip()
-        if not tel_raw:
-            return ''  # El teléfono es opcional en el modelo Duenio
-        tel_limpio = re.sub(r'\D', '', tel_raw)
-        validar_telefono(tel_limpio)
-        return tel_limpio
-
+           return limpiar_telefono(self.cleaned_data.get('telefono'))
 
 class PersonaFisicaForm(LimpiezaDuenioMixin, forms.ModelForm):
     class Meta:
@@ -65,18 +59,18 @@ class PersonaFisicaForm(LimpiezaDuenioMixin, forms.ModelForm):
         validar_dni(dni_limpio)
         return dni_limpio
 
-    def clan(self):
+    def clean(self):
         cleaned_data = super().clean()
         dni = cleaned_data.get('dni')
         cuit = cleaned_data.get('cuit_cuil')
 
-        # Combrobar que dni coincida con cuit/cuil 
+        # Comprobar que el DNI coincida con el que está dentro del CUIT/CUIL
         if dni and cuit and len(cuit) == 11:
-            dni_en_cuit = cuit[2,10].lstrip('0')
+            dni_en_cuit = cuit[2:10].lstrip('0')
             if dni_en_cuit != dni.lstrip('0'):
-                self.add_error ('cuit_cuil', 'El CUIT/CUIL no corresponde al DNI cargado.')
-        return cleaned_data    
-
+                self.add_error('cuit_cuil', 'El CUIT/CUIL no corresponde al DNI cargado.')
+        return cleaned_data
+    
 class PersonaJuridicaForm(LimpiezaDuenioMixin, forms.ModelForm):
     class Meta:
         model = PersonaJuridica
@@ -123,7 +117,8 @@ class MascotaDelDuenioForm(forms.ModelForm):
             'microchip': forms.TextInput(attrs={'inputmode': 'numeric'}),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, duenio=None, **kwargs):
+        self.duenio = duenio
         super().__init__(*args, **kwargs)
         self.fields['raza'].queryset = Raza.objects.select_related('especie')
         self.fields['raza'].empty_label = 'Elegí una raza'
@@ -135,4 +130,24 @@ class MascotaDelDuenioForm(forms.ModelForm):
             else:
                 campo.widget.attrs['class'] = 'form-control'
 
+    def clean(self):
+        datos = super().clean()
+        # Si algún campo ya tiene error, no comparamos todavía.
+        if self.errors or self.duenio is None:
+            return datos
+
+        candidata = Mascota(
+            nombre=datos.get('nombre'),
+            raza=datos.get('raza'),
+            sexo=datos.get('sexo'),
+            fecha_nacimiento=datos.get('fecha_nacimiento'),
+            color=datos.get('color', ''),
+            castrado=datos.get('castrado', False),
+        )
+        if candidata.mascotas_iguales_de(self.duenio).exists():
+            raise forms.ValidationError(
+                f'{self.duenio} ya tiene una mascota activa con los mismos datos. '
+                'Si es la misma, no la cargues de nuevo.'
+            )
+        return datos
     

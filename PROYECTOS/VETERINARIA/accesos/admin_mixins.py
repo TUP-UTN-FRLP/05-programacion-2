@@ -14,8 +14,17 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 
 from duenios.models import PersonaFisica
+from duenios.validators import validar_dni
 
 from .servicios import crear_acceso
+
+
+def _es_dni(valor):
+    try:
+        validar_dni(valor)
+    except ValidationError:
+        return False
+    return True
 
 
 class PersonaFisicaAccesoForm(forms.ModelForm):
@@ -32,11 +41,49 @@ class PersonaFisicaAccesoForm(forms.ModelForm):
         model = PersonaFisica
         fields = '__all__'
 
+    # Datos que, si se elige un usuario existente, se toman de él en vez de volver a tipearlos.
+    DESDE_EL_USUARIO = ('apellido', 'nombre', 'dni', 'email')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nombre in self.DESDE_EL_USUARIO:
+            if nombre in self.fields:
+                self.fields[nombre].required = False  # se exige en clean(), según haya usuario o no
+        if 'user' in self.fields:
+            self.fields['user'].label = 'Usuario'
+            self.fields['user'].help_text = (
+                'Si elegís un usuario ya creado, el apellido, nombre, DNI y email que dejes '
+                'vacíos se toman de él.'
+            )
+
     def clean(self):
         cleaned_data = super().clean()
-        if cleaned_data.get('crear_acceso') and cleaned_data.get('user'):
+        usuario = cleaned_data.get('user')
+        if cleaned_data.get('crear_acceso') and usuario:
             self.add_error('crear_acceso', 'Ya elegiste un usuario: destildá esta opción.')
+        self._completar_desde_el_usuario(cleaned_data, usuario)
         return cleaned_data
+
+    def _completar_desde_el_usuario(self, cleaned_data, usuario):
+        datos_del_usuario = {}
+        if usuario:
+            datos_del_usuario = {
+                'apellido': usuario.last_name,
+                'nombre': usuario.first_name,
+                'dni': usuario.username if _es_dni(usuario.username) else '',
+                'email': usuario.email,
+            }
+        for nombre in self.DESDE_EL_USUARIO:
+            if nombre in self.errors or cleaned_data.get(nombre):
+                continue
+            cleaned_data[nombre] = datos_del_usuario.get(nombre, '')
+            if cleaned_data[nombre] or nombre == 'email':  # el email es opcional
+                continue
+            etiqueta = self.fields[nombre].label or nombre
+            if usuario:
+                self.add_error(nombre, f'El usuario elegido no tiene {etiqueta.lower()} cargado: completalo acá.')
+            else:
+                self.add_error(nombre, 'Este campo es obligatorio.')
 
 
 class AccesoPortalAdminMixin:

@@ -2,6 +2,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
+from .validators import normalizar_nombre
 
 
 class Especie(models.Model):
@@ -21,6 +22,10 @@ class Especie(models.Model):
         repetida = Especie.objects.filter(nombre__iexact=self.nombre).exclude(pk=self.pk)
         if repetida.exists():
             raise ValidationError({'nombre': 'Ya existe una especie con ese nombre.'})
+
+    def save(self, *args, **kwargs):
+        self.nombre = normalizar_nombre(self.nombre)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.nombre
@@ -57,6 +62,10 @@ class Raza(models.Model):
         repetida = Raza.objects.filter(especie_id=self.especie_id, nombre__iexact=self.nombre).exclude(pk=self.pk)
         if repetida.exists():
             raise ValidationError({'nombre': 'Ya existe una raza con ese nombre para esa especie.'})
+
+    def save(self, *args, **kwargs):
+        self.nombre = normalizar_nombre(self.nombre)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.especie} - {self.nombre}'
@@ -102,15 +111,33 @@ class Mascota(models.Model):
         verbose_name_plural = 'mascotas'
         ordering = ['nombre']
 
+    def normalizar(self):
+        # Saca espacios de más y deja todo en minúscula con la primera en mayúscula.
+        self.nombre = ' '.join((self.nombre or '').split()).capitalize()
+
     def clean(self):
+        self.normalizar()
         if self.fecha_nacimiento and self.fecha_nacimiento > timezone.localdate():
             raise ValidationError({'fecha_nacimiento': 'La fecha de nacimiento no puede ser futura.'})
 
     def save(self, *args, **kwargs):
+        self.normalizar()
         # Un microchip vacio se guarda como NULL para no chocar con el UNIQUE.
         if not self.microchip:
             self.microchip = None
         super().save(*args, **kwargs)
+
+    def mascotas_iguales_de(self, duenio):
+        """Otras mascotas de ese dueño con los mismos datos que esta."""
+        return Mascota.objects.filter(
+            mascota_duenios__duenio=duenio,
+            nombre__iexact=' '.join((self.nombre or '').split()),
+            raza_id=self.raza_id,
+            sexo=self.sexo,
+            fecha_nacimiento=self.fecha_nacimiento,
+            color__iexact=' '.join((self.color or '').split()),
+            castrado=self.castrado,
+        ).filter(activa=True).exclude(pk=self.pk)
 
     def __str__(self):
         return f'{self.nombre} ({self.raza})'

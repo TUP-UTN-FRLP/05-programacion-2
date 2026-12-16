@@ -28,6 +28,13 @@ def _hora_local(fecha_hora):
     return fecha_hora
 
 
+def turnos_visibles(usuario):
+    """El personal ve todos los turnos; un dueño, solo los de sus mascotas."""
+    if usuario.is_staff:
+        return Turno.objects.all()
+    return Turno.objects.filter(mascota__duenios__personafisica__user=usuario)
+
+
 def horarios_libres(veterinario, fecha, ahora=None):
     """Lista los inicios de bloque libres de un veterinario en una fecha.
 
@@ -46,6 +53,7 @@ def horarios_libres(veterinario, fecha, ahora=None):
 
     ocupados = set(
         Turno.objects.filter(veterinario=veterinario, fecha_hora__gte=inicio, fecha_hora__lt=fin)
+        .exclude(estado=Turno.Estado.CANCELADO)
         .values_list('fecha_hora', flat=True)
     )
 
@@ -116,8 +124,33 @@ def cancelar_turno(turno, usuario=None, ahora=None):
             raise ValidationError(
                 f'Solo se puede cancelar hasta {horas} horas antes del turno.'
             )
-
     turno.estado = Turno.Estado.CANCELADO
-    turno.full_clean()
     turno.save(update_fields=['estado'])
+
+def crear_turno_guardia(*, mascota, veterinario, motivo, creado_por):
+    """Registra una atención de guardia: un turno que empieza ahora.
+
+    No usa la grilla de bloques, pero respeta que no se atiende los domingos
+    y atiende en un horario más amplio que los turnos comunes
+    (HORA_APERTURA_GUARDIA y HORA_CIERRE_GUARDIA en settings.py).
+    """
+    ahora = timezone.now()
+    local = timezone.localtime(ahora)
+
+    if local.weekday() == 6:  # 6 = domingo
+        raise ValidationError('La veterinaria no atiende los domingos, tampoco por guardia.')
+
+    apertura = getattr(settings, 'HORA_APERTURA_GUARDIA', 8)
+    cierre = getattr(settings, 'HORA_CIERRE_GUARDIA', 21)
+    if not apertura <= local.hour < cierre:
+        raise ValidationError(
+            f'La guardia atiende de lunes a sábado entre las {apertura}:00 y las {cierre}:00 horas.'
+        )
+
+    turno = Turno(
+        mascota=mascota, veterinario=veterinario, fecha_hora=ahora,
+        motivo=motivo, creado_por=creado_por, es_guardia=True,
+    )
+    turno.full_clean()  # sigue validando, por ejemplo, que la mascota esté activa
+    turno.save()
     return turno

@@ -43,11 +43,14 @@ def validar_razon_social(valor):
     texto = re.sub(r'\s+', ' ', (valor or '').strip())
     if len(texto) < 2 or not PATRON_RAZON.fullmatch(texto):
         raise ValidationError('La Razón Social contiene caracteres no permitidos.')
-
-
-def validar_telefono(valor):
-    digitos = re.sub(r'\D', '', valor or '')
-    if not (8 <= len(digitos) <= 15):
-        raise ValidationError('El teléfono debe tener entre 8 y 15 dígitos numéricos.')
         
-        
+def limpiar_telefono(valor):
+    valor = (valor or '').strip()
+    if not valor:
+        return ''
+    if not re.fullmatch(r'[\d\s-]+', valor):
+        raise ValidationError('El teléfono solo puede tener números, espacios y guiones.')
+    digitos = re.sub(r'\D', '', valor)
+    if not 8 <= len(digitos) <= 15:
+        raise ValidationError('El teléfono debe tener entre 8 y 15 dígitos.')
+    return digitos        

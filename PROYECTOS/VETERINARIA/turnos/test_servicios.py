@@ -42,7 +42,9 @@ def crear_mascota(duenio=None, nombre="Pupi", activa=True):
 
 
 def crear_veterinario(matricula="MP-1"):
-    return Veterinario.objects.create(nombre="Lopez", apellido="Lopez", matricula=matricula)
+    # El DNI es único y es el usuario de la cuenta que se crea con el veterinario.
+    dni = f"41{int(''.join(c for c in matricula if c.isdigit()) or 0):06d}"
+    return Veterinario.objects.create(nombre="Lopez", apellido="Lopez", dni=dni, matricula=matricula)
 
 
 def dia_futuro(dias=3, hora=10):

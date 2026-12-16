@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -11,6 +12,10 @@ class PantallasDeMascotasTests(TestCase):
     def setUpTestData(cls):
         cls.especie = Especie.objects.create(nombre='Perro')
         cls.raza = Raza.objects.create(especie=cls.especie, nombre='Beagle')
+
+    def setUp(self):
+        # Estas pantallas son solo para el personal.
+        self.client.force_login(get_user_model().objects.create_user('recepcion', password='x', is_staff=True))
 
     def test_las_pantallas_responden(self):
         for nombre, args in [

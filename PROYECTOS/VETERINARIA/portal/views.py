@@ -50,6 +50,16 @@ def _vacunas_vigentes(consultas, hoy):
 
 
 @login_required
+def mis_mascotas(request):
+    """Las mascotas del dueño que inició sesión."""
+    mascotas = (
+        Mascota.objects.filter(duenios__personafisica__user=request.user)
+        .select_related('raza__especie')
+    )
+    return render(request, 'portal/mis_mascotas.html', {'mascotas': mascotas})
+
+
+@login_required
 def historia_clinica(request, pk):
     """Historia clínica de una mascota."""
     duenios = MascotaDuenio.objects.select_related('duenio__personafisica').order_by('-es_principal')

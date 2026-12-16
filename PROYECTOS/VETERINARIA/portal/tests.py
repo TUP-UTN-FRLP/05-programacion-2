@@ -28,7 +28,7 @@ class HistoriaClinicaBase(TestCase):
         cls.thor = Mascota.objects.create(nombre='Thor', raza=raza, sexo='M')
         MascotaDuenio.objects.create(mascota=cls.thor, duenio=cls.duenio, es_principal=True)
         cls.luna = Mascota.objects.create(nombre='Luna', raza=raza, sexo='H')
-        cls.vet = Veterinario.objects.create(nombre='Laura', apellido='Benítez', matricula='MP-1')
+        cls.vet = Veterinario.objects.create(nombre='Laura', apellido='Benítez', dni='41000001', matricula='MP-1')
         cls.url = reverse('portal:historia_clinica', args=[cls.thor.pk])
 
     def consulta(self, mascota, dias, motivo, importe='1000'):
@@ -121,13 +121,14 @@ class BotonHistoriaClinicaTests(HistoriaClinicaBase):
         self.assertContains(respuesta, f'href="{self.url}" target="_blank"')
 
     def test_en_la_ficha_del_duenio(self):
+        self.client.force_login(self.personal)
         self.assert_boton(reverse('duenios:detalle', args=[self.duenio.pk]))
 
-    def test_en_el_listado_y_el_detalle_de_turnos(self):
+    def test_no_esta_en_el_listado_ni_en_el_detalle_de_turnos(self):
         turno = Turno.objects.create(
             mascota=self.thor, veterinario=self.vet, motivo='Control',
             fecha_hora=timezone.now() + timedelta(days=1),
         )
         self.client.force_login(self.personal)
-        self.assert_boton(reverse('turnos:lista'))
-        self.assert_boton(reverse('turnos:detalle', args=[turno.pk]))
+        self.assertNotContains(self.client.get(reverse('turnos:lista')), self.url)
+        self.assertNotContains(self.client.get(reverse('turnos:detalle', args=[turno.pk])), self.url)
