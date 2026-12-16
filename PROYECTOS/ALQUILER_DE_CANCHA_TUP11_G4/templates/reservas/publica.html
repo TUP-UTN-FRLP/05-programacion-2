@@ -559,6 +559,7 @@
         const selectCancha = document.getElementById("id_cancha");
         const inputFecha = document.getElementById("id_fecha");
         const selectHora = document.getElementById("id_hora_inicio");
+        const selectHoras = document.getElementById("id_horas");
         const cardReserva = document.getElementById("card-solicitar-reserva");
         const resumenTexto = document.getElementById("resumen-turno-seleccionado");
 
@@ -574,7 +575,6 @@
             let nombreCancha = canchaNombreExplicit;
             if (!nombreCancha && selectCancha && selectCancha.selectedIndex >= 0) {
                 const opcionTexto = selectCancha.options[selectCancha.selectedIndex].text || "";
-                // Toma el nombre antes del paréntesis si existe, ej: "Cancha 1 (Básquet...)" -> "Cancha 1"
                 nombreCancha = opcionTexto.split(" (")[0].trim();
             }
 
@@ -589,7 +589,7 @@
             }
         }
 
-        function sincronizarGrillaDesdeFormulario(hacerScroll) {
+        function sincronizarGrillaDesdeFormulario() {
             const canchaId = selectCancha ? selectCancha.value : "";
             const fechaVal = inputFecha ? inputFecha.value : "";
             const horaVal = selectHora ? selectHora.value : "";
@@ -617,32 +617,75 @@
                     horaVal,
                     botonCoincidente.dataset.canchaNombre
                 );
-                if (hacerScroll) {
-                    botonCoincidente.scrollIntoView({
-                        behavior: "smooth",
-                        block: "nearest",
-                        inline: "center"
-                    });
-                }
+            } else if (resumenTexto && canchaId && fechaVal && horaVal) {
+                const nombreCorto =
+                    selectCancha.options[selectCancha.selectedIndex]?.text.split(" (")[0] || "Cancha";
+                resumenTexto.innerHTML =
+                    'Selección actual en formulario: <strong>' +
+                    nombreCorto + '</strong> el <strong>' + fechaVal +
+                    '</strong> a las <strong>' + horaVal +
+                    ' hs</strong> <span class="text-muted">(no resaltado en esta grilla)</span>.';
             } else {
-                // Si la fecha no coincide con la grilla visible, o el turno está ocupado / no disponible,
-                // quitamos el verde de arriba y avisamos con claridad.
-                if (resumenTexto && canchaId && fechaVal && horaVal) {
-                    resumenTexto.innerHTML =
-                        'Selección actual en formulario: <strong>' +
-                        (selectCancha.options[selectCancha.selectedIndex]?.text.split(" (")[0] || "Cancha") +
-                        '</strong> el <strong>' + fechaVal +
-                        '</strong> a las <strong>' + horaVal +
-                        ' hs</strong> <span class="text-muted">(no resaltado en esta grilla)</span>.';
-                } else {
-                    actualizarResumen(canchaId, fechaVal, horaVal);
-                }
+                actualizarResumen(canchaId, fechaVal, horaVal);
             }
         }
 
-        // 1) Grilla -> Formulario
+        async function actualizarSelectHorasDisponibles(horaPreferida) {
+            if (!selectHora || !selectCancha || !inputFecha) return;
+
+            const canchaVal = selectCancha.value;
+            const fechaVal = inputFecha.value;
+            const horasVal = selectHoras ? selectHoras.value : "1";
+            const horaObjetivo = horaPreferida || selectHora.value;
+
+            if (!canchaVal || !fechaVal) {
+                selectHora.innerHTML = '<option value="">Sin horarios disponibles</option>';
+                sincronizarGrillaDesdeFormulario();
+                return;
+            }
+
+            const params = new URLSearchParams({
+                cancha: canchaVal,
+                fecha: fechaVal,
+                horas: horasVal,
+            });
+
+            try {
+                const resp = await fetch("{% url 'reservas:horas_disponibles' %}?" + params.toString());
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const horasLibres = Array.isArray(data.horas) ? data.horas : [];
+
+                    selectHora.innerHTML = "";
+
+                    if (horasLibres.length === 0) {
+                        const opt = document.createElement("option");
+                        opt.value = "";
+                        opt.textContent = "Sin horarios disponibles";
+                        selectHora.appendChild(opt);
+                    } else {
+                        horasLibres.forEach(function (hStr) {
+                            const opt = document.createElement("option");
+                            opt.value = hStr;
+                            opt.textContent = hStr;
+                            selectHora.appendChild(opt);
+                        });
+
+                        if (horaObjetivo && horasLibres.includes(horaObjetivo)) {
+                            selectHora.value = horaObjetivo;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Error consultando horarios disponibles:", err);
+            }
+
+            sincronizarGrillaDesdeFormulario();
+        }
+
+        // 1) Clic en pelota de la grilla -> completa formulario, actualiza horas y pinta en verde
         botones.forEach(function (btn) {
-            btn.addEventListener("click", function () {
+            btn.addEventListener("click", async function () {
                 const canchaId = btn.dataset.cancha;
                 const canchaNombre = btn.dataset.canchaNombre;
                 const fechaVal = btn.dataset.fecha;
@@ -654,12 +697,8 @@
                 if (inputFecha && fechaVal) {
                     inputFecha.value = fechaVal;
                 }
-                if (selectHora && horaVal) {
-                    selectHora.value = horaVal;
-                }
 
-                limpiarSeleccionGrilla();
-                btn.classList.add("is-selected");
+                await actualizarSelectHorasDisponibles(horaVal);
                 actualizarResumen(canchaId, fechaVal, horaVal, canchaNombre);
 
                 if (cardReserva) {
@@ -668,25 +707,30 @@
             });
         });
 
-        // 2) Formulario -> Grilla
+        // 2) Cambios en el formulario -> filtra horas ocupadas y sincroniza grilla
         if (selectCancha) {
             selectCancha.addEventListener("change", function () {
-                sincronizarGrillaDesdeFormulario(false);
+                actualizarSelectHorasDisponibles();
             });
         }
         if (inputFecha) {
             inputFecha.addEventListener("change", function () {
-                sincronizarGrillaDesdeFormulario(false);
+                actualizarSelectHorasDisponibles();
+            });
+        }
+        if (selectHoras) {
+            selectHoras.addEventListener("change", function () {
+                actualizarSelectHorasDisponibles();
             });
         }
         if (selectHora) {
             selectHora.addEventListener("change", function () {
-                sincronizarGrillaDesdeFormulario(false);
+                sincronizarGrillaDesdeFormulario();
             });
         }
 
-        // Sincronizar al cargar la página (por si vino preseleccionado por GET o POST con errores)
-        sincronizarGrillaDesdeFormulario(false);
+        // Sincronizar al cargar la página respetando la hora inicial si está libre
+        actualizarSelectHorasDisponibles(selectHora ? selectHora.value : "");
 
         const modalEl = document.getElementById("modalComprobanteReserva");
         if (modalEl && typeof bootstrap !== "undefined") {

@@ -13,8 +13,12 @@ from reservas.forms import (
     ConfiguracionHorarioForm,
     ReservaForm,
     ReservaPublicaForm,
+    Reserva,
+    ConfiguracionHorario,
 )
-from reservas.models import ConfiguracionHorario, Reserva
+
+from django.http import JsonResponse
+from reservas.servicios import obtener_horas_en_punto_disponibles
 
 
 @login_required
@@ -305,3 +309,42 @@ def reserva_grilla(request):
             "total_recaudado": total_recaudado,
         },
     )
+
+
+def horas_disponibles_api(request):
+    """Devuelve en JSON las horas en punto disponibles para
+                cancha + fecha + duración."""
+    cancha_id = request.GET.get("cancha")
+    fecha_str = request.GET.get("fecha")
+    horas_raw = request.GET.get("horas", "1")
+    excluir_id = request.GET.get("excluir_reserva")
+
+    fecha = parse_date(fecha_str) if fecha_str else None
+    if not cancha_id or not fecha:
+        return JsonResponse({"horas": []})
+
+    cancha = Cancha.objects.filter(pk=cancha_id, estado=True).first()
+    if not cancha:
+        return JsonResponse({"horas": []})
+
+    try:
+        horas = int(horas_raw)
+    except (ValueError, TypeError):
+        horas = 1
+
+    excluir_reserva = None
+    if excluir_id:
+        excluir_reserva = Reserva.objects.filter(pk=excluir_id).first()
+
+    config = ConfiguracionHorario.obtener_activa()
+    disponibles = obtener_horas_en_punto_disponibles(
+        fecha=fecha,
+        cancha=cancha,
+        horas=horas,
+        excluir_reserva=excluir_reserva,
+        config=config,
+    )
+
+    return JsonResponse({
+        "horas": [h.strftime("%H:%M") for h in disponibles]
+    })

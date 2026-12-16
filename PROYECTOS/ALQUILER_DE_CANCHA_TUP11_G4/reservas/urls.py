@@ -13,4 +13,6 @@ urlpatterns = [
     path("<int:pk>/eliminar/", views.reserva_eliminar, name="eliminar"),
     path("reservar/", views.reserva_publica, name="publica"),
     path("grilla/", views.reserva_grilla, name="grilla"),
+    path("api/horas-disponibles/", views.horas_disponibles_api,
+         name="horas_disponibles"),
 ]
