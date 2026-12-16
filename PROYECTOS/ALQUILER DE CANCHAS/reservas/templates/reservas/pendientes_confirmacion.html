@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load cancha_extras %}
+{% block titulo %}Pendientes de confirmar | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera pendientes-cabecera"><div><p class="eyebrow">Gestión</p><h1>Pendientes de confirmar</h1><p>Revisá las solicitudes de reserva y confirmá o cancelá los turnos pendientes.</p></div><a class="boton boton-secundario" href="{% url 'reservas:todas' %}">Ir a la agenda</a></div>
+{% if reservas %}
+<section class="pendientes-listado">
+{% for reserva in reservas %}
+<article class="tarjeta-pendiente">
+    <div class="pendiente-turno"><p class="eyebrow">{{ reserva.cancha.deporte }}</p><h2>{{ reserva.cancha.nombre }}</h2><p>{{ reserva.cancha.tipo }}</p><dl><dt>Fecha</dt><dd>{{ reserva.fecha|date:'d/m/Y' }}</dd><dt>Horario</dt><dd>{{ reserva.hora_inicio|time:'H:i' }}–{{ reserva.hora_fin|time:'H:i' }}</dd><dt>Duración</dt><dd>{{ reserva.hora_inicio|duracion_horas:reserva.hora_fin }} h</dd></dl>{% precio_reserva reserva.cancha.precio_hora reserva.hora_inicio reserva.hora_fin as total %}<p class="pendiente-total">Total informativo <strong>{{ total|ars }}</strong></p><span class="estado pendiente">Pendiente</span></div>
+    <div class="pendiente-cliente"><p class="eyebrow">Cliente</p>{% if reserva.usuario %}<h2>{{ reserva.usuario.nombre }} {{ reserva.usuario.apellido }}</h2><p>☎ {{ reserva.usuario.telefono }}</p><p>✉ {{ reserva.usuario.email }}</p><p>▣ DNI {{ reserva.usuario.dni }}</p>{% else %}<p>{{ reserva.cliente }}</p>{% endif %}</div>
+    <div class="pendiente-acciones"><form method="post" action="{% url 'reservas:confirmar' reserva.pk %}" onsubmit="return confirm('¿Confirmar esta reserva?');">{% csrf_token %}<input type="hidden" name="next" value="pendientes"><button class="boton" type="submit">Confirmar reserva</button></form><a class="boton boton-secundario" href="{% url 'reservas:todas' %}?usuario={{ reserva.usuario_id }}">Ver detalle</a><a class="boton boton-peligro" href="{% url 'reservas:cancelar' reserva.pk %}?next=pendientes">Cancelar reserva</a></div>
+</article>
+{% endfor %}
+</section>
+{% else %}
+<section class="pendientes-vacio"><span aria-hidden="true">✓</span><h2>No hay reservas pendientes</h2><p>Todas las solicitudes de reserva están gestionadas.</p><a class="boton" href="{% url 'reservas:todas' %}">Ir a la agenda de reservas</a></section>
+{% endif %}
+{% endblock %}

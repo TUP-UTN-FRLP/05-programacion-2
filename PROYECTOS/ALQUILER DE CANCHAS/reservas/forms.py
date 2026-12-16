@@ -2,6 +2,13 @@ from django import forms
 from django.utils import timezone
 
 from canchas.models import Deporte, Cancha, Reserva
+from usuarios.models import Usuario
+from .servicios import HORA_APERTURA, HORA_CIERRE, ESTADOS_OCUPADOS
+
+
+class ClienteChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, usuario):
+        return f'{usuario.apellido}, {usuario.nombre} — DNI {usuario.dni}'
 
 
 class ReservaForm(forms.ModelForm):
@@ -20,7 +27,13 @@ class ReservaForm(forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        es_staff = kwargs.pop('es_staff', False)
         super().__init__(*args, **kwargs)
+        if es_staff:
+            self.fields['usuario'] = ClienteChoiceField(
+                queryset=Usuario.objects.filter(is_staff=False, is_active=True).order_by('apellido', 'nombre'),
+                label='Cliente',
+            )
         self.fields['cancha'].queryset = Cancha.objects.filter(
             estado=Cancha.Estado.HABILITADA
         ).select_related('deporte')
@@ -48,20 +61,26 @@ class ReservaForm(forms.ModelForm):
         fin = cleaned.get('hora_fin')
 
         if cancha and fecha and inicio and fin:
+            deporte = cleaned.get('deporte')
+            if deporte and cancha.deporte_id != deporte.pk:
+                self.add_error('cancha', 'La cancha no corresponde al deporte seleccionado.')
+                return cleaned
             if fin <= inicio:
                 raise forms.ValidationError('La hora de fin debe ser posterior a la hora de inicio.')
 
+            if inicio.minute or fin.minute or (fin.hour - inicio.hour) not in (1, 2, 3):
+                raise forms.ValidationError('Elegí entre una y tres horas completas consecutivas.')
             solapada = Reserva.objects.filter(
                 cancha=cancha,
                 fecha=fecha,
-                estado__in=[Reserva.Estado.PENDIENTE, Reserva.Estado.CONFIRMADA],
+                estado__in=ESTADOS_OCUPADOS,
                 hora_inicio__lt=fin,
                 hora_fin__gt=inicio,
             ).exists()
             if solapada:
                 raise forms.ValidationError('Ese horario ya está reservado para la cancha seleccionada.')
 
-            if inicio.hour < 8 or fin.hour > 23:
+            if inicio < HORA_APERTURA or fin > HORA_CIERRE:
                 raise forms.ValidationError('Las reservas se realizan entre las 08:00 y las 23:00.')
 
         return cleaned

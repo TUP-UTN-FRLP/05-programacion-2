@@ -125,20 +125,20 @@ class CanchaVistasTests(TestCase):
     def test_crud_de_cancha_y_cambio_de_estado(self):
         self.client.force_login(self.staff)
         response = self.client.post(reverse('canchas:create'), self.datos_cancha())
-        self.assertRedirects(response, reverse('canchas:gestion'))
+        self.assertRedirects(response, reverse('canchas:list'))
         creada = Cancha.objects.get(nombre='Nueva Cancha')
 
         response = self.client.post(
             reverse('canchas:update', args=[creada.pk]),
             self.datos_cancha(nombre='Cancha editada', precio_hora='16000.00'),
         )
-        self.assertRedirects(response, reverse('canchas:gestion'))
+        self.assertRedirects(response, reverse('canchas:list'))
         creada.refresh_from_db()
         self.assertEqual(creada.nombre, 'Cancha Editada')
         self.assertEqual(str(creada.precio_hora), '16000.00')
 
         response = self.client.post(reverse('canchas:toggle_estado', args=[creada.pk]))
-        self.assertRedirects(response, reverse('canchas:gestion'))
+        self.assertRedirects(response, reverse('canchas:list'))
         creada.refresh_from_db()
         self.assertEqual(creada.estado, Cancha.Estado.DESHABILITADA)
 

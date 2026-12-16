@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block titulo %}Cambiar contraseña | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera"><div><p class="eyebrow">Mi cuenta</p><h1>Cambiar contraseña</h1></div></div>
+<section class="form-card"><form method="post" class="formulario formulario-amplio">{% csrf_token %}{% if formulario.non_field_errors %}<div class="form-errores">{{ formulario.non_field_errors }}</div>{% endif %}{% for campo in formulario %}<div class="campo">{{ campo.label_tag }}{{ campo }}{% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}</div>{% endfor %}<div class="formulario-acciones formulario-acciones-derecha"><button class="boton">Actualizar contraseña</button></div></form></section>
+{% endblock %}

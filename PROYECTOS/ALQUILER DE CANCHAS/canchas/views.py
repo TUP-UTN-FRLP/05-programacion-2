@@ -13,9 +13,9 @@ from core.auth import StaffRequiredMixin, staff_required
 
 def canchas_publicas(request):
     deporte_id = request.GET.get('deporte', '')
-    canchas = Cancha.objects.filter(
-        estado=Cancha.Estado.HABILITADA
-    ).select_related('deporte')
+    canchas = Cancha.objects.select_related('deporte')
+    if not request.user.is_authenticated or not request.user.is_staff:
+        canchas = canchas.filter(estado=Cancha.Estado.HABILITADA)
     if deporte_id:
         canchas = canchas.filter(deporte_id=deporte_id)
     return render(request, 'canchas/canchas_publicas.html', {
@@ -79,7 +79,7 @@ class CanchaCreateView(StaffRequiredMixin, CreateView):
     model = Cancha
     form_class = CanchaForm
     template_name = "canchas/cancha_form.html"
-    success_url = reverse_lazy("canchas:gestion")
+    success_url = reverse_lazy("canchas:list")
 
     def form_valid(self, form):
         messages.success(self.request, "Cancha registrada correctamente.")
@@ -94,7 +94,7 @@ class CanchaUpdateView(StaffRequiredMixin, UpdateView):
     model = Cancha
     form_class = CanchaForm
     template_name = "canchas/cancha_form.html"
-    success_url = reverse_lazy("canchas:gestion")
+    success_url = reverse_lazy("canchas:list")
 
     def form_valid(self, form):
         messages.success(self.request, "Cancha actualizada correctamente.")
@@ -118,7 +118,7 @@ def cancha_toggle_estado(request, pk):
 
     cancha.save(update_fields=["estado"])
     messages.success(request, msg)
-    return redirect("canchas:gestion")
+    return redirect("canchas:list")
 
 
 @staff_required

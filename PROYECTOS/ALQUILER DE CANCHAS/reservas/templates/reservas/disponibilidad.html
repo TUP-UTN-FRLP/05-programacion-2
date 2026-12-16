@@ -1,46 +1,25 @@
 {% extends 'base.html' %}
-{% block titulo %}Disponibilidad | Cancha Libre{% endblock %}
+{% load cancha_extras %}
+{% block titulo %}Reservas | Cancha Libre{% endblock %}
 {% block contenido %}
-<div class="pagina-cabecera"><div><p class="eyebrow">Consulta de turnos</p><h1>Disponibilidad</h1></div></div>
+<div class="pagina-cabecera"><div><p class="eyebrow">Consulta y reserva</p><h1>Disponibilidad</h1><p>Elegí hasta tres horas consecutivas en una misma cancha.</p></div></div>
 <section>
-    <form method="get" class="formulario formulario-filtros">
-        <div class="campo"><label for="deporte">Deporte</label><select id="deporte" name="deporte"><option value="">Todos</option>{% for deporte in deportes %}<option value="{{ deporte.pk }}" {% if filtros.deporte == deporte.pk|stringformat:'s' %}selected{% endif %}>{{ deporte.nombre }}</option>{% endfor %}</select></div>
-        <div class="campo"><label for="cancha">Cancha</label><select id="cancha" name="cancha"><option value="">Todas</option>{% for cancha in canchas_habilitadas %}<option value="{{ cancha.pk }}" data-deporte="{{ cancha.deporte_id }}" {% if filtros.cancha == cancha.pk|stringformat:'s' %}selected{% endif %}>{{ cancha.nombre }}</option>{% endfor %}</select></div>
-        <div class="campo"><label for="fecha">Fecha</label><input id="fecha" name="fecha" type="date" value="{{ filtros.fecha }}"></div>
-        <button class="boton" type="submit">Consultar</button>
-    </form>
-    {% if filtros.fecha %}
-        {% if disponibilidad %}
-            <div class="availability-legend" aria-label="Referencia de disponibilidad">
-                <span><i class="availability-dot availability-dot--free" aria-hidden="true"></i>Disponible</span>
-                <span><i class="availability-dot availability-dot--busy" aria-hidden="true"></i>Ocupado</span>
-            </div>
-            <div class="availability-courts">
-                {% for resultado in disponibilidad %}
-                    <article class="availability-court">
-                        <header class="availability-court-header">
-                            <div><h2>{{ resultado.cancha.nombre }}</h2><p>{{ resultado.cancha.deporte.nombre }} · {{ resultado.cancha.tipo }}</p></div>
-                            <span>{{ resultado.cancha.precio_hora }} / hora</span>
-                        </header>
-                        <div class="availability-slots" aria-label="Horarios de {{ resultado.cancha.nombre }}">
-                            {% for franja in resultado.franjas %}
-                                {% if franja.ocupada %}
-                                    <span class="availability-slot availability-slot--busy">{{ franja.inicio|time:'H:i' }}–{{ franja.fin|time:'H:i' }}<small>Ocupado</small></span>
-                                {% else %}
-                                    <a class="availability-slot availability-slot--free" href="{% url 'reservas:crear' %}?cancha={{ resultado.cancha.pk }}&deporte={{ resultado.cancha.deporte.pk }}&fecha={{ filtros.fecha }}&hora_inicio={{ franja.inicio|time:'H:i' }}&hora_fin={{ franja.fin|time:'H:i' }}">{{ franja.inicio|time:'H:i' }}–{{ franja.fin|time:'H:i' }}<small>Reservar</small></a>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                    </article>
-                {% endfor %}
-            </div>
-        {% else %}
-            <p class="estado-vacio">No hay canchas habilitadas para los filtros seleccionados.</p>
-        {% endif %}
-    {% else %}<p class="estado-vacio">Seleccioná una fecha para consultar los horarios.</p>{% endif %}
+ <form method="get" class="formulario formulario-filtros">
+  <div class="campo"><label for="fecha">Fecha</label><input id="fecha" name="fecha" type="date" min="{% if not user.is_staff %}{{ hoy|date:'Y-m-d' }}{% endif %}" value="{{ filtros.fecha }}"></div>
+  <div class="campo"><label for="deporte">Deporte</label><select id="deporte" name="deporte"><option value="">Todos</option>{% for deporte in deportes %}<option value="{{ deporte.pk }}" {% if filtros.deporte == deporte.pk|stringformat:'s' %}selected{% endif %}>{{ deporte.nombre }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="cancha">Cancha</label><select id="cancha" name="cancha"><option value="">Todas</option>{% for cancha in canchas_habilitadas %}<option value="{{ cancha.pk }}" data-deporte="{{ cancha.deporte_id }}" {% if filtros.cancha == cancha.pk|stringformat:'s' %}selected{% endif %}>{{ cancha.nombre }}</option>{% endfor %}</select></div><button class="boton" type="submit">Actualizar</button>
+ </form>
+ <p class="navegacion-fecha"><a href="?fecha={{ dia_anterior|date:'Y-m-d' }}&deporte={{ filtros.deporte }}&cancha={{ filtros.cancha }}">← Día anterior</a> · <a href="?fecha={{ hoy|date:'Y-m-d' }}&deporte={{ filtros.deporte }}&cancha={{ filtros.cancha }}">Hoy</a> · <a href="?fecha={{ dia_siguiente|date:'Y-m-d' }}&deporte={{ filtros.deporte }}&cancha={{ filtros.cancha }}">Día siguiente →</a></p>
+ <p class="leyenda-turnos">Disponible · Reservado · Tu reserva · No disponible</p>
+ {% for cancha in canchas %}
+ <article class="grilla-cancha" data-cancha="{{ cancha.pk }}" data-nombre="{{ cancha.nombre }}"><header><h2>{{ cancha.nombre }}</h2><p>{{ cancha.deporte }} · {{ cancha.tipo }} · {{ cancha.precio_hora|ars }}/hora</p></header><div class="turnos">{% for hora in horas %}{% reserva_en_hora reservas cancha.pk hora as reserva %}<button type="button" class="turno {% if reserva %}turno-reservado {% if reserva.estado == 'Pendiente' %}turno-pendiente{% else %}turno-confirmado{% endif %}{% if reserva.usuario_id == user.pk %} turno-propio{% endif %}{% endif %}" data-hora="{{ hora|time:'H:i' }}" {% if reserva or not user.is_authenticated %}disabled{% endif %}>{% if reserva %}{% if reserva.usuario_id == user.pk %}Tu reserva{% elif user.is_staff %}{{ reserva.usuario.nombre }}{% else %}Reservado{% endif %}{% endif %}<strong>{{ hora|time:'H:i' }}–{{ hora|sumar_hora|time:'H:i' }}</strong></button>{% endfor %}</div></article>
+ {% empty %}<p class="estado-vacio">No hay canchas para esos filtros.</p>{% endfor %}
 </section>
+{% if user.is_authenticated %}<aside id="resumen-turnos" class="resumen-turnos" hidden><span id="resumen-texto"></span><div class="resumen-turnos-acciones"><button id="limpiar-turnos" class="boton boton-secundario" type="button">Limpiar selección</button><a id="continuar-reserva" class="boton" href="#">Continuar con la reserva</a></div></aside>{% endif %}
 {% endblock %}
-{% block scripts %}
+{% block scripts %}<script>
+(() => { const selected=[], summary=document.querySelector('#resumen-turnos'); if(!summary)return; document.querySelectorAll('.turno:not([disabled])').forEach(b=>b.addEventListener('click',()=>{const card=b.closest('.grilla-cancha'), entry={button:b,cancha:card.dataset.cancha,hora:b.dataset.hora,nombre:card.dataset.nombre}; if(selected.length&&selected[0].cancha!==entry.cancha)selected.splice(0);const i=selected.findIndex(x=>x.button===b);if(i>=0)selected.splice(i,1);else{const candidate=[...selected,entry].sort((a,z)=>a.hora.localeCompare(z.hora));if(candidate.length>3||(candidate.length>1&&candidate.some((x,j)=>j&&parseInt(x.hora)-parseInt(candidate[j-1].hora)!==1)))return;selected.splice(0,selected.length,...candidate)}document.querySelectorAll('.turno').forEach(x=>x.classList.toggle('turno-seleccionado',selected.some(s=>s.button===x)));if(!selected.length){summary.hidden=true;return}const first=selected[0],last=selected[selected.length-1],end=String(parseInt(last.hora)+1).padStart(2,'0')+':00';document.querySelector('#resumen-texto').textContent=`${first.nombre}: ${first.hora} a ${end} (${selected.length} h)`;document.querySelector('#continuar-reserva').href=`{% url 'reservas:crear' %}?cancha=${first.cancha}&fecha={{ filtros.fecha }}&hora_inicio=${first.hora}&hora_fin=${end}`;summary.hidden=false}));document.querySelector('#limpiar-turnos').onclick=()=>{selected.splice(0);document.querySelectorAll('.turno').forEach(x=>x.classList.remove('turno-seleccionado'));summary.hidden=true}})();
+</script>
 <script>
     (() => {
         const deporte = document.getElementById('deporte');
@@ -68,5 +47,4 @@
         deporte.addEventListener('change', filtrarCanchas);
         filtrarCanchas();
     })();
-</script>
-{% endblock %}
+</script>{% endblock %}

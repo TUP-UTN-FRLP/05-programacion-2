@@ -26,7 +26,7 @@ class CircuitoReservasTests(TestCase):
         self.staff = Usuario.objects.create_user(
             email='staff@canchaya.test', password='ClaveSegura#2026',
             nombre='Sofía', apellido='Staff', dni='40123456',
-            telefono='2215551236', fecha_nacimiento='1990-01-01', is_staff=True,
+            telefono='2215551299', fecha_nacimiento='1990-01-01', is_staff=True,
         )
 
     def datos_reserva(self, **cambios):
@@ -56,7 +56,8 @@ class CircuitoReservasTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(list(response.context['canchas']), [self.cancha])
         self.assertEqual(response.context['reservas'].count(), 1)
-        self.assertTrue(response.context['disponibilidad'][0]['franjas'][10]['ocupada'])
+        # La grilla marca el turno de 18 a 19 como reservado.
+        self.assertContains(response, 'Reservado<strong>18:00–19:00</strong>')
 
     def test_disponibilidad_no_expone_datos_de_otro_cliente(self):
         fecha = self.datos_reserva()['fecha']
@@ -71,7 +72,7 @@ class CircuitoReservasTests(TestCase):
         )
         response = self.client.get(reverse('reservas:disponibilidad'), {'fecha': fecha})
 
-        self.assertContains(response, 'Ocupado')
+        self.assertContains(response, 'Reservado')
         self.assertNotContains(response, otro_cliente.email)
         self.assertNotContains(response, otro_cliente.nombre)
 
@@ -109,12 +110,44 @@ class CircuitoReservasTests(TestCase):
         self.assertContains(response, 'Ese horario ya está reservado')
         self.assertEqual(Reserva.objects.count(), 1)
 
-    def test_reserva_creada_se_confirma(self):
+    def test_post_de_confirmacion_crea_la_reserva(self):
+        """Evita que la vista se invoque a sí misma en vez del servicio."""
         self.client.force_login(self.cliente)
+
         response = self.client.post(reverse('reservas:crear'), self.datos_reserva())
 
         self.assertRedirects(response, reverse('reservas:mias'))
+        reserva = Reserva.objects.get()
+        self.assertEqual(reserva.usuario, self.cliente)
+        self.assertEqual(reserva.cancha, self.cancha)
+        self.assertEqual(reserva.hora_inicio, time(18, 0))
+        self.assertEqual(reserva.hora_fin, time(19, 0))
+        self.assertEqual(reserva.estado, Reserva.Estado.PENDIENTE)
+
+    def test_staff_crea_reserva_confirmada_para_cliente(self):
+        self.client.force_login(self.staff)
+        datos = self.datos_reserva(usuario=self.cliente.pk)
+
+        response = self.client.post(reverse('reservas:crear'), datos)
+
+        self.assertRedirects(response, reverse('reservas:todas'))
         self.assertEqual(Reserva.objects.get().estado, Reserva.Estado.CONFIRMADA)
+        self.assertEqual(Reserva.objects.get().usuario, self.cliente)
+
+    def test_staff_ve_y_confirma_las_reservas_pendientes(self):
+        reserva = Reserva.objects.create(
+            usuario=self.cliente, cliente=str(self.cliente), cancha=self.cancha,
+            fecha=date.today() + timedelta(days=2), hora_inicio=time(18, 0), hora_fin=time(19, 0),
+        )
+        self.client.force_login(self.staff)
+
+        bandeja = self.client.get(reverse('reservas:pendientes'))
+        respuesta = self.client.post(reverse('reservas:confirmar', args=[reserva.pk]), {'next': 'pendientes'})
+
+        self.assertContains(bandeja, 'Pendientes de confirmar')
+        self.assertRedirects(respuesta, reverse('reservas:pendientes'))
+        reserva.refresh_from_db()
+        self.assertEqual(reserva.estado, Reserva.Estado.CONFIRMADA)
 
     def test_agenda_es_solo_para_staff_y_muestra_franjas(self):
         response = self.client.get(reverse('reservas:agenda'))
@@ -138,7 +171,7 @@ class CircuitoReservasTests(TestCase):
         response = self.client.post(reverse('reservas:crear'), datos)
 
         self.assertRedirects(response, reverse('reservas:mias'))
-        self.assertEqual(Reserva.objects.filter(estado=Reserva.Estado.CONFIRMADA).count(), 1)
+        self.assertEqual(Reserva.objects.exclude(estado=Reserva.Estado.CANCELADA).count(), 1)
 
     def test_reserva_parcialmente_superpuesta_es_invalida_en_modelo(self):
         fecha = date.fromisoformat(self.datos_reserva()['fecha'])

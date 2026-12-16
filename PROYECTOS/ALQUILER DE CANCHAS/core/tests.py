@@ -105,7 +105,7 @@ class StaffAuthorizationTests(TestCase):
             'password': 'ClaveSegura#2026',
         })
 
-        self.assertRedirects(response, reverse('reservas:crear'))
+        self.assertRedirects(response, reverse('reservas:disponibilidad'))
         self.assertEqual(self.client.session.get('_auth_user_id'), str(self.cliente.pk))
 
     def test_inicio_de_sesion_staff_redirige_a_administracion(self):
@@ -150,4 +150,4 @@ class StaffAuthorizationTests(TestCase):
             'next': 'https://sitio-malicioso.example',
         })
 
-        self.assertRedirects(response, reverse('reservas:crear'))
+        self.assertRedirects(response, reverse('reservas:disponibilidad'))

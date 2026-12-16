@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
 {% block titulo %}Cancelar reserva | Cancha Libre{% endblock %}
 {% block contenido %}
-<section class="confirmacion"><h1>Cancelar reserva</h1><p>¿Querés cancelar la reserva del {{ reserva.fecha|date:'d/m/Y' }} en {{ reserva.cancha.nombre }}?</p><form method="post">{% csrf_token %}<button class="boton peligro-boton" type="submit">Sí, cancelar</button><a href="{% url 'reservas:mias' %}">Volver</a></form></section>
+<section class="confirmacion"><h1>Cancelar reserva</h1><p>¿Querés cancelar la reserva del {{ reserva.fecha|date:'d/m/Y' }} en {{ reserva.cancha.nombre }}?</p><form method="post">{% csrf_token %}{% if request.user.is_staff and request.GET.next == 'pendientes' %}<input type="hidden" name="next" value="pendientes">{% endif %}<button class="boton peligro-boton" type="submit">Sí, cancelar</button><a href="{% if request.user.is_staff %}{% url 'reservas:pendientes' %}{% else %}{% url 'reservas:mias' %}{% endif %}">Volver</a></form></section>
 {% endblock %}

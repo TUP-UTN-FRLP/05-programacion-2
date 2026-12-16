@@ -172,3 +172,18 @@ class FormularioRegistroCliente(forms.ModelForm):
             grupo, _ = Group.objects.get_or_create(name='Cliente')
             usuario.groups.add(grupo)
         return usuario
+
+
+class FormularioMisDatos(forms.ModelForm):
+    class Meta:
+        model = Usuario
+        fields = ('nombre', 'apellido', 'telefono', 'email')
+
+    def clean_email(self):
+        return self.cleaned_data['email'].strip().lower()
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data['telefono'].strip()
+        if not telefono.isdigit() or not 8 <= len(telefono) <= 15:
+            raise ValidationError('Ingresá un teléfono de 8 a 15 dígitos, sin espacios.')
+        return telefono
