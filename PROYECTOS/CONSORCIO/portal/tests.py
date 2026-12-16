@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from expensas.models import Expensa
+from expensas.models import Expensa, Gasto
 from propietarios.models import Propietario
 from unidades.models import Unidad
 
@@ -154,9 +154,10 @@ class VistasDeAdministracionTests(PortalTestCase):
         self.assertFalse(self.ana_impaga.pagada)
 
     def test_propietario_no_puede_generar_expensas_por_post(self):
+        # Con un gasto cargado: si no se generan, es por el permiso y no por falta de gastos.
+        Gasto.objects.create(mes=12, anio=2026, categoria=Gasto.Categoria.AGUA, monto=1000)
         self.client.force_login(self.user_ana)
-        respuesta = self.client.post(reverse('expensas:generar'),
-                                     {'mes': 12, 'anio': 2026, 'gasto_total': '1000'})
+        respuesta = self.client.post(reverse('expensas:generar'), {'mes': 12, 'anio': 2026})
         self.assertEqual(respuesta.status_code, 403)
         self.assertEqual(Expensa.objects.count(), 3)
 

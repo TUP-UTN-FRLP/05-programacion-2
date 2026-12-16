@@ -10,7 +10,8 @@ from django.urls import reverse
 from propietarios.models import Propietario
 from unidades.models import Unidad
 
-from .models import Expensa
+from . import servicios
+from .models import CuponPago, Expensa, Gasto, ItemExpensa
 
 
 def cargar(*args):
@@ -104,3 +105,91 @@ class CargarDemoUsuariosTests(TestCase):
         cargar()
         respuesta = self.client.post(reverse('login'), {'username': 'bruno', 'password': 'consorcio123'})
         self.assertRedirects(respuesta, reverse('portal:mi_cuenta'))
+
+
+class CargarDemoConGastosTests(TestCase):
+    def periodos(self):
+        from .management.commands.cargar_demo import periodos_recientes
+        return periodos_recientes()
+
+    def test_gastos_por_mes_con_los_totales_de_siempre(self):
+        cargar()
+        descripciones_otros = set()
+        for (mes, anio), esperado in zip(self.periodos(), ('800000', '840000', '880000')):
+            with self.subTest(periodo=f'{mes:02d}/{anio}'):
+                gastos = Gasto.objects.filter(mes=mes, anio=anio)
+                self.assertEqual(gastos.aggregate(t=Sum('monto'))['t'], Decimal(esperado))
+                otros = gastos.get(categoria=Gasto.Categoria.OTROS)
+                self.assertTrue(otros.descripcion)
+                descripciones_otros.add(otros.descripcion)
+        self.assertEqual(len(descripciones_otros), 3)                   # uno distinto por mes
+
+    def test_cada_expensa_tiene_su_detalle_exacto(self):
+        cargar()
+        self.assertEqual(Expensa.objects.filter(items__isnull=True).count(), 0)
+        for expensa in Expensa.objects.prefetch_related('items'):
+            self.assertEqual(len(expensa.items.all()), 10)
+            self.assertEqual(sum(i.monto for i in expensa.items.all()), expensa.monto)
+            total_edificio = sum(i.monto_gasto for i in expensa.items.all())
+            self.assertEqual(expensa.monto, servicios.calcular_monto(total_edificio, Decimal('12.50')))
+
+    def test_las_mismas_pagadas_e_impagas_de_siempre(self):
+        cargar()
+        periodos = self.periodos()
+        for indice, (mes, anio) in enumerate(periodos):
+            pagadas = list(Expensa.objects.filter(mes=mes, anio=anio)
+                           .order_by('unidad__piso', 'unidad__depto').values_list('pagada', flat=True))
+            if indice == len(periodos) - 1:
+                esperado = [n % 2 == 0 for n in range(8)]                 # la mitad pagó
+            else:
+                esperado = [n not in (2, 6) for n in range(8)]            # 1° A y 3° A morosas
+            self.assertEqual(pagadas, esperado)
+
+    def test_dos_veces_no_duplica_ni_cambia_pagos(self):
+        cargar()
+        impaga = Expensa.objects.filter(pagada=False).first()
+        servicios.registrar_pago(impaga)                                  # un pago hecho a mano
+        antes = list(Expensa.objects.order_by('pk').values_list('pk', 'monto', 'pagada', 'fecha_pago'))
+        salida = cargar()                                                 # no falla: períodos emitidos
+        self.assertEqual(Gasto.objects.count(), 30)
+        self.assertEqual(ItemExpensa.objects.count(), 240)
+        self.assertEqual(list(Expensa.objects.order_by('pk').values_list('pk', 'monto', 'pagada', 'fecha_pago')),
+                         antes)
+        self.assertIn('Demo cargada', salida)
+
+    def test_borrar_elimina_los_gastos_de_todos_los_periodos(self):
+        cargar()
+        Gasto.objects.create(mes=1, anio=2027, categoria='agua', monto=1)  # otro período
+        cargar('--borrar')
+        self.assertFalse(Gasto.objects.filter(anio=2027).exists())
+        self.assertEqual(Gasto.objects.count(), 30)
+        self.assertEqual(Expensa.objects.count(), 24)
+
+    def test_expensas_viejas_sin_detalle_no_se_tocan(self):
+        (mes, anio) = self.periodos()[-1]
+        ana = Propietario.objects.create(nombre='Ana García', dni='30111222', email='ana.garcia@mail.com')
+        unidad = Unidad.objects.create(piso=0, depto='A', porcentaje=Decimal('12.50'), titular=ana)
+        vieja = Expensa.objects.create(unidad=unidad, mes=mes, anio=anio, monto=Decimal('1'))
+        salida = cargar()
+        self.assertIn('sin detalle', salida)
+        self.assertIn('--borrar', salida)
+        vieja.refresh_from_db()
+        self.assertEqual((vieja.monto, vieja.pagada, vieja.items.count()), (Decimal('1.00'), False, 0))
+        self.assertFalse(Gasto.objects.filter(mes=mes, anio=anio).exists())   # ese período no se mezcla
+        self.assertEqual(Expensa.objects.filter(mes=mes, anio=anio).count(), 1)
+        self.assertEqual(Expensa.objects.exclude(mes=mes, anio=anio).filter(items__isnull=True).count(), 0)
+        cargar('--borrar')                                                     # con --borrar, todo con detalle
+        self.assertEqual(Expensa.objects.filter(items__isnull=True).count(), 0)
+        self.assertEqual(Expensa.objects.count(), 24)
+
+    def test_borrar_con_un_cupon_pagado(self):
+        cargar()
+        expensa = Expensa.objects.filter(pagada=False, unidad__titular__usuario__isnull=False).first()
+        vecino = expensa.unidad.titular.usuario
+        cupon = servicios.generar_cupon(expensa, vecino)
+        servicios.pagar_cupon(cupon, vecino)
+        self.assertEqual(CuponPago.objects.filter(estado=CuponPago.Estado.PAGADO).count(), 1)
+        salida = cargar('--borrar')
+        self.assertIn('Demo cargada', salida)
+        self.assertFalse(CuponPago.objects.exists())
+        self.assertEqual(Expensa.objects.count(), 24)

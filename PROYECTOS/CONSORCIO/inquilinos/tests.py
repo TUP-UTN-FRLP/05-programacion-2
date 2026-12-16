@@ -372,6 +372,29 @@ class CargarDemoInquilinoTests(TestCase):
         self.assertEqual(Inquilino.objects.count(), 1)
         self.assertEqual(User.objects.filter(username='gaston').count(), 1)
 
+    def login_de_gaston(self):
+        return self.client.post(reverse('login'), {'username': 'gaston', 'password': 'consorcio123'})
+
+    def test_dado_de_baja_y_borrar_lo_vuelve_a_dejar_entrar(self):
+        # Bug: después de --borrar el comando decía que gaston estaba listo, pero su
+        # usuario seguía desactivado por la baja y no podía iniciar sesión.
+        self.cargar()
+        gaston = Inquilino.objects.get(usuario__username='gaston')
+        servicios.dar_de_baja_inquilino(gaston, gaston.unidad.titular.usuario)
+        self.assertEqual(self.login_de_gaston().status_code, 200)             # dado de baja: no entra
+        self.cargar('--borrar')
+        self.assertRedirects(self.login_de_gaston(), reverse('portal:mi_cuenta'))
+        self.assertTrue(Inquilino.objects.get(usuario__username='gaston').activo)
+
+    def test_sin_borrar_no_reactiva_a_un_dado_de_baja(self):
+        self.cargar()
+        gaston = Inquilino.objects.get(usuario__username='gaston')
+        servicios.dar_de_baja_inquilino(gaston, gaston.unidad.titular.usuario)
+        self.cargar()                                    # sin --borrar: la baja se respeta
+        self.assertFalse(User.objects.get(username='gaston').is_active)
+        self.assertEqual(self.login_de_gaston().status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
     def test_no_pisa_un_inquilino_existente(self):
         self.cargar()
         gaston = Inquilino.objects.get()

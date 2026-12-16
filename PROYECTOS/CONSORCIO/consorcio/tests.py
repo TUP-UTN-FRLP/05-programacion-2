@@ -2,7 +2,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from expensas.models import Expensa
+from expensas.models import Expensa, Gasto
 from propietarios.models import Propietario
 from unidades.models import Unidad
 
@@ -45,7 +45,9 @@ class VistasProtegidasTests(TestCase):
         self.assertFalse(self.expensa.pagada)
 
     def test_post_sin_sesion_no_genera_expensas(self):
-        self.client.post(reverse('expensas:generar'), {'mes': 2, 'anio': 2026, 'gasto_total': '1000'})
+        # Con un gasto cargado: si no se generan, es por la sesión y no por falta de gastos.
+        Gasto.objects.create(mes=2, anio=2026, categoria=Gasto.Categoria.AGUA, monto=1000)
+        self.client.post(reverse('expensas:generar'), {'mes': 2, 'anio': 2026})
         self.assertEqual(Expensa.objects.count(), 1)
 
 

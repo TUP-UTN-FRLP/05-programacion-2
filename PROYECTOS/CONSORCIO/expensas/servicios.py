@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -9,12 +9,18 @@ from django.utils import timezone
 from consorcio.permisos import puede_pagar_en_el_portal
 from unidades.models import Unidad
 
-from .models import CuponPago, Expensa, generar_codigo_cupon
+from .models import CuponPago, Expensa, Gasto, ItemExpensa, generar_codigo_cupon
 
 CENTAVO = Decimal('0.01')
 
 
 MENSAJE_PAGADA = 'No se puede modificar una expensa pagada.'
+MENSAJE_CON_DETALLE = (
+    'Esta expensa se generó con detalle de gastos: no se puede cambiar su unidad, '
+    'período ni monto. Si está impaga, eliminala y volvé a generarla.'
+)
+# Los datos que el detalle de gastos "congela" (el resto, como el pago, sí cambia).
+CAMPOS_FIJOS_CON_DETALLE = {'unidad', 'mes', 'anio', 'monto'}
 
 
 def validar_periodo_libre(unidad, mes, anio, excluir_pk=None):
@@ -48,6 +54,33 @@ def eliminar_expensa(expensa):
     expensa.delete()
 
 
+def tiene_detalle(expensa):
+    return expensa.pk is not None and expensa.items.exists()
+
+
+def validar_sin_detalle(expensa):
+    """Regla: una expensa con detalle no cambia unidad, período ni monto."""
+    if tiene_detalle(expensa):
+        raise ValidationError(MENSAJE_CON_DETALLE)
+
+
+def validar_cambios_expensa(expensa, campos_cambiados):
+    """
+    Para el admin de Django, que deja editar todos los campos:
+    - una expensa PAGADA no cambia nada (ni vuelve a impaga);
+    - una con detalle no cambia unidad, período ni monto;
+    - una impaga sí se puede marcar como pagada.
+    Se mira el estado guardado en la base (no lo que viene en el formulario).
+    """
+    if expensa.pk is None or not campos_cambiados:
+        return
+    guardada = Expensa.objects.get(pk=expensa.pk)
+    if guardada.pagada:
+        raise ValidationError(MENSAJE_PAGADA)
+    if CAMPOS_FIJOS_CON_DETALLE & set(campos_cambiados):
+        validar_sin_detalle(guardada)
+
+
 @transaction.atomic
 def actualizar_expensa(expensa):
     """
@@ -55,6 +88,7 @@ def actualizar_expensa(expensa):
     llevan copiado el monto y el período viejos.
     """
     validar_modificable(expensa)
+    validar_sin_detalle(expensa)
     expensa.save()
     anular_cupones_pendientes(expensa)
     return expensa
@@ -157,6 +191,16 @@ def con_cupon_vigente(expensas):
     return expensas.annotate(tiene_cupon_vigente=Exists(vigentes))
 
 
+def con_marca_de_detalle(expensas):
+    """
+    Marca cada expensa con `tiene_detalle` en la MISMA consulta (Exists), para que
+    el listado no haga una consulta por fila al decidir si muestra "Editar".
+    """
+    return expensas.annotate(
+        tiene_detalle=Exists(ItemExpensa.objects.filter(expensa=OuterRef('pk')))
+    )
+
+
 def nombre_de_usuario(usuario):
     """Cómo mostrar quién generó o pagó un cupón: su nombre según el rol."""
     if usuario is None:
@@ -207,6 +251,30 @@ def calcular_monto(gasto_total, porcentaje):
     return (gasto_total * porcentaje / 100).quantize(CENTAVO, rounding=ROUND_HALF_UP)
 
 
+def repartir_entre_gastos(montos_gastos, porcentaje, monto_unidad):
+    """
+    Reparte monto_unidad entre los gastos, de modo que la suma dé EXACTAMENTE
+    monto_unidad (método del mayor resto):
+    1. A cada gasto le toca gasto * porcentaje / 100, truncado al centavo.
+    2. Por truncar se pierden unos centavos: se calcula cuántos faltan.
+    3. Se reparten de a uno, primero a los gastos que más perdieron al truncar.
+    Ej.: 3 gastos de $0,10 al 50% -> 0,05 + 0,05 + 0,05 = 0,15 (sin pérdida).
+         3 gastos de $0,01 al 50% -> exactas 0,005 c/u; truncadas 0; monto 0,02
+         (0,015 redondeado) -> faltan 2 centavos: 0,01 + 0,01 + 0,00.
+    Faltan siempre entre 0 y len(montos) centavos: alcanza con uno por gasto.
+    """
+    exactas = [monto * porcentaje / 100 for monto in montos_gastos]
+    partes = [exacta.quantize(CENTAVO, rounding=ROUND_DOWN) for exacta in exactas]
+    faltan = int((monto_unidad - sum(partes, Decimal('0'))) / CENTAVO)
+    if not 0 <= faltan <= len(partes):
+        raise ValueError('El monto de la unidad no corresponde a esos gastos.')
+    # sorted es estable: ante empates, recibe el centavo el gasto cargado primero.
+    por_mayor_resto = sorted(range(len(partes)), key=lambda i: exactas[i] - partes[i], reverse=True)
+    for i in por_mayor_resto[:faltan]:
+        partes[i] += CENTAVO
+    return partes
+
+
 @dataclass
 class ResultadoGeneracion:
     creadas: list = field(default_factory=list)
@@ -215,14 +283,21 @@ class ResultadoGeneracion:
 
 
 @transaction.atomic
-def generar_expensas_del_mes(mes, anio, gasto_total):
+def generar_expensas_del_mes(mes, anio):
     """
-    Regla: el gasto del edificio se prorratea entre las unidades según su porcentaje.
+    Regla: los gastos del período se prorratean entre las unidades según su porcentaje.
+    Cada expensa guarda su detalle (un ItemExpensa por gasto) y la suma de los ítems
+    es exactamente el monto de la expensa.
     Las unidades que ya tienen expensa de ese período se saltean (no se duplica ni se pisa).
-    Si alguna expensa no pasa la validación, no se crea ninguna (transacción atómica).
+    Si algo falla, no se crea nada: ni expensas ni ítems (transacción atómica).
     """
-    if gasto_total <= 0:
-        raise ValidationError('El gasto total debe ser mayor a cero.')
+    gastos = list(gastos_del_periodo(mes, anio))
+    if not gastos:
+        raise ValidationError(
+            f'No hay gastos cargados para {mes:02d}/{anio}. Cargalos en "Gastos" antes de generar.'
+        )
+    montos_gastos = [gasto.monto for gasto in gastos]
+    gasto_total = total_de_gastos(gastos)
 
     resultado = ResultadoGeneracion()
     con_expensa = set(
@@ -236,8 +311,104 @@ def generar_expensas_del_mes(mes, anio, gasto_total):
         if monto <= 0:
             resultado.sin_porcentaje.append(unidad)
             continue
-        resultado.creadas.append(crear_expensa(unidad, mes, anio, monto))
+        expensa = crear_expensa(unidad, mes, anio, monto)
+        partes = repartir_entre_gastos(montos_gastos, unidad.porcentaje, monto)
+        ItemExpensa.objects.bulk_create([
+            ItemExpensa(
+                expensa=expensa,
+                categoria=gasto.categoria,
+                descripcion=gasto.descripcion,
+                monto_gasto=gasto.monto,
+                porcentaje=unidad.porcentaje,
+                monto=parte,
+            )
+            for gasto, parte in zip(gastos, partes)
+        ])
+        resultado.creadas.append(expensa)
     return resultado
+
+
+@dataclass
+class DetalleExpensa:
+    items: list
+    total_edificio: Decimal | None   # None si la expensa no tiene detalle
+    porcentaje: Decimal | None       # el APLICADO al generarla (None sin detalle)
+
+
+def detalle_de_expensa(expensa):
+    """Lo que muestran la pantalla de detalle y el PDF (una sola consulta)."""
+    items = list(expensa.items.all())
+    if not items:
+        return DetalleExpensa(items=[], total_edificio=None, porcentaje=None)
+    return DetalleExpensa(
+        items=items,
+        total_edificio=sum((item.monto_gasto for item in items), Decimal('0')).quantize(CENTAVO),
+        porcentaje=items[0].porcentaje,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Gastos del edificio
+# ---------------------------------------------------------------------------
+
+def gastos_del_periodo(mes, anio):
+    return Gasto.objects.filter(mes=mes, anio=anio).order_by('pk')
+
+
+def total_de_gastos(gastos):
+    """Suma de una lista de gastos ya cargada (sin otra consulta), con 2 decimales."""
+    return sum((gasto.monto for gasto in gastos), Decimal('0')).quantize(CENTAVO)
+
+
+def periodo_siguiente(mes, anio):
+    """(4, 2026) para (3, 2026); (1, 2027) para (12, 2026)."""
+    return (1, anio + 1) if mes == 12 else (mes + 1, anio)
+
+
+def periodo_emitido(mes, anio):
+    """
+    True si en ese período ya hay expensas CON detalle (ítems). Las expensas cargadas
+    a mano, sin detalle, no cuentan: no usaron los gastos.
+    """
+    return ItemExpensa.objects.filter(expensa__mes=mes, expensa__anio=anio).exists()
+
+
+def validar_periodo_abierto(mes, anio):
+    """Regla: en un período ya emitido no se agregan, editan ni eliminan gastos."""
+    if periodo_emitido(mes, anio):
+        raise ValidationError(
+            f'Las expensas de {mes:02d}/{anio} ya se generaron con su detalle de gastos: '
+            'sus gastos no se pueden agregar, editar ni eliminar.'
+        )
+
+
+def validar_gasto_modificable(gasto):
+    """
+    Para editar o eliminar: se mira el período GUARDADO en la base, no el del
+    formulario. Si no, se podría "sacar" un gasto de un período ya emitido
+    cambiándole el mes.
+    """
+    if gasto.pk is None:
+        return
+    guardado = Gasto.objects.filter(pk=gasto.pk).values('mes', 'anio').first()
+    if guardado is not None:
+        validar_periodo_abierto(guardado['mes'], guardado['anio'])
+
+
+@transaction.atomic
+def guardar_gasto(gasto):
+    """Alta o edición: el período original y el nuevo tienen que estar abiertos."""
+    validar_gasto_modificable(gasto)
+    validar_periodo_abierto(gasto.mes, gasto.anio)
+    gasto.full_clean()
+    gasto.save()
+    return gasto
+
+
+@transaction.atomic
+def eliminar_gasto(gasto):
+    validar_gasto_modificable(gasto)
+    gasto.delete()
 
 
 @dataclass

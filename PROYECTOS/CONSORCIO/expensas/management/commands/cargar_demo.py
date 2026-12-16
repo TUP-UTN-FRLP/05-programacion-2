@@ -7,7 +7,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from expensas.models import Expensa
+from expensas import servicios
+from expensas.models import CuponPago, Expensa, Gasto
 from inquilinos.models import Inquilino
 from propietarios.models import Propietario
 from unidades.models import PORCENTAJE_MAXIMO, Unidad
@@ -29,7 +30,26 @@ UNIDADES = [
     (3, 'A', 5), (3, 'B', 1),
 ]
 PORCENTAJE = Decimal('12.50')
-GASTO_BASE_EDIFICIO = Decimal('800000')
+
+# Gastos del edificio de un mes (categoría, descripción, monto). Suman 800.000; cada
+# mes siguiente suben luz y sueldos (+40.000 en total): 800.000, 840.000, 880.000.
+# Luz y gas tienen centavos a propósito: al 12,50% el reparto necesita redondear.
+GASTOS_BASE = [
+    ('agua', '', Decimal('62000')),
+    ('luz', '', Decimal('48537.45')),
+    ('gas', '', Decimal('34962.55')),
+    ('limpieza', 'Productos y empresa de limpieza', Decimal('120000')),
+    ('ascensor', 'Abono de mantenimiento', Decimal('55000')),
+    ('seguro', 'Seguro integral del edificio', Decimal('42000')),
+    ('sueldos', 'Encargado y suplente', Decimal('310000')),
+    ('administracion', '', Decimal('85000')),
+    ('mantenimiento', 'Matafuegos y bombas de agua', Decimal('30000')),
+]
+AUMENTO_MENSUAL = {'luz': Decimal('15000'), 'sueldos': Decimal('25000')}
+# Un "Otros" distinto por mes (del más viejo al actual), siempre de $12.500.
+OTROS_POR_MES = ['Reparación del portón', 'Desinfección y control de plagas', 'Cambio de luminarias del hall']
+MONTO_OTROS = Decimal('12500')
+
 CLAVE_DEMO = 'consorcio123'   # solo para la demo: cada vecino entra a "Mi cuenta" con esta clave
 # Inquilino de ejemplo: alquila el 1° B (titular: Diego Fernández)
 INQUILINO_DEMO = {
@@ -116,6 +136,12 @@ def inquilino_demo(unidades):
         return f'La unidad {unidad} ya tiene un inquilino activo: no se crea el de ejemplo.'
     if usuario is None:
         usuario = User.objects.create_user(datos['username'], email=datos['email'], password=CLAVE_DEMO)
+    elif not usuario.is_active:
+        # Caso: se lo había dado de baja (usuario desactivado) y --borrar se llevó su
+        # Inquilino. Como acá se vuelve a crear, el usuario se reactiva. (Sin --borrar
+        # no se llega acá: si ya tiene un Inquilino, aunque sea dado de baja, se sale antes.)
+        usuario.is_active = True
+        usuario.save(update_fields=['is_active'])
     Inquilino.objects.create(
         usuario=usuario, unidad=unidad, nombre=datos['nombre'], dni=datos['dni'],
         email=datos['email'], telefono=datos['telefono'],
@@ -123,8 +149,50 @@ def inquilino_demo(unidades):
     return None
 
 
+def gastos_del_mes(indice):
+    """Los gastos del período número `indice` (0 = el más viejo)."""
+    gastos = [
+        (categoria, descripcion, monto + AUMENTO_MENSUAL.get(categoria, 0) * indice)
+        for categoria, descripcion, monto in GASTOS_BASE
+    ]
+    gastos.append(('otros', OTROS_POR_MES[indice % len(OTROS_POR_MES)], MONTO_OTROS))
+    return gastos
+
+
+def pago_de_la_demo(numero, es_mes_actual):
+    """Las mismas pagadas e impagas de siempre (numero = posición de la unidad en UNIDADES)."""
+    if es_mes_actual:
+        return numero % 2 == 0           # la mitad ya pagó
+    return numero not in (2, 6)          # dos unidades morosas
+
+
+def cargar_periodo(indice, mes, anio, unidades, es_mes_actual):
+    """
+    Carga los gastos del período (si no tiene) y genera las expensas que falten con
+    el servicio de siempre. Devuelve cuántas expensas creó. Idempotente: si ya
+    tiene gastos no se agregan (así no falla si el período ya está emitido), y a las
+    expensas que ya existían no se les cambia el pago.
+    """
+    if not Gasto.objects.filter(mes=mes, anio=anio).exists():
+        for categoria, descripcion, monto in gastos_del_mes(indice):
+            servicios.guardar_gasto(
+                Gasto(mes=mes, anio=anio, categoria=categoria, descripcion=descripcion, monto=monto)
+            )
+    resultado = servicios.generar_expensas_del_mes(mes, anio)
+
+    numero_de = {unidad.pk: numero for numero, unidad in enumerate(unidades)}
+    hoy = timezone.localdate()
+    for expensa in resultado.creadas:           # solo las nuevas: las viejas no se tocan
+        numero = numero_de.get(expensa.unidad_id)
+        if numero is not None and pago_de_la_demo(numero, es_mes_actual):
+            expensa.pagada = True
+            expensa.fecha_pago = min(date(anio, mes, 10), hoy)
+            expensa.save(update_fields=['pagada', 'fecha_pago'])
+    return len(resultado.creadas)
+
+
 class Command(BaseCommand):
-    help = 'Carga propietarios, unidades y expensas de ejemplo.'
+    help = 'Carga propietarios, unidades, gastos y expensas (con su detalle) de ejemplo.'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -136,7 +204,9 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         if options['borrar']:
-            Expensa.objects.all().delete()
+            CuponPago.objects.all().delete()   # PROTECT: antes que las expensas
+            Expensa.objects.all().delete()     # y con ellas su detalle (ItemExpensa, CASCADE)
+            Gasto.objects.all().delete()       # todos, de cualquier período
             Inquilino.objects.all().delete()   # PROTECT: antes que las unidades
             Unidad.objects.all().delete()
             Propietario.objects.all().delete()
@@ -166,24 +236,17 @@ class Command(BaseCommand):
         if aviso:
             self.stdout.write(self.style.WARNING(aviso))
 
-        hoy = timezone.localdate()
         periodos = periodos_recientes()
         for indice, (mes, anio) in enumerate(periodos):
-            gasto_total = GASTO_BASE_EDIFICIO + Decimal(40000 * indice)
-            es_mes_actual = indice == len(periodos) - 1
-            for numero, unidad in enumerate(unidades):
-                if es_mes_actual:
-                    pagada = numero % 2 == 0        # la mitad ya pagó
-                else:
-                    pagada = numero not in (2, 6)   # dos unidades morosas
-                monto = (gasto_total * unidad.porcentaje / 100).quantize(Decimal('0.01'))
-                fecha_pago = min(date(anio, mes, 10), hoy) if pagada else None
-                Expensa.objects.get_or_create(
-                    unidad=unidad,
-                    mes=mes,
-                    anio=anio,
-                    defaults={'monto': monto, 'pagada': pagada, 'fecha_pago': fecha_pago},
-                )
+            sin_detalle = Expensa.objects.filter(mes=mes, anio=anio, items__isnull=True).count()
+            if sin_detalle:
+                # Expensas viejas (de antes de los gastos): no se tocan ni se mezclan.
+                self.stdout.write(self.style.WARNING(
+                    f'{mes:02d}/{anio}: hay {sin_detalle} expensas sin detalle de gastos (cargadas '
+                    'antes). No se modificaron. Para ver la demo con detalle, usá --borrar.'
+                ))
+                continue
+            cargar_periodo(indice, mes, anio, unidades, es_mes_actual=indice == len(periodos) - 1)
 
         total = Unidad.porcentaje_asignado()
         if total != PORCENTAJE_MAXIMO:
@@ -194,7 +257,8 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f'Demo cargada: {Propietario.objects.count()} propietarios, '
-            f'{Unidad.objects.count()} unidades, {Expensa.objects.count()} expensas.'
+            f'{Unidad.objects.count()} unidades, {Gasto.objects.count()} gastos, '
+            f'{Expensa.objects.count()} expensas.'
         ))
         self.stdout.write(
             f'Usuarios del portal: {", ".join(usuarios)} e inquilino '

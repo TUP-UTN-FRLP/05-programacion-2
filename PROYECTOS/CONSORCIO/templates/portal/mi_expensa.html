@@ -49,4 +49,7 @@
       {% endif %}
     </div>
   </div></div>
+
+  {% url 'portal:mi_expensa_pdf' expensa.pk as url_pdf %}
+  {% include 'includes/detalle_gastos.html' with url_pdf=url_pdf %}
 {% endblock %}
