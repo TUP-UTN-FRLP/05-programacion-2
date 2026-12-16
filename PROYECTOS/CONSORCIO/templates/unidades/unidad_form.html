@@ -1,13 +1,17 @@
 {% extends 'base.html' %}
 
 {% block titulo %}{% if object %}Editar unidad{% else %}Nueva unidad{% endif %}{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Unidades</p>{% endblock %}
+{% block encabezado_titulo %}{% if object %}Editar unidad {{ object }}{% else %}Nueva unidad{% endif %}{% endblock %}
+{% block encabezado_subtitulo %}La suma de los porcentajes de todas las unidades no puede superar el 100%{% endblock %}
 
 {% block contenido %}
-  <h1>{% if object %}Editar unidad{% else %}Nueva unidad{% endif %}</h1>
-  <form method="post" class="bg-white p-4 rounded shadow-sm" novalidate>
-    {% csrf_token %}
-    {% include 'includes/campos_form.html' %}
-    <button type="submit" class="btn btn-success">Guardar</button>
-    <a href="{% url 'unidades:lista' %}" class="btn btn-secondary">Cancelar</a>
-  </form>
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <form method="post" class="card card-body" novalidate>
+      {% csrf_token %}
+      {% include 'includes/campos_form.html' %}
+      {% url 'unidades:lista' as url_volver %}
+      {% include 'includes/botones_form.html' with volver=url_volver %}
+    </form>
+  </div></div>
 {% endblock %}

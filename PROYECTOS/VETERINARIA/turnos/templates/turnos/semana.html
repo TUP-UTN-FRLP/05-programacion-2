@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Agenda de la semana{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-calendar-week"></i> Agenda de los próximos 7 días</h1>
+    <a href="{% url 'turnos:lista' %}" class="btn btn-outline-secondary">Volver a turnos</a>
+</div>
+
+{% for dia in dias %}
+    <div class="card mb-3">
+        <div class="card-header bg-success text-white fw-semibold">
+            {{ dia.fecha|date:"l d/m/Y"|capfirst }}
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <tbody>
+                    {% for t in dia.turnos %}
+                        <tr>
+                            <td class="ps-3" style="width: 90px;"><strong>{{ t.fecha_hora|time:"H:i" }} hs</strong></td>
+                            <td>{{ t.mascota.nombre }}</td>
+                            <td>{{ t.veterinario }}</td>
+                            <td>{{ t.motivo }}</td>
+                            <td>{{ t.get_estado_display }}</td>
+                            <td class="text-end pe-3"><a href="{% url 'turnos:detalle' t.pk %}">Ver</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-muted ps-3 py-2">Sin turnos agendados para este día.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base_panel.html" %}
+{% load formato_moneda %}
+{% comment %}
+  PANEL DE EDIFICIOS Y UNIDADES (Backoffice - Iteración 3)
+  Incluye filtros Activos/Archivados/Todos, avance global del edificio,
+  porcentaje por unidad y botones de Archivar/Restaurar con confirmación modal.
+{% endcomment %}
+{% block title %}Edificios y Unidades · Limay Desarrollos{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div>
+    <span class="label">Gestión de la constructora</span>
+    <h1>Edificios y Unidades</h1>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="{% url 'obras:crear_edificio' %}" class="btn btn-obra">+ Nuevo edificio</a>
+    <a href="{% url 'obras:crear_unidad' %}" class="btn btn-primary">+ Nueva unidad</a>
+  </div>
+</div>
+
+<!-- Filtros por edificio, piso, unidad y estado del edificio -->
+<form method="get" action="{% url 'obras:panel' %}" class="card" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+  <input type="hidden" name="estado" value="{{ filtro }}">
+  <div style="flex:1;min-width:200px">
+    <label class="label">Filtrar por edificio</label>
+    <select name="edificio" onchange="this.form.piso.value='';this.form.unidad.value='';this.form.submit()">
+      <option value="">Todos los edificios</option>
+      {% for ed in edificios_opciones %}
+        <option value="{{ ed.id }}" {% if edificio_id == ed.id|stringformat:"s" %}selected{% endif %}>{{ ed.nombre }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="min-width:140px">
+    <label class="label">Filtrar por piso</label>
+    <select name="piso" onchange="this.form.unidad.value='';this.form.submit()">
+      <option value="">Todos los pisos</option>
+      {% for p in pisos_opciones %}
+        <option value="{{ p }}" {% if piso_param == p|stringformat:"s" %}selected{% endif %}>Piso {{ p }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div style="flex:2;min-width:240px">
+    <label class="label">Seleccionar unidad</label>
+    <select name="unidad" onchange="this.form.submit()">
+      {% if unidades_opciones %}
+        <option value="">Todas las unidades</option>
+      {% endif %}
+      {% for u in unidades_opciones %}
+        <option value="{{ u.id }}" {% if unidad_seleccionada and u.id == unidad_seleccionada.id %}selected{% endif %}>
+          {{ u.edificio.nombre }} · {{ u.identificador }} ({{ u.comprador.nombre|default:"Disponible" }} · {{ u.avance_obra }}%)
+        </option>
+      {% empty %}
+        <option value="">Sin unidades en este edificio</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% if edificio_id or piso_param or unidad_seleccionada %}
+    <a href="{% url 'obras:panel' %}?estado={{ filtro }}" class="btn">Limpiar</a>
+  {% endif %}
+</form>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+  <a href="{% url 'obras:panel' %}?estado=activos" class="btn btn-sm {% if filtro == 'activos' %}btn-primary{% endif %}">Activos</a>
+  <a href="{% url 'obras:panel' %}?estado=archivados" class="btn btn-sm {% if filtro == 'archivados' %}btn-primary{% endif %}">Archivados</a>
+  <a href="{% url 'obras:panel' %}?estado=todos" class="btn btn-sm {% if filtro == 'todos' %}btn-primary{% endif %}">Todos</a>
+</div>
+
+{% for ed in edificios %}
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px">
+      <div style="flex:1;min-width:260px">
+        <span class="chip {% if ed.es_archivado %}chip-muted{% else %}chip-obra{% endif %}">{{ ed.estado }}</span>
+        <h2 style="margin-top:6px">{{ ed.nombre }}</h2>
+        <small style="color:var(--muted)">
+          {{ ed.ubicacion|default:"Sin ubicación" }} · Entrega: <b>{{ ed.entrega_estimada_texto }}</b> · Últ. cert.: {{ ed.ultimo_certificado|date:"d/m/Y"|default:"Sin certificados" }}
+        </small>
+        <div style="margin-top:10px;max-width:340px">
+          <small class="mono">Avance global: <b>{{ ed.avance_total }}%</b></small>
+          <div class="track obra"><i style="width:{{ ed.avance_total|stringformat:'f' }}%"></i></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        {% if not ed.es_archivado %}
+          <a href="{% url 'obras:editar_edificio' ed.pk %}" class="btn btn-sm">Editar</a>
+          <a href="{% url 'obras:crear_unidad' %}?edificio={{ ed.pk }}" class="btn btn-sm">+ Unidad</a>
+          {% if ed.estado == 'Finalizado' %}
+            <form method="post" action="{% url 'obras:archivar_edificio' ed.pk %}" style="display:inline"
+                  data-confirm-title="¿Archivar edificio?"
+                  data-confirm-msg="Al confirmar, '{{ ed.nombre }}' pasará a modo solo lectura. No se podrán editar unidades, cerrar contratos ni certificar avances.">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-danger">Archivar</button>
+            </form>
+          {% endif %}
+        {% else %}
+          <form method="post" action="{% url 'obras:restaurar_edificio' ed.pk %}" style="display:inline"
+                data-confirm-title="¿Restaurar edificio?"
+                data-confirm-msg="Al confirmar, '{{ ed.nombre }}' volverá al estado Finalizado y saldrá del modo solo lectura.">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-primary">Restaurar</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Unidad</th>
+          <th>Titular</th>
+          <th>Superficie</th>
+          <th>Avance</th>
+          <th>Cuotas</th>
+          <th>Plano</th>
+          <th>Precio</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in ed.unidades.all %}
+          {% if not unidad_seleccionada or u.id == unidad_seleccionada.id %}
+            <tr>
+              <td><b>{{ u.identificador }}</b> <small class="mono">{{ u.codigo }}</small></td>
+              <td>
+                {% if u.comprador %}
+                  <span class="chip chip-pago">{{ u.comprador.nombre }}</span>
+                {% else %}
+                  <span class="chip chip-muted">Disponible</span>
+                {% endif %}
+              </td>
+              <td class="mono">{{ u.superficie_texto }}</td>
+              <td class="mono"><b>{{ u.avance_obra }}%</b></td>
+              <td>
+                {% if u.tiene_contrato and u.cuotas_totales %}
+                  <span class="mono"><b>{{ u.cuotas_pagadas }}/{{ u.cuotas_totales }}</b></span>
+                {% else %}
+                  <span style="color:var(--muted)">Sin contrato</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if u.plano_imagen %}
+                  <a href="{{ u.plano_imagen.url }}" target="_blank">Ver plano ↗</a>
+                {% else %}
+                  <span style="color:var(--muted)">Sin plano</span>
+                {% endif %}
+              </td>
+              <td class="mono">USD {{ u.precio_usd|formato_usd }}</td>
+              <td>
+                {% if not ed.es_archivado %}
+                  <a href="{% url 'obras:cargar_unidad' u.pk %}" class="btn btn-sm btn-obra">Operar</a>
+                  <a href="{% url 'obras:editar_unidad' u.pk %}" class="btn btn-sm">Editar</a>
+                  <a href="{% url 'portal:detalle_unidad' u.token_acceso %}" class="btn btn-sm">Portal ↗</a>
+                {% else %}
+                  <span class="chip chip-muted">Solo lectura</span>
+                  <a href="{% url 'portal:detalle_unidad' u.token_acceso %}" class="btn btn-sm">Portal ↗</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
+        {% empty %}
+          <tr><td colspan="8">Este edificio aún no tiene unidades cargadas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% empty %}
+  <div class="card">No hay edificios en esta vista.</div>
+{% endfor %}
+{% endblock %}

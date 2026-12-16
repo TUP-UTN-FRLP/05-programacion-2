@@ -3,6 +3,8 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from usuarios.models import Usuario
+
 
 def destino_seguro(request, destino_predeterminado):
     """Conserva el circuito de reserva sin aceptar redirecciones externas."""
@@ -33,7 +35,18 @@ def ingresar(request):
         if usuario is not None:
             login(request, usuario)
             return redirect(destino_seguro(request, '/admin/' if usuario.is_staff else 'reservas:disponibilidad'))
-        messages.error(request, 'Correo electrónico o contraseña incorrectos.')
+
+        cuenta_inhabilitada = Usuario.objects.filter(
+            email__iexact=email,
+            is_active=False,
+        ).first()
+        if cuenta_inhabilitada and cuenta_inhabilitada.check_password(password):
+            messages.error(
+                request,
+                'Tu cuenta está inhabilitada. Contactate con soporte para solicitar asistencia.',
+            )
+        else:
+            messages.error(request, 'Correo electrónico o contraseña incorrectos.')
 
     return render(request, 'core/ingresar.html', {'next': request.GET.get('next', '')})
 

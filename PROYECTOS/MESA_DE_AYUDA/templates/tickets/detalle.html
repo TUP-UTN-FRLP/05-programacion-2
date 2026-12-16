@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Ticket #{{ ticket.pk }}{% endblock %}
+{% block contenido %}
+<div class="estado-cabecera estado-cab-{{ ticket.estado }} estado-cab-pagina mb-4">
+    {% include "tickets/_cabecera_estado.html" %}
+</div>
+
+{% include "tickets/_detalle.html" %}
+
+<div class="mt-4"><a class="btn-volver" href="{% url 'tickets:listado' %}"><i class="bi bi-arrow-left"></i> Volver al listado</a></div>
+{% endblock %}

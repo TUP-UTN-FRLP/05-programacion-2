@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Generar expensas del mes{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Expensas</p>{% endblock %}
+{% block encabezado_titulo %}Generar expensas del mes{% endblock %}
+{% block encabezado_subtitulo %}Prorratea el gasto del edificio entre las unidades según su porcentaje. Las que ya tienen expensa del período se saltean.{% endblock %}
+
+{% block contenido %}
+  <div class="row g-3">
+    <div class="col-12 col-lg-5">
+      <form method="post" class="card card-body" novalidate>
+        {% csrf_token %}
+        {% include 'includes/campos_form.html' %}
+        {% url 'expensas:lista' as url_volver %}
+        {% include 'includes/botones_form.html' with volver=url_volver texto='Generar' %}
+      </form>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="card">
+        <div class="card-header"><h2 class="card-titulo">Unidades y porcentajes</h2></div>
+        {% if unidades %}
+          <div class="table-responsive">
+            <table class="table tabla">
+              <thead><tr><th>Unidad</th><th>Titular</th><th class="text-end">Porcentaje</th></tr></thead>
+              <tbody>
+                {% for unidad in unidades %}
+                  <tr>
+                    <td>{{ unidad }}</td>
+                    <td>{{ unidad.titular.nombre }}</td>
+                    <td class="monto">{{ unidad.porcentaje }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr><td colspan="2">Total</td><td class="monto">{{ suma_porcentajes }}%</td></tr>
+              </tfoot>
+            </table>
+          </div>
+        {% else %}
+          {% url 'unidades:crear' as url_crear %}
+          {% include 'includes/vacio.html' with icono='door-open' titulo='No hay unidades cargadas' url=url_crear accion='Nueva unidad' %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

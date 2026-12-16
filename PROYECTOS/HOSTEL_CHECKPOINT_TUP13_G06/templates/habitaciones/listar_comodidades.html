@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Comodidades{% endblock %}
+{% block contenido %}
+<div class="cp-cabecera">
+  <div>
+    <h1>Comodidades</h1>
+    <p class="cp-sub">Lo que hace cómoda cada habitación.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn btn-secondary" href="{% url 'habitaciones:listar_habitaciones' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Habitaciones</a>
+    <a class="btn btn-primary" href="{% url 'habitaciones:crear_comodidad' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva comodidad</a>
+  </div>
+</div>
+{% if comodidades %}
+<ul class="list-group cp-angosto cp-angosto--izq">
+  {% for comodidad in comodidades %}
+  <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <span class="fw-semibold">{{ comodidad.nombre }}</span>
+    <span class="d-flex gap-2">
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'habitaciones:editar_comodidad' comodidad.pk %}">Editar<span class="visually-hidden"> {{ comodidad.nombre }}</span></a>
+      <a class="btn btn-outline-danger btn-sm" href="{% url 'habitaciones:eliminar_comodidad' comodidad.pk %}">Eliminar<span class="visually-hidden"> {{ comodidad.nombre }}</span></a>
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% url 'habitaciones:crear_comodidad' as url_nueva %}
+{% include "_estado_vacio.html" with icono="bi-stars" titulo="Todavía no hay comodidades" texto="Cargá la primera (wifi, lockers, baño privado) y aparece acá." url=url_nueva accion="Nueva comodidad" %}
+{% endif %}
+{% endblock %}

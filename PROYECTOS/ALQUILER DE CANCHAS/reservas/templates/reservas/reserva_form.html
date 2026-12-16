@@ -14,7 +14,7 @@
     {% endif %}
     <form method="post" class="formulario confirmacion-turno-formulario">
         {% csrf_token %}
-        {% if form.non_field_errors %}<div class="form-errores">{{ form.non_field_errors }}</div>{% endif %}
+        {% if form.errors %}<div class="form-errores">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}{% for campo in form %}{% if campo.is_hidden or campo.name != 'usuario' %}{% for error in campo.errors %}<p>{{ error }}</p>{% endfor %}{% endif %}{% endfor %}</div>{% endif %}
         {% if resumen %}
             {% for campo in form %}
                 {% if campo.name == 'usuario' %}

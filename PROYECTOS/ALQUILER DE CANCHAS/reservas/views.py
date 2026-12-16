@@ -1,10 +1,13 @@
+from datetime import datetime, time, timedelta
+
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.core.paginator import Paginator
-from datetime import datetime, timedelta
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 
 from canchas.models import Cancha, Deporte, Reserva
@@ -18,9 +21,27 @@ from .servicios import (
 )
 
 
+def _franjas_horarias():
+    return [
+        {'inicio': time(hour=hora), 'fin': time(hour=hora + 1)}
+        for hora in range(HORA_APERTURA.hour, HORA_CIERRE.hour)
+    ]
+
+
+def _estado_visual_reserva(reserva, fecha, ahora):
+    if fecha < ahora.date() or (fecha == ahora.date() and reserva.hora_fin <= ahora.time()):
+        return 'finalizada', 'Finalizada'
+    if fecha == ahora.date() and reserva.hora_inicio <= ahora.time() < reserva.hora_fin:
+        return 'en-juego', 'En juego'
+    return 'reservada', 'Reservada'
+
+
 def disponibilidad(request):
     deportes = Deporte.objects.all()
-    canchas = Cancha.objects.filter(estado=Cancha.Estado.HABILITADA).select_related('deporte')
+    canchas_habilitadas = Cancha.objects.filter(
+        estado=Cancha.Estado.HABILITADA
+    ).select_related('deporte')
+    canchas = canchas_habilitadas
     reservas = Reserva.objects.filter(estado__in=ESTADOS_OCUPADOS).select_related('usuario')
 
     deporte_id = request.GET.get('deporte')
@@ -37,22 +58,136 @@ def disponibilidad(request):
         fecha_consulta = timezone.localdate()
     reservas = reservas.filter(fecha=fecha_consulta)
 
-    horas = []
-    cursor = datetime.combine(fecha_consulta, HORA_APERTURA)
-    cierre = datetime.combine(fecha_consulta, HORA_CIERRE)
-    while cursor < cierre:
-        horas.append(cursor.time())
-        cursor += timedelta(hours=1)
+    horas = [franja['inicio'] for franja in _franjas_horarias()]
 
     return render(request, 'reservas/disponibilidad.html', {
         'deportes': deportes,
         'canchas': canchas,
+        # El selector necesita conocer todas las canchas habilitadas para poder
+        # limitar sus opciones al deporte elegido antes de enviar el formulario.
+        'canchas_habilitadas': canchas_habilitadas,
         'reservas': reservas,
         'filtros': {'deporte': deporte_id or '', 'cancha': cancha_id or '', 'fecha': fecha_consulta.isoformat()},
         'horas': horas, 'hoy': timezone.localdate(),
         'dia_anterior': fecha_consulta - timedelta(days=1),
         'dia_siguiente': fecha_consulta + timedelta(days=1),
     })
+
+
+@staff_required
+def agenda(request):
+    fecha = parse_date(request.GET.get('fecha', '')) or timezone.localdate()
+    deporte_id = request.GET.get('deporte', '')
+    cancha_id = request.GET.get('cancha', '')
+    busqueda_cliente = request.GET.get('cliente', '').strip()
+    franjas = _franjas_horarias()
+
+    canchas = Cancha.objects.select_related('deporte').order_by('nombre')
+    if deporte_id:
+        canchas = canchas.filter(deporte_id=deporte_id)
+    if cancha_id:
+        canchas = canchas.filter(pk=cancha_id)
+
+    reservas = Reserva.objects.filter(
+        fecha=fecha,
+        estado__in=[Reserva.Estado.PENDIENTE, Reserva.Estado.CONFIRMADA],
+    ).select_related('cancha', 'cancha__deporte', 'usuario')
+
+    if busqueda_cliente:
+        reservas_del_cliente = reservas.filter(
+            Q(cliente__icontains=busqueda_cliente)
+            | Q(usuario__nombre__icontains=busqueda_cliente)
+            | Q(usuario__apellido__icontains=busqueda_cliente)
+            | Q(usuario__email__icontains=busqueda_cliente)
+        )
+        canchas = canchas.filter(pk__in=reservas_del_cliente.values('cancha_id'))
+
+    reservas_por_cancha = {}
+    for reserva in reservas:
+        reservas_por_cancha.setdefault(reserva.cancha_id, []).append(reserva)
+
+    ahora = timezone.localtime()
+    agenda_filas = []
+    for cancha in canchas:
+        if cancha.estado != Cancha.Estado.HABILITADA:
+            agenda_filas.append({
+                'cancha': cancha,
+                'bloques': [{'tipo': 'no-habilitada', 'etiqueta': 'Cancha no habilitada', 'span': len(franjas)}],
+            })
+            continue
+
+        bloques = []
+        indice = 0
+        reservas_cancha = reservas_por_cancha.get(cancha.pk, [])
+        while indice < len(franjas):
+            franja = franjas[indice]
+            reserva = next(
+                (
+                    item for item in reservas_cancha
+                    if item.hora_inicio < franja['fin'] and item.hora_fin > franja['inicio']
+                ),
+                None,
+            )
+            if reserva:
+                span = 1
+                while indice + span < len(franjas):
+                    siguiente = franjas[indice + span]
+                    if not (reserva.hora_inicio < siguiente['fin'] and reserva.hora_fin > siguiente['inicio']):
+                        break
+                    span += 1
+                tipo, etiqueta = _estado_visual_reserva(reserva, fecha, ahora)
+                duracion_minutos = (
+                    (reserva.hora_fin.hour * 60 + reserva.hora_fin.minute)
+                    - (reserva.hora_inicio.hour * 60 + reserva.hora_inicio.minute)
+                )
+                bloques.append({
+                    'tipo': tipo,
+                    'etiqueta': etiqueta,
+                    'span': span,
+                    'reserva': reserva,
+                    'importe': cancha.precio_hora * duracion_minutos / 60,
+                })
+                indice += span
+                continue
+
+            vencida = fecha < ahora.date() or (
+                fecha == ahora.date() and franja['fin'] <= ahora.time()
+            )
+            bloques.append({
+                'tipo': 'vencida' if vencida else 'disponible',
+                'etiqueta': 'Horario vencido' if vencida else 'Disponible',
+                'span': 1,
+                'inicio': franja['inicio'],
+                'fin': franja['fin'],
+            })
+            indice += 1
+        agenda_filas.append({'cancha': cancha, 'bloques': bloques})
+
+    contexto = {
+        'agenda_filas': agenda_filas,
+        'franjas': franjas,
+        'deportes': Deporte.objects.all(),
+        'canchas_filtro': Cancha.objects.select_related('deporte').order_by('nombre'),
+        'filtros': {
+            'fecha': fecha.isoformat(),
+            'deporte': deporte_id,
+            'cancha': cancha_id,
+            'cliente': busqueda_cliente,
+        },
+        'fecha_anterior': (fecha - timedelta(days=1)).isoformat(),
+        'fecha_siguiente': (fecha + timedelta(days=1)).isoformat(),
+        'fecha_hoy': timezone.localdate().isoformat(),
+        'fecha_consulta': fecha,
+    }
+    if fecha == ahora.date() and HORA_APERTURA.hour <= ahora.hour < HORA_CIERRE.hour:
+        minutos_desde_apertura = (ahora.hour - HORA_APERTURA.hour) * 60 + ahora.minute
+        # La matriz tiene una primera columna fija de 170 px y quince columnas
+        # horarias de 86 px como mínimo.
+        contexto['posicion_hora_actual'] = (
+            (170 + minutos_desde_apertura / 60 * 86) / (170 + 15 * 86) * 100
+        )
+
+    return render(request, 'reservas/agenda.html', contexto)
 
 
 @login_required(login_url='/ingresar/')

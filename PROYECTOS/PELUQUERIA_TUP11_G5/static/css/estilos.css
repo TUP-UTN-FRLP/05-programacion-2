@@ -1,0 +1,141 @@
+/* Estilos propios de PeluClick (complementan a Bootstrap 5) */
+
+:root {
+  --color-marca: #7b3f61;
+  --color-marca-oscuro: #5c2c48;
+  --color-acento: #e8b4bc;
+  --color-fondo: #f7f3f5;
+}
+
+body {
+  background-color: var(--color-fondo);
+}
+
+/* Barra de navegación y pie */
+.barra-principal {
+  background: linear-gradient(90deg, var(--color-marca-oscuro), var(--color-marca));
+}
+
+.barra-principal .nav-link.active {
+  font-weight: 600;
+  border-bottom: 2px solid var(--color-acento);
+}
+
+.pie {
+  background-color: var(--color-marca-oscuro);
+  color: #f1e4ea;
+}
+
+/* Portada */
+.portada {
+  background: linear-gradient(135deg, var(--color-marca), #b05c8a);
+  color: #fff;
+  border-radius: 1rem;
+}
+
+.icono-portada {
+  font-size: 7rem;
+  opacity: 0.35;
+}
+
+/* Tarjetas */
+.tarjeta {
+  background: #fff;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.tarjeta-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tarjeta-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(123, 63, 97, 0.15);
+}
+
+.tarjeta .table {
+  margin-bottom: 0;
+}
+
+.tarjeta .table > :not(caption) > * > * {
+  padding: 0.65rem 0.9rem;
+}
+
+/* Botón principal con el color de la marca */
+.btn-primario {
+  background-color: var(--color-marca);
+  border-color: var(--color-marca);
+  color: #fff;
+}
+
+.btn-primario:hover,
+.btn-primario:focus {
+  background-color: var(--color-marca-oscuro);
+  border-color: var(--color-marca-oscuro);
+  color: #fff;
+}
+
+.color-marca {
+  color: var(--color-marca);
+}
+
+a {
+  color: var(--color-marca);
+}
+
+a:hover {
+  color: var(--color-marca-oscuro);
+}
+
+.precio {
+  font-weight: 700;
+  color: var(--color-marca);
+}
+
+.indicador-icono {
+  font-size: 2rem;
+  color: var(--color-marca);
+}
+
+/* Avatar con iniciales del estilista */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background-color: var(--color-acento);
+  color: var(--color-marca-oscuro);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.avatar-grande {
+  width: 4rem;
+  height: 4rem;
+  font-size: 1.4rem;
+}
+
+/* Lista de checkboxes (servicios del estilista) */
+.lista-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.25rem 1rem;
+  padding: 0.75rem;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--color-acento);
+  box-shadow: 0 0 0 0.2rem rgba(123, 63, 97, 0.2);
+}
+
+.form-check-input:checked {
+  background-color: var(--color-marca);
+  border-color: var(--color-marca);
+}

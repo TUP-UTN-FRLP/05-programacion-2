@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Borrar venta | Tienda de ropa{% endblock %}
+
+{% block contenido %}
+    <h2>Confirmar baja</h2>
+    <div class="caja">
+        <p class="titulo-grande">¿Borrar la venta {{ venta.pk }}?</p>
+        <p class="stock">Se devolverán {{ venta.cantidad }} unidades de {{ venta.producto }} al stock.</p>
+
+        <form method="post" style="margin-top:28px">
+            {% csrf_token %}
+            <button type="submit" class="peligro">Sí, borrar</button>
+        </form>
+
+        <p class="acciones"><a href="{% url 'ventas:detalle' venta.pk %}">No, volver</a></p>
+    </div>
+{% endblock %}

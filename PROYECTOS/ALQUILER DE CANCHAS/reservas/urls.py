@@ -6,6 +6,7 @@ app_name = 'reservas'
 
 urlpatterns = [
     path('disponibilidad/', views.disponibilidad, name='disponibilidad'),
+    path('agenda/', views.agenda, name='agenda'),
     path('nueva/', views.crear_reserva, name='crear'),
     path('mis-reservas/', views.mis_reservas, name='mias'),
     path('pendientes/', views.pendientes_confirmacion, name='pendientes'),

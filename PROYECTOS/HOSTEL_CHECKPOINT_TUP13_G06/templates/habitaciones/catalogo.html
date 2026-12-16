@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Habitaciones{% endblock %}
+{% block contenido %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Habitaciones</h1>
+    <p class="cp-sub">Elegí la que mejor te quede.</p>
+  </div>
+</header>
+
+<form method="get" action="{% url 'habitaciones:catalogo' %}" class="cp-filtros" aria-label="Filtrar habitaciones">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-5">
+      <label class="form-label" for="{{ form.comodidad.id_for_label }}">{{ form.comodidad.label }}</label>
+      {{ form.comodidad }}
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label" for="{{ form.personas.id_for_label }}">{{ form.personas.label }}</label>
+      {{ form.personas }}
+    </div>
+    <div class="col-12 col-md-4 d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
+      <a class="btn btn-secondary" href="{% url 'habitaciones:catalogo' %}">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+{% with total=habitaciones|length %}
+{% if total %}
+<p class="cp-contador" role="status">{{ total }} {% if total == 1 %}habitación{% else %}habitaciones{% endif %}{% if filtrando %} con esos filtros{% endif %}</p>
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+  {% for habitacion in habitaciones %}
+  <div class="col">{% include "habitaciones/_tarjeta_habitacion.html" with habitacion=habitacion %}</div>
+  {% endfor %}
+</div>
+{% else %}
+{% url 'habitaciones:catalogo' as url_catalogo %}
+{% if filtrando %}
+{% include "_estado_vacio.html" with icono="bi-door-open" titulo="No hay habitaciones con esos filtros" texto="Probá con otra comodidad o con menos personas." url=url_catalogo accion="Ver todas" %}
+{% else %}
+{% include "_estado_vacio.html" with icono="bi-door-open" titulo="Todavía no hay habitaciones" texto="Cuando se carguen, van a aparecer acá." %}
+{% endif %}
+{% endif %}
+{% endwith %}
+{% endblock %}

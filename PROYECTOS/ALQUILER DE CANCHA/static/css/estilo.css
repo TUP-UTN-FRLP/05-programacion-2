@@ -1,0 +1,194 @@
+/* ============================================================
+   CANCHEA DLC — tema sobre Bootstrap 5.3
+   ============================================================ */
+
+:root {
+    --azul-marino: #06172E;
+    --azul-oscuro: #0B2B50;
+    --azul: #087BEA;
+    --celeste: #16B8F5;
+    --fondo: #F4F8FC;
+    --texto: #172B45;
+    --texto-sec: #64748B;
+    --borde: #E2EAF3;
+    --verde: #16A36A;
+    --amarillo: #E9A23B;
+    --rojo: #DC4545;
+}
+
+html, body { height: 100%; }
+body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+body > main { flex: 1 0 auto; }
+body > footer.pie-pagina { flex-shrink: 0; }
+
+/* ---- botones/enlaces/foco: re-temar sin recompilar Bootstrap ---- */
+.btn-primary {
+    --bs-btn-bg: var(--azul);
+    --bs-btn-border-color: var(--azul);
+    --bs-btn-hover-bg: var(--azul-oscuro);
+    --bs-btn-hover-border-color: var(--azul-oscuro);
+    --bs-btn-active-bg: var(--azul-oscuro);
+    --bs-btn-active-border-color: var(--azul-oscuro);
+    --bs-btn-focus-shadow-rgb: 22, 184, 245;
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--azul);
+    --bs-btn-border-color: var(--azul);
+    --bs-btn-hover-bg: var(--azul);
+    --bs-btn-hover-border-color: var(--azul);
+    --bs-btn-active-bg: var(--azul);
+    --bs-btn-active-border-color: var(--azul);
+}
+.text-primary { color: var(--azul) !important; }
+.bg-primary { background-color: var(--azul) !important; }
+.border-primary { border-color: var(--azul) !important; }
+.text-celeste { color: var(--celeste); }
+.form-control:focus, .form-select:focus {
+    border-color: var(--celeste);
+    box-shadow: 0 0 0 .25rem rgba(22, 184, 245, .2);
+}
+a { color: var(--azul); }
+
+/* ---- navbar ---- */
+.navbar.navbar-dark {
+    background: var(--azul-marino);
+    box-shadow: 0 2px 12px rgba(6, 23, 46, .15);
+}
+.navbar.navbar-dark .nav-link.active { color: #fff; font-weight: 600; }
+.logo-marca { height: 42px; width: auto; border-radius: 10px; flex-shrink: 0; }
+.logo-marca-sm { height: 28px; border-radius: 6px; }
+.logo-marca-grande { height: 110px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+
+/* ---- footer ---- */
+footer.pie-pagina { background: var(--azul-marino); color: rgba(255, 255, 255, .85); }
+footer.pie-pagina strong { color: #fff; }
+
+/* ---- estados de reserva ---- */
+.estado { display: inline-flex; align-items: center; padding: .25em .7em; border-radius: 999px; font-size: .8em; font-weight: 700; }
+.estado-pendiente { background: #fdf1e0; color: #8a5d16; }
+.estado-confirmada { background: #e3f6ed; color: var(--verde); }
+.estado-cancelada { background: #fbe6e6; color: var(--rojo); }
+.estado-completada { background: #e8f2fd; color: var(--azul-oscuro); }
+
+/* ---- card de cancha ---- */
+.card-cancha { border-top: 3px solid var(--azul); transition: transform .15s ease, box-shadow .15s ease; }
+.card-cancha:hover { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem rgba(6, 23, 46, .12) !important; }
+.card-cancha.borde-success { border-top-color: var(--verde); }
+.card-cancha.borde-warning { border-top-color: var(--amarillo); }
+.card-cancha.borde-danger { border-top-color: var(--rojo); }
+.card-cancha.borde-info { border-top-color: var(--celeste); }
+.card-cancha .icono-deporte { font-size: 1.8rem; line-height: 1; }
+
+/* ---- portada ---- */
+.hero-canchea {
+    background: linear-gradient(135deg, var(--azul-marino) 0%, var(--azul-oscuro) 55%, var(--azul) 100%);
+    color: #fff;
+    min-height: calc(100vh - 72px);
+    display: flex;
+    align-items: center;
+    padding: 56px 0;
+    position: relative;
+    background-image: url("../img/hero-canchas.jpg");
+    background-size: cover;
+    background-position: center;
+}
+.hero-canchea::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(6,23,46,.92) 0%, rgba(6,23,46,.82) 35%, rgba(6,23,46,.55) 70%, rgba(6,23,46,.35) 100%);
+    z-index: 0;
+}
+.hero-canchea::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(22,184,245,.08) 0 2px, transparent 2px 40px);
+    pointer-events: none;
+    z-index: 0;
+}
+.hero-canchea .container { position: relative; z-index: 1; }
+.hero-canchea h1 { font-weight: 800; font-size: 2.6rem; line-height: 1.25; text-shadow: 0 2px 12px rgba(0,0,0,.4); }
+.hero-canchea .lead { color: rgba(255, 255, 255, .9); text-shadow: 0 1px 6px rgba(0,0,0,.4); }
+.hero-canchea .btn-light { color: var(--azul-marino); font-weight: 700; }
+.hero-canchea .btn-light:hover { background: #fff; color: var(--azul); }
+.hero-canchea .btn-outline-light { font-weight: 700; border-width: 2px; }
+.hero-canchea .btn-outline-light:hover { color: var(--azul-marino); }
+@media (max-width: 576px) {
+    .hero-canchea h1 { font-size: 2rem; }
+}
+
+.franja-beneficios { background: var(--azul-marino); color: #fff; }
+.franja-beneficios .bi { font-size: 1.4rem; color: var(--celeste); }
+
+.cta-final {
+    background: linear-gradient(120deg, var(--azul-oscuro), var(--azul));
+    color: #fff; border-radius: 16px;
+}
+
+/* ---- compat: clases propias que usan cliente/reserva/geografia
+   mientras no se rediseñan con Bootstrap real ---- */
+.cabecera { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.cabecera h1 { margin: 0; }
+.dato { margin: 8px 0; }
+.acciones { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.tabla-wrap { overflow-x: auto; }
+.filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin: 0 0 18px; }
+.filtros label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+.paginacion { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
+.errorlist { color: var(--rojo); list-style: none; padding: 0; margin: 4px 0; font-size: 13px; }
+.helptext { color: var(--texto-sec); font-size: 12.5px; display: block; }
+form.en-linea { display: inline; }
+
+/* inputs "pelados" (forms que no traen widgets con clase de Bootstrap, ej. login) */
+input[type="text"]:not(.form-control),
+input[type="password"]:not(.form-control),
+input[type="email"]:not(.form-control) {
+    display: block; width: 100%; padding: .375rem .75rem;
+    border: 1px solid #ced4da; border-radius: .375rem; font-size: 1rem;
+}
+
+/* ---- login / registro: panel partido ---- */
+.auth-split { display: flex; min-height: calc(100vh - 56px); }
+.auth-panel-marca {
+    flex: 1 1 45%;
+    background: linear-gradient(145deg, var(--azul-marino) 0%, var(--azul-oscuro) 60%, var(--azul) 100%);
+    color: #fff;
+    padding: 56px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+}
+.auth-panel-marca::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(22,184,245,.08) 0 2px, transparent 2px 40px);
+    pointer-events: none;
+}
+.auth-panel-marca h2 { font-weight: 800; margin: 20px 0 12px; }
+.auth-panel-marca p { color: rgba(255,255,255,.8); max-width: 360px; }
+.auth-panel-marca ul { list-style: none; padding: 0; margin: 28px 0 0; position: relative; }
+.auth-panel-marca li { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: rgba(255,255,255,.9); }
+.auth-panel-marca li .bi { color: var(--celeste); font-size: 1.1rem; }
+.auth-panel-form {
+    flex: 1 1 55%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    background: #fff;
+}
+.auth-panel-form .auth-card { width: 100%; max-width: 380px; }
+@media (max-width: 880px) {
+    .auth-split { flex-direction: column; min-height: auto; }
+    .auth-panel-marca { padding: 36px 24px; }
+    .auth-panel-marca ul { display: none; }
+}

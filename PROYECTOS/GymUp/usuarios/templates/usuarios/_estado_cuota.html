@@ -1,0 +1,11 @@
+<!-- Fragmento reutilizable: estado de una cuota (pagada, vencida o pendiente) -->
+{% if cuota.pagada %}
+    <span class="badge text-bg-success">Pagada</span>
+    {% if cuota.fecha_pago %}
+        <div class="small text-secondary">el {{ cuota.fecha_pago|date:'d/m/Y' }}</div>
+    {% endif %}
+{% elif cuota.esta_vencida %}
+    <span class="badge text-bg-danger">Vencida</span>
+{% else %}
+    <span class="badge text-bg-warning">Pendiente</span>
+{% endif %}

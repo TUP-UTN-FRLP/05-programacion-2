@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ provincia.nombre }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'geografia:pais_lista' %}">Países</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'geografia:pais_detalle' provincia.pais_id %}">{{ provincia.pais }}</a></li>
+        <li class="breadcrumb-item active">{{ provincia.nombre }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h3 mb-0">{{ provincia.nombre }}</h1>
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-primary" href="{% url 'geografia:provincia_editar' provincia.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+        <a class="btn btn-outline-danger" href="{% url 'geografia:provincia_eliminar' provincia.pk %}"><i class="bi bi-trash"></i> Eliminar</a>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Ciudades</h2>
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <tbody>
+            {% for ciudad in provincia.ciudades.all %}
+            <tr><td><a href="{% url 'geografia:ciudad_detalle' ciudad.pk %}">{{ ciudad.nombre }}</a></td></tr>
+            {% empty %}
+            <tr><td class="text-center text-secondary py-4">Todavía no tiene ciudades cargadas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

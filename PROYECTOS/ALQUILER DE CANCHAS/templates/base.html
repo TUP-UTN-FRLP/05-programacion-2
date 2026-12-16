@@ -11,7 +11,7 @@
     <title>{% block titulo %}Cancha Libre{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=7">
-    <link rel="stylesheet" href="{% static 'css/ajustes.css' %}?v=26">
+    <link rel="stylesheet" href="{% static 'css/ajustes.css' %}?v=27">
 </head>
 <body{% if user.is_authenticated and user.is_staff %} class="theme-staff"{% endif %}>
 
@@ -26,11 +26,12 @@
                 <a class="{% if request.resolver_match.url_name == 'list' %}activo{% endif %}" href="{% url 'canchas:list' %}">Nuestras canchas</a>
                 <a class="{% if request.resolver_match.namespace == 'reservas' and request.resolver_match.url_name in 'disponibilidad crear' %}activo{% endif %}" href="{% url 'reservas:disponibilidad' %}">Reservas</a>
                 {% if user.is_authenticated and user.is_staff %}
-                    <details class="menu-desplegable menu-gestion{% if request.resolver_match.url_name == 'gestion' or request.resolver_match.url_name == 'deporte_lista' or request.resolver_match.url_name == 'todas' or request.resolver_match.url_name == 'pendientes' or request.resolver_match.url_name == 'lista' %} activo{% endif %}">
+                    <details class="menu-desplegable menu-gestion{% if request.resolver_match.url_name == 'gestion' or request.resolver_match.url_name == 'deporte_lista' or request.resolver_match.url_name == 'todas' or request.resolver_match.url_name == 'agenda' or request.resolver_match.url_name == 'pendientes' or request.resolver_match.url_name == 'lista' %} activo{% endif %}">
                         <summary>Gestión{% if cantidad_reservas_pendientes %}<span class="contador-pendientes">{{ cantidad_reservas_pendientes }}</span>{% endif %}<span aria-hidden="true">⌄</span></summary>
                         <div class="menu-flotante">
                             <a class="{% if request.resolver_match.url_name == 'pendientes' %}activo{% endif %}" href="{% url 'reservas:pendientes' %}">Pendientes de confirmar{% if cantidad_reservas_pendientes %}<span class="contador-pendientes">{{ cantidad_reservas_pendientes }}</span>{% endif %}</a>
-                            <a class="{% if request.resolver_match.url_name == 'todas' %}activo{% endif %}" href="{% url 'reservas:todas' %}">Agenda de reservas</a>
+                            <a class="{% if request.resolver_match.url_name == 'agenda' %}activo{% endif %}" href="{% url 'reservas:agenda' %}">Agenda de reservas</a>
+                            <a class="{% if request.resolver_match.url_name == 'todas' %}activo{% endif %}" href="{% url 'reservas:todas' %}">Listado de reservas</a>
                             <a class="{% if request.resolver_match.url_name == 'deporte_lista' %}activo{% endif %}" href="{% url 'canchas:deporte_lista' %}">Deportes</a>
                             <a class="{% if request.resolver_match.url_name == 'lista' and request.resolver_match.namespace == 'usuarios' %}activo{% endif %}" href="{% url 'usuarios:lista' %}">Usuarios</a>
                             <a href="/admin/">Administración</a>
