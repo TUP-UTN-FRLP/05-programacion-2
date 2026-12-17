@@ -313,6 +313,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .slide__fecha { font-size: 1.2rem; font-weight: 600; }
+.slide__hora,
 .slide__lugar { color: rgba(255, 255, 255, .75); }
 .slide__precio { margin-top: .25rem; font-weight: 600; }
 
@@ -403,6 +404,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .tarjeta__lugar,
+.tarjeta__hora,
 .tarjeta__fecha-texto {
   color: var(--texto-suave);
   font-size: .95rem;
@@ -536,6 +538,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .evento__fecha-larga { font-weight: 600; }
+.evento__hora,
 .evento__lugar { color: rgba(255, 255, 255, .75); }
 
 .evento__descripcion {

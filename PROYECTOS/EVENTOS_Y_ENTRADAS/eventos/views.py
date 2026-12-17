@@ -15,7 +15,7 @@ from .forms import DatosCompraForm
 from .models import Evento
 
 # Si queda menos de este porcentaje de la capacidad, se avisa en el front.
-UMBRAL_POCAS_ENTRADAS = 0.10
+UMBRAL_POCAS_ENTRADAS = 0.20
 MAX_EN_CARRUSEL = 8
 
 # Tonos de los degradados de cada evento (azul, naranja, violeta, ámbar,

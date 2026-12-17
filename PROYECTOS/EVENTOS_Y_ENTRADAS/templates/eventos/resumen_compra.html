@@ -22,6 +22,10 @@
         <dd>{{ ticket.evento.fecha|date:"l j \d\e F Y" }}</dd>
       </div>
       <div class="resumen__fila">
+        <dt>Hora</dt>
+        <dd>{{ ticket.evento.hora|time:"H:i" }}</dd>
+      </div>
+      <div class="resumen__fila">
         <dt>Lugar</dt>
         <dd>{{ ticket.evento.lugar }}</dd>
       </div>

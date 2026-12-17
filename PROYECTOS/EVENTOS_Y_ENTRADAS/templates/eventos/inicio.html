@@ -33,6 +33,7 @@
       <div class="slide__pie">
         <div class="slide__datos">
           <p class="slide__fecha">{{ e.fecha|date:"l j \d\e F" }}</p>
+          <p class="tarjeta__hora">{{ e.hora|time:"H:i" }}</p>
           <p class="slide__lugar">{{ e.lugar }}</p>
           {% if not e.agotado %}
             <p class="slide__precio">

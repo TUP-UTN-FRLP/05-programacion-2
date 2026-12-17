@@ -20,6 +20,7 @@
         <div>
           <p class="evento__fecha-larga">{{ evento.fecha|date:"l j \d\e F Y" }}</p>
           <p class="evento__lugar">{{ evento.lugar }}</p>
+          <p class="tarjeta__hora">{{ evento.hora|time:"H:i" }}</p>
         </div>
       </div>
 

@@ -8,6 +8,7 @@
     <h3 class="tarjeta__nombre">{{ e.nombre }}</h3>
     <p class="tarjeta__lugar">{{ e.lugar }}</p>
     <p class="tarjeta__fecha-texto">{{ e.fecha|date:"l j \d\e F, Y" }}</p>
+    <p class="tarjeta__hora">{{ e.hora|time:"H:i" }}</p>
     <p class="tarjeta__precio">
       {% if e.precio == 0 %}Gratis{% else %}${{ e.precio|floatformat:"-2g" }}{% endif %}
       {% if e.pocas_entradas and not e.agotado %}
