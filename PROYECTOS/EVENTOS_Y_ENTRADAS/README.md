@@ -2,9 +2,9 @@
 
 Desarrollado por **Los Reales**.
 
-Proyecto de Programación 2 (UTN FRLP).
+Proyecto final de Programación 2 (UTN FRLP).
 
-Sistema web hecho en Django para ver los próximos eventos, consultar su información y comprar entradas.
+Sistema web hecho en Django para ver eventos varios, consultar su información y comprar entradas.
 
 ## Integrantes y roles
 
@@ -33,8 +33,6 @@ No hace falta iniciar sesión para ver los eventos ni para comprar.
 | `eventos` | Los eventos y su información |
 | `tickets` | Las entradas y la lógica de compra |
 
-La configuración del proyecto está en `evento/`, las plantillas en `templates/`, los archivos CSS, JavaScript e imágenes del sitio en `static/` y las fotos de los eventos en `media/`.
-
 ## Requisitos
 
 - Git
@@ -47,8 +45,8 @@ La configuración del proyecto está en `evento/`, las plantillas en `templates/
 Clonar el repositorio y entrar a la carpeta del proyecto (la que contiene `manage.py`):
 
 ```powershell
-git clone URL-DEL-REPO
-cd CARPETA-DEL-PROYECTO
+git clone https://github.com/TUP-UTN-FRLP/05-programacion-2.git
+cd 05-programacion-2/PROYECTOS/EVENTOS_Y_ENTRADAS/
 ```
 
 Crear y activar el entorno virtual:
@@ -69,12 +67,6 @@ python manage.py runserver
 ```
 
 Abrir http://127.0.0.1:8000/ en el navegador.
-
-Si PowerShell no deja activar el entorno ("running scripts is disabled"), ejecutar antes:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
 
 ## Acceso de administrador
 
