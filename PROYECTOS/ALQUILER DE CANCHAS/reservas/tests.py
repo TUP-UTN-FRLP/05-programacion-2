@@ -252,3 +252,83 @@ class CircuitoReservasTests(TestCase):
         })
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('_auth_user_id', self.client.session)
+
+
+class TurnosPasadosTests(TestCase):
+    """Un turno de hoy que ya empezó no se puede reservar."""
+
+    def setUp(self):
+        from datetime import datetime
+        from unittest import mock
+        from django.utils import timezone
+
+        # Fijamos "ahora" en hoy a las 20:30 (hora de Argentina).
+        self.hoy = timezone.localdate()
+        ahora = timezone.make_aware(datetime.combine(self.hoy, time(20, 30)))
+        parche = mock.patch('django.utils.timezone.now', return_value=ahora)
+        parche.start()
+        self.addCleanup(parche.stop)
+
+        deporte = Deporte.objects.create(nombre='Tenis')
+        self.cancha = Cancha.objects.create(
+            deporte=deporte, tipo='Polvo de ladrillo', nombre='Cancha-01', precio_hora='10000.00'
+        )
+        self.staff = Usuario.objects.create_user(
+            email='staff@canchaya.test', password='ClaveSegura#2026',
+            nombre='Sofía', apellido='Staff', dni='40123456',
+            telefono='2215551299', fecha_nacimiento='1990-01-01', is_staff=True,
+        )
+        self.cliente = Usuario.objects.create_user(
+            email='cliente@canchaya.test', password='ClaveSegura#2026',
+            nombre='Clara', apellido='Cliente', dni='42123456',
+            telefono='2215551234', fecha_nacimiento='2000-01-01',
+        )
+
+    def datos(self, inicio, fin, fecha=None):
+        return {
+            'deporte': self.cancha.deporte_id, 'cancha': self.cancha.pk,
+            'fecha': (fecha or self.hoy).isoformat(), 'hora_inicio': inicio, 'hora_fin': fin,
+        }
+
+    def test_cliente_no_puede_reservar_un_turno_de_hoy_que_ya_empezo(self):
+        self.client.force_login(self.cliente)
+        respuesta = self.client.post(reverse('reservas:crear'), self.datos('20:00', '21:00'))
+        self.assertEqual(Reserva.objects.count(), 0)
+        self.assertNotEqual(respuesta.status_code, 302)
+
+    def test_staff_tampoco_puede_reservar_un_turno_que_ya_empezo(self):
+        self.client.force_login(self.staff)
+        datos = self.datos('19:00', '20:00')
+        datos['usuario'] = self.cliente.pk
+        self.client.post(reverse('reservas:crear'), datos)
+        self.assertEqual(Reserva.objects.count(), 0)
+
+    def test_formulario_explica_que_el_horario_ya_paso(self):
+        from .forms import ReservaForm
+        form = ReservaForm(data=self.datos('20:00', '21:00'))
+        self.assertFalse(form.is_valid())
+        self.assertIn('Ese horario ya pasó', str(form.errors))
+
+    def test_turno_de_hoy_que_todavia_no_empezo_se_puede_reservar(self):
+        self.client.force_login(self.cliente)
+        self.client.post(reverse('reservas:crear'), self.datos('21:00', '22:00'))
+        self.assertEqual(Reserva.objects.count(), 1)
+
+    def test_turno_de_manana_a_la_misma_hora_se_puede_reservar(self):
+        self.client.force_login(self.cliente)
+        self.client.post(reverse('reservas:crear'), self.datos('20:00', '21:00', self.hoy + timedelta(days=1)))
+        self.assertEqual(Reserva.objects.count(), 1)
+
+    def test_grilla_deshabilita_los_turnos_que_ya_empezaron(self):
+        self.client.force_login(self.cliente)
+        html = self.client.get(reverse('reservas:disponibilidad'), {'fecha': self.hoy.isoformat()}).content.decode()
+        self.assertRegex(html, r'turno-pasado"[^>]*data-hora="20:00"[^>]*disabled')
+        self.assertNotRegex(html, r'data-hora="21:00"[^>]*disabled')
+
+    def test_pantalla_de_confirmar_no_acepta_un_turno_pasado_por_url(self):
+        self.client.force_login(self.cliente)
+        respuesta = self.client.get(reverse('reservas:crear'), {
+            'cancha': self.cancha.pk, 'fecha': self.hoy.isoformat(),
+            'hora_inicio': '20:00', 'hora_fin': '21:00',
+        })
+        self.assertRedirects(respuesta, reverse('reservas:disponibilidad'))

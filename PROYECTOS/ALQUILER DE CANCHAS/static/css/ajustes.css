@@ -234,3 +234,6 @@ footer { font-size: var(--font-size-sm); }.marca-footer { font-size: var(--font-
 @media (max-width: 950px) { .agenda-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }.agenda-filtros .boton { grid-column: span 2; } }
 @media (max-width: 600px) { .agenda-cabecera { align-items: stretch; }.agenda-cabecera .boton { width: 100%; }.agenda-filtros { grid-template-columns: 1fr; }.agenda-filtros .boton { grid-column: auto; }.agenda-fecha { flex-wrap: wrap; gap: .55rem .8rem; }.agenda-fecha strong { flex-basis: 100%; text-align: center; }.agenda-leyenda { gap: .55rem; } }
 .agenda-hora-actual { left: var(--posicion-hora-actual); }
+
+/* Turnos que ya empezaron: no se pueden elegir. */
+.turno.turno-pasado { border-color: #d0d4d9; background: #eceef1; color: #9aa1a9; cursor: not-allowed; }
