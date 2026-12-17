@@ -17,6 +17,7 @@ class Evento(models.Model):
     lugar = models.CharField(max_length=100)
     categoria = models.CharField(max_length=20, choices=CATEGORIAS, default='otros')
     fecha = models.DateField()
+    hora = models.TimeField()
     capacidad = models.IntegerField(validators=[MinValueValidator(1)])
     precio = models.DecimalField(max_digits=10, decimal_places=2,
         default=0, validators=[MinValueValidator(0)])
