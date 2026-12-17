@@ -11,7 +11,7 @@
     <title>{% block titulo %}Cancha Libre{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'css/estilos.css' %}?v=7">
-    <link rel="stylesheet" href="{% static 'css/ajustes.css' %}?v=28">
+    <link rel="stylesheet" href="{% static 'css/ajustes.css' %}?v=35">
 </head>
 <body{% if user.is_authenticated and user.is_staff %} class="theme-staff"{% endif %}>
 
@@ -81,6 +81,11 @@
         <a class="marca marca-footer" href="{% url 'inicio' %}"><span class="marca-icono">⚽</span><span>Cancha<span>Libre</span></span></a>
         <a href="{% url 'conocenos' %}">Conocenos</a>
         <p>Tu próximo partido empieza acá &middot; Proyecto final — Programación II — TUP UTN FRLP</p>
+        <a class="firma-dev" href="{% url 'conocenos' %}#equipo" title="Conocé al equipo de desarrollo">
+            <span>Desarrollado por</span>
+            <img src="{% static 'img/ttl-icono.png' %}" alt="" width="20" height="23">
+            <strong>TTL Soluciones</strong>
+        </a>
     </footer>
 
     {% block scripts %}{% endblock %}
