@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, timedelta, time
 from decimal import Decimal
 from django.utils.dateparse import parse_date
 
@@ -18,7 +18,10 @@ from reservas.forms import (
 )
 
 from django.http import JsonResponse
-from reservas.servicios import obtener_horas_en_punto_disponibles
+from reservas.servicios import (
+    obtener_duraciones_disponibles,
+    obtener_horas_en_punto_disponibles,
+)
 
 
 @login_required
@@ -312,20 +315,19 @@ def reserva_grilla(request):
 
 
 def horas_disponibles_api(request):
-    """Devuelve en JSON las horas en punto disponibles para
-                cancha + fecha + duración."""
     cancha_id = request.GET.get("cancha")
     fecha_str = request.GET.get("fecha")
     horas_raw = request.GET.get("horas", "1")
+    hora_inicio_str = request.GET.get("hora_inicio", "").strip()
     excluir_id = request.GET.get("excluir_reserva")
 
     fecha = parse_date(fecha_str) if fecha_str else None
     if not cancha_id or not fecha:
-        return JsonResponse({"horas": []})
+        return JsonResponse({"horas": [], "duraciones": [1, 2, 3]})
 
     cancha = Cancha.objects.filter(pk=cancha_id, estado=True).first()
     if not cancha:
-        return JsonResponse({"horas": []})
+        return JsonResponse({"horas": [], "duraciones": [1, 2, 3]})
 
     try:
         horas = int(horas_raw)
@@ -345,6 +347,21 @@ def horas_disponibles_api(request):
         config=config,
     )
 
+    duraciones = [1, 2, 3]
+    if hora_inicio_str:
+        try:
+            hh, mm = map(int, hora_inicio_str.split(":"))
+            duraciones = obtener_duraciones_disponibles(
+                fecha=fecha,
+                cancha=cancha,
+                hora_inicio=time(hh, mm),
+                excluir_reserva=excluir_reserva,
+                config=config,
+            )
+        except (ValueError, TypeError):
+            duraciones = [1, 2, 3]
+
     return JsonResponse({
-        "horas": [h.strftime("%H:%M") for h in disponibles]
+        "horas": [h.strftime("%H:%M") for h in disponibles],
+        "duraciones": duraciones,
     })
