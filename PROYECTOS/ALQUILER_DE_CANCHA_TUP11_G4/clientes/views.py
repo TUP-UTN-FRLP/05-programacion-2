@@ -6,11 +6,12 @@ from django.utils import timezone
 
 from clientes.forms import ClienteForm
 from clientes.models import Cliente
+from django.db.models import Count
 
 
 @login_required
 def cliente_lista(request):
-    clientes = Cliente.objects.all()
+    clientes = Cliente.objects.annotate(cantidad_reservas=Count("reservas"))
     return render(request, "clientes/lista.html", {"clientes": clientes})
 
 

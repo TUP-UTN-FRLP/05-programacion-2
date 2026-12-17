@@ -531,13 +531,23 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
 
     @transaction.atomic
     def guardar_reserva(self):
-        cliente, _ = Cliente.objects.get_or_create(
+        cliente, creado = Cliente.objects.get_or_create(
             dni=self.cleaned_data["dni"],
             defaults={
                 "nombre": self.cleaned_data["nombre"],
                 "telefono": self.cleaned_data["telefono"],
             },
         )
+        if not creado:
+            nuevo_nombre = self.cleaned_data["nombre"]
+            nuevo_telefono = self.cleaned_data["telefono"]
+            if (
+                cliente.nombre != nuevo_nombre or
+                cliente.telefono != nuevo_telefono
+            ):
+                cliente.nombre = nuevo_nombre
+                cliente.telefono = nuevo_telefono
+                cliente.save(update_fields=["nombre", "telefono"])
 
         return crear_reserva(
             cliente=cliente,
