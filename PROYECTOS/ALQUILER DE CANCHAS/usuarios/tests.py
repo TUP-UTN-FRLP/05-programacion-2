@@ -131,7 +131,7 @@ class PruebasCrudUsuario(TestCase):
         self.client.logout()
         respuesta = self.client.get(reverse('usuarios:lista'))
 
-        self.assertRedirects(respuesta, '/admin/login/?next=/usuarios/')
+        self.assertRedirects(respuesta, '/ingresar/?next=/usuarios/')
 
     def test_registro_publico_no_permite_asignarse_staff(self):
         self.client.logout()

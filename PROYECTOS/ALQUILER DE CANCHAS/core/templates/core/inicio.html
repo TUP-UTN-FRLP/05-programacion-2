@@ -11,7 +11,10 @@
 
         {% if user.is_authenticated %}
             {% if user.is_staff %}
-                <div class="hero-acciones"><a class="boton boton-grande" href="/admin/">Ir al panel de administración <span>→</span></a></div>
+                <div class="hero-acciones">
+                    <a class="boton boton-grande" href="{% url 'reservas:agenda' %}">Ver la agenda de hoy <span>→</span></a>
+                    <a class="boton boton-secundario" href="{% url 'reservas:pendientes' %}">Pendientes de confirmar</a>
+                </div>
             {% else %}
                 <div class="hero-acciones">
                     <a class="boton boton-grande" href="{% url 'reservas:disponibilidad' %}">Reservá tu cancha <span>→</span></a>

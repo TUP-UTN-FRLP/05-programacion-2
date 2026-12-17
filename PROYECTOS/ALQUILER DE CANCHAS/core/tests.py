@@ -108,14 +108,20 @@ class StaffAuthorizationTests(TestCase):
         self.assertRedirects(response, reverse('reservas:disponibilidad'))
         self.assertEqual(self.client.session.get('_auth_user_id'), str(self.cliente.pk))
 
-    def test_inicio_de_sesion_staff_redirige_a_administracion(self):
+    def test_inicio_de_sesion_staff_redirige_a_la_agenda(self):
         self.client.logout()
         response = self.client.post(reverse('ingresar'), {
             'email': self.staff.email,
             'password': 'ClaveSegura#2026',
         })
 
-        self.assertRedirects(response, '/admin/')
+        self.assertRedirects(response, reverse('reservas:agenda'))
+
+    def test_staff_con_sesion_iniciada_va_a_la_agenda_y_no_al_admin(self):
+        self.client.force_login(self.staff)
+        response = self.client.get(reverse('ingresar'))
+
+        self.assertRedirects(response, reverse('reservas:agenda'))
 
     def test_inicio_de_sesion_inhabilitado_indica_contactar_soporte(self):
         self.cliente.is_active = False
