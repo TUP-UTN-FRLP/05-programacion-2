@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load l10n %}{# unlocalize: el año en URLs y campos ocultos va como 2027, no 2.027 #}
+{% load static l10n %}{# unlocalize: el año en URLs y campos ocultos va como 2027, no 2.027 #}
 
 {% block titulo %}Gastos {{ periodo }}{% endblock %}
 {% block encabezado_titulo %}Gastos{% endblock %}
@@ -12,22 +12,6 @@
 {% endblock %}
 
 {% block contenido %}
-  <form method="get" class="card card-body mb-3">
-    <div class="row g-2 align-items-end">
-      <div class="col-6 col-md-3">
-        <label class="form-label" for="{{ selector.mes.id_for_label }}">Mes</label>
-        {{ selector.mes }}
-      </div>
-      <div class="col-6 col-md-2">
-        <label class="form-label" for="{{ selector.anio.id_for_label }}">Año</label>
-        {{ selector.anio }}
-      </div>
-      <div class="col-12 col-md-auto">
-        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i>Ver período</button>
-      </div>
-    </div>
-  </form>
-
   {% if emitido %}
     <div class="alert alert-info" role="alert">
       <i class="bi bi-lock-fill"></i>
@@ -40,6 +24,10 @@
     </div>
   {% endif %}
 
+  {% include 'includes/navegador_periodo.html' %}
+
+  <div class="row g-3 align-items-start">
+  <div class="col-12 col-lg-7">
   <div class="card">
     <div class="card-header"><h2 class="card-titulo">Gastos de {{ periodo }}</h2></div>
     {% if gastos %}
@@ -70,8 +58,25 @@
     {% elif emitido %}
       {% include 'includes/vacio.html' with icono='wallet2' titulo='No hay gastos en este período' %}
     {% else %}
-      {% url 'expensas:gasto_crear' as url_crear %}
-      {% include 'includes/vacio.html' with icono='wallet2' titulo='No hay gastos en este período' texto='Cargá los gastos del edificio del mes antes de generar las expensas.' url=url_crear accion='Nuevo gasto' %}
+      {% include 'includes/vacio.html' with icono='wallet2' titulo='No hay gastos en este período' texto='Cargá los gastos del edificio del mes antes de generar las expensas.' url=url_cargar_gastos accion='Cargar gastos de '|add:periodo %}
     {% endif %}
   </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card">
+      <div class="card-header"><h2 class="card-titulo">¿En qué se gastó?</h2></div>
+      {% if grafico %}
+        <div class="card-body">{% include 'includes/grafico_anillo.html' with grafico=grafico id_grafico='gastos' %}</div>
+      {% else %}
+        {% include 'includes/vacio.html' with icono='pie-chart' titulo='Sin gastos para graficar' texto='Cuando cargues gastos en este período, vas a ver en qué se reparten.' %}
+      {% endif %}
+    </div>
+  </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/periodo.js' %}?v=1" defer></script>
+  {% if grafico %}{% include 'includes/scripts_graficos.html' %}{% endif %}
 {% endblock %}

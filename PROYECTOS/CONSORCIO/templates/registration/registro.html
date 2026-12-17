@@ -6,7 +6,7 @@
 
 {# Pantalla pública, sin sidebar: mismo formato que el login #}
 {% block cuerpo %}
-  <main class="login login-ancho">
+  <main class="login login-registro">
     <div class="login-marca">
       <img class="login-logo" src="{% static 'images/logo.svg' %}" alt="" width="98" height="63">
       <span class="marca">Consorcio Sur</span>
@@ -20,7 +20,33 @@
         {% include 'includes/mensajes.html' %}
         <form method="post" novalidate>
           {% csrf_token %}
-          {% include 'includes/campos_form.html' %}
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-danger">{{ error }}</div>
+          {% endfor %}
+
+          <fieldset class="bloque-form">
+            <legend class="bloque-form-titulo">Invitación</legend>
+            {% include 'includes/campo_form.html' with campo=form.codigo %}
+          </fieldset>
+
+          <fieldset class="bloque-form">
+            <legend class="bloque-form-titulo">Tus datos</legend>
+            {# md o más: de a dos por fila; en celular, una columna #}
+            <div class="row gx-3">
+              <div class="col-12 col-md-7">{% include 'includes/campo_form.html' with campo=form.nombre %}</div>
+              <div class="col-12 col-md-5">{% include 'includes/campo_form.html' with campo=form.dni %}</div>
+              <div class="col-12 col-md-7">{% include 'includes/campo_form.html' with campo=form.email %}</div>
+              <div class="col-12 col-md-5">{% include 'includes/campo_form.html' with campo=form.telefono %}</div>
+            </div>
+          </fieldset>
+
+          <fieldset class="bloque-form">
+            <legend class="bloque-form-titulo">Tu cuenta</legend>
+            {% include 'includes/campo_form.html' with campo=form.username %}
+            {% include 'includes/campo_form.html' with campo=form.password1 %}
+            {% include 'includes/campo_form.html' with campo=form.password2 %}
+          </fieldset>
+
           <button type="submit" class="btn btn-primary w-100"><i class="bi bi-person-plus"></i>Registrarme</button>
         </form>
       </div>

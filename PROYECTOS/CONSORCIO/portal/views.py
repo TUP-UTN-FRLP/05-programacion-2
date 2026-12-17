@@ -6,8 +6,11 @@ nunca de Expensa.objects.all(): una expensa de otra unidad no existe para estas
 vistas (el detalle de una ajena da 404, no 403, así no se revela que existe).
 """
 from django.contrib import messages
+from django.contrib.auth.views import PasswordChangeView
+from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
 from django.views.generic import DetailView, ListView, TemplateView
@@ -21,6 +24,8 @@ from expensas.models import CuponPago
 from expensas.pdf import respuesta_pdf
 from inquilinos.models import Inquilino
 from unidades.models import Unidad
+
+from .forms import CambioContrasenaForm
 
 
 class MiCuentaView(SoloPortalMixin, TemplateView):
@@ -81,6 +86,7 @@ class MiExpensaView(SoloPortalMixin, DetailView):
         contexto['cupon_pago'] = cupones.filter(estado=CuponPago.Estado.PAGADO).first()
         contexto['cupon_pendiente'] = next((c for c in cupones if c.vigente), None)
         contexto['detalle'] = servicios.detalle_de_expensa(self.object)
+        contexto['grafico'] = servicios.grafico_de_expensa(self.object, contexto['detalle'])
         return contexto
 
 
@@ -178,3 +184,27 @@ class BajaInquilinoView(SoloPropietarioMixin, DetailView):
         else:
             messages.success(request, f'{inquilino.nombre} fue dado/a de baja de la unidad {inquilino.unidad}.')
         return redirect('portal:mi_cuenta')
+
+
+class CambiarContrasenaView(SoloPortalMixin, SuccessMessageMixin, PasswordChangeView):
+    """
+    La vista de Django para cambiar la contraseña, solo para usuarios del portal
+    (el staff la cambia desde el admin de Django). PasswordChangeView ya llama a
+    update_session_auth_hash: la sesión actual sigue abierta y se cierran las demás.
+    """
+    form_class = CambioContrasenaForm
+    template_name = 'portal/cambiar_contrasena.html'
+    success_url = reverse_lazy('portal:mi_cuenta')
+    success_message = 'Contraseña actualizada.'
+
+    def get_context_data(self, **kwargs):
+        contexto = super().get_context_data(**kwargs)
+        usuario = self.request.user
+        roles = []
+        if propietario_de(usuario) is not None:
+            roles.append('Propietario')
+        if inquilino_de(usuario) is not None:
+            roles.append('Inquilino')
+        contexto['rol'] = ' e '.join(roles).capitalize()      # "Propietario e inquilino" si es ambas
+        contexto['unidades'] = self.unidades
+        return contexto

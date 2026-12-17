@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Mi cuenta</p>{% endblock %}
+{% block encabezado_titulo %}Cambiar contraseña{% endblock %}
+{% block encabezado_subtitulo %}Vas a seguir con la sesión abierta en este dispositivo{% endblock %}
+
+{% block contenido %}
+  {# Desde lg: formulario a la izquierda y datos/consejos a la derecha; en celular, apilados #}
+  <div class="row g-3 align-items-start">
+    <div class="col-12 col-lg-7">
+      <div class="card">
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'includes/campos_form.html' %}
+            {% url 'portal:mi_cuenta' as url_volver %}
+            {% include 'includes/botones_form.html' with volver=url_volver texto='Cambiar contraseña' %}
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5 d-flex flex-column gap-3">
+      <div class="card">
+        <div class="card-header"><h2 class="card-titulo">Tu cuenta</h2></div>
+        <div class="card-body">
+          <dl class="datos mb-0">
+            <dt>Usuario</dt>
+            <dd>{{ user.username }}</dd>
+            <dt>Rol</dt>
+            <dd>{{ rol }}</dd>
+            <dt>{% if unidades|length == 1 %}Unidad{% else %}Unidades{% endif %}</dt>
+            <dd class="mb-0">{% for unidad in unidades %}{{ unidad }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-titulo">Consejos</h2></div>
+        <div class="card-body">
+          <ul class="lista-consejos">
+            <li><i class="bi bi-chat-square-quote" aria-hidden="true"></i><span>Usá una frase fácil de recordar, por ejemplo tres palabras con guiones.</span></li>
+            <li><i class="bi bi-person-x" aria-hidden="true"></i><span>No uses tu nombre, tu DNI ni tu número de departamento.</span></li>
+            <li><i class="bi bi-life-preserver" aria-hidden="true"></i><span>¿La olvidaste? Pedile a la administración que te la restablezca.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

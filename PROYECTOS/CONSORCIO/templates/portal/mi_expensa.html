@@ -52,4 +52,16 @@
 
   {% url 'portal:mi_expensa_pdf' expensa.pk as url_pdf %}
   {% include 'includes/detalle_gastos.html' with url_pdf=url_pdf %}
+
+  {% if grafico %}
+    {# Solo con detalle de gastos: lo que le toca a la unidad por categoría #}
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-titulo">A qué va tu expensa</h2></div>
+      <div class="card-body">{% include 'includes/grafico_anillo.html' with grafico=grafico id_grafico='expensa' %}</div>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if grafico %}{% include 'includes/scripts_graficos.html' %}{% endif %}
 {% endblock %}

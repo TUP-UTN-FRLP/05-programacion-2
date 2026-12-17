@@ -104,7 +104,9 @@ class PanelInicioTests(TestCase):
         self.assertContains(respuesta, 'Sin expensas este mes')
         self.assertContains(respuesta, 'No hay expensas impagas')
 
-    def test_barra_de_progreso_usa_punto_decimal(self):
+    def test_grafico_de_cobranza_usa_punto_decimal(self):
+        # Antes era una barra de progreso (style="width: 37.5%"); ahora es el anillo:
+        # los datos para el JS van con punto y el texto, con coma.
         hoy = timezone.localdate()
         Expensa.objects.create(unidad=self.unidad, mes=hoy.month, anio=hoy.year, monto=3,
                                pagada=True, fecha_pago=hoy)
@@ -113,8 +115,11 @@ class PanelInicioTests(TestCase):
                                         titular=self.unidad.titular)
         Expensa.objects.create(unidad=segunda, mes=hoy.month, anio=hoy.year, monto=5)
         respuesta = self.client.get(reverse('inicio'))
-        self.assertContains(respuesta, 'style="width: 37.5%"')  # 3 de 8
-        self.assertContains(respuesta, '37,5%')                  # el texto sí va con coma
+        datos = respuesta.context['grafico'].datos()               # 3 de 8
+        self.assertEqual(datos['porcentajes'], ['37.5', '62.5'])
+        self.assertContains(respuesta, '"porcentajes": ["37.5", "62.5"]')
+        self.assertContains(respuesta, '<span class="grafico-anillo-centro" aria-hidden="true">37,5 %</span>')
+        self.assertContains(respuesta, '37,5%')                  # el KPI de arriba, con coma
 
 
 class SumarMontosTests(TestCase):

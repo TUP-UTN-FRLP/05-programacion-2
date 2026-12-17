@@ -1,0 +1,27 @@
+{% comment %}
+  Un campo: label, input, ayuda (o checklist de contraseña) y errores.
+  Los ids _helptext y _error son los que Django pone en aria-describedby del input.
+  Con errores, el input trae 'is-invalid' (consorcio.formularios.CampoBootstrap).
+{% endcomment %}
+<div class="mb-3">
+  {% if campo.field.widget.input_type == 'checkbox' %}
+    <div class="form-check">
+      {{ campo }}
+      <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    {{ campo }}
+  {% endif %}
+  {% if campo.name == campo.form.campo_checklist %}
+    {% include 'includes/checklist_contrasena.html' %}
+  {% elif campo.help_text %}
+    <div class="form-text" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</div>
+  {% endif %}
+  {% if campo.errors %}
+    {# d-block: se ve aunque el input esté dentro de un .input-group (el ojito) #}
+    <div class="invalid-feedback d-block" id="{{ campo.auto_id }}_error">
+      {% for error in campo.errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+</div>

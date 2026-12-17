@@ -26,6 +26,10 @@
            {% if vista == 'mis_expensas' or vista == 'mi_expensa' %}aria-current="page"{% endif %}>
           <i class="bi bi-receipt"></i>Mis expensas
         </a>
+        <a class="sidebar-link{% if vista == 'cambiar_contrasena' %} activo{% endif %}" href="{% url 'portal:cambiar_contrasena' %}"
+           {% if vista == 'cambiar_contrasena' %}aria-current="page"{% endif %}>
+          <i class="bi bi-key"></i>Cambiar contraseña
+        </a>
       {% else %}
         <span class="sidebar-seccion">Gestión</span>
         <a class="sidebar-link{% if vista == 'inicio' %} activo{% endif %}" href="{% url 'inicio' %}"
