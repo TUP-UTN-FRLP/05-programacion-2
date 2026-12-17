@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{% if object %}Editar gasto{% else %}Nuevo gasto{% endif %}{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Gastos</p>{% endblock %}
+{% block encabezado_titulo %}{% if object %}Editar gasto{% else %}Nuevo gasto{% endif %}{% endblock %}
+{% block encabezado_subtitulo %}{% if object %}{{ object.concepto }} · {{ object.periodo }}{% else %}Gasto del edificio en un período{% endif %}{% endblock %}
+
+{% block contenido %}
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <form method="post" class="card card-body" novalidate>
+      {% csrf_token %}
+      {% include 'includes/campos_form.html' %}
+      {% include 'includes/botones_form.html' with volver=url_volver %}
+    </form>
+  </div></div>
+
+  {{ categoria_otros|json_script:'categoria-otros' }}
+  <script>
+    // Solo ayuda visual: con "Otros" la descripción se marca obligatoria.
+    // La validación real la hace el servidor (Gasto.clean).
+    (function () {
+      const otros = JSON.parse(document.getElementById('categoria-otros').textContent);
+      const categoria = document.getElementById('id_categoria');
+      const descripcion = document.getElementById('id_descripcion');
+      const etiqueta = document.querySelector('label[for="id_descripcion"]');
+      const textoOriginal = etiqueta.textContent;
+
+      function actualizar() {
+        const obligatoria = categoria.value === otros;
+        descripcion.required = obligatoria;
+        etiqueta.textContent = obligatoria ? textoOriginal + ' (obligatoria)' : textoOriginal;
+      }
+      categoria.addEventListener('change', actualizar);
+      actualizar();
+    })();
+  </script>
+{% endblock %}

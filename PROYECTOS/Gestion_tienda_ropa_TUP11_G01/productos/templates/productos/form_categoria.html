@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if formulario.instance.pk %}
+        Editar categoría
+    {% else %}
+        Nueva categoría
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'productos/productos.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <!-- ENCABEZADO -->
+
+    <div class="encabezado-formulario">
+
+        <div>
+            <p class="seccion-titulo">
+                GESTIÓN DE PRODUCTOS
+            </p>
+
+            <h1>
+                {% if formulario.instance.pk %}
+                    Editar categoría
+                {% else %}
+                    Agregar nueva categoría
+                {% endif %}
+            </h1>
+
+            <p class="descripcion-pagina">
+                Organizá las prendas de la tienda mediante categorías.
+            </p>
+        </div>
+
+        <a href="{% url 'lista_categorias' %}" class="boton-volver">
+            ← Volver a categorías
+        </a>
+
+    </div>
+
+
+    <!-- TARJETA DEL FORMULARIO -->
+
+    <div class="formulario-tarjeta">
+
+        <div class="formulario-encabezado">
+
+            <h2>Información de la categoría</h2>
+
+            <p>
+                Completá el nombre y la descripción de la categoría.
+            </p>
+
+        </div>
+
+
+        <!-- FORMULARIO -->
+
+        <form method="POST" class="formulario-producto">
+
+            {% csrf_token %}
+
+            <!-- ERRORES GENERALES -->
+
+            {% if formulario.non_field_errors %}
+                <div class="errores-formulario">
+                    {{ formulario.non_field_errors }}
+                </div>
+            {% endif %}
+
+
+            <!-- CAMPOS -->
+
+            {% for campo in formulario %}
+
+                {% if campo.is_hidden %}
+
+                    {{ campo }}
+
+                {% else %}
+
+                    <div class="campo-formulario">
+
+                        <label for="{{ campo.id_for_label }}">
+
+                            {{ campo.label }}
+
+                            {% if campo.field.required %}
+                                <span class="campo-obligatorio">*</span>
+                            {% endif %}
+
+                        </label>
+
+                        {{ campo }}
+
+                        {% if campo.help_text %}
+                            <small class="ayuda-campo">
+                                {{ campo.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% if campo.errors %}
+                            <div class="error-campo">
+                                {{ campo.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+
+            <!-- BOTONES -->
+
+            <div class="acciones-formulario">
+
+                <a
+                    href="{% url 'lista_categorias' %}"
+                    class="boton-cancelar"
+                >
+                    Cancelar
+                </a>
+
+                <button type="submit" class="boton-guardar">
+
+                    {% if formulario.instance.pk %}
+                        Guardar cambios
+                    {% else %}
+                        Guardar categoría
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

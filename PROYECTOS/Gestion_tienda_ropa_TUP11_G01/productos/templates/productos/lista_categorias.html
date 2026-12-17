@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Administrar categorías{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'productos/productos.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <!-- ENCABEZADO -->
+
+    <div class="categorias-encabezado">
+
+        <div>
+            <p class="seccion-titulo">GESTIÓN DE PRODUCTOS</p>
+
+            <h1>Administrar categorías</h1>
+
+            <p class="descripcion-pagina">
+                Organizá los productos de la tienda
+                mediante diferentes categorías.
+            </p>
+        </div>
+
+        <a href="{% url 'crear_categoria' %}" class="btn-nueva-categoria">
+            + Nueva categoría
+        </a>
+
+    </div>
+
+    <!-- TARJETA -->
+
+    <div class="categorias-tarjeta">
+
+        <div class="formulario-encabezado">
+            <h2>Listado de categorías</h2>
+
+            <p>
+                Consultá, editá o eliminá las categorías
+                registradas en el sistema.
+            </p>
+        </div>
+
+        <!-- TABLA -->
+
+        <div class="tabla-contenedor">
+
+            <table class="tabla-categorias">
+
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for categoria in categorias %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ categoria.nombre }}</strong>
+                        </td>
+
+                        <td>
+                            {{ categoria.descripcion|default:"Sin descripción" }}
+                        </td>
+
+                        <td>
+                            <div class="acciones-categoria">
+
+                                <a
+                                    href="{% url 'editar_categoria' categoria.id %}"
+                                    class="boton-editar-categoria"
+                                >
+                                    Editar
+                                </a>
+
+                                <a
+                                    href="{% url 'eliminar_categoria' categoria.id %}"
+                                    class="boton-eliminar-categoria"
+                                >
+                                    Eliminar
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="3" class="sin-categorias">
+                            No hay categorías registradas.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- VOLVER -->
+
+    <div class="categorias-pie">
+
+        <a href="{% url 'lista_productos' %}" class="boton-volver">
+            ← Volver a productos
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

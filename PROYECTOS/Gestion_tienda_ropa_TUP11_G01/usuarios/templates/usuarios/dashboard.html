@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% comment %}
+  Dashboard (etapa 8, paso 3): diseño definitivo.
+
+  Datos que entrega usuarios/views.py (ver usuarios/indicadores.py):
+    ventas_hoy              {'importe', 'unidades'}
+    ventas_mes              {'importe', 'cantidad'}
+    productos_mas_vendidos  [{'producto_id', 'nombre', 'unidades'}, ...] (máx. 5)
+    stock_bajo              {'cantidad', 'variantes': [VarianteProducto, ...]} (máx. 5)
+    ultimas_ventas          [Venta, ...] (máx. 5)
+    ahora                   instante del pedido (timezone.now(), una sola lectura en la vista)
+
+  Los importes llevan floatformat:2 porque la suma puede llegar sin decimales
+  (Decimal('600')); así se ven igual que el resto: "$600,00".
+  Fechas: siempre se usa "ahora" con el filtro date (Django lo pasa a hora
+  argentina). No usar {% now %}: leería el reloj otra vez.
+  Estilos: sección "9. Dashboard" de static/css/styles.css (clases dash-*).
+{% endcomment %}
+
+{% block title %}Resumen{% endblock %}
+
+{% block content %}
+<div class="dash">
+
+  <header class="dash-header">
+    <p class="dash-eyebrow">Resumen</p>
+    <h1 class="dash-title">Resumen del negocio</h1>
+    <p class="dash-subtitle">Ventas y existencias al {{ ahora|date:"d/m/Y" }}, {{ ahora|date:"H:i" }} h.</p>
+  </header>
+
+  {# A. Resumen de ventas: dos tarjetas con la misma estructura. #}
+  <section class="dash-kpis" aria-label="Resumen de ventas">
+    <article class="dash-kpi">
+      <h2 class="dash-kpi__label">Ventas de hoy</h2>
+      <p class="dash-kpi__value">${{ ventas_hoy.importe|floatformat:2 }}</p>
+      <p class="dash-kpi__detail">
+        <strong>{{ ventas_hoy.unidades }}</strong>
+        {% if ventas_hoy.unidades == 1 %}unidad vendida{% else %}unidades vendidas{% endif %}
+      </p>
+      <a class="dash-link" href="{% url 'historial_ventas' %}?desde={{ ahora|date:'Y-m-d' }}&amp;hasta={{ ahora|date:'Y-m-d' }}">Ver ventas de hoy →</a>
+    </article>
+
+    <article class="dash-kpi">
+      <h2 class="dash-kpi__label">Ventas del mes</h2>
+      <p class="dash-kpi__value">${{ ventas_mes.importe|floatformat:2 }}</p>
+      <p class="dash-kpi__detail">
+        <strong>{{ ventas_mes.cantidad }}</strong>
+        {% if ventas_mes.cantidad == 1 %}venta realizada{% else %}ventas realizadas{% endif %}
+      </p>
+      <a class="dash-link" href="{% url 'historial_ventas' %}?desde={{ ahora|date:'Y-m-01' }}&amp;hasta={{ ahora|date:'Y-m-d' }}">Ver ventas del mes →</a>
+    </article>
+  </section>
+
+  <div class="dash-panels">
+
+    {# B. Productos más vendidos del mes. #}
+    <section class="dash-panel" aria-labelledby="dash-top-titulo">
+      <header class="dash-panel__header">
+        <h2 class="dash-panel__title" id="dash-top-titulo">Productos más vendidos</h2>
+        <span class="dash-panel__meta">Este mes</span>
+      </header>
+      {% if productos_mas_vendidos %}
+        {% with maximo=productos_mas_vendidos.0.unidades %}
+        <ol class="dash-ranking">
+          {% for producto in productos_mas_vendidos %}
+            <li class="dash-ranking__item">
+              <span class="dash-ranking__pos" aria-hidden="true">{{ forloop.counter }}</span>
+              <div class="dash-ranking__info">
+                <span class="dash-ranking__name">{{ producto.nombre }}</span>
+                <span class="dash-bar" aria-hidden="true"><span class="dash-bar__fill" style="width: {% widthratio producto.unidades maximo 100 %}%"></span></span>
+              </div>
+              <span class="dash-ranking__units">{{ producto.unidades }} u.</span>
+            </li>
+          {% endfor %}
+        </ol>
+        {% endwith %}
+      {% else %}
+        <p class="dash-empty"><strong>Todavía no hay ventas este mes.</strong>Cuando se registren, vas a ver acá los productos más vendidos.</p>
+      {% endif %}
+    </section>
+
+    {# C. Stock bajo: agotado (stock 0) en rojo y stock bajo en ámbar, siempre con texto. #}
+    <section class="dash-panel" aria-labelledby="dash-stock-titulo">
+      <header class="dash-panel__header">
+        <h2 class="dash-panel__title" id="dash-stock-titulo">Stock bajo</h2>
+        <span class="dash-panel__meta">{{ stock_bajo.cantidad }} {% if stock_bajo.cantidad == 1 %}variante{% else %}variantes{% endif %}</span>
+      </header>
+      {% if stock_bajo.variantes %}
+        <ul class="dash-stock">
+          {% for variante in stock_bajo.variantes %}
+            <li class="dash-stock__item">
+              <div class="dash-stock__info">
+                <span class="dash-stock__name">{{ variante.producto.nombre }}</span>
+                <span class="dash-stock__variant">Talle {{ variante.talle }} · {{ variante.color }}</span>
+              </div>
+              <span class="dash-stock__qty">{{ variante.stock }} u.</span>
+              {% if variante.stock == 0 %}
+                <span class="dash-chip dash-chip--danger">Agotado</span>
+              {% else %}
+                <span class="dash-chip dash-chip--warning">Stock bajo</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        <a class="dash-link dash-panel__footer" href="{% url 'stock_bajo' %}">
+          {% if stock_bajo.cantidad > stock_bajo.variantes|length %}Ver las {{ stock_bajo.cantidad }} variantes →{% else %}Ver stock bajo →{% endif %}
+        </a>
+      {% else %}
+        <p class="dash-empty"><strong>No hay variantes con stock bajo.</strong>Todas las variantes activas tienen stock suficiente.</p>
+      {% endif %}
+    </section>
+
+  </div>
+
+  {# D. Últimas ventas. #}
+  <section class="dash-panel" aria-labelledby="dash-ventas-titulo">
+    <header class="dash-panel__header">
+      <h2 class="dash-panel__title" id="dash-ventas-titulo">Últimas ventas</h2>
+      <a class="dash-link" href="{% url 'historial_ventas' %}">Ver historial →</a>
+    </header>
+    {% if ultimas_ventas %}
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th scope="col">N.º</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Registró</th>
+              <th scope="col" class="dash-num">Importe</th>
+              <th scope="col"><span class="dash-sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for venta in ultimas_ventas %}
+              <tr>
+                <td class="dash-strong">#{{ venta.pk }}</td>
+                <td>{{ venta.fecha|date:"d/m/Y" }} <span class="dash-muted">{{ venta.fecha|date:"H:i" }}</span></td>
+                <td>{{ venta.usuario|default:"Sin usuario" }}</td>
+                <td class="dash-num dash-strong">${{ venta.total|floatformat:2 }}</td>
+                <td class="dash-actions"><a class="dash-link" href="{% url 'detalle_venta' venta.pk %}" aria-label="Ver detalle de la venta {{ venta.pk }}">Ver detalle</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="dash-empty"><strong>Todavía no hay ventas registradas.</strong>Las últimas cinco ventas van a aparecer acá.</p>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

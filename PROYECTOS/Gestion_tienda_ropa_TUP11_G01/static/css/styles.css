@@ -1,0 +1,1006 @@
+/*
+ * Hoja de estilos compartida — Gestión de Tienda.
+ * Basada en GUIA_ESTILOS.md. Los tokens se definen solo aquí (sección 9).
+ *
+ * Índice:
+ *   1. Tokens
+ *   2. Base
+ *   3. Estructura (app-shell, barra lateral, contenido)
+ *   4. Navegación
+ *   5. Mensajes
+ *   6. Sesión (pantalla de login, botón "Salir" y página 403)
+ *   7. Adaptación a pantallas chicas
+ *   8. Movimiento reducido
+ *   9. Dashboard (usuarios/templates/usuarios/dashboard.html, clases dash-*)
+ */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+
+:root {
+  --color-primary: #243B53;
+  --color-accent: #C46A4A;
+  --color-bg: #F2F4F7;
+  --color-surface: #FFFFFF;
+  --color-sidebar: #DBE7EF;
+  --color-text: #243B53;
+  --color-muted: #718096;
+  --color-border: #E6EAF0;
+  --color-success: #26734D;
+  --color-success-bg: #E8F4EC;
+  --color-warning: #A35C14;
+  --color-warning-bg: #FFF3DF;
+  --color-danger: #B42318;
+  --color-danger-bg: #FDECEC;
+
+  --radius-card: 12px;
+  --radius-control: 7px;
+  --shadow-card: 0 1px 3px rgb(36 59 83 / 8%);
+  --content-max-width: 1440px;
+
+  --sidebar-width: 240px;
+}
+
+/* 2. Base ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.software-credit {
+  position: fixed;
+  right: 18px;
+  bottom: 12px;
+  z-index: 20;
+  color: #718096;
+  font-size: 10px;
+  letter-spacing: .025em;
+  line-height: 1.4;
+  opacity: .78;
+  pointer-events: none;
+}
+
+.software-credit strong {
+  color: #526579;
+  font-weight: 700;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+/* Los controles de formulario no heredan la fuente por defecto: la forzamos
+   para que usen la tipografía de la guía (sección 3). */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Foco visible para teclado (sección 8): se reemplaza el outline, no se elimina. */
+:focus-visible {
+  outline: 3px solid rgb(196 106 74 / 45%);
+  outline-offset: 2px;
+}
+
+/* Enlace "Saltar al contenido": oculto hasta que recibe foco con Tab. */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 8px 16px;
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: #fff;
+  transform: translateY(-150%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* 3. Estructura ------------------------------------------------------------ */
+
+/* Dos columnas: barra lateral fija a la izquierda y contenido a la derecha. */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* La barra queda visible al hacer scroll (sticky) sin tapar el contenido. */
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  height: 100vh;
+  padding: 24px 16px;
+  overflow-y: auto;
+  background: var(--color-sidebar);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.brand-text strong,
+.brand-text small {
+  display: block;
+}
+
+.brand-text strong {
+  font-size: 14px;
+  letter-spacing: .07em;
+}
+
+.brand-text small {
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 16px 8px 0;
+  border-top: 1px solid rgb(36 59 83 / 13%);
+}
+
+.avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.sidebar-user {
+  min-width: 0;
+}
+
+.sidebar-user strong,
+.sidebar-user small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-user strong {
+  color: var(--color-primary);
+  font-size: 13px;
+}
+
+.sidebar-user small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.main-content {
+  min-width: 0;
+  padding: 32px;
+}
+
+/* Quitamos el outline solo del contenedor que recibe el foco del skip-link. */
+.main-content:focus {
+  outline: none;
+}
+
+.content-wrap {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+/* 4. Navegación ------------------------------------------------------------ */
+
+.side-nav__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  color: #4B5F73;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* text-decoration: none también en hover, para que un "a:hover { underline }"
+   del CSS propio de una pantalla no subraye el menú. */
+a.nav-link:hover {
+  background: rgb(255 255 255 / 55%);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+/* Sección activa (sección 5): superficie blanca, indicador de acento y semibold. */
+.nav-link.is-active {
+  border-left-color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Sección sin ruta todavía: se ve pero no es un enlace. */
+.nav-link.is-disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.nav-link.is-active .nav-icon {
+  color: var(--color-accent);
+}
+
+.nav-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 60%);
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 5. Mensajes (sección 6, "Mensajes") ------------------------------------- */
+
+.messages {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.alert {
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: 14px;
+}
+
+.alert--info {
+  border-color: #CBDCE8;
+  background: #EDF5FA;
+  color: var(--color-primary);
+}
+
+.alert--success {
+  border-color: #C9E5D3;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.alert--warning {
+  border-color: #F1DFBD;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.alert--error {
+  border-color: #F2C9C5;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* 6. Sesión ---------------------------------------------------------------- */
+
+/* Botón "Salir" del pie de la barra lateral (formulario POST de logout). */
+.logout-form {
+  margin: 0 0 0 auto;
+}
+
+.logout-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: #4B5F73;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  border-color: rgb(36 59 83 / 13%);
+  background: rgb(255 255 255 / 55%);
+  color: var(--color-primary);
+}
+
+/* Pantalla de login: tarjeta centrada sobre el fondo general. */
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  padding: 24px 16px;
+  place-items: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.auth-brand {
+  margin-bottom: 24px;
+  padding: 0;
+}
+
+.auth-title {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 22px;
+}
+
+.auth-subtitle {
+  margin: 4px 0 20px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.auth-card .alert {
+  margin-bottom: 16px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 16px;
+}
+
+/* Etiqueta arriba del campo (sección 6, "Formularios"). */
+.auth-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+/* Botón primario (sección 6, "Botones"): una sola acción principal. */
+.auth-submit {
+  min-height: 42px;
+  margin-top: 4px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-submit:hover {
+  background: #AD5B3D;
+}
+
+/* Página 403 "No tenés permiso" (templates/403.html). */
+.error-card {
+  max-width: 560px;
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.error-code {
+  margin: 0 0 4px;
+  color: var(--color-danger);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.error-title {
+  margin: 0 0 8px;
+  color: var(--color-primary);
+  font-size: 22px;
+}
+
+.error-text {
+  margin: 0 0 20px;
+  color: var(--color-muted);
+}
+
+.error-link {
+  font-weight: 600;
+}
+
+/* 7. Pantallas chicas (sección 5: menú compacto que no tape el contenido) -- */
+
+@media (max-width: 768px) {
+  /* Una sola columna: la barra pasa arriba como encabezado. */
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: static;
+    gap: 12px;
+    height: auto;
+    padding: 12px 16px;
+    overflow: visible;
+  }
+
+  .brand {
+    padding: 0;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Menú horizontal desplazable: no se superpone con el contenido. */
+  .side-nav__list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .nav-link {
+    min-height: 40px;
+    padding: 0 12px;
+    border-bottom: 3px solid transparent;
+    border-left: 0;
+    white-space: nowrap;
+  }
+
+  .nav-link.is-active {
+    border-bottom-color: var(--color-accent);
+  }
+
+  /* El pie de la barra se muestra compacto arriba a la derecha (inicial del
+     usuario + "Salir"), para que se pueda cerrar sesión también en el celular. */
+  .sidebar {
+    position: relative;
+  }
+
+  .sidebar-footer {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .sidebar-user {
+    display: none;
+  }
+
+  .main-content {
+    padding: 24px 16px;
+  }
+}
+
+/* 8. Movimiento reducido (sección 8) -------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* 9. Dashboard ------------------------------------------------------------- */
+/* Todas las clases empiezan con "dash-" y cuelgan de .dash: no afectan otras
+   pantallas. Reproducen el aspecto de las tablas y chips de Ventas usando los
+   tokens de la sección 1. */
+
+.dash {
+  display: grid;
+  gap: 24px;
+}
+
+/* Encabezado de página */
+.dash-header {
+  margin-bottom: 2px;
+}
+
+.dash-eyebrow {
+  margin: 0 0 8px;
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.dash-title {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: clamp(23px, 2.5vw, 28px);
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+.dash-subtitle {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* Enlace de navegación secundaria (sección 6, "Botones": enlace) */
+.dash-link {
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dash-link:hover {
+  text-decoration: underline;
+}
+
+/* A. Tarjetas de resumen: mismo alto, padding y jerarquía (sección 6) */
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dash-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 24px;
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.dash-kpi__label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.dash-kpi__value {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.dash-kpi__detail {
+  margin: 0;
+  color: #4B5F73;
+  font-size: 14px;
+}
+
+.dash-kpi__detail strong {
+  color: var(--color-primary);
+}
+
+.dash-kpi .dash-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* Paneles (sección 4: dos columnas en escritorio, apilados en móvil) */
+.dash-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.dash-panel {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.dash-panel__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dash-panel__title {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.dash-panel__meta {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dash-panel__footer {
+  display: inline-block;
+  margin-top: 14px;
+}
+
+/* Estado vacío (sección 11: siempre hay un mensaje cuando no hay datos) */
+.dash-empty {
+  margin: 0;
+  padding: 28px 16px;
+  border-radius: 10px;
+  background: #F8FAFB;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.dash-empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-primary);
+  font-size: 14px;
+}
+
+/* B. Ranking de productos más vendidos */
+.dash-ranking {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-ranking__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #EDF0F3;
+}
+
+.dash-ranking__item:last-child {
+  border-bottom: 0;
+}
+
+.dash-ranking__pos {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #EDF2F7;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dash-ranking__item:first-child .dash-ranking__pos {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.dash-ranking__info {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dash-ranking__name {
+  overflow: hidden;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Barra proporcional a las unidades del primero (decorativa: el número va al lado). */
+.dash-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #EDF2F7;
+}
+
+.dash-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgb(196 106 74 / 70%);
+}
+
+.dash-ranking__units {
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* C. Stock bajo */
+.dash-stock {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-stock__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #EDF0F3;
+}
+
+.dash-stock__item:last-child {
+  border-bottom: 0;
+}
+
+.dash-stock__info {
+  display: grid;
+  min-width: 0;
+}
+
+.dash-stock__name {
+  overflow: hidden;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-stock__variant {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.dash-stock__qty {
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Chips de estado (sección 6, "Etiquetas de estado"): fondo suave, píldora y texto. */
+.dash-chip {
+  display: inline-flex;
+  justify-self: start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dash-chip--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.dash-chip--danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* D. Tabla de últimas ventas (sección 6, "Tablas") */
+/* position: relative contiene al texto oculto .dash-sr-only (absoluto): sin
+   esto se escapa del recorte y ensancha la página en celulares. */
+.dash-table-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.dash-table th {
+  padding: 11px 14px;
+  background: #F4F6F8;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dash-table th:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.dash-table th:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.dash-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #EDF0F3;
+  color: #40556B;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dash-table tbody tr:hover {
+  background: #FBFCFD;
+}
+
+.dash-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dash-strong {
+  color: var(--color-primary) !important;
+  font-weight: 700;
+}
+
+.dash-muted {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.dash-actions {
+  text-align: right;
+}
+
+/* Texto solo para lectores de pantalla. */
+.dash-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Tablets: los paneles se apilan. */
+@media (max-width: 1024px) {
+  .dash-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Celulares: tarjetas apiladas y menos padding. La tabla se desplaza en horizontal. */
+@media (max-width: 600px) {
+  .dash {
+    gap: 16px;
+  }
+
+  .dash-kpis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .dash-kpi {
+    padding: 18px;
+  }
+
+  .dash-panel {
+    padding: 16px;
+  }
+
+  .dash-panel__header {
+    flex-wrap: wrap;
+  }
+
+  .dash-table th,
+  .dash-table td {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}

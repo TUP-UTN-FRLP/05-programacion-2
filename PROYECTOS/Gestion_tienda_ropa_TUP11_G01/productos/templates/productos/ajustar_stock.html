@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ajustar stock{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'productos/productos.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <!-- ENCABEZADO -->
+
+    <div class="encabezado-formulario">
+
+        <div>
+            <p class="seccion-titulo">
+                GESTIÓN DE INVENTARIO
+            </p>
+
+            <h1>Ajustar stock</h1>
+
+            <p class="descripcion-pagina">
+                Corregí las cantidades de mercadería cuando
+                el stock registrado no coincide con las existencias reales.
+            </p>
+        </div>
+
+        <a href="{% url 'lista_productos' %}" class="boton-volver">
+            ← Volver a productos
+        </a>
+
+    </div>
+
+
+    <!-- TARJETA DEL FORMULARIO -->
+
+    <div class="formulario-tarjeta">
+
+        <div class="formulario-encabezado">
+
+            <h2>Información del ajuste</h2>
+
+            <p>
+                Seleccioná una variante e indicá la cantidad
+                real de unidades disponibles.
+            </p>
+
+        </div>
+
+
+        <!-- FORMULARIO -->
+
+        <form method="POST" class="formulario-producto">
+
+            {% csrf_token %}
+
+            <!-- ERRORES GENERALES -->
+
+            {% if formulario.non_field_errors %}
+
+                <div class="errores-formulario">
+                    {{ formulario.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+
+            <!-- CAMPOS -->
+
+            {% for campo in formulario %}
+
+                {% if campo.is_hidden %}
+
+                    {{ campo }}
+
+                {% else %}
+
+                    <div class="campo-formulario">
+
+                        <label for="{{ campo.id_for_label }}">
+
+                            {{ campo.label }}
+
+                            {% if campo.field.required %}
+                                <span class="campo-obligatorio">*</span>
+                            {% endif %}
+
+                        </label>
+
+                        {{ campo }}
+
+                        {% if campo.help_text %}
+
+                            <small class="ayuda-campo">
+                                {{ campo.help_text }}
+                            </small>
+
+                        {% endif %}
+
+                        {% if campo.errors %}
+
+                            <div class="error-campo">
+                                {{ campo.errors }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+
+            <!-- AVISO INFORMATIVO -->
+
+            <div class="aviso-variante">
+
+                <strong>¿Cómo funciona el ajuste de stock?</strong>
+
+                <p>
+                    El sistema actualizará el stock de la variante
+                    con la cantidad real que ingreses.
+                </p>
+
+                <p>
+                    Por ejemplo, si actualmente hay 20 unidades
+                    registradas y encontrás solamente 17,
+                    el stock se ajustará a 17.
+                </p>
+
+                <p>
+                    La diferencia quedará registrada en el
+                    historial de movimientos de inventario.
+                </p>
+
+            </div>
+
+
+            <!-- BOTONES -->
+
+            <div class="acciones-formulario">
+
+                <a
+                    href="{% url 'lista_productos' %}"
+                    class="boton-cancelar"
+                >
+                    Cancelar
+                </a>
+
+                <button
+                    type="submit"
+                    class="boton-guardar"
+                >
+                    Guardar ajuste
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ACCESO AL HISTORIAL -->
+
+    <div class="categorias-pie">
+
+        <a
+            href="{% url 'historial_movimientos' %}"
+            class="boton-volver"
+        >
+            Ver historial de movimientos →
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

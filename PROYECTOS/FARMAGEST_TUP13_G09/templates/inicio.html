@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static navegacion_tags %}
+
+{% block titulo %}Panel de Inicio | FarmaGest{% endblock %}
+
+{% block content %}
+<section class="hero-farmagest bg-white border rounded-4 shadow-sm p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 mb-3">
+                <i class="bi bi-shield-check me-1"></i> Sistema Integral de Farmacia
+            </span>
+            <h1 class="display-6 fw-bold text-dark mb-2">Bienvenido a FarmaGest</h1>
+            <p class="lead text-secondary mb-4">
+                Control ágil, preciso y seguro del inventario farmacéutico. Administrá medicamentos, proveedores y movimientos de stock en un solo lugar.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                {% url_segura 'medicamentos:lista' as url_medicamentos %}
+                {% if url_medicamentos %}
+                <a href="{{ url_medicamentos }}" class="btn btn-success px-4">
+                    <i class="bi bi-capsule me-1"></i> Ver Medicamentos
+                </a>
+                {% endif %}
+                {% url_segura 'movimientos:lista' as url_movimientos %}
+                {% if url_movimientos %}
+                <a href="{{ url_movimientos }}" class="btn btn-outline-dark px-4">
+                    <i class="bi bi-arrow-left-right me-1"></i> Registrar Movimiento
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-5 text-center">
+            <div class="p-4 rounded-4 bg-light border">
+                <img src="{% static 'img/logo-farmagest.png' %}" alt="Logo FarmaGest" class="img-fluid" style="max-height: 130px;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted small text-uppercase fw-semibold mb-1">Total Medicamentos</p>
+                    <h2 class="fw-bold mb-0">{{ total_medicamentos }}</h2>
+                </div>
+                <div class="rounded-3 bg-success-subtle text-success p-3 fs-3">
+                    <i class="bi bi-capsule"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted small text-uppercase fw-semibold mb-1">Total Proveedores</p>
+                    <h2 class="fw-bold mb-0">{{ total_proveedores }}</h2>
+                </div>
+                <div class="rounded-3 bg-primary-subtle text-primary p-3 fs-3">
+                    <i class="bi bi-truck"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted small text-uppercase fw-semibold mb-1">Bajo Stock Mínimo</p>
+                    <h2 class="fw-bold mb-0 {% if cantidad_stock_bajo > 0 %}text-danger{% endif %}">{{ cantidad_stock_bajo }}</h2>
+                </div>
+                <div class="rounded-3 {% if cantidad_stock_bajo > 0 %}bg-danger-subtle text-danger{% else %}bg-secondary-subtle text-secondary{% endif %} p-3 fs-3">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+        <h5 class="mb-0 fw-semibold">
+            <i class="bi bi-bell text-danger me-2"></i>Alertas de Stock Mínimo
+        </h5>
+        <span class="badge {% if cantidad_stock_bajo > 0 %}bg-danger{% else %}bg-success{% endif %}">
+            {{ cantidad_stock_bajo }} producto{{ cantidad_stock_bajo|pluralize }}
+        </span>
+    </div>
+    <div class="card-body">
+        {% if medicamentos_bajo_minimo %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Medicamento</th>
+                        <th class="text-center">Stock Actual</th>
+                        <th class="text-center">Stock Mínimo</th>
+                        <th class="text-end">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for med in medicamentos_bajo_minimo %}
+                    <tr>
+                        <td class="fw-medium">{{ med.nombre }}</td>
+                        <td class="text-center fw-bold text-danger">{{ med.stock }}</td>
+                        <td class="text-center">{{ med.stock_minimo }}</td>
+                        <td class="text-end">
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Reponer stock</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-success mb-0 d-flex align-items-center">
+            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+            <span>Todos los medicamentos cuentan con stock por encima del mínimo establecido.</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

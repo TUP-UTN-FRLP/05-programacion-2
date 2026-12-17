@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% comment %}
+  Plantilla común para todos los formularios de alta y modificación.
+  Cada formulario la extiende y completa los bloques titulo y url_cancelar.
+{% endcomment %}
+
+{% block contenido %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <h1 class="h3 mb-3">{% block encabezado %}{% endblock %}</h1>
+      <form method="post" class="tarjeta p-4" novalidate>
+        {% csrf_token %}
+        {% include 'includes/campos_form.html' %}
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primario"><i class="bi bi-check-lg"></i> Guardar</button>
+          <a href="{% block url_cancelar %}{% url 'inicio' %}{% endblock %}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

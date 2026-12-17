@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load l10n %}{# unlocalize: el año en URLs y campos ocultos va como 2027, no 2.027 #}
+
+{% block titulo %}Generar expensas del mes{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Expensas</p>{% endblock %}
+{% block encabezado_titulo %}Generar expensas del mes{% endblock %}
+{% block encabezado_subtitulo %}Prorratea los gastos del período entre las unidades según su porcentaje. Las que ya tienen expensa del período se saltean.{% endblock %}
+
+{% block contenido %}
+  <div class="row g-3">
+    <div class="col-12 col-lg-5">
+      {# Paso 1: elegir el período y revisar sus gastos (GET, no cambia nada) #}
+      <form method="get" class="card card-body mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-6">
+            <label class="form-label" for="{{ selector.mes.id_for_label }}">Mes</label>
+            {{ selector.mes }}
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="{{ selector.anio.id_for_label }}">Año</label>
+            {{ selector.anio }}
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search"></i>Ver gastos del período</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="card-titulo">Gastos de {{ periodo }}</h2>
+          <a href="{% url 'expensas:gastos' %}?mes={{ mes|unlocalize }}&amp;anio={{ anio|unlocalize }}" class="btn btn-sm btn-light"><i class="bi bi-wallet2"></i>Ir a Gastos</a>
+        </div>
+        {% if gastos %}
+          <div class="table-responsive">
+            <table class="table tabla">
+              <thead><tr><th>Concepto</th><th class="text-end">Monto</th></tr></thead>
+              <tbody>
+                {% for gasto in gastos %}
+                  <tr><td>{{ gasto.concepto }}</td><td class="monto">${{ gasto.monto }}</td></tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr><td>Total del período</td><td class="monto">${{ total_gastos }}</td></tr>
+              </tfoot>
+            </table>
+          </div>
+        {% else %}
+          {% include 'includes/vacio.html' with icono='wallet2' titulo='No hay gastos cargados en este período' texto='Cargalos en Gastos antes de generar las expensas.' %}
+        {% endif %}
+
+        {# Paso 2: confirmar (POST con CSRF). El período viaja oculto: es el que se está mirando. #}
+        <form method="post" class="card-body" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="mes" value="{{ mes|unlocalize }}">
+          <input type="hidden" name="anio" value="{{ anio|unlocalize }}">
+          {% for error in form.non_field_errors %}
+            <div class="alert alert-danger">{{ error }}</div>
+          {% endfor %}
+          {% for campo in form %}
+            {% for error in campo.errors %}
+              <div class="alert alert-danger">{{ campo.label }}: {{ error }}</div>
+            {% endfor %}
+          {% endfor %}
+          {% if emitido %}
+            <p class="dato-secundario">Este período ya tiene expensas generadas: solo se crearán las de las unidades que todavía no tengan.</p>
+          {% endif %}
+          {% url 'expensas:lista' as url_volver %}
+          {% if gastos %}
+            {% include 'includes/botones_form.html' with volver=url_volver texto='Generar expensas de '|add:periodo %}
+          {% else %}
+            <div class="form-botones">
+              <button type="submit" class="btn btn-primary" disabled><i class="bi bi-check-lg"></i>Generar</button>
+              <a href="{{ url_volver }}" class="btn btn-light">Cancelar</a>
+            </div>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="card">
+        <div class="card-header"><h2 class="card-titulo">Unidades y porcentajes</h2></div>
+        {% if unidades %}
+          <div class="table-responsive">
+            <table class="table tabla">
+              <thead><tr><th>Unidad</th><th>Titular</th><th class="text-end">Porcentaje</th></tr></thead>
+              <tbody>
+                {% for unidad in unidades %}
+                  <tr>
+                    <td>{{ unidad }}</td>
+                    <td>{{ unidad.titular.nombre }}</td>
+                    <td class="monto">{{ unidad.porcentaje }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr><td colspan="2">Total</td><td class="monto">{{ suma_porcentajes }}%</td></tr>
+              </tfoot>
+            </table>
+          </div>
+        {% else %}
+          {% url 'unidades:crear' as url_crear %}
+          {% include 'includes/vacio.html' with icono='door-open' titulo='No hay unidades cargadas' url=url_crear accion='Nueva unidad' %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

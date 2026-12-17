@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Eliminar producto{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'productos/productos.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <!-- ENCABEZADO -->
+
+    <div class="encabezado-formulario">
+
+        <div>
+            <p class="seccion-titulo">
+                GESTIÓN DE PRODUCTOS
+            </p>
+
+            <h1>Eliminar producto</h1>
+
+            <p class="descripcion-pagina">
+                Confirmá si querés eliminar este producto del sistema.
+            </p>
+        </div>
+
+        <a href="{% url 'lista_productos' %}" class="boton-volver">
+            ← Volver a productos
+        </a>
+
+    </div>
+
+
+    <!-- TARJETA DE CONFIRMACIÓN -->
+
+    <div class="confirmacion-tarjeta">
+
+        <div class="confirmacion-icono">
+            !
+        </div>
+        <!-- MENSAJE DE ERROR -->
+
+    {% if error %}
+
+    <div class="mensaje-error-eliminacion">
+
+        <strong>⚠ No se pudo eliminar el producto</strong>
+
+        <p>
+            {{ error }}
+        </p>
+
+        <p>
+            Podés desactivar el producto para conservar
+            sus variantes y su historial de inventario.
+        </p>
+
+    </div>
+
+{% endif %}
+
+        <h2>¿Estás seguro de eliminar este producto?</h2>
+
+        <p class="confirmacion-descripcion">
+            Estás por eliminar el siguiente producto:
+        </p>
+
+
+        <!-- INFORMACIÓN DEL PRODUCTO -->
+
+        <div class="confirmacion-detalle">
+
+            <p>
+                <strong>Producto:</strong>
+                {{ producto.nombre }}
+            </p>
+
+            <p>
+                <strong>Categoría:</strong>
+                {{ producto.categoria.nombre }}
+            </p>
+
+            <p>
+                <strong>Precio de venta:</strong>
+                ${{ producto.precio_venta }}
+            </p>
+
+        </div>
+
+
+        <!-- ADVERTENCIA -->
+
+        <div class="confirmacion-advertencia">
+
+            <strong>Atención</strong>
+
+            <p>
+                Esta acción eliminará el producto del sistema.
+
+                Si tiene variantes u otros registros asociados
+                que impidan su eliminación, el sistema no
+                permitirá borrarlo.
+            </p>
+
+        </div>
+
+
+        <!-- FORMULARIO DE CONFIRMACIÓN -->
+
+        <form method="POST" class="confirmacion-formulario">
+
+            {% csrf_token %}
+
+            <div class="confirmacion-acciones">
+
+                <a href="{% url 'lista_productos' %}"
+                   class="boton-cancelar">
+                    Cancelar
+                </a>
+
+                <button type="submit"
+                        class="boton-eliminar-definitivo">
+                    Sí, eliminar producto
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

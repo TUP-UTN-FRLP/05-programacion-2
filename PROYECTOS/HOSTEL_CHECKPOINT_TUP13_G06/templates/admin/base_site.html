@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Administración de CHECKPOINT{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+<style>body, .module, input, select, textarea, button { font-family: "Outfit", system-ui, "Segoe UI", sans-serif; }</style>
+<meta name="color-scheme" content="dark">
+{% endblock %}
+
+{% block dark-mode-vars %}{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" class="cp-admin-marca">
+    <img src="{% static 'img/isotipo.svg' %}" alt="" width="28" height="28">
+    <strong>CHECKPOINT</strong>
+    <small>Administración</small>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

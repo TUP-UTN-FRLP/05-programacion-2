@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Stock bajo{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'productos/productos.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <!-- ENCABEZADO -->
+
+    <div class="sb-encabezado">
+
+        <div>
+            <p class="seccion-titulo">
+                GESTIÓN DE INVENTARIO
+            </p>
+
+            <h1>Productos con stock bajo</h1>
+
+            <p class="descripcion-pagina">
+                Consultá las variantes que tienen pocas unidades
+                disponibles o que necesitan reposición.
+            </p>
+        </div>
+
+        <a href="{% url 'ingresar_stock' %}"
+           class="sb-boton-principal">
+            + Registrar ingreso
+        </a>
+
+    </div>
+
+
+    <!-- TARJETA PRINCIPAL -->
+
+    <div class="sb-tarjeta">
+
+        <div class="formulario-encabezado">
+
+            <h2>Control de existencias</h2>
+
+            <p>
+                Se muestran las variantes de productos activos
+                que tienen 5 unidades o menos.
+            </p>
+
+        </div>
+
+
+        <!-- TABLA -->
+
+        <div class="sb-tabla-contenedor">
+
+            <table class="sb-tabla">
+
+                <thead>
+
+                    <tr>
+                        <th>Producto</th>
+                        <th>Categoría</th>
+                        <th>Talle</th>
+                        <th>Color</th>
+                        <th>Stock actual</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for variante in variantes %}
+
+                    <tr>
+
+                        <!-- PRODUCTO -->
+
+                        <td>
+                            <strong>
+                                {{ variante.producto.nombre }}
+                            </strong>
+                        </td>
+
+
+                        <!-- CATEGORÍA -->
+
+                        <td>
+                            {{ variante.producto.categoria.nombre }}
+                        </td>
+
+
+                        <!-- TALLE -->
+
+                        <td>
+                            {{ variante.talle }}
+                        </td>
+
+
+                        <!-- COLOR -->
+
+                        <td>
+                            {{ variante.color }}
+                        </td>
+
+
+                        <!-- STOCK -->
+
+                        <td>
+
+                            {% if variante.stock == 0 %}
+
+                                <span class="sb-stock-cero">
+                                    {{ variante.stock }} unidades
+                                </span>
+
+                            {% else %}
+
+                                <span class="sb-stock-bajo">
+                                    {{ variante.stock }} unidades
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ESTADO -->
+
+                        <td>
+
+                            {% if variante.stock == 0 %}
+
+                                <span class="sb-estado-agotado">
+                                    Agotado
+                                </span>
+
+                            {% else %}
+
+                                <span class="sb-estado-bajo">
+                                    Stock bajo
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACCIONES -->
+
+                        <td>
+
+                            <div class="sb-acciones">
+
+                                <a href="{% url 'ingresar_stock' %}"
+                                   class="sb-boton-reponer">
+                                    Reponer
+                                </a>
+
+                                <a href="{% url 'editar_variante' variante.id %}"
+                                   class="sb-boton-editar">
+                                    Editar
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="sb-sin-resultados">
+
+                            <strong>
+                                No hay variantes con stock bajo.
+                            </strong>
+
+                            <p>
+                                Todas las variantes de productos activos
+                                tienen más de 5 unidades disponibles.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOTONES INFERIORES -->
+
+    <div class="sb-pie">
+
+        <a href="{% url 'lista_productos' %}"
+           class="sb-boton-secundario">
+            ← Volver a productos
+        </a>
+
+        <a href="{% url 'historial_movimientos' %}"
+           class="sb-boton-secundario">
+            Ver historial de movimientos
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo }} | Alquiler de Canchas{% endblock %}
+
+{% block contenido %}
+<div class="pagina-cabecera form-cabecera">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p>Completá los datos del usuario.</p>
+    </div>
+    <a class="enlace-volver" href="{% url 'usuarios:lista' %}">← Volver a usuarios</a>
+</div>
+
+<section class="form-card">
+    <form method="post" class="formulario formulario-amplio">
+        {% csrf_token %}
+        {% if formulario.non_field_errors %}<div class="form-errores">{{ formulario.non_field_errors }}</div>{% endif %}
+        <div class="form-seccion"><div class="form-seccion-titulo"><h2>Datos personales</h2><p>Información de contacto y acceso del usuario.</p></div><div class="form-grilla">
+        {% for campo in formulario %}
+            <div class="campo{% if campo.name == 'email' or campo.name == 'rol' or campo.name == 'is_active' %} campo-ancho-completo{% endif %}">
+                {{ campo.label_tag }}{{ campo }}
+                {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        </div></div>
+        <div class="formulario-acciones formulario-acciones-derecha">
+            <a class="boton boton-secundario" href="{% url 'usuarios:lista' %}">Cancelar</a><button id="boton-guardar" class="boton" type="submit" disabled>{{ boton }}</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const formulario = document.querySelector('.formulario');
+    const botonGuardar = document.querySelector('#boton-guardar');
+
+    function actualizarBotonGuardar() {
+        botonGuardar.disabled = !formulario.checkValidity();
+    }
+
+    formulario.addEventListener('input', actualizarBotonGuardar);
+    formulario.addEventListener('change', actualizarBotonGuardar);
+
+    const campoFechaNacimiento = document.querySelector('#id_fecha_nacimiento');
+    campoFechaNacimiento.addEventListener('input', function () {
+        const numeros = this.value.replace(/\D/g, '').slice(0, 8);
+        let fecha = numeros.slice(0, 2);
+
+        if (numeros.length > 2) {
+            fecha += '/' + numeros.slice(2, 4);
+        }
+        if (numeros.length > 4) {
+            fecha += '/' + numeros.slice(4, 8);
+        }
+
+        this.value = fecha;
+        actualizarBotonGuardar();
+    });
+    actualizarBotonGuardar();
+</script>
+{% endblock %}

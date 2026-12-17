@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Eliminar categoría{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'productos/productos.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <!-- ENCABEZADO -->
+
+    <div class="encabezado-formulario">
+
+        <div>
+            <p class="seccion-titulo">
+                GESTIÓN DE PRODUCTOS
+            </p>
+
+            <h1>Eliminar categoría</h1>
+
+            <p class="descripcion-pagina">
+                Confirmá si querés eliminar esta categoría.
+            </p>
+        </div>
+
+        <a href="{% url 'lista_categorias' %}" class="boton-volver">
+            ← Volver a categorías
+        </a>
+
+    </div>
+
+
+    <!-- TARJETA DE CONFIRMACIÓN -->
+
+    <div class="confirmacion-tarjeta">
+
+        <div class="confirmacion-icono">
+            !
+        </div>
+
+        <h2>¿Estás seguro de eliminar esta categoría?</h2>
+
+        <p class="confirmacion-descripcion">
+            Estás por eliminar la siguiente categoría:
+        </p>
+
+
+        <!-- INFORMACIÓN -->
+
+        <div class="confirmacion-detalle">
+
+            <p>
+                <strong>Nombre:</strong>
+                {{ categoria.nombre }}
+            </p>
+
+            <p>
+                <strong>Descripción:</strong>
+                {{ categoria.descripcion|default:"Sin descripción" }}
+            </p>
+
+        </div>
+
+
+        <!-- ADVERTENCIA -->
+
+        <div class="confirmacion-advertencia">
+
+            <strong>Atención</strong>
+
+            <p>
+                No se puede eliminar una categoría
+                que tenga productos asociados.
+
+                Primero deberás eliminar o reasignar
+                esos productos a otra categoría.
+            </p>
+
+        </div>
+
+
+        <!-- FORMULARIO -->
+
+        <form method="POST" class="confirmacion-formulario">
+
+            {% csrf_token %}
+
+            <div class="confirmacion-acciones">
+
+                <a href="{% url 'lista_categorias' %}"
+                   class="boton-cancelar">
+                    Cancelar
+                </a>
+
+                <button type="submit"
+                        class="boton-eliminar-definitivo">
+                    Sí, eliminar categoría
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

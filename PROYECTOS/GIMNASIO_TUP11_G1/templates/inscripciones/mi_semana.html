@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi semana{% endblock %}
+{% block encabezado %}Hola, {{ user.socio.nombre }}{% endblock %}
+
+{% block contenido %}
+<div id="mis-clases" data-tour-inicial>
+    <section class="proxima" data-tour="Acá ves cuál es tu próxima clase.">
+        {% if proxima %}
+        <strong>{{ proxima.clase.horario|time:"H:i" }}</strong>
+        <div>
+            <p>Tu próxima clase</p>
+            <h2>{{ proxima.cuando }} tenés {{ proxima.clase.actividad }}</h2>
+        </div>
+        {% else %}
+        <div>
+            <p>Tu semana está libre</p>
+            <h2>Elegí tu primera clase</h2>
+        </div>
+        {% endif %}
+        <a href="{% url 'clases_disponibles' %}" class="btn btn-primary">Sumar una clase</a>
+    </section>
+    {% if sin_dias %}
+    <p class="sin-dias">
+        Sin día asignado, consultá en recepción:
+        {% for clase in sin_dias %}<a href="{% url 'cancelar' clase.pk %}" data-modal>{{ clase.actividad }} {{ clase.horario|time:"H:i" }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% endif %}
+    <ol class="agenda" data-tour="Tus clases de cada día, que se repiten todas las semanas. Tocá una si querés cancelarla.">
+        {% for numero, nombre, clases in semana %}
+        <li {% if numero == hoy %}aria-current="date"{% endif %}>
+            <h3>{{ nombre }}{% if numero == hoy %}, hoy{% endif %}</h3>
+            {% for clase in clases %}
+            <a href="{% url 'cancelar' clase.pk %}" data-modal title="Cancelar {{ clase.actividad }}"><strong>{{ clase.horario|time:"H:i" }}</strong> {{ clase.actividad }}</a>
+            {% empty %}
+            <p>Libre</p>
+            {% endfor %}
+        </li>
+        {% endfor %}
+    </ol>
+    <p class="nota">Tocá una clase si querés cancelarla.</p>
+</div>
+{% endblock %}

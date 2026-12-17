@@ -1,0 +1,43 @@
+{# Bandeja de tickets agrupada por estado. Recibe la variable "tickets". #}
+{% load tickets_extras %}
+<div class="bandeja mb-4">
+    {% for grupo in tickets|por_estado %}
+    <div class="bandeja-grupo estado-cab-{{ grupo.estado }}">
+        <i class="bi {{ grupo.icono }}"></i>{{ grupo.nombre }}<span class="bandeja-cuenta">{{ grupo.tickets|length }}</span>
+    </div>
+    {% for ticket in grupo.tickets %}
+    <a class="bandeja-fila estado-cab-{{ ticket.estado }}" href="{{ ticket.get_absolute_url }}" data-modal>
+        <span class="bandeja-icono" aria-hidden="true"><i class="bi {{ ticket.estado|icono_estado }}"></i></span>
+        <div class="bandeja-cuerpo">
+            <div class="bandeja-linea1">
+                <span class="bandeja-asunto">{{ ticket.asunto }}</span>
+                <span class="bandeja-numero">#{{ ticket.pk }}</span>
+                <span class="bandeja-categoria prioridad-cat-{{ ticket.categoria.prioridad }}" title="Prioridad {{ ticket.categoria.get_prioridad_display|lower }}">
+                    <i class="bi bi-flag-fill"></i>{{ ticket.categoria.nombre }}
+                </span>
+                <span class="visually-hidden">Estado: {{ ticket.get_estado_display }}</span>
+            </div>
+            {% if perfil.es_interno %}
+            <div class="bandeja-linea2"><span><i class="bi bi-person"></i> {{ ticket.usuario.nombre }}</span></div>
+            {% endif %}
+        </div>
+        <div class="bandeja-lado">
+            <span class="bandeja-fecha">{{ ticket.fecha|date:"d/m/Y · H:i" }}</span>
+            {% if ticket.asignado_a %}
+            <span class="bandeja-resp" title="{{ ticket.asignado_a.nombre }} ({{ ticket.asignado_a.rol }})">
+                <span class="bandeja-resp-nombre">{{ ticket.asignado_a.nombre }}</span>
+                <span class="bandeja-avatar soporte">{{ ticket.asignado_a.iniciales }}</span>
+            </span>
+            {% else %}
+            <span class="bandeja-resp">
+                <span class="bandeja-resp-nombre">Sin asignar</span>
+                <span class="bandeja-avatar vacio"><i class="bi bi-person"></i></span>
+            </span>
+            {% endif %}
+        </div>
+    </a>
+    {% endfor %}
+    {% empty %}
+    <p class="bandeja-vacia">No hay tickets para mostrar.</p>
+    {% endfor %}
+</div>

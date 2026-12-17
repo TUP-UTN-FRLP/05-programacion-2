@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Dar de baja inquilino{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Mis inquilinos</p>{% endblock %}
+{% block encabezado_titulo %}Dar de baja inquilino{% endblock %}
+{% block encabezado_subtitulo %}Su usuario queda desactivado y no puede volver a entrar{% endblock %}
+
+{% block contenido %}
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <form method="post" class="card card-body">
+      {% csrf_token %}
+      <div class="d-flex gap-3 align-items-start">
+        <span class="kpi-icono kpi-peligro"><i class="bi bi-person-x"></i></span>
+        <p class="mb-0">¿Seguro que querés dar de baja a <strong>{{ inquilino.nombre }}</strong>
+          ({{ inquilino.email }}) como inquilino de la unidad <strong>{{ inquilino.unidad }}</strong>?
+          Después vas a poder invitar a otra persona.</p>
+      </div>
+      <div class="form-botones">
+        <button type="submit" class="btn btn-danger"><i class="bi bi-person-x"></i>Sí, dar de baja</button>
+        <a href="{% url 'portal:mi_cuenta' %}" class="btn btn-light">Cancelar</a>
+      </div>
+    </form>
+  </div></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{% if object %}Editar propietario{% else %}Nuevo propietario{% endif %}{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Propietarios</p>{% endblock %}
+{% block encabezado_titulo %}{% if object %}Editar propietario{% else %}Nuevo propietario{% endif %}{% endblock %}
+{% block encabezado_subtitulo %}{% if object %}{{ object.nombre }}{% else %}Datos del titular{% endif %}{% endblock %}
+
+{% block contenido %}
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <form method="post" class="card card-body" novalidate>
+      {% csrf_token %}
+      {% include 'includes/campos_form.html' %}
+      {% url 'propietarios:lista' as url_volver %}
+      {% include 'includes/botones_form.html' with volver=url_volver %}
+    </form>
+  </div></div>
+{% endblock %}

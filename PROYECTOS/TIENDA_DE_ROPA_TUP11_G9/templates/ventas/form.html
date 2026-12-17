@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo }} | Tienda de ropa{% endblock %}
+
+{% block contenido %}
+    <h2>{{ titulo }}</h2>
+    <div class="caja">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Guardar</button>
+        </form>
+        <p class="acciones"><a href="{% url 'ventas:listar' %}">Cancelar</a></p>
+    </div>
+{% endblock %}

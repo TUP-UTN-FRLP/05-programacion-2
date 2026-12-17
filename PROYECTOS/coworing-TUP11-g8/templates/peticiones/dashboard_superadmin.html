@@ -1,0 +1,13 @@
+{% extends 'peticiones/dashboard_admin.html' %}
+
+{% block titulo %}Panel Superadministrador | NexoWork Coworking{% endblock %}
+
+{% block contenido %}
+<div class="alert alert-primary border-0 shadow-sm">
+    <strong>Panel de Superadministrador</strong>
+    <div class="small">
+        Desde aquí puede gestionar solicitudes, usuarios y la configuración institucional.
+    </div>
+</div>
+{{ block.super }}
+{% endblock %}

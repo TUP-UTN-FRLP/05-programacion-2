@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  Página "Prohibido" (error 403). Django la usa automáticamente cuando una vista
+  o un middleware lanza PermissionDenied; por ejemplo, usuarios.middleware
+  cuando el rol del usuario no tiene el permiso que exige la acción.
+  Django le pasa la variable "exception" con el motivo.
+{% endcomment %}
+
+{% block title %}Acceso denegado{% endblock %}
+
+{% block content %}
+  <section class="error-card" aria-labelledby="titulo-403">
+    <p class="error-code">Error 403</p>
+    <h1 id="titulo-403" class="error-title">No tenés permiso para esta acción</h1>
+    <p class="error-text">
+      {{ exception|default:"Tu usuario no tiene permiso para acceder a esta página." }}
+      Si necesitás hacerlo, pedíselo a un administrador del sistema.
+    </p>
+    {% if perms.productos.view_producto %}
+      <a class="error-link" href="{% url 'lista_productos' %}">Volver a productos</a>
+    {% endif %}
+  </section>
+{% endblock %}

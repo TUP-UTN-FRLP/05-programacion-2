@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Eliminar variante{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'productos/productos.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <div class="encabezado-formulario">
+        <div>
+            <p class="seccion-titulo">GESTIÓN DE PRODUCTOS</p>
+            <h1>Eliminar variante</h1>
+            <p class="descripcion-pagina">
+                Confirmá si querés eliminar esta variante.
+            </p>
+        </div>
+    </div>
+
+    <div class="confirmacion-tarjeta">
+
+        <div class="confirmacion-icono">!</div>
+
+        <h2>¿Estás seguro de eliminar esta variante?</h2>
+
+        <div class="confirmacion-detalle">
+
+            <p>
+                <strong>Producto:</strong>
+                {{ variante.producto.nombre }}
+            </p>
+
+            <p>
+                <strong>Código:</strong>
+                {{ variante.codigo }}
+            </p>
+
+            <p>
+                <strong>Talle:</strong>
+                {{ variante.talle }}
+            </p>
+
+            <p>
+                <strong>Color:</strong>
+                {{ variante.color }}
+            </p>
+
+            <p>
+                <strong>Stock:</strong>
+                {{ variante.stock }}
+            </p>
+
+        </div>
+
+        {% if error %}
+
+            <div class="mensaje-error-eliminacion">
+                <strong>No se pudo eliminar la variante</strong>
+                <p>{{ error }}</p>
+            </div>
+
+        {% endif %}
+
+        <div class="confirmacion-advertencia">
+
+            <strong>Atención</strong>
+
+            <p>
+                Si la variante tiene movimientos de inventario
+                u otros registros protegidos, no podrá eliminarse.
+            </p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="confirmacion-acciones">
+
+                <a href="{% url 'lista_productos' %}"
+                   class="boton-cancelar">
+                    Cancelar
+                </a>
+
+                <button type="submit"
+                        class="boton-eliminar-definitivo">
+                    Sí, eliminar variante
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

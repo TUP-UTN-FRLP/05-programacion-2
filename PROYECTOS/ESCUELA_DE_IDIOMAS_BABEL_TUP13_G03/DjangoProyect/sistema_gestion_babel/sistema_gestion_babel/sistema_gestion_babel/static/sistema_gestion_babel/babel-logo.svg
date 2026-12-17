@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 340 356"
+   width="340"
+   height="356"
+   role="img"
+   aria-label="BABEL — Software para instituto de idiomas a medida"
+   version="1.1"
+   id="svg14"
+   sodipodi:docname="babel-logo.svg"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview14"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="1.3764706"
+     inkscape:cx="159.82906"
+     inkscape:cy="104.25214"
+     inkscape:window-width="1663"
+     inkscape:window-height="1197"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg14" />
+  <defs
+     id="defs2">
+    <clipPath
+       id="babel-monogram-clip">
+      <path
+         d="         M 108 20         H 182         C 221 20, 245 43, 245 76         C 245 97, 234 113, 216 121         C 241 130, 254 150, 254 178         C 254 217, 225 240, 182 240         H 150         L 121 267         V 240         H 112         C 103 240, 98 234, 98 225         V 164         C 98 134, 114 116, 141 107         L 98 140         V 34         C 98 25, 102 20, 108 20         Z       "
+         id="path1" />
+    </clipPath>
+    <clipPath
+       id="babel-globe-clip">
+      <path
+         d="         M 127 114         A 45 45 0 1 1 213 105         C 197 111, 173 110, 150 112         C 139 113, 132 114, 127 114         Z       "
+         id="path2" />
+    </clipPath>
+  </defs>
+  <g
+     clip-path="url(#babel-monogram-clip)"
+     id="g6"
+     transform="matrix(1.2468223,0,0,1.2823627,-44.530463,-5.6472542)">
+    <rect
+       x="90"
+       y="12"
+       width="175"
+       height="260"
+       fill="#e8504a"
+       id="rect2" />
+    <path
+       d="m 90,12 h 70 c 18,24 20,60 -10,86 l -60,48 z"
+       fill="#f49d37"
+       id="path3" />
+    <path
+       d="M 156,12 H 260 V 126 C 235,104 214,76 185,54 171,44 162,28 156,12 Z"
+       fill="#ee6c3b"
+       id="path4" />
+    <path
+       d="m 90,144 63,-48 c 32,-16 62,-10 75,12 -26,7 -58,7 -86,18 -20,8 -30,27 -32,53 l -20,15 z"
+       fill="#ee6c3b"
+       id="path5" />
+    <path
+       d="m 216,121 h 48 v 127 h -94 c -11,-14 -13,-30 -2,-41 26,-7 43,-25 43,-49 0,-17 -6,-30 -15,-37 z"
+       fill="#6eb4d1"
+       id="path6" />
+  </g>
+  <g
+     clip-path="url(#babel-globe-clip)"
+     id="g11"
+     transform="matrix(1.2468223,0,0,1.2823627,-44.530463,-5.6472542)">
+    <circle
+       cx="170"
+       cy="92"
+       r="45"
+       fill="#ffffff"
+       id="circle6" />
+    <path
+       d="m 122,88 q 48,17 96,-3"
+       fill="none"
+       stroke="#ee6c3b"
+       stroke-width="4.6"
+       stroke-linecap="round"
+       id="path7" />
+    <path
+       d="m 131,66 q 39,12 78,-2"
+       fill="none"
+       stroke="#ee6c3b"
+       stroke-width="3.4"
+       stroke-linecap="round"
+       opacity="0.9"
+       id="path8" />
+    <path
+       d="m 170,46 q -8,46 0,92"
+       fill="none"
+       stroke="#ee6c3b"
+       stroke-width="4.4"
+       stroke-linecap="round"
+       id="path9" />
+    <path
+       d="m 155,47 q -17,45 -9,88"
+       fill="none"
+       stroke="#ee6c3b"
+       stroke-width="4"
+       stroke-linecap="round"
+       id="path10" />
+    <path
+       d="m 185,47 q 17,45 9,88"
+       fill="none"
+       stroke="#ee6c3b"
+       stroke-width="4"
+       stroke-linecap="round"
+       id="path11" />
+  </g>
+  <g
+     id="g14"
+     transform="matrix(1.2468223,0,0,1.2823627,-44.530463,-5.6472542)">
+    <path
+       d="m 152,142 h 33 c 20,0 33,13 33,32 0,19 -13,32 -33,32 h -22 l -19,15 v -16 c -13,-5 -21,-17 -21,-31 0,-19 12,-32 29,-32 z"
+       fill="#ffffff"
+       id="path12" />
+    <circle
+       cx="153"
+       cy="174"
+       r="5.1999998"
+       fill="#ee6c3b"
+       id="circle12" />
+    <circle
+       cx="170.5"
+       cy="174"
+       r="5.1999998"
+       fill="#ee6c3b"
+       id="circle13" />
+    <circle
+       cx="188"
+       cy="174"
+       r="5.1999998"
+       fill="#ee6c3b"
+       id="circle14" />
+  </g>
+</svg>

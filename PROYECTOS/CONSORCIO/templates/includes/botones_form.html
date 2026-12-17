@@ -1,0 +1,5 @@
+{% comment %} Botones al pie de un formulario. Uso: {% include 'includes/botones_form.html' with volver=url_volver %} {% endcomment %}
+<div class="form-botones">
+  <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i>{{ texto|default:'Guardar' }}</button>
+  <a href="{{ volver }}" class="btn btn-light">Cancelar</a>
+</div>

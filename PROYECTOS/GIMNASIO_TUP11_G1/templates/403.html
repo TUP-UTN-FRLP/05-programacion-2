@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Sin permiso{% endblock %}
+{% block encabezado %}No tenés permiso para ver esta página{% endblock %}
+
+{% block contenido %}
+<div class="formulario panel">
+    <p class="intro">No tenés acceso a esta sección o a esta clase.</p>
+    <a href="{% url 'al_ingresar' %}" class="btn btn-primary">Volver a mis clases</a>
+</div>
+{% endblock %}

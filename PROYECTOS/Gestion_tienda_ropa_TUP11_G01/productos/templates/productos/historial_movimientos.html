@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Historial de inventario{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'productos/productos.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <!-- ENCABEZADO -->
+
+    <div class="historial-encabezado">
+
+        <div>
+            <p class="seccion-titulo">
+                GESTIÓN DE INVENTARIO
+            </p>
+
+            <h1>Historial de movimientos</h1>
+
+            <p class="descripcion-pagina">
+                Consultá los ingresos, salidas y ajustes
+                de mercadería registrados en la tienda.
+            </p>
+        </div>
+
+        <a href="{% url 'ingresar_stock' %}"
+           class="boton-guardar">
+            + Registrar ingreso
+        </a>
+
+    </div>
+
+
+    <!-- TARJETA PRINCIPAL -->
+
+    <div class="historial-tarjeta">
+
+        <div class="formulario-encabezado">
+
+            <h2>Movimientos de inventario</h2>
+
+            <p>
+                Registro de las operaciones realizadas
+                sobre el stock de los productos.
+            </p>
+
+        </div>
+
+
+        <!-- TABLA -->
+
+        <div class="tabla-contenedor">
+
+            <table class="tabla-historial">
+
+                <thead>
+
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Talle</th>
+                        <th>Color</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                        <th>Usuario</th>
+                        <th>Observación</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for movimiento in movimientos %}
+
+                    <tr>
+
+                        <!-- FECHA -->
+
+                        <td>
+                            {{ movimiento.fecha|date:"d/m/Y H:i" }}
+                        </td>
+
+
+                        <!-- PRODUCTO -->
+
+                        <td>
+                            <strong>
+                                {{ movimiento.variante.producto.nombre }}
+                            </strong>
+                        </td>
+
+
+                        <!-- TALLE -->
+
+                        <td>
+                            {{ movimiento.variante.talle }}
+                        </td>
+
+
+                        <!-- COLOR -->
+
+                        <td>
+                            {{ movimiento.variante.color }}
+                        </td>
+
+
+                        <!-- TIPO DE MOVIMIENTO -->
+
+                        <td>
+
+                            {% if movimiento.tipo == "ENTRADA" %}
+
+                                <span class="movimiento-entrada">
+                                    Entrada
+                                </span>
+
+                            {% elif movimiento.tipo == "SALIDA" %}
+
+                                <span class="movimiento-salida">
+                                    Salida
+                                </span>
+
+                            {% elif movimiento.tipo == "AJUSTE" %}
+
+                                <span class="movimiento-ajuste">
+                                    Ajuste
+                                </span>
+
+                            {% else %}
+
+                                {{ movimiento.get_tipo_display }}
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- CANTIDAD -->
+
+                        <td>
+                            <strong>
+                                {{ movimiento.cantidad }}
+                            </strong>
+                        </td>
+
+
+                        <!-- USUARIO -->
+
+                        <td>
+                            {{ movimiento.usuario.username|default:"Sistema" }}
+                        </td>
+
+
+                        <!-- OBSERVACIÓN -->
+
+                        <td class="observacion-movimiento">
+                            {{ movimiento.observacion|default:"Sin observación" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8" class="sin-movimientos">
+
+                            <strong>
+                                Todavía no hay movimientos registrados.
+                            </strong>
+
+                            <p>
+                                Los ingresos y ajustes de mercadería
+                                aparecerán en esta sección.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACCIONES INFERIORES -->
+
+    <div class="historial-acciones">
+
+        <a href="{% url 'lista_productos' %}"
+           class="boton-volver">
+            ← Volver a productos
+        </a>
+
+        <a href="{% url 'ajustar_stock' %}"
+           class="boton-volver">
+            Ajustar stock
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

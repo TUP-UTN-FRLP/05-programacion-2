@@ -1,0 +1,118 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243b53">
+  <title>{% block title %}Inicio{% endblock %} · ClosetOS</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% comment %}
+    Plantilla compartida del sistema (GUIA_ESTILOS.md, secciones 4, 5 y 10).
+    Las plantillas de cada app la extienden con {% extends 'base.html' %}
+    y completan los bloques title, extra_css, content y scripts.
+    La variable seccion_activa la agrega usuarios.context_processors.navegacion.
+  {% endcomment %}
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-text"><strong>ClosetOS</strong><small>GESTIÓN DE TIENDA</small></span>
+      </a>
+
+      <nav class="side-nav" aria-label="Navegación principal">
+        <ul class="side-nav__list">
+          {% comment %}
+            Cada sección se muestra solo si el rol del usuario puede verla.
+            Ocultar el enlace es comodidad: la seguridad real está en el
+            servidor, que bloquea la URL aunque se escriba a mano.
+            - Resumen (dashboard): puede_ver_resumen viene de
+              usuarios.context_processors.navegacion, con la misma regla que
+              la vista (usuarios.views.puede_ver_dashboard).
+            - Productos, Inventario y Ventas: perms viene del context processor
+              de auth (ver usuarios/permisos.py); los protege usuarios.middleware.
+          {% endcomment %}
+          {% if puede_ver_resumen %}
+          <li>
+            <a class="nav-link{% if seccion_activa == 'resumen' %} is-active{% endif %}" href="{% url 'dashboard' %}"{% if seccion_activa == 'resumen' %} aria-current="page"{% endif %}>
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              <span class="nav-text">Resumen</span>
+            </a>
+          </li>
+          {% endif %}
+          {% if perms.productos.view_producto %}
+          <li>
+            <a class="nav-link{% if seccion_activa == 'productos' %} is-active{% endif %}" href="{% url 'lista_productos' %}"{% if seccion_activa == 'productos' %} aria-current="page"{% endif %}>
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 5.5 8 4Z"/></svg>
+              <span class="nav-text">Productos</span>
+            </a>
+          </li>
+          {% endif %}
+          {% comment %}
+            Inventario: quien puede ver el historial de movimientos (Administrador)
+            entra por ahí; quien solo puede consultar stock (Empleado) entra por
+            "Stock bajo".
+          {% endcomment %}
+          {% if perms.productos.view_movimientostock or perms.productos.view_varianteproducto %}
+          <li>
+            <a class="nav-link{% if seccion_activa == 'inventario' %} is-active{% endif %}" href="{% if perms.productos.view_movimientostock %}{% url 'historial_movimientos' %}{% else %}{% url 'stock_bajo' %}{% endif %}"{% if seccion_activa == 'inventario' %} aria-current="page"{% endif %}>
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8 12 3l9 5v11l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v11"/></svg>
+              <span class="nav-text">Inventario</span>
+            </a>
+          </li>
+          {% endif %}
+          {% if perms.ventas.view_venta %}
+          <li>
+            <a class="nav-link{% if seccion_activa == 'ventas' %} is-active{% endif %}" href="{% url 'historial_ventas' %}"{% if seccion_activa == 'ventas' %} aria-current="page"{% endif %}>
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>
+              <span class="nav-text">Ventas</span>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+
+      {% comment %}
+        Pie de la barra: usuario actual y botón para cerrar sesión.
+        El logout es un formulario POST con token CSRF (no un enlace): LogoutView
+        no acepta GET, así otra página no puede cerrar la sesión con un link.
+      {% endcomment %}
+      <div class="sidebar-footer">
+        <span class="avatar" aria-hidden="true">{% if request.user.is_authenticated %}{{ request.user.username|first|upper }}{% else %}?{% endif %}</span>
+        <span class="sidebar-user">
+          <strong>{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username }}{% else %}Sin sesión{% endif %}</strong>
+          {# rol_usuario lo agrega usuarios.context_processors.rol (Superusuario, Administrador, Empleado). #}
+          <small>{% if request.user.is_authenticated %}{{ rol_usuario|default:"Sesión activa" }}{% else %}Gestión de tienda{% endif %}</small>
+        </span>
+        {% if request.user.is_authenticated %}
+          <form class="logout-form" method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-button" title="Cerrar sesión">
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+              <span class="logout-text">Salir</span>
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="main-content" id="contenido" tabindex="-1">
+      <div class="content-wrap">
+        {% if messages %}
+          <div class="messages" aria-live="polite">
+            {% for message in messages %}<div class="alert alert--{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+  <div class="software-credit" aria-label="Software by Codify">Software by <strong>Codify</strong></div>
+</body>
+</html>

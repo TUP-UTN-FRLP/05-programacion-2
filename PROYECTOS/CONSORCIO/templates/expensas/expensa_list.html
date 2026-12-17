@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Expensas{% endblock %}
+{% block encabezado_titulo %}Expensas{% endblock %}
+{% block encabezado_subtitulo %}Expensas mensuales por unidad y control de pagos{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'expensas:crear' %}" class="btn btn-outline-primary"><i class="bi bi-plus-lg"></i>Nueva expensa</a>
+  <a href="{% url 'expensas:generar' %}" class="btn btn-acento"><i class="bi bi-lightning-charge"></i>Generar expensas del mes</a>
+{% endblock %}
+
+{% block contenido %}
+  <div class="card">
+    <div class="card-header">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar por estado">
+        <a href="{% url 'expensas:lista' %}" class="btn btn-outline-primary{% if not estado %} active{% endif %}">Todas</a>
+        <a href="?estado=impagas" class="btn btn-outline-primary{% if estado == 'impagas' %} active{% endif %}">Impagas</a>
+        <a href="?estado=pagadas" class="btn btn-outline-primary{% if estado == 'pagadas' %} active{% endif %}">Pagadas</a>
+      </div>
+    </div>
+    {% if expensa_list %}
+      <div class="table-responsive">
+        <table class="table tabla table-hover">
+          <thead>
+            <tr><th>Período</th><th class="d-none d-md-table-cell">Unidad</th><th class="d-none d-md-table-cell">Titular</th><th class="text-end">Monto</th><th>Estado</th><th class="text-end"><span class="oculto-en-movil">Acciones</span></th></tr>
+          </thead>
+          <tbody>
+            {% for expensa in expensa_list %}
+              <tr>
+                <td>
+                  <a href="{% url 'expensas:detalle' expensa.pk %}">{{ expensa.periodo }}</a>
+                  <div class="dato-secundario d-md-none">{{ expensa.unidad }}</div>
+                </td>
+                <td class="d-none d-md-table-cell"><a href="{% url 'unidades:detalle' expensa.unidad.pk %}">{{ expensa.unidad }}</a></td>
+                <td class="d-none d-md-table-cell">{{ expensa.unidad.titular.nombre }}</td>
+                <td class="monto">${{ expensa.monto }}</td>
+                <td>{% include 'includes/badge_estado.html' %}</td>
+                <td class="acciones">
+                  <a href="{% url 'expensas:detalle' expensa.pk %}" class="btn btn-sm btn-outline-primary d-none d-md-inline-block" title="Ver"><i class="bi bi-eye"></i><span class="oculto-en-movil">Ver</span></a>
+                  {% if not expensa.pagada %}
+                    {# En celular no entran: se editan/eliminan desde el detalle (el período es link) #}
+                    {% if not expensa.tiene_detalle %}
+                      <a href="{% url 'expensas:editar' expensa.pk %}" class="btn btn-sm btn-outline-primary d-none d-md-inline-block" title="Editar"><i class="bi bi-pencil"></i><span class="oculto-en-movil">Editar</span></a>
+                    {% endif %}
+                    <a href="{% url 'expensas:eliminar' expensa.pk %}" class="btn btn-sm btn-outline-danger d-none d-md-inline-block" title="Eliminar"><i class="bi bi-trash"></i><span class="oculto-en-movil">Eliminar</span></a>
+                    <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-sm btn-success" title="Registrar pago"><i class="bi bi-cash-coin"></i><span class="oculto-en-movil">Registrar pago</span></a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% url 'expensas:generar' as url_generar %}
+      {% if estado %}
+        {% include 'includes/vacio.html' with icono='funnel' titulo='No hay expensas con ese filtro' %}
+      {% else %}
+        {% include 'includes/vacio.html' with icono='receipt' titulo='Todavía no hay expensas' texto='Generá las expensas del mes para todas las unidades de una vez.' url=url_generar accion='Generar expensas del mes' %}
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

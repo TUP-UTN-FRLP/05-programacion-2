@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load expensas_extras %}
+
+{% block titulo %}Expensa {{ expensa.periodo }}{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Mis expensas</p>{% endblock %}
+{% block encabezado_titulo %}{{ expensa.unidad }} · {{ expensa.periodo }}{% endblock %}
+{% block encabezado_subtitulo %}{% if expensa.pagada %}Pagada el {{ expensa.fecha_pago|date:"d/m/Y" }}{% else %}Pendiente de pago: generá un cupón o abonala en la administración{% endif %}{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'portal:mis_expensas' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i>Volver</a>
+{% endblock %}
+
+{% block contenido %}
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="card-titulo">Detalle</h2>
+        {% include 'includes/badge_estado.html' %}
+      </div>
+      <div class="card-body">
+        <dl class="datos row mb-0">
+          <dt class="col-sm-5">Unidad</dt>
+          <dd class="col-sm-7">{{ expensa.unidad }}</dd>
+          <dt class="col-sm-5">Período</dt>
+          <dd class="col-sm-7">{{ expensa.periodo }}</dd>
+          <dt class="col-sm-5">Monto</dt>
+          <dd class="col-sm-7 fw-semibold">${{ expensa.monto }}</dd>
+          <dt class="col-sm-5">Fecha de pago</dt>
+          <dd class="col-sm-7">{{ expensa.fecha_pago|date:"d/m/Y"|default:"—" }}</dd>
+          {% if cupon_pago %}
+            <dt class="col-sm-5">Pagada por</dt>
+            <dd class="col-sm-7">{{ cupon_pago.pagado_por|nombre_usuario }}, con el cupón <a href="{% url 'portal:cupon' cupon_pago.pk %}" class="codigo-cupon-chico">{{ cupon_pago.codigo }}</a></dd>
+          {% endif %}
+          <dt class="col-sm-5">Deuda total de la unidad</dt>
+          <dd class="col-sm-7 mb-0">${{ deuda_unidad }}</dd>
+        </dl>
+      </div>
+      {% if not expensa.pagada %}
+        <div class="card-footer d-flex flex-wrap gap-2 align-items-center">
+          {% if cupon_pendiente %}
+            <a href="{% url 'portal:cupon' cupon_pendiente.pk %}" class="btn btn-outline-primary"><i class="bi bi-upc-scan"></i>Ver cupón pendiente</a>
+            <span class="dato-secundario">Vence el {{ cupon_pendiente.vence|date:"d/m/Y H:i" }}</span>
+          {% else %}
+            <form method="post" action="{% url 'portal:generar_cupon' expensa.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-primary"><i class="bi bi-upc-scan"></i>Generar cupón de pago</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div></div>
+
+  {% url 'portal:mi_expensa_pdf' expensa.pk as url_pdf %}
+  {% include 'includes/detalle_gastos.html' with url_pdf=url_pdf %}
+{% endblock %}

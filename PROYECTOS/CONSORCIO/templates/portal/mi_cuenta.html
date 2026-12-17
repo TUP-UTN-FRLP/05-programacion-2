@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi cuenta{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Mi cuenta{% if inquilino and not propietario %} · Inquilino{% endif %}</p>{% endblock %}
+{% block encabezado_titulo %}Hola, {{ nombre }}{% endblock %}
+{% block encabezado_subtitulo %}{% if propietario %}Tus unidades y el estado de tus expensas{% else %}La unidad que alquilás y el estado de sus expensas{% endif %}{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'portal:mis_expensas' %}" class="btn btn-primary"><i class="bi bi-receipt"></i>Ver mis expensas</a>
+{% endblock %}
+
+{% block contenido %}
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono {% if deuda_total %}kpi-peligro{% else %}kpi-exito{% endif %}"><i class="bi bi-cash-stack"></i></span>
+        <div>
+          <p class="kpi-etiqueta">{% if propietario %}Deuda total{% else %}Deuda de la unidad{% endif %}</p>
+          <p class="kpi-valor">${{ deuda_total }}</p>
+          <p class="kpi-detalle">{% if deuda_total %}Suma de expensas impagas{% else %}Al día{% endif %}</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono kpi-alerta"><i class="bi bi-exclamation-circle"></i></span>
+        <div>
+          <p class="kpi-etiqueta">Expensas impagas</p>
+          <p class="kpi-valor">{{ cantidad_impagas }}</p>
+          <p class="kpi-detalle"><a href="{% url 'portal:mis_expensas' %}?estado=impagas">Ver cuáles</a></p>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-4">
+      <div class="card h-100"><div class="card-body kpi">
+        <span class="kpi-icono kpi-primario"><i class="bi bi-door-open"></i></span>
+        <div>
+          {% if propietario %}
+            <p class="kpi-etiqueta">Unidades</p>
+            <p class="kpi-valor">{{ unidades|length }}</p>
+            <p class="kpi-detalle">A tu nombre</p>
+          {% else %}
+            <p class="kpi-etiqueta">Unidad</p>
+            <p class="kpi-valor">{{ inquilino.unidad }}</p>
+            <p class="kpi-detalle">Titular: {{ inquilino.unidad.titular.nombre }}</p>
+          {% endif %}
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-5">
+      <div class="card h-100">
+        <div class="card-header"><h2 class="card-titulo">{% if propietario %}Mis unidades{% else %}Mi unidad{% endif %}</h2></div>
+        {% if unidades %}
+          <div class="table-responsive">
+            <table class="table tabla">
+              <thead>
+                <tr>
+                  <th>Unidad</th>
+                  {% if propietario %}<th class="text-end">Porcentaje</th>{% else %}<th>Titular</th>{% endif %}
+                  <th class="text-end">Deuda</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for unidad in unidades %}
+                  <tr>
+                    <td>{{ unidad }}</td>
+                    {% if propietario %}<td class="monto">{{ unidad.porcentaje }}%</td>{% else %}<td>{{ unidad.titular.nombre }}</td>{% endif %}
+                    <td class="monto">${{ unidad.deuda }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {% include 'includes/vacio.html' with icono='door-closed' titulo='Sin unidades' texto='Todavía no tenés unidades asignadas.' %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="card-titulo">Últimas expensas</h2>
+          <a href="{% url 'portal:mis_expensas' %}" class="small">Ver todas</a>
+        </div>
+        {% if ultimas %}
+          <div class="table-responsive">
+            <table class="table tabla table-hover">
+              <thead><tr><th>Período</th><th class="text-end">Monto</th><th>Estado</th></tr></thead>
+              <tbody>
+                {% for expensa in ultimas %}
+                  <tr>
+                    <td>
+                      <a href="{% url 'portal:mi_expensa' expensa.pk %}">{{ expensa.periodo }}</a>
+                      <div class="dato-secundario">{{ expensa.unidad }}</div>
+                    </td>
+                    <td class="monto">${{ expensa.monto }}</td>
+                    <td>{% include 'includes/badge_estado.html' %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          {% include 'includes/vacio.html' with icono='receipt' titulo='Sin expensas' texto='Todavía no se emitieron expensas.' %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if propietario %}
+      {# ---- Mis inquilinos: solo el propietario gestiona quién alquila sus unidades ---- #}
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header"><h2 class="card-titulo">Mis inquilinos</h2></div>
+          {% if estado_inquilinos %}
+            <div class="table-responsive">
+              <table class="table tabla">
+                <thead><tr><th>Unidad</th><th>Inquilino</th><th class="text-end">Acción</th></tr></thead>
+                <tbody>
+                  {% for fila in estado_inquilinos %}
+                    <tr>
+                      <td>{{ fila.unidad }}</td>
+                      {% if fila.inquilino %}
+                        <td>
+                          {{ fila.inquilino.nombre }}
+                          <div class="dato-secundario">{{ fila.inquilino.email }}</div>
+                        </td>
+                        <td class="acciones">
+                          <a href="{% url 'portal:baja_inquilino' fila.inquilino.pk %}" class="btn btn-sm btn-outline-danger" title="Dar de baja"><i class="bi bi-person-x"></i><span class="oculto-en-movil">Dar de baja</span></a>
+                        </td>
+                      {% else %}
+                        <td>
+                          {% if fila.invitacion %}
+                            <span class="codigo-invitacion">{{ fila.invitacion.codigo }}</span>
+                            <div class="dato-secundario">Vence el {{ fila.invitacion.vence|date:"d/m/Y H:i" }} · compartilo con tu inquilino</div>
+                          {% else %}
+                            <span class="text-secondary">Sin inquilino</span>
+                          {% endif %}
+                        </td>
+                        <td class="acciones">
+                          <form method="post" action="{% url 'portal:generar_invitacion' fila.unidad.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-primary" title="{% if fila.invitacion %}Generar otro código{% else %}Generar código de invitación{% endif %}">
+                              <i class="bi bi-key"></i><span class="oculto-en-movil">{% if fila.invitacion %}Generar otro código{% else %}Generar código de invitación{% endif %}</span>
+                            </button>
+                          </form>
+                        </td>
+                      {% endif %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            {% include 'includes/vacio.html' with icono='people' titulo='Sin unidades' texto='Cuando tengas unidades a tu nombre vas a poder invitar inquilinos.' %}
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

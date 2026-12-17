@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Productos{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'productos/productos.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="pagina-productos">
+
+    <h1>Productos disponibles</h1>
+
+    <!-- NAVEGACION -->
+
+    <nav>
+        <a href="{% url 'lista_categorias' %}">
+            Administrar categorías
+        </a>
+
+        <a href="{% url 'ingresar_stock' %}">
+            Registrar ingreso de mercadería
+        </a>
+
+        <a href="{% url 'historial_movimientos' %}">
+            Ver historial de movimientos
+        </a>
+
+        <a href="{% url 'stock_bajo' %}">
+            Ver productos con stock bajo
+        </a>
+
+        <a href="{% url 'ajustar_stock' %}">
+            Ajustar stock
+        </a>
+    </nav>
+
+
+    <!-- BUSCADOR Y FILTROS -->
+
+    <form
+        method="GET"
+        action="{% url 'lista_productos' %}"
+        class="filtros"
+    >
+
+        <input
+            type="text"
+            name="buscar"
+            placeholder="Buscar producto..."
+            aria-label="Buscar producto"
+            value="{{ busqueda }}"
+        >
+
+        <select name="categoria" aria-label="Categoría">
+
+            <option value="">
+                Todas las categorías
+            </option>
+
+            {% for categoria in categorias %}
+
+                <option
+                    value="{{ categoria.id }}"
+                    {% if categoria.id == categoria_seleccionada %}selected{% endif %}
+                >
+                    {{ categoria.nombre }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <select name="estado" aria-label="Estado">
+
+            <option value="">
+                Todos los estados
+            </option>
+
+            <option
+                value="activo"
+                {% if estado == "activo" %}selected{% endif %}
+            >
+                Activos
+            </option>
+
+            <option
+                value="inactivo"
+                {% if estado == "inactivo" %}selected{% endif %}
+            >
+                Inactivos
+            </option>
+
+        </select>
+
+        <button type="submit">
+            Buscar
+        </button>
+
+        <a href="{% url 'lista_productos' %}">
+            Limpiar filtros
+        </a>
+
+    </form>
+
+
+        <!-- BOTONES PARA AGREGAR PRODUCTOS Y VARIANTES -->
+
+    <div class="acciones-altas">
+
+        <a href="{% url 'crear_producto' %}"
+        class="btn-nuevo-producto">
+            + Agregar producto
+        </a>
+
+    <a href="{% url 'crear_variante' %}"
+       class="btn-nueva-variante">
+        + Agregar variante
+    </a>
+
+</div>
+
+    <!-- TABLA DE PRODUCTOS -->
+
+    <div class="tabla-contenedor">
+
+        <table class="tabla-productos">
+
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock total</th>
+                    <th>Estado</th>
+                    <th>Variantes</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for producto in productos %}
+
+                    <tr>
+
+                        <!-- PRODUCTO -->
+
+                        <td>
+                            <strong>{{ producto.nombre }}</strong>
+                        </td>
+
+
+                        <!-- CATEGORIA -->
+
+                        <td>
+                            {{ producto.categoria.nombre }}
+                        </td>
+
+
+                        <!-- PRECIO -->
+
+                        <td>
+                            ${{ producto.precio_venta }}
+                        </td>
+
+
+                        <!-- STOCK TOTAL -->
+
+                        <td>
+                            {{ producto.stock_total }}
+                        </td>
+
+
+                        <!-- ESTADO -->
+
+                        <td>
+
+                            {% if producto.activo %}
+
+                                <span class="estado-activo">
+                                    Activo
+                                </span>
+
+                            {% else %}
+
+                                <span class="estado-inactivo">
+                                    Inactivo
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+                                <!-- VARIANTES -->
+
+<td class="celda-variantes">
+
+    <details class="detalle-variantes">
+
+        <summary>
+            Ver variantes ({{ producto.varianteproducto_set.count }})
+        </summary>
+
+        <ul class="lista-variantes">
+
+            {% for variante in producto.varianteproducto_set.all %}
+
+                <li>
+
+                    <strong>Talle:</strong>
+                    {{ variante.talle }}
+
+                    <br>
+
+                    <strong>Color:</strong>
+                    {{ variante.color }}
+
+                    <br>
+
+                    <strong>Stock:</strong>
+                    {{ variante.stock }}
+
+                    <br><br>
+
+                    <!-- ESTADO DEL STOCK -->
+
+                    {% if variante.stock == 0 %}
+
+                        <span class="stock-agotado">
+                            AGOTADO
+                        </span>
+
+                    {% elif variante.stock <= 5 %}
+
+                        <span class="stock-bajo">
+                            STOCK BAJO
+                        </span>
+
+                    {% else %}
+
+                        <span class="stock-disponible">
+                            DISPONIBLE
+                        </span>
+
+                    {% endif %}
+
+                    <br><br>
+
+                    <!-- EDITAR VARIANTE -->
+
+                    <a href="{% url 'editar_variante' variante.id %}">
+                        Editar variante
+                    </a>
+                    <br>
+
+                    <a href="{% url 'eliminar_variante' variante.id %}"
+                        class="enlace-eliminar-variante">
+                        Eliminar variante
+                    </a>
+
+                </li>
+
+            {% empty %}
+
+                <li>
+                    Sin variantes registradas.
+                </li>
+
+            {% endfor %}
+
+        </ul>
+
+    </details>
+
+</td>
+
+                        <!-- ACCIONES -->
+
+<td class="acciones">
+
+    <div class="acciones-producto">
+
+        <!-- EDITAR -->
+
+        <a href="{% url 'editar_producto' producto.id %}"
+           class="btn-accion btn-editar">
+            Editar producto
+        </a>
+
+
+        <!-- AGREGAR VARIANTE -->
+
+        <a href="{% url 'crear_variante' %}?producto={{ producto.id }}"
+           class="btn-accion btn-variante">
+            Agregar talle/color
+        </a>
+
+
+        <!-- ELIMINAR -->
+
+        <a href="{% url 'eliminar_producto' producto.id %}"
+           class="btn-accion btn-eliminar">
+            Eliminar producto
+        </a>
+
+
+        <!-- ACTIVAR / DESACTIVAR -->
+
+        <form
+            method="POST"
+            action="{% url 'cambiar_estado_producto' producto.id %}"
+        >
+
+            {% csrf_token %}
+
+            {% if producto.activo %}
+
+                <button type="submit"
+                        class="btn-accion btn-desactivar">
+                    Desactivar
+                </button>
+
+            {% else %}
+
+                <button type="submit"
+                        class="btn-accion btn-activar">
+                    Reactivar
+                </button>
+
+            {% endif %}
+
+        </form>
+
+    </div>
+
+</td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            No se encontraron productos.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,180 @@
+{# Contenido del ticket: se usa en la página completa (detalle.html) y en el modal (modal_detalle.html). #}
+{# Las dos filas usan el mismo espacio entre columnas (g-4) para que las tarjetas de la derecha tengan el mismo ancho. #}
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        {# Ficha del ticket: quién lo pidió, categoría y prioridad, y la descripción destacada. #}
+        <div class="card h-100 ficha-ticket">
+            <div class="card-body">
+                <div class="ficha-cabecera">
+                    <span class="ficha-avatar{% if ticket.usuario.es_interno %} soporte{% endif %}" aria-hidden="true">{{ ticket.usuario.iniciales }}</span>
+                    <div class="flex-grow-1">
+                        <div class="ficha-rotulo">Solicitante</div>
+                        {% if perfil.es_interno %}<a class="ficha-nombre" href="{{ ticket.usuario.get_absolute_url }}">{{ ticket.usuario.nombre }}</a>{% else %}<span class="ficha-nombre">{{ ticket.usuario.nombre }}</span>{% endif %}
+                        <div class="ficha-sub">Legajo {{ ticket.usuario.legajo }} · {{ ticket.usuario.rol }}</div>
+                    </div>
+                    <div class="ficha-fecha">
+                        <i class="bi bi-calendar3 me-1"></i>Abierto el<br>
+                        <strong>{{ ticket.fecha|date:"d/m/Y H:i" }}</strong>
+                    </div>
+                </div>
+                <div class="ficha-etiquetas">
+                    <span class="ficha-etiqueta categoria"><i class="bi bi-tag"></i>{{ ticket.categoria.nombre }}</span>
+                    <span class="ficha-etiqueta prioridad-{{ ticket.categoria.prioridad }}"><i class="bi bi-flag-fill"></i>Prioridad {{ ticket.categoria.get_prioridad_display|lower }}</span>
+                </div>
+                <div class="ficha-rotulo mb-2">Descripción del problema</div>
+                <div class="ficha-descripcion">{{ ticket.descripcion|linebreaksbr }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="ficha-rotulo mb-3">Seguimiento</h2>
+                {# Línea de tiempo: cada paso con su ícono de color, la persona (avatar, nombre y área) y la fecha. Lo pendiente va punteado. #}
+                <ul class="linea-tiempo">
+                    <li class="paso hecho paso-abierto">
+                        <span class="paso-icono" aria-hidden="true"><i class="bi bi-envelope-open"></i></span>
+                        <div>
+                            <div class="paso-titulo">Abierto</div>
+                            <div class="paso-quien">
+                                <span class="paso-avatar{% if ticket.usuario.es_interno %} soporte{% endif %}">{{ ticket.usuario.iniciales }}</span>{{ ticket.usuario.nombre }}
+                            </div>
+                            <div class="paso-cuando">{{ ticket.fecha|date:"d/m/Y H:i" }}</div>
+                        </div>
+                    </li>
+                    {% for asignacion in asignaciones %}
+                    <li class="paso hecho {% if forloop.first %}paso-asignado{% else %}paso-derivado{% endif %}">
+                        <span class="paso-icono" aria-hidden="true"><i class="bi {% if forloop.first %}bi-person-check{% else %}bi-arrow-left-right{% endif %}"></i></span>
+                        <div>
+                            <div class="paso-titulo">{% if forloop.first %}Asignado{% else %}Derivado{% endif %}</div>
+                            <div class="paso-quien">
+                                <span class="paso-avatar soporte">{{ asignacion.asignado.iniciales }}</span>{{ asignacion.asignado.nombre }}
+                                <span class="badge rounded-pill area-etiqueta">{{ asignacion.area }}</span>
+                            </div>
+                            <div class="paso-cuando">
+                                {{ asignacion.fecha|date:"d/m/Y H:i" }}{% if asignacion.por and asignacion.por != asignacion.asignado %} · por {{ asignacion.por.nombre }}{% endif %}
+                            </div>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="paso pendiente">
+                        <span class="paso-icono" aria-hidden="true"><i class="bi bi-person-check"></i></span>
+                        <div>
+                            <div class="paso-titulo">Asignado</div>
+                            <div class="paso-cuando">Todavía sin asignar</div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                    {% if ticket.fecha_cierre %}
+                    <li class="paso hecho paso-cerrado">
+                        <span class="paso-icono" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+                        <div>
+                            <div class="paso-titulo">Resuelto</div>
+                            {% if ticket.asignado_a %}
+                            <div class="paso-quien">
+                                <span class="paso-avatar soporte">{{ ticket.asignado_a.iniciales }}</span>{{ ticket.asignado_a.nombre }}
+                                <span class="badge rounded-pill area-etiqueta">{{ ticket.asignado_a.rol }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="paso-cuando">{{ ticket.fecha_cierre|date:"d/m/Y H:i" }}</div>
+                        </div>
+                    </li>
+                    {% else %}
+                    <li class="paso pendiente">
+                        <span class="paso-icono" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+                        <div>
+                            <div class="paso-titulo">Resuelto</div>
+                            <div class="paso-cuando">Pendiente</div>
+                        </div>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if ticket.respuesta %}
+{# Solución del ticket resuelto: sello de check, quién lo tenía al cerrarse y el texto en una burbuja. #}
+<div class="solucion mb-4">
+    <span class="solucion-sello" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+    <div class="flex-grow-1">
+        <div class="solucion-titulo">Ticket resuelto</div>
+        <div class="solucion-quien">
+            {% if ticket.asignado_a %}por <strong>{{ ticket.asignado_a.nombre }}</strong> <span class="badge rounded-pill area-etiqueta">{{ ticket.asignado_a.rol }}</span> · {% endif %}{{ ticket.fecha_cierre|date:"d/m/Y H:i" }}
+        </div>
+        <div class="solucion-texto">{{ ticket.respuesta|linebreaksbr }}</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="{% if form_asignar %}col-lg-8{% else %}col-12{% endif %}">
+        <h2 class="ficha-rotulo mb-3">Comentarios</h2>
+        {# Comentarios como chat: los míos a la derecha en turquesa, los de los demás a la izquierda. #}
+        <div class="chat">
+            {% for tanda in hilo %}
+            {% if tanda.dia %}
+            <div class="chat-dia">{{ tanda.dia|date:"l j \d\e F" }}</div>
+            {% else %}
+            <div class="chat-fila {% if tanda.mio %}mio{% else %}otro{% endif %}">
+                <span class="chat-avatar{% if tanda.autor.es_interno %} soporte{% endif %}" title="{{ tanda.autor.nombre }}">{{ tanda.autor.iniciales }}</span>
+                <div class="chat-tanda">
+                    {% for mensaje in tanda.mensajes %}
+                    <div class="chat-burbuja">
+                        {% if forloop.first and not tanda.mio %}
+                        <div class="chat-quien{% if tanda.autor.es_interno %} soporte{% endif %}">
+                            {{ tanda.autor.nombre }}{% if tanda.autor.es_interno %} <span class="badge rounded-pill area-etiqueta">{{ tanda.autor.rol }}</span>{% endif %}
+                        </div>
+                        {% endif %}
+                        {{ mensaje.texto|linebreaksbr }}<span class="chat-hora">{{ mensaje.fecha|date:"H:i" }}{% if tanda.mio %} <i class="bi bi-check2-all"></i>{% endif %}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% empty %}
+            <p class="chat-vacio">Todavía no hay comentarios.</p>
+            {% endfor %}
+        </div>
+
+        {% if form_comentario %}
+        <form method="post" action="{% url 'tickets:comentar' ticket.pk %}" class="chat-barra">
+            {% csrf_token %}
+            <span class="chat-avatar{% if perfil.es_interno %} soporte{% endif %}" title="{{ perfil.nombre }}">{{ perfil.iniciales }}</span>
+            <label class="visually-hidden" for="{{ form_comentario.texto.id_for_label }}">Comentario</label>
+            {{ form_comentario.texto }}
+            <button type="submit" class="chat-enviar" aria-label="Enviar comentario" title="Enviar (Enter)"><i class="bi bi-send-fill"></i></button>
+        </form>
+        {% else %}
+        <p class="text-body-secondary small mt-3">El ticket está cerrado: ya no admite comentarios.</p>
+        {% endif %}
+    </div>
+
+    {% if form_asignar %}
+    <div class="col-lg-4">
+        <form method="post" action="{% url 'tickets:asignar' ticket.pk %}" class="card mb-3">
+            <div class="card-body">
+                {% csrf_token %}
+                <h2 class="ficha-rotulo mb-3">{% if ticket.asignado_a %}Derivar{% else %}Asignar{% endif %}</h2>
+                {% if ticket.asignado_a %}<p class="small text-body-secondary">Ahora lo tiene {{ ticket.asignado_a.nombre }} ({{ ticket.asignado_a.rol }}). Podés pasarlo a otra persona u otra área.</p>{% endif %}
+                {% include "includes/form.html" with form=form_asignar %}
+                <button type="submit" class="btn btn-primary">{% if ticket.asignado_a %}<i class="bi bi-arrow-left-right me-1"></i> Derivar{% else %}Asignar y pasar a “En curso”{% endif %}</button>
+            </div>
+        </form>
+
+        {% if form_resolver %}
+        <form method="post" action="{% url 'tickets:resolver' ticket.pk %}" class="card border-success">
+            <div class="card-body">
+                {% csrf_token %}
+                <h2 class="ficha-rotulo mb-3">Resolver</h2>
+                {% include "includes/form.html" with form=form_resolver %}
+                <button type="submit" class="btn btn-success">Resolver y cerrar</button>
+            </div>
+        </form>
+        {% else %}
+        <p class="text-body-secondary small">Para resolverlo, primero hay que asignarlo (los estados siguen el orden abierto → en curso → cerrado).</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>

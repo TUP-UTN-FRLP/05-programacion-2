@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Historial de ventas{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'ventas/css/ventas.css' %}">{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">Operaciones</p><h1>Historial de ventas</h1><p>Consultá las operaciones registradas en el local.</p></div>
+  <a class="button button--primary" href="{% url 'crear_venta' %}"><span aria-hidden="true">＋</span> Registrar venta</a>
+</header>
+
+<section class="card">
+  <div class="card-body">
+    <form method="get" class="filters" aria-label="Filtrar historial de ventas">
+      <div class="field field--date"><label for="filter-desde">Desde</label><input id="filter-desde" type="date" name="desde" value="{{ fecha_desde }}"></div>
+      <div class="field field--date"><label for="filter-hasta">Hasta</label><input id="filter-hasta" type="date" name="hasta" value="{{ fecha_hasta }}"></div>
+      <div class="field field--payment"><label for="filter-medio">Medio de pago</label>
+        <select id="filter-medio" name="medio_pago"><option value="">Todos</option>
+          {% for valor, etiqueta in medios_pago %}<option value="{{ valor }}" {% if medio_pago_seleccionado == valor %}selected{% endif %}>{{ etiqueta }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="filter-actions"><button class="button button--primary" type="submit">Filtrar</button><a class="button button--secondary" href="{% url 'historial_ventas' %}">Limpiar</a></div>
+    </form>
+  </div>
+  <div class="card-body card-body--table">
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead><tr><th>N.º</th><th>Fecha</th><th>Medio de pago</th><th>Registró</th><th class="numeric">Total</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+        <tbody>
+          {% for venta in ventas %}
+            <tr>
+              <td class="table-primary">#{{ venta.pk }}</td>
+              <td>{{ venta.fecha|date:'d/m/Y' }}<span class="table-subtext">{{ venta.fecha|date:'H:i' }}</span></td>
+              <td><span class="payment-chip">{{ venta.get_medio_pago_display }}</span></td>
+              <td>{{ venta.usuario|default:'Sin usuario' }}</td>
+              <td class="numeric table-primary">${{ venta.total }}</td>
+              <td><a href="{% url 'detalle_venta' venta.pk %}" aria-label="Ver detalle de la venta {{ venta.pk }}">Ver detalle →</a></td>
+            </tr>
+          {% empty %}
+            <tr><td class="empty-state" colspan="6"><strong>No hay ventas para estos filtros</strong>Probá con otro período o limpiá los filtros.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

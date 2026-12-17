@@ -1,5 +1,12 @@
 # Grupos de trabajo — Programación 2
 
+> ## ⚠️ IMPORTANTE: proyecto del grupo
+>
+> Cada grupo debe elegir un proyecto de [`PROYECTOS_SUGERIDOS.md`](PROYECTOS_SUGERIDOS.md), **entre el 2 y el 20**. El proyecto 1 (Biblioteca barrial) es el proyecto guía de la cátedra y **no se elige**:
+>
+> 1. En `PROYECTOS_SUGERIDOS.md`, anotar en la fila del proyecto elegido la **comisión y el número de grupo** (ejemplo: `TUP11 - Grupo 02`).
+> 2. **Copiar el nombre del proyecto y pegarlo en este archivo**, en la entrada del grupo, **justo debajo del título del grupo y arriba de `Integrantes:`**, con el formato `Proyecto: nombre del proyecto`.
+
 ## Reglas para la conformación de los grupos
 
 - Cada grupo debe tener **3 o 4 integrantes**.
@@ -23,6 +30,8 @@ Cada grupo deberá agregar una entrada respetando exactamente el siguiente forma
 ```text
 **TUP11 - Grupo 2 - usuario GitHub**
 
+Proyecto: Biblioteca barrial
+
 Integrantes:
 
 PÉREZ Juan - 12345 - juan343
@@ -41,6 +50,8 @@ LÓPEZ María - 45678 - marialopez
 
 ### TUP11 - Grupo 1
 
+Proyecto: Gimnasio
+
 Integrantes:
 
 CANALES Ignacio - 36851 - CANALESign
@@ -51,7 +62,26 @@ CINALLI Guadalupe - 36857 - Brannagh7
 
 GREGORI Ariel - 36717 - Ari-GG1
 
+### TUP11 - Grupo 3
+
+Proyecto: Alquiler de canchas
+
+Integrantes:
+
+BRUCART Lautaro - 36847 - Lautaro Brucart - trilaux
+
+SALAS Ciro - 37044 - CiroSalas
+
+ANKUDOWICZ Azul Elena - 36832 - AzulAnku
+
+CALISTRO Dylan - 36849 - dylancalistro
+
+
 ### TUP11 - Grupo 2
+
+Proyecto: Mesa de ayuda
+
+Integrantes:
 
 RUBIO Nahuel - 36608 - nahuel-sng
 
@@ -74,6 +104,12 @@ ANKUDOWICZ Azul Elena - 36832 - AzulAnku
 CALISTRO Dylan - 36849 - dylancalistro
 
 ### TUP11 - Grupo 4
+
+Proyecto: Alquiler de canchas
+
+Nombre del proyecto: Canchero
+
+Nombre del equipo de desarrollo: CraftCode
 
 Integrantes:
 
@@ -131,6 +167,12 @@ UGARTE Matias - 935556 - MatiasUgarte
 
 ### TUP11 - Grupo 9  
 
+Proyecto: Tienda de ropa
+
+Nombre del proyecto: Trastienda
+
+Nombre del equipo de desarrollo: Pistacho Software
+
 Integrantes:
 
 DE LA TORRE Magdalena Regina - 36863 - Magdlt
@@ -161,6 +203,8 @@ SUAREZ Juan Valentin - 36613 - JuanvaSS
 
 ### TUP13 - Grupo 2
 
+## PROYECTO - Pedidos de un restaurante
+
 Integrantes:
 
 FILARDO Hilda Aldana - filardohilda
@@ -173,6 +217,8 @@ OLIVA Nicolas - 36594 - Nicolasoliva2025
 
 ### TUP13 - Grupo 3
 
+Proyecto: Escuela de idiomas
+
 Integrantes:
 
 AMANDOLA Santiago - 36830 - SanMar-089
@@ -181,7 +227,7 @@ PASSARO Leandro Hugo - 36596 - lhpassaro-UTN
 
 RODRIGUEZ Ariel Jacobo - 36606 - ArJacRod
 
-GALANT Luca - 935533 - LG-personal-account
+GALANT Luca - 37208 - LG-personal-account
 
 ### TUP13 - Grupo 4
 
@@ -195,7 +241,13 @@ LOREA Manuel - 36726 - dibulorea
 
 TOVIO Joaquin - 36615 - joacodust7
 
-### TUP13 - Grupo 5
+### TUP13 - Grupo 5 - Nubia Solutions
+
+Proyecto: Veterinaria - PatitasVet
+
+Nombre del proyecto: PatitasVet
+
+Nombre del equipo de desarrollo: Nubia Solutions
 
 Integrantes:
 
@@ -209,6 +261,8 @@ ZOPPOLI Luciano - 37105 - luchozoppo
 
 ### TUP13 - Grupo 6
 
+Proyecto: Hostel
+
 Integrantes:
 
 PANIN SUAREZ Julian - 36595 - julipaninsuarez-sys
@@ -218,6 +272,12 @@ NADOR Kevin - 36584 - kevinnador
 FERIOLI Lucio - 36708 - ferioli02
 
 ### TUP13 - Grupo 7
+
+Proyecto: Gimnasio
+
+Nombre del proyecto: GymUp
+
+Nombre del equipo de desarrollo: DevRock
 
 Integrantes:
 
@@ -231,6 +291,8 @@ MASSA Laureano - 37101 - Laureano-GitHub
 
 ### TUP13 - Grupo 8
 
+Proyecto: Taller Mecanico
+
 Integrantes:
 
 MARTINEZ Maximiliano Nahuel - 36732 - mnahuelmartinez
@@ -240,6 +302,11 @@ ESQUIVEL David - 36707 - Davidesquivel-BSSO
 LENCINA Mauro Elìas - 37100 - maurolencina
 
 ### TUP13 - Grupo 9
+
+Proyecto: Stock de farmacia
+
+Nombre del proyecto: FarmaGest
+Nombre del equipo de desarrollo: Quad Core
 
 Integrantes:
 
@@ -252,6 +319,10 @@ Ceccacci Jenaro - 36856 - Jenaro9
 VELOSO Brian - 36619 - braianveloso-byte
 
 ### TUP13 - Grupo 10
+
+Proyecto: Consorcio
+Nombre del proyecto: Consorcio Sur
+Nombre del equipo de desarrollo: x64
 
 Integrantes:
 

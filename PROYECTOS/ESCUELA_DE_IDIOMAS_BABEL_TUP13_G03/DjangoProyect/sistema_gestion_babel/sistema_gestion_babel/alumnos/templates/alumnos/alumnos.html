@@ -1,0 +1,154 @@
+{% extends 'sistema_gestion_babel/base.html' %}
+{% load static %}
+
+{% block title %}Babel · Alumnos{% endblock %}
+{% block logo %}
+  <img
+    class="logo"
+    src="{% static 'alumnos/babel-alumnos.svg' %}"
+    alt="Babel · Inscripciones"
+  />
+{% endblock %}
+{% block content %}
+{% if messages %}
+  <ul class="messages">
+    {% for m in messages %}
+      <li class="{{ m.tags }}">{{ m }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+<div class="ListaAlumnos">
+  <div class="panel-header">
+    <h1>Lista de Alumnos</h1>
+  </div>
+  <form method="get" class="buscador">
+    <input
+      type="text"
+      name="dni"
+      inputmode="numeric"
+      placeholder="Buscar por DNI"
+      value="{{ request.GET.dni|default:'' }}"
+    />
+    <button type="submit">Buscar</button>
+    {% if request.GET.dni %}
+      <a href="{% url 'alumnos_inicio' %}">Limpiar</a>
+    {% endif %}
+  </form>
+
+  <div class="alumnos">
+    {% for alumno in alumnos %}
+      <div class="alumno">
+        <div class="alumno-info">
+          <h2>{{ alumno.nombre }} {{ alumno.apellido }}</h2>
+          <div class="alumno-datos">
+            <span><strong>ID:</strong> {{ alumno.id_alumno }}</span>
+            <span><strong>Nacimiento:</strong> {{ alumno.fecha_nacimiento }}</span>
+            <span><strong>Dni:</strong> {{ alumno.dni }}</span>
+            <span><strong>Telefono:</strong> {{ alumno.telefono }}</span>
+          </div>
+          <span class="estado {% if alumno.estado %}estado-activo{% else %}estado-inactivo{% endif %}">
+            {% if alumno.estado %}Activo{% else %}Inactivo{% endif %}
+          </span>
+        </div>
+        <form action="{% url 'editar_alumno' alumno.pk %}" method="get" class="alumno-acciones">
+          {% if request.GET.dni %}
+            <input type="hidden" name="dni" value="{{ request.GET.dni }}" />
+          {% endif %}
+          <button type="submit">Editar</button>
+        </form>
+        <form action="{% url 'eliminar_alumno' alumno.pk %}" method="post" class="alumno-acciones">
+          {% csrf_token %}
+          {% if request.GET.dni %}
+            <input type="hidden" name="dni" value="{{ request.GET.dni }}" />
+          {% endif %}
+          <button type="submit">Eliminar</button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="alumno-vacio">
+        <p>No hay alumnos disponibles.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if request.resolver_match.url_name == 'editar_alumno' %}
+<div class="AñadirAlumnos">
+  <div>
+    <h1>Editar Alumno</h1>
+    <form action="{% url 'editar_alumno' alumno.pk %}" method="post">
+      {% csrf_token %}
+      <input name="nombre" placeholder="Nombre" value="{{ alumno.nombre }}" required />
+      <input name="apellido" placeholder="Apellido" value="{{ alumno.apellido }}" required />
+      <div class="campo-fecha">
+        <input id="fecha_nacimiento" name="fecha_nacimiento" type="date" placeholder="Fecha de nacimiento" aria-label="Fecha de nacimiento" value="{{ alumno.fecha_nacimiento|date:'Y-m-d' }}" required />
+        <span aria-hidden="true">Fecha de nacimiento</span>
+      </div>
+      <input name="dni" placeholder="dni" type="text" inputmode="numeric" pattern="[0-9]{7,8}" value="{{ alumno.dni }}" required />
+      <input name="telefono" placeholder="telefono" type="text" value="{{ alumno.telefono }}" required />
+      <select name="estado" required>
+        <option value="True" {% if alumno.estado %}selected{% endif %}>Activo</option>
+        <option value="False" {% if not alumno.estado %}selected{% endif %}>Inactivo</option>
+      </select>
+      <button type="submit">Guardar cambios</button>
+      {% if errores %}
+        <div class="errores" role="alert" data-dismissible-message>
+          <button type="button" class="mensaje-cerrar" data-dismiss-message aria-label="Cerrar mensaje de error">×</button>
+          <ul>
+            {% for campo, mensajes in errores.items %}
+              {% for mensaje in mensajes %}
+                <li>
+                  {% if campo != "__all__" %}
+                    <strong>{{ campo|capfirst }}:</strong>
+                  {% endif %}
+                  {{ mensaje }}
+                </li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="AñadirAlumnos">
+  <div>
+    <h1>Añadir Alumnos</h1>
+    <form action="{% url 'crear_alumno' %}" method="post">
+      {% csrf_token %}
+      <input name="nombre" placeholder="Nombre" required />
+      <input name="apellido" placeholder="Apellido" required />
+      <div class="campo-fecha">
+        <input id="fecha_nacimiento" name="fecha_nacimiento" type="date" placeholder="Fecha de nacimiento" aria-label="Fecha de nacimiento" required />
+        <span aria-hidden="true">Fecha de nacimiento</span>
+      </div>
+      <input name="dni" placeholder="dni" type="text" inputmode="numeric" pattern="[0-9]{7,8}" required />
+      <input name="telefono" placeholder="telefono" type="text" required />
+      <select name="estado" required>
+        <option value="True">Activo</option>
+        <option value="False">Inactivo</option>
+      </select>
+      <button type="submit">Añadir</button>
+      {% if errores %}
+        <div class="errores" role="alert" data-dismissible-message>
+          <button type="button" class="mensaje-cerrar" data-dismiss-message aria-label="Cerrar mensaje de error">×</button>
+          <ul>
+            {% for campo, mensajes in errores.items %}
+              {% for mensaje in mensajes %}
+                <li>
+                  {% if campo != "__all__" %}
+                    <strong>{{ campo|capfirst }}:</strong>
+                  {% endif %}
+                  {{ mensaje }}
+                </li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

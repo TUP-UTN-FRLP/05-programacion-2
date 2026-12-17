@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243b53">
+  <title>Iniciar sesión · ClosetOS</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body class="auth-page">
+  {% comment %}
+    Pantalla de inicio de sesión. No extiende base.html porque la barra lateral
+    lleva a pantallas que exigen sesión. Usa los mismos estilos (styles.css).
+    La vista es LoginView de Django (ver usuarios/urls.py): le pasa a esta
+    plantilla el formulario "form" (AuthenticationForm) y el valor de "next".
+  {% endcomment %}
+  <main class="auth-card">
+    <div class="brand auth-brand">
+      <span class="brand-mark" aria-hidden="true">C</span>
+      <span class="brand-text"><strong>ClosetOS</strong><small>GESTIÓN DE TIENDA</small></span>
+    </div>
+
+    <h1 class="auth-title">Iniciar sesión</h1>
+    <p class="auth-subtitle">Ingresá con tu usuario para continuar.</p>
+
+    {% if form.non_field_errors %}
+      {# Usuario o contraseña incorrectos, o usuario inactivo. #}
+      <div class="alert alert--error" role="alert">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" class="auth-form" novalidate>
+      {% csrf_token %}
+
+      <div class="auth-field">
+        <label for="{{ form.username.id_for_label }}">Usuario</label>
+        {{ form.username }}
+        {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="auth-field">
+        <label for="{{ form.password.id_for_label }}">Contraseña</label>
+        {{ form.password }}
+        {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      {# Página a la que se quería entrar antes de que pidiera el login. #}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <button type="submit" class="auth-submit">Ingresar</button>
+    </form>
+  </main>
+  <div class="software-credit" aria-label="Software by Codify">Software by <strong>Codify</strong></div>
+</body>
+</html>

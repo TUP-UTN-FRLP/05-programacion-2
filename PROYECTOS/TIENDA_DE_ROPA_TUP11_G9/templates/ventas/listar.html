@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Ventas | Tienda de ropa{% endblock %}
+
+{% block contenido %}
+    <h2>Ventas</h2>
+    {% for venta in ventas %}
+        <div class="dato">
+            <span>{{ venta.fecha|date:"d/m/Y" }}</span>
+            <a href="{% url 'ventas:detalle' venta.pk %}">{{ venta.cliente.nombre }}: {{ venta.producto }} x{{ venta.cantidad }}</a>
+            <span>$ {{ venta.subtotal }}</span>
+            <span class="acciones" style="margin-top:0">
+                <a href="{% url 'ventas:editar' venta.pk %}">Editar</a>
+                <a href="{% url 'ventas:borrar' venta.pk %}">Borrar</a>
+            </span>
+        </div>
+    {% empty %}
+        <p class="vacio">Todavía no hay ventas registradas.</p>
+    {% endfor %}
+
+    {% if ventas %}
+        <p class="ficha-precio">Total recaudado: $ {{ total }}</p>
+    {% endif %}
+
+    <p class="acciones"><a href="{% url 'ventas:crear' %}">+ Registrar venta</a></p>
+{% endblock %}
