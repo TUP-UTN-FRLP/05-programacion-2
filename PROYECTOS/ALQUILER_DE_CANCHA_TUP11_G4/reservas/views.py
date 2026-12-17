@@ -1,5 +1,6 @@
 from datetime import date, timedelta, time
 from decimal import Decimal
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.urls import reverse
 
@@ -231,20 +232,22 @@ def reserva_avanzar_estado(request, pk):
 
 
 def reserva_publica(request):
+    hoy = timezone.localdate()
     fecha_str = request.GET.get("fecha")
-    fecha_grilla = date.today()
+    fecha_grilla = hoy
     if fecha_str:
         parsed = parse_date(fecha_str)
-        if parsed:
+        if parsed and parsed >= hoy:
             fecha_grilla = parsed
 
     if request.method == "POST":
         fecha_post = parse_date(request.POST.get("fecha") or "")
-        if fecha_post:
+        if fecha_post and fecha_post >= hoy:
             fecha_grilla = fecha_post
 
     fecha_anterior = fecha_grilla - timedelta(days=1)
     fecha_siguiente = fecha_grilla + timedelta(days=1)
+    puede_retroceder = fecha_grilla > hoy
 
     deporte_filtro = request.GET.get("deporte", "").strip().lower()
     hora_filtro_raw = request.GET.get("hora", "").strip()
@@ -314,6 +317,8 @@ def reserva_publica(request):
             "fecha_grilla": fecha_grilla,
             "fecha_anterior": fecha_anterior,
             "fecha_siguiente": fecha_siguiente,
+            "hoy": hoy,
+            "puede_retroceder": puede_retroceder,
             "filas_grilla": datos_grilla["filas_grilla"],
             "deporte_filtro": deporte_filtro,
             "hora_filtro": hora_filtro,

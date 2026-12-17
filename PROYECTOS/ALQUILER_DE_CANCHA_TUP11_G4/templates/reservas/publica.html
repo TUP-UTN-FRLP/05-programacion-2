@@ -210,6 +210,7 @@
                     type="date"
                     name="fecha"
                     value="{{ fecha_grilla|date:'Y-m-d' }}"
+                    min="{{ hoy|date:'Y-m-d' }}"
                     class="form-control form-control-sm search-pill-field"
                 >
             </div>
@@ -342,7 +343,11 @@
                 {% if deporte_filtro == "futbol" %}Fútbol{% elif deporte_filtro == "basquet" %}Básquet{% else %}Fútbol &amp; Básquet{% endif %}
             </span>
             <div class="btn-group btn-group-sm">
+                {% if puede_retroceder %}
                 <a href="?fecha={{ fecha_anterior|date:'Y-m-d' }}{% if deporte_filtro %}&deporte={{ deporte_filtro }}{% endif %}#seccion-grilla" class="btn btn-light border rounded-start-pill px-3">&lsaquo; Anterior</a>
+                {% else %}
+                <button type="button" class="btn btn-light border rounded-start-pill px-3 disabled" aria-disabled="true" tabindex="-1">&lsaquo; Anterior</button>
+                {% endif %}
                 <a href="?fecha={% now 'Y-m-d' %}{% if deporte_filtro %}&deporte={{ deporte_filtro }}{% endif %}#seccion-grilla" class="btn btn-light border px-3 fw-semibold">Hoy</a>
                 <a href="?fecha={{ fecha_siguiente|date:'Y-m-d' }}{% if deporte_filtro %}&deporte={{ deporte_filtro }}{% endif %}#seccion-grilla" class="btn btn-light border rounded-end-pill px-3">Siguiente &rsaquo;</a>
             </div>

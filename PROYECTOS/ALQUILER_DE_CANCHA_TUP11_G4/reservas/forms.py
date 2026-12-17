@@ -4,6 +4,7 @@ from django.db import transaction
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.utils import timezone
 
 from canchas.models import Cancha
 from clientes.models import Cliente
@@ -455,6 +456,8 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        hoy_str = timezone.localdate().isoformat()
+        self.fields["fecha"].widget.attrs["min"] = hoy_str
         self.fields["cancha"].queryset = Cancha.objects.select_related(
             "canchabasquet",
             "canchafutbol",
@@ -502,6 +505,14 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
 
     def clean_telefono(self):
         return self.cleaned_data.get("telefono", "").strip()
+
+    def clean_fecha(self):
+        fecha = self.cleaned_data.get("fecha")
+        if fecha and fecha < timezone.localdate():
+            raise ValidationError(
+                "No podés seleccionar una fecha anterior a hoy."
+            )
+        return fecha
 
     def clean(self):
         cleaned_data = super().clean()
