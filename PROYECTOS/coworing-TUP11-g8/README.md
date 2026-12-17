@@ -8,7 +8,11 @@ están en `reglas_del_proyecto_miofi.md`.
 
 La aplicación usa SQLite local (`db.sqlite3`), sin una base de datos remota.
 
+Se necesita Python 3.12 o superior. Desde la carpeta del proyecto, cree el entorno
+virtual (solo la primera vez) e instale las dependencias:
+
 ```powershell
+py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py cargar_demo
