@@ -76,6 +76,26 @@ class Reserva(models.Model):
     def monto_sena_formateado(self):
         return self._formatear_entero_miles(self.monto_sena)
 
+    @property
+    def siguiente_estado(self):
+        if self.estado == self.ESTADO_PENDIENTE_SENA:
+            return self.ESTADO_RESERVADO_SENA
+        if self.estado == self.ESTADO_RESERVADO_SENA:
+            return self.ESTADO_PAGADO
+        return None
+
+    @property
+    def etiqueta_siguiente_estado(self):
+        if self.estado == self.ESTADO_PENDIENTE_SENA:
+            return "Marcar señada"
+        if self.estado == self.ESTADO_RESERVADO_SENA:
+            return "Completar pago"
+        return None
+
+    @property
+    def es_historica(self):
+        return self.estado == self.ESTADO_PAGADO
+
     def __str__(self):
         nombre_cliente = self.cliente.nombre if self.cliente else (
             "Cliente eliminado"

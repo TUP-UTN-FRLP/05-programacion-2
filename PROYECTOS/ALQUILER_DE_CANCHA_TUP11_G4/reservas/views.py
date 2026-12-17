@@ -1,6 +1,7 @@
 from datetime import date, timedelta, time
 from decimal import Decimal
 from django.utils.dateparse import parse_date
+from django.urls import reverse
 
 from reservas.servicios import construir_grilla_diaria
 
@@ -26,12 +27,26 @@ from reservas.servicios import (
 
 @login_required
 def reserva_lista(request):
-    reservas = Reserva.objects.select_related(
+    vista = request.GET.get("vista", "activas").strip().lower()
+    if vista not in {"activas", "historial"}:
+        vista = "activas"
+
+    reservas_qs = Reserva.objects.select_related(
         "cliente",
         "cancha",
         "cancha__canchabasquet",
         "cancha__canchafutbol",
-    ).all()
+    )
+
+    if vista == "historial":
+        reservas = reservas_qs.filter(
+            estado=Reserva.ESTADO_PAGADO
+        ).order_by("-fecha", "-hora_inicio", "-id")
+    else:
+        reservas = reservas_qs.exclude(
+            estado=Reserva.ESTADO_PAGADO
+        ).order_by("fecha", "hora_inicio", "id")
+
     config_horario = ConfiguracionHorario.obtener_activa()
     return render(
         request,
@@ -39,6 +54,7 @@ def reserva_lista(request):
         {
             "reservas": reservas,
             "config_horario": config_horario,
+            "vista": vista,
         },
     )
 
@@ -184,6 +200,34 @@ def reserva_eliminar(request, pk):
         "reservas/confirmar_eliminar.html",
         {"reserva": reserva},
     )
+
+
+@login_required
+def reserva_avanzar_estado(request, pk):
+    reserva = get_object_or_404(Reserva, pk=pk)
+    vista_actual = request.POST.get("vista") or request.GET.get(
+        "vista", "activas"
+    )
+    if vista_actual not in {"activas", "historial"}:
+        vista_actual = "activas"
+
+    if request.method == "POST":
+        proximo_estado = reserva.siguiente_estado
+        if proximo_estado:
+            reserva.estado = proximo_estado
+            reserva.save(update_fields=["estado"])
+            messages.success(
+                request,
+                f"Reserva #{reserva.pk} actualizada a "
+                f"'{reserva.get_estado_display()}'.",
+            )
+        else:
+            messages.info(
+                request,
+                f"La reserva #{reserva.pk} ya tiene el pago completado.",
+            )
+
+    return redirect(f"{reverse('reservas:lista')}?vista={vista_actual}")
 
 
 def reserva_publica(request):
