@@ -95,18 +95,18 @@ class ConfiguracionHorarioForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if not self.is_bound and self.instance and self.instance.pk:
-            self.fields["hora_apertura"].initial = (
+            self.initial["hora_apertura"] = (
                 self.instance.hora_apertura.strftime("%H:%M")
             )
-            self.fields["hora_cierre"].initial = (
+            self.initial["hora_cierre"] = (
                 self.instance.hora_cierre.strftime("%H:%M")
             )
             if self.instance.cierre_mediodia:
-                self.fields["cierre_mediodia"].initial = (
+                self.initial["cierre_mediodia"] = (
                     self.instance.cierre_mediodia.strftime("%H:%M")
                 )
             if self.instance.apertura_tarde:
-                self.fields["apertura_tarde"].initial = (
+                self.initial["apertura_tarde"] = (
                     self.instance.apertura_tarde.strftime("%H:%M")
                 )
 
