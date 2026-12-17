@@ -61,6 +61,7 @@ En Linux o macOS, activarlo con `source .venv/bin/activate`.
 Instalar las dependencias, aplicar las migraciones y levantar el servidor:
 
 ```powershell
+pip install pillow
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
