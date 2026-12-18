@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Veterinarios{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"><i class="bi bi-person-badge"></i> Veterinarios</h1>
+    {% if puede_editar_veterinarios %}
+        <a href="{% url 'veterinarios:crear' %}" class="btn btn-success">Nuevo veterinario</a>
+    {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <input type="text" name="q" value="{{ q }}" class="form-control"
+               placeholder="Buscar por apellido o matrícula..." aria-label="Buscar por apellido o matrícula">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-success">Buscar</button>
+        {% if q %}
+            <a href="{% url 'veterinarios:lista' %}" class="btn btn-link">Limpiar</a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Apellido y nombre</th><th>Matrícula</th><th>Especialidad</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for veterinario in veterinarios %}
+                <tr>
+                    <td>{{ veterinario.apellido }}, {{ veterinario.nombre }}</td>
+                    <td>{{ veterinario.matricula }}</td>
+                    <td>{{ veterinario.especialidad|default:"-" }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'turnos:lista' %}?veterinario={{ veterinario.pk }}" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-calendar-check"></i> Ver turnos
+                        </a>
+                        {% if puede_editar_veterinarios %}
+                            <a href="{% url 'veterinarios:editar' veterinario.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i> Editar
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-secondary">
+                    {% if q %}No se encontraron veterinarios.{% else %}Todavía no hay veterinarios cargados.{% endif %}
+                </td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Socios{% endblock %} | UTN Fitness</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="preload" href="{% static 'fonts/inter.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/oswald.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'vendor/driver.css' %}">
+    <link rel="stylesheet" href="{% static 'css/gestion.css' %}">
+    <link rel="stylesheet" href="{% static 'css/socio.css' %}">
+    <link rel="stylesheet" href="{% static 'css/campanita.css' %}">
+</head>
+
+<body class="{% block clase %}socio{% endblock %}" data-usuario="{{ user.pk }}">
+    {% block cabecera %}{% include 'barra_socio.html' %}{% endblock %}
+
+    <main class="pantalla">
+        <header class="encabezado">
+            <h1>{% block encabezado %}{% endblock %}</h1>
+            <div class="mensajes">
+                {% for message in messages %}
+                <p class="mensaje {{ message.tags }}" role="status" title="{{ message }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+            <div class="acciones">
+                {% block acciones %}{% endblock %}
+                <button type="button" class="btn boton-tour" data-iniciar-tour aria-label="Ver cómo se usa esta pantalla" title="Cómo se usa">?</button>
+            </div>
+        </header>
+        <div class="contenido">
+            {% block contenido %}{% endblock %}
+        </div>
+    </main>
+
+    <dialog id="modal" aria-labelledby="modal-titulo">
+        <header class="encabezado">
+            <h1 id="modal-titulo"></h1>
+            <div class="acciones">
+                <button type="button" class="btn boton-tour" data-iniciar-tour aria-label="Ver cómo se usa esta ventana" title="Cómo se usa">?</button>
+                <button type="button" class="btn boton-tour" data-cerrar-todo aria-label="Cerrar ventana">✕</button>
+            </div>
+        </header>
+        <div class="modal-mensajes"></div>
+        <div class="modal-contenido"></div>
+    </dialog>
+
+    <script src="{% static 'vendor/tom-select.js' %}"></script>
+    <script src="{% static 'vendor/driver.js' %}"></script>
+    <script src="{% static 'js/buscar.js' %}"></script>
+    <script src="{% static 'js/modal.js' %}"></script>
+    <script src="{% static 'js/tour.js' %}"></script>
+    <script src="{% static 'js/campanita.js' %}"></script>
+    <script src="{% static 'js/atras.js' %}"></script>
+</body>
+
+</html>

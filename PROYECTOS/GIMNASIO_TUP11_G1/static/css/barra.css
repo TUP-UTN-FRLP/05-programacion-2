@@ -1,0 +1,105 @@
+/* Barra de arriba: solo en la web del gimnasio */
+.barra {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: 3.75rem;
+    padding: 0 1.75rem;
+    border-bottom: 1px solid #292c2b;
+    background: #0c0e0e;
+    color: #fff;
+    font: 500 0.875rem "Inter", system-ui, sans-serif;
+}
+
+.barra .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0;
+    color: #fff;
+    font: 600 0.95rem "Oswald", "Arial Narrow", sans-serif;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.barra .marca span {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background: #d7ff3f;
+    color: #0c0e0e;
+    font-size: 1.15rem;
+    font-weight: 700;
+    transform: skew(-7deg);
+}
+
+.apartados, .cuenta-barra {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.cuenta-barra {
+    margin-left: auto;
+}
+
+.apartados a, .cuenta-barra > a, .barra .salir {
+    padding: 0.5rem 0.65rem;
+    border: 0;
+    background: none;
+    color: #c3c7c4;
+    font: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.apartados a:hover, .cuenta-barra > a:hover, .barra .salir:hover {
+    color: #d7ff3f;
+}
+
+.cuenta-barra > .entrar, .cuenta-barra > .entrar:hover {
+    padding-inline: 1.1rem;
+    background: #d7ff3f;
+    color: #0c0e0e;
+    font-weight: 650;
+}
+
+.barra .salir {
+    margin-left: 0.4rem;
+    border: 1px solid #5d625f;
+    color: #fff;
+}
+
+.barra :focus-visible {
+    outline: 3px solid #d7ff3f;
+    outline-offset: 2px;
+}
+
+@media (width < 900px) {
+    .barra {
+        flex-wrap: wrap;
+        gap: 0 0.5rem;
+        padding: 0.4rem 0.75rem;
+    }
+
+    .barra .marca {
+        font-size: 0;
+    }
+
+    .apartados {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .apartados a, .cuenta-barra > a, .barra .salir {
+        padding-inline: 0.4rem;
+        font-size: 0.75rem;
+    }
+}

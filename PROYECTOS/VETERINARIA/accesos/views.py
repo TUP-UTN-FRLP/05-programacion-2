@@ -1,36 +1,9 @@
-from django.conf import settings
-from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.views import PasswordChangeView
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db import IntegrityError
-from django.shortcuts import redirect
 from django.urls import reverse_lazy
-from django.views.generic import FormView
 
-from .forms import RegistroForm, bootstrapear
+from .forms import bootstrapear
 from .models import PerfilSeguridad
-
-
-class RegistroView(FormView):
-    template_name = 'registration/registro.html'
-    form_class = RegistroForm
-
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            return redirect(settings.LOGIN_REDIRECT_URL)
-        return super().dispatch(request, *args, **kwargs)
-
-    def form_valid(self, form):
-        try:
-            user = form.save()
-        except IntegrityError:
-            # Dos registros simultáneos con el mismo DNI/CUIT: gana el primero.
-            form.add_error(None, 'No pudimos crear la cuenta. Probá de nuevo.')
-            return self.form_invalid(form)
-        login(self.request, user)
-        messages.success(self.request, 'Tu cuenta fue creada. ¡Bienvenido/a!')
-        return redirect(settings.LOGIN_REDIRECT_URL)
 
 
 class CambiarClaveView(SuccessMessageMixin, PasswordChangeView):

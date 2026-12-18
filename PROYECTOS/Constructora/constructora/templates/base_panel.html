@@ -1,0 +1,154 @@
+{% load static %}
+{% comment %}
+  PLANTILLA BASE MAESTRA (Herencia de Templates - Principio DRY)
+  Todas las pantallas del proyecto heredan de este archivo con {% extends "base_panel.html" %}.
+  Define: cabecera HTML, carga de CSS único, barra de navegación, alertas de Django y pie de página.
+{% endcomment %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Limay Desarrollos · Gestión de Obra{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Economica:ital,wght@1,400;1,700&family=Source+Sans+3:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <!-- Barra superior compartida por todas las vistas -->
+  <header class="topbar">
+    <div class="wrap">
+      {% if user.is_authenticated %}
+        <a href="{% url 'portal:inicio' %}" class="brand">
+          <img src="{% static 'img/logo-limay.png' %}" alt="Limay" class="brand-logo">
+          <span class="brand-text">desarrollos</span>
+        </a>
+      {% else %}
+        <span class="brand">
+          <img src="{% static 'img/logo-limay.png' %}" alt="Limay" class="brand-logo">
+          <span class="brand-text">desarrollos</span>
+        </span>
+      {% endif %}
+      <nav class="nav-links">
+        {% if user.is_authenticated %}
+          {% with rm=request.resolver_match %}
+            <a href="{% url 'portal:inicio' %}" class="nav-link{% if rm and rm.namespace == 'portal' %} is-active{% endif %}"{% if rm and rm.namespace == 'portal' %} aria-current="page"{% endif %}>Portal</a>
+            <a href="{% url 'obras:panel' %}" class="nav-link{% if rm and rm.namespace == 'obras' and rm.url_name != 'cargar' and rm.url_name != 'cargar_unidad' %} is-active{% endif %}"{% if rm and rm.namespace == 'obras' and rm.url_name != 'cargar' and rm.url_name != 'cargar_unidad' %} aria-current="page"{% endif %}>Edificios y Unidades</a>
+            <a href="{% url 'obras:cargar' %}" class="nav-link{% if rm and rm.namespace == 'obras' %}{% if rm.url_name == 'cargar' or rm.url_name == 'cargar_unidad' %} is-active{% endif %}{% endif %}"{% if rm and rm.namespace == 'obras' %}{% if rm.url_name == 'cargar' or rm.url_name == 'cargar_unidad' %} aria-current="page"{% endif %}{% endif %}>Contratos</a>
+            <a href="{% url 'usuarios:lista' %}" class="nav-link{% if rm and rm.namespace == 'usuarios' %} is-active{% endif %}"{% if rm and rm.namespace == 'usuarios' %} aria-current="page"{% endif %}>Compradores</a>
+          {% endwith %}
+          <form method="post" action="{% url 'logout' %}" style="display:inline;margin:0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm">Cerrar sesión</button>
+          </form>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Mensajes flash enviados desde las vistas con django.contrib.messages -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Bloque principal que cada plantilla hija completa con su contenido -->
+    {% block content %}{% endblock %}
+
+    <footer class="foot">
+      <span>Limay Desarrollos · Gestión de Obra y Portal de Compradores</span>
+      <span class="mono">Django MVT · UTN Programación II</span>
+    </footer>
+  </main>
+
+  <!-- Modal reutilizable de confirmación para acciones importantes (contratos, eliminaciones, etc.) -->
+  <div class="confirm-backdrop" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-modal">
+      <span class="chip chip-obra" style="margin-bottom:10px">Confirmación requerida</span>
+      <h3 id="confirmTitle">¿Confirmar acción?</h3>
+      <p id="confirmMsg"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn" id="btnConfirmCancel">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* Intercepta cualquier formulario con `data-confirm-msg` y muestra el modal explicando las consecuencias */
+    (function () {
+      const modal = document.getElementById('confirmModal');
+      const titleEl = document.getElementById('confirmTitle');
+      const msgEl = document.getElementById('confirmMsg');
+      const btnCancel = document.getElementById('btnConfirmCancel');
+      const btnOk = document.getElementById('btnConfirmOk');
+      let pendingForm = null;
+
+      document.addEventListener('submit', function (e) {
+        const form = e.target;
+        const msg = form.dataset.confirmMsg;
+        if (!msg || form.dataset.confirmed === '1') return;
+
+        e.preventDefault();
+        pendingForm = form;
+        titleEl.textContent = form.dataset.confirmTitle || '¿Confirmar acción?';
+        msgEl.textContent = msg;
+        modal.hidden = false;
+        btnOk.focus();
+      });
+
+      function closeConfirm() {
+        modal.hidden = true;
+        pendingForm = null;
+      }
+
+      btnCancel.addEventListener('click', closeConfirm);
+      btnOk.addEventListener('click', function () {
+        if (!pendingForm) return;
+        const formToSubmit = pendingForm;
+        formToSubmit.dataset.confirmed = '1';
+        closeConfirm();
+        formToSubmit.submit();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) closeConfirm();
+      });
+    })();
+
+    /* Formatea montos con separador de miles (ej. 96000 -> 96.000) y restringe campos numéricos sin flechas */
+    (function () {
+      function formatMiles(raw) {
+        const digits = raw.replace(/\D/g, '');
+        return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      document.querySelectorAll('input[data-format-miles]').forEach(function (input) {
+        if (input.value) input.value = formatMiles(input.value);
+        input.addEventListener('input', function () {
+          const prevLen = input.value.length;
+          const caret = input.selectionStart || 0;
+          const formatted = formatMiles(input.value);
+          input.value = formatted;
+          const diff = formatted.length - prevLen;
+          const nextPos = Math.max(0, caret + diff);
+          if (typeof input.setSelectionRange === 'function') {
+            input.setSelectionRange(nextPos, nextPos);
+          }
+        });
+      });
+
+      document.querySelectorAll('input[data-only-digits]').forEach(function (input) {
+        input.addEventListener('input', function () {
+          const clean = input.value.replace(/\D/g, '');
+          if (input.value !== clean) input.value = clean;
+        });
+      });
+    })();
+  </script>
+
+  <!-- Bloque opcional para scripts específicos de una vista (ej. portal del comprador) -->
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

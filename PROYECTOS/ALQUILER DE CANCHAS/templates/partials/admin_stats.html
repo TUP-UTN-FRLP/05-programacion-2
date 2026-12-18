@@ -1,0 +1,10 @@
+<section class="court-stats-section" aria-label="Indicadores de gestión">
+    <div class="court-stats-grid">
+        {% for estadistica in estadisticas %}
+            <article class="court-stat-card">
+                <span class="court-stat-label">{{ estadistica.etiqueta }}</span>
+                <strong class="court-stat-value{% if estadistica.clase %} court-stat-value--{{ estadistica.clase }}{% endif %}">{{ estadistica.valor }}</strong>
+            </article>
+        {% endfor %}
+    </div>
+</section>

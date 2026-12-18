@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block titulo %}Mis datos | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera"><div><p class="eyebrow">Mi cuenta</p><h1>Mis datos</h1><p>Actualizá tu información de contacto.</p></div></div>
+<section class="form-card"><form method="post" class="formulario formulario-amplio">{% csrf_token %}{% if formulario.non_field_errors %}<div class="form-errores">{{ formulario.non_field_errors }}</div>{% endif %}<div class="form-grilla">{% for campo in formulario %}<div class="campo">{{ campo.label_tag }}{{ campo }}{{ campo.errors }}</div>{% endfor %}<div class="campo"><label>DNI</label><input value="{{ user.dni }}" disabled></div><div class="campo"><label>Fecha de nacimiento</label><input value="{{ user.fecha_nacimiento|date:'d/m/Y' }}" disabled></div></div><div class="formulario-acciones formulario-acciones-derecha"><button class="boton">Guardar cambios</button></div></form></section>
+{% endblock %}

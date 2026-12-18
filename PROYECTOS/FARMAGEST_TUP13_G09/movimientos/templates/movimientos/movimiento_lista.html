@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block titulo %}Movimientos | Stock Farmacia{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Movimientos de stock</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'inicio' %}" class="btn btn-outline-secondary">Volver al inicio</a>
+    <a href="{% url 'movimientos:crear' %}" class="btn btn-primary">Registrar movimiento</a>
+  </div>
+</div>
+
+{% if movimientos %}
+<div class="table-responsive">
+  <table class="table table-striped table-hover align-middle">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Medicamento</th>
+        <th class="text-end">Cantidad</th>
+        <th>Proveedor</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for movimiento in movimientos %}
+      <tr>
+        <td>{{ movimiento.fecha|date:"d/m/Y H:i" }}</td>
+        <td>
+          {% if movimiento.tipo == "ENTRADA" %}
+            <span class="badge text-bg-success">Entrada</span>
+          {% else %}
+            <span class="badge text-bg-danger">Salida</span>
+          {% endif %}
+        </td>
+        <td>{{ movimiento.medicamento }}</td>
+        <td class="text-end">{{ movimiento.cantidad }}</td>
+        <td>{{ movimiento.proveedor|default:"—" }}</td>
+        <td>
+          <a href="{% url 'movimientos:detalle' movimiento.pk %}" class="btn btn-sm btn-outline-secondary">Ver</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">Todavía no hay movimientos registrados.</div>
+{% endif %}
+{% endblock %}

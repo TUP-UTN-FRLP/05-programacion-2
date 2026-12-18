@@ -1,8 +1,6 @@
 from django import forms
-from django.contrib.auth import get_user_model, password_validation
+from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
-from django.core.exceptions import ValidationError
-from django.db import transaction
 
 from duenios.validators import validar_dni
 
@@ -25,9 +23,8 @@ def bootstrapear(form, iconos=None):
 class LoginDNIForm(AuthenticationForm):
     """Login con DNI y contraseña.
 
-    El nombre de usuario de Django es el DNI de la persona física, así que el
-    campo `username` se muestra como "DNI" y se valida con `validar_dni`
-    (8 dígitos, sin puntos) antes de intentar autenticar.
+    Las cuentas de clientes usan el DNI como nombre de usuario. Una cuenta con otro
+    nombre de usuario entra con el DNI de la ficha a la que está vinculada.
     """
 
     error_messages = {
@@ -47,12 +44,18 @@ class LoginDNIForm(AuthenticationForm):
             'maxlength': 8,
             'placeholder': '12345678',
         })
-        campo.help_text = '8 dígitos, sin puntos.'
+        campo.help_text = '7 u 8 dígitos, sin puntos.'
         bootstrapear(self, {'username': 'bi-person-vcard', 'password': 'bi-lock'})
 
     def clean_username(self):
-        # Quita espacios sueltos, pero no puntos: el formato válido es solo dígitos.
-        return self.cleaned_data['username'].strip()
+        dni = self.cleaned_data['username'].strip()
+        User = get_user_model()
+        if not User.objects.filter(username=dni).exists():
+            # Cuenta con otro nombre de usuario, vinculada a la ficha de ese DNI.
+            usuario = User.objects.filter(persona_fisica__dni=dni).first()
+            if usuario:
+                return usuario.username
+        return dni
 
     def clean(self):
         try:
@@ -68,7 +71,10 @@ class LoginDNIForm(AuthenticationForm):
         user = self._buscar_usuario()
         if user is None:
             return
-        perfil, _ = PerfilSeguridad.objects.get_or_create(user=user)
+        # Si no tenía perfil, no es una cuenta con clave temporal: no se le exige cambiarla.
+        perfil, _ = PerfilSeguridad.objects.get_or_create(
+            user=user, defaults={'debe_cambiar_clave': False},
+        )
         perfil.intentos_fallidos += 1
         perfil.save(update_fields=['intentos_fallidos'])
 
@@ -82,82 +88,3 @@ class LoginDNIForm(AuthenticationForm):
         if not dni:
             return None
         return get_user_model().objects.filter(username=dni).first()
-
-
-class RegistroForm(forms.Form):
-    """Alta de cuenta (usuario de Django) con DNI y contraseña.
-
-    El nombre de usuario es el DNI. No crea ni vincula ninguna PersonaFisica:
-    esa relación (PersonaFisica.user) se carga aparte, desde el admin.
-    La clave la elige la persona, así que no hay clave inicial que cambiar
-    (debe_cambiar_clave queda en False).
-    """
-
-    dni = forms.CharField(
-        label='DNI',
-        max_length=8,
-        validators=[validar_dni],
-        help_text='8 dígitos, sin puntos. Es tu usuario para entrar.',
-        widget=forms.TextInput(attrs={'inputmode': 'numeric', 'maxlength': 8}),
-    )
-    nombre = forms.CharField(max_length=150)
-    apellido = forms.CharField(max_length=150)
-    password1 = forms.CharField(
-        label='Contraseña',
-        strip=False,
-        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
-        help_text=password_validation.password_validators_help_text_html(),
-    )
-    password2 = forms.CharField(
-        label='Repetir contraseña',
-        strip=False,
-        widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}),
-    )
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        bootstrapear(self, {
-            'dni': 'bi-person-vcard',
-            'nombre': 'bi-person',
-            'apellido': 'bi-person',
-            'password1': 'bi-lock',
-            'password2': 'bi-shield-lock',
-        })
-
-    def clean_dni(self):
-        dni = self.cleaned_data['dni']
-        if get_user_model().objects.filter(username=dni).exists():
-            raise ValidationError('Ya existe una cuenta con ese DNI. Iniciá sesión.')
-        return dni
-
-    def clean(self):
-        cleaned_data = super().clean()
-        password1 = cleaned_data.get('password1')
-        password2 = cleaned_data.get('password2')
-        if not password1 or not password2:
-            return cleaned_data
-        if password1 != password2:
-            self.add_error('password2', 'Las contraseñas no coinciden.')
-            return cleaned_data
-        usuario_temporal = get_user_model()(
-            username=cleaned_data.get('dni', ''),
-            first_name=cleaned_data.get('nombre', ''),
-            last_name=cleaned_data.get('apellido', ''),
-        )
-        try:
-            password_validation.validate_password(password1, usuario_temporal)
-        except ValidationError as error:
-            self.add_error('password1', error)
-        return cleaned_data
-
-    @transaction.atomic
-    def save(self):
-        datos = self.cleaned_data
-        user = get_user_model().objects.create_user(
-            username=datos['dni'],
-            password=datos['password1'],
-            first_name=datos['nombre'],
-            last_name=datos['apellido'],
-        )
-        PerfilSeguridad.objects.create(user=user, debe_cambiar_clave=False)
-        return user

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Cupón {{ cupon.codigo }}{% endblock %}
+{% block clase_body %}pagina-cupon{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Cupón de pago</p>{% endblock %}
+{% block encabezado_titulo %}{{ cupon.expensa.unidad }} · {{ cupon.expensa.periodo }}{% endblock %}
+{% block encabezado_subtitulo %}Consorcio Sur · expensas{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'portal:mi_expensa' cupon.expensa.pk %}" class="btn btn-light"><i class="bi bi-arrow-left"></i>Volver a la expensa</a>
+  <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer"></i>Imprimir</button>
+{% endblock %}
+
+{% block contenido %}
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <div class="card cupon">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="card-titulo">Cupón</h2>
+        {% include 'includes/badge_cupon.html' %}
+      </div>
+      <div class="card-body">
+        <p class="codigo-cupon">{{ cupon.codigo }}</p>
+        <dl class="datos row mb-0">
+          <dt class="col-sm-5">Unidad</dt>
+          <dd class="col-sm-7">{{ cupon.expensa.unidad }}</dd>
+          <dt class="col-sm-5">Período</dt>
+          <dd class="col-sm-7">{{ cupon.expensa.periodo }}</dd>
+          <dt class="col-sm-5">Monto</dt>
+          <dd class="col-sm-7 fw-semibold fs-5">${{ cupon.monto }}</dd>
+          <dt class="col-sm-5">Vence</dt>
+          <dd class="col-sm-7">{{ cupon.vence|date:"d/m/Y H:i" }}</dd>
+          <dt class="col-sm-5">Estado</dt>
+          <dd class="col-sm-7 mb-0">
+            {{ cupon.get_estado_display }}{% if cupon.estado == 'pendiente' and cupon.vencido %} (vencido){% endif %}
+            {% if cupon.pagado_en %}<div class="dato-secundario">Pagado el {{ cupon.pagado_en|date:"d/m/Y H:i" }}</div>{% endif %}
+          </dd>
+        </dl>
+      </div>
+      {% if cupon.vigente %}
+        <div class="card-footer no-imprimir">
+          <div class="alert alert-warning d-flex gap-2 mb-3" role="note">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div><strong>Pago simulado.</strong> Este sistema no está conectado a ningún medio de pago real: el botón marca la expensa como pagada, pero no se cobra dinero.</div>
+          </div>
+          <form method="post" action="{% url 'portal:pagar_cupon' cupon.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success"><i class="bi bi-credit-card"></i>Pagar ahora (simulado)</button>
+          </form>
+        </div>
+      {% elif cupon.estado == 'pendiente' %}
+        <div class="card-footer no-imprimir dato-secundario">Este cupón venció. Generá uno nuevo desde la expensa.</div>
+      {% endif %}
+    </div>
+  </div></div>
+{% endblock %}

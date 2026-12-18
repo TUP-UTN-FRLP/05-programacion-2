@@ -132,3 +132,28 @@ class PruebasCrudUsuario(TestCase):
         respuesta = self.client.get(reverse('usuarios:lista'))
 
         self.assertRedirects(respuesta, '/admin/login/?next=/usuarios/')
+
+    def test_registro_publico_no_permite_asignarse_staff(self):
+        self.client.logout()
+        respuesta = self.client.post(reverse('usuarios:registrar'), {
+            'nombre': 'Cliente', 'apellido': 'Nuevo', 'dni': '43123456',
+            'telefono': '2215554321', 'email': 'cliente-nuevo@example.com',
+            'fecha_nacimiento': '2000-01-01', 'contrasena': 'ClaveSegura#2026',
+            'confirmar_contrasena': 'ClaveSegura#2026', 'is_staff': 'on',
+        })
+        usuario = Usuario.objects.get(email='cliente-nuevo@example.com')
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertFalse(usuario.is_staff)
+        self.assertTrue(usuario.is_active)
+
+    def test_no_se_puede_desactivar_el_ultimo_staff_activo(self):
+        grupo_admin = Group.objects.get(name='Administrador')
+        respuesta = self.client.post(reverse('usuarios:editar', args=[self.administrador.pk]), {
+            'nombre': 'Camila', 'apellido': 'Tisera', 'dni': '40123456',
+            'telefono': '2215551234', 'email': 'admin@example.com',
+            'fecha_nacimiento': '15/01/2000', 'rol': grupo_admin.pk,
+        })
+        self.administrador.refresh_from_db()
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(self.administrador.is_active)
+        self.assertContains(respuesta, 'No se puede desactivar el último Staff activo.')

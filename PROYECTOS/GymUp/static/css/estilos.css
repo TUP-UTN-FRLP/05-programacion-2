@@ -1,0 +1,109 @@
+/* Estilos propios de GymUp.
+   Se cargan después de Bootstrap y solo ajustan lo necesario
+   para darle identidad al sistema. */
+
+:root {
+    --gym-oscuro: #1b1f24;
+    --gym-acento: #e8590c;
+    --gym-acento-hover: #c2410c;
+    --gym-fondo: #f4f5f7;
+}
+
+/* El pie queda abajo aunque la página tenga poco contenido */
+body {
+    background-color: var(--gym-fondo);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Barra de navegación */
+.navbar-gym {
+    background-color: var(--gym-oscuro);
+}
+
+.navbar-gym .navbar-brand {
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.marca-acento {
+    color: var(--gym-acento);
+}
+
+.navbar-gym .nav-link.active {
+    color: #fff;
+    box-shadow: inset 0 -3px 0 var(--gym-acento);
+}
+
+/* Botón principal con el color de la marca */
+.btn-gym {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--gym-acento);
+    --bs-btn-border-color: var(--gym-acento);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--gym-acento-hover);
+    --bs-btn-hover-border-color: var(--gym-acento-hover);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--gym-acento-hover);
+    --bs-btn-active-border-color: var(--gym-acento-hover);
+}
+
+/* Encabezado oscuro de la portada */
+.portada {
+    background-color: var(--gym-oscuro);
+    color: #fff;
+    border-radius: 0.5rem;
+    padding: 2rem;
+}
+
+.portada p {
+    color: #c9cdd2;
+}
+
+/* Tarjetas con los números de la portada */
+.tarjeta-resumen {
+    border: 0;
+    border-top: 4px solid var(--gym-oscuro);
+}
+
+.tarjeta-resumen.tarjeta-alerta {
+    border-top-color: var(--bs-danger);
+}
+
+.tarjeta-resumen.tarjeta-pendiente {
+    border-top-color: var(--gym-acento);
+}
+
+.tarjeta-resumen .numero {
+    font-size: 2.75rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* Filtro por estado del listado de cuotas */
+.filtro-estado .nav-link {
+    color: var(--gym-oscuro);
+}
+
+.filtro-estado .nav-link.active {
+    background-color: var(--gym-oscuro);
+}
+
+/* Títulos de columnas de las tablas */
+.table thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--bs-secondary);
+}
+
+/* Pie de página */
+.pie {
+    background-color: var(--gym-oscuro);
+    color: #c9cdd2;
+}

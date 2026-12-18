@@ -57,6 +57,9 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Obliga a cambiar la clave temporal que da el personal (app accesos).
+    'accesos.middleware.CambioDeClaveObligatorioMiddleware',
+    'accesos.middleware.SoloPersonalMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -151,3 +154,22 @@ MAILERS = {
 DURACION_TURNO_MINUTOS = 60
 HORA_APERTURA_TURNOS = 9
 HORA_CIERRE_TURNOS = 18
+HORA_APERTURA_GUARDIA = 8
+HORA_CIERRE_GUARDIA = 24
+
+import sys
+from django.contrib.messages import constants as messages
+
+# Carteles de error en rojo
+MESSAGE_TAGS = {
+    messages.ERROR: 'danger',
+}
+
+# Horas de anticipación para cancelar turnos
+HORAS_CANCELACION_TURNO = 24
+
+# Encriptador rápido solo para cuando corren los tests
+if 'test' in sys.argv:
+    PASSWORD_HASHERS = [
+        'django.contrib.auth.hashers.MD5PasswordHasher',
+    ]

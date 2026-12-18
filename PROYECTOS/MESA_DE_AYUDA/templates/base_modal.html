@@ -1,0 +1,9 @@
+{# Versión "modal" de las pantallas: solo el contenido, sin menú ni portada. La pide js/modal-tickets.js. #}
+<div data-modal-contenido>
+    {% block cabecera %}{% endblock %}
+    <div class="modal-body">
+        {% include "includes/mensajes.html" %}
+        {% block contenido %}{% endblock %}
+    </div>
+    {% block pie %}{% endblock %}
+</div>

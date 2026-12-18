@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block titulo %}Agenda de reservas | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera agenda-cabecera">
+    <div><p class="eyebrow">Gestión operativa</p><h1>Agenda de reservas</h1><p>Visualizá la ocupación diaria y administrá los turnos de cada cancha.</p></div>
+    <a class="boton" href="{% url 'reservas:crear' %}">Nueva reserva</a>
+</div>
+<section class="agenda-seccion">
+    <form method="get" class="formulario formulario-filtros agenda-filtros">
+        <div class="campo"><label for="fecha">Fecha</label><input id="fecha" name="fecha" type="date" value="{{ filtros.fecha }}"></div>
+        <div class="campo"><label for="deporte">Deporte</label><select id="deporte" name="deporte"><option value="">Todos</option>{% for deporte in deportes %}<option value="{{ deporte.pk }}" {% if filtros.deporte == deporte.pk|stringformat:'s' %}selected{% endif %}>{{ deporte.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="cancha">Cancha</label><select id="cancha" name="cancha"><option value="">Todas</option>{% for cancha in canchas_filtro %}<option value="{{ cancha.pk }}" {% if filtros.cancha == cancha.pk|stringformat:'s' %}selected{% endif %}>{{ cancha.nombre }} — {{ cancha.deporte.nombre }}</option>{% endfor %}</select></div>
+        <div class="campo"><label for="cliente">Cliente</label><input id="cliente" name="cliente" value="{{ filtros.cliente }}" placeholder="Nombre o correo"></div>
+        <button class="boton" type="submit">Aplicar filtros</button>
+    </form>
+
+    <nav class="agenda-fecha" aria-label="Navegación de fecha">
+        <a href="?fecha={{ fecha_anterior }}&deporte={{ filtros.deporte }}&cancha={{ filtros.cancha }}&cliente={{ filtros.cliente|urlencode }}">← Día anterior</a>
+        <strong>{{ fecha_consulta|date:'l d/m/Y' }}</strong>
+        <a href="?fecha={{ fecha_hoy }}&deporte={{ filtros.deporte }}&cancha={{ filtros.cancha }}&cliente={{ filtros.cliente|urlencode }}">Hoy</a>
+        <a href="?fecha={{ fecha_siguiente }}&deporte={{ filtros.deporte }}&cancha={{ filtros.cancha }}&cliente={{ filtros.cliente|urlencode }}">Día siguiente →</a>
+    </nav>
+
+    <div class="agenda-leyenda" aria-label="Estados de la agenda">
+        <span><i class="agenda-indicador agenda-indicador--disponible" aria-hidden="true"></i>Disponible</span>
+        <span><i class="agenda-indicador agenda-indicador--reservada" aria-hidden="true"></i>Reservada</span>
+        <span><i class="agenda-indicador agenda-indicador--en-juego" aria-hidden="true"></i>En juego</span>
+        <span><i class="agenda-indicador agenda-indicador--finalizada" aria-hidden="true"></i>Finalizada</span>
+        <span><i class="agenda-indicador agenda-indicador--vencida" aria-hidden="true"></i>Vencido/no habilitado</span>
+    </div>
+
+    {% if agenda_filas %}
+        <div class="agenda-scroll">
+            <div class="agenda-matriz"{% if posicion_hora_actual is not None %} style="--posicion-hora-actual: {{ posicion_hora_actual }}%;"{% endif %}>
+                <div class="agenda-encabezado agenda-encabezado-cancha">Cancha</div>
+                {% for franja in franjas %}<div class="agenda-encabezado">{{ franja.inicio|time:'H:i' }}</div>{% endfor %}
+                {% if posicion_hora_actual is not None %}<span class="agenda-hora-actual" aria-label="Hora actual"></span>{% endif %}
+                {% for fila in agenda_filas %}
+                    <div class="agenda-cancha"><strong>{{ fila.cancha.nombre }}</strong><small>{{ fila.cancha.deporte.nombre }} · {{ fila.cancha.tipo }}</small></div>
+                    {% for bloque in fila.bloques %}
+                        {% if bloque.tipo == 'disponible' %}
+                            <a class="agenda-bloque agenda-bloque--disponible" style="grid-column: span {{ bloque.span }};" href="{% url 'reservas:crear' %}?cancha={{ fila.cancha.pk }}&deporte={{ fila.cancha.deporte.pk }}&fecha={{ filtros.fecha }}&hora_inicio={{ bloque.inicio|time:'H:i' }}&hora_fin={{ bloque.fin|time:'H:i' }}" aria-label="Reservar {{ fila.cancha.nombre }} de {{ bloque.inicio|time:'H:i' }} a {{ bloque.fin|time:'H:i' }}"><span>{{ bloque.inicio|time:'H:i' }}–{{ bloque.fin|time:'H:i' }}</span><small>Disponible</small></a>
+                        {% elif bloque.tipo == 'no-habilitada' or bloque.tipo == 'vencida' %}
+                            <span class="agenda-bloque agenda-bloque--{{ bloque.tipo }}" style="grid-column: span {{ bloque.span }};"><span>{{ bloque.etiqueta }}</span></span>
+                        {% else %}
+                            <details class="agenda-bloque agenda-bloque--{{ bloque.tipo }}" style="grid-column: span {{ bloque.span }};">
+                                <summary><span>{{ bloque.reserva.hora_inicio|time:'H:i' }}–{{ bloque.reserva.hora_fin|time:'H:i' }}</span><small>{{ bloque.etiqueta }}</small></summary>
+                                <div class="agenda-detalle-reserva">
+                                    <strong>{% if bloque.reserva.usuario %}{{ bloque.reserva.usuario }}{% else %}{{ bloque.reserva.cliente }}{% endif %}</strong>
+                                    <span>{{ bloque.reserva.cancha.nombre }} · {{ bloque.reserva.fecha|date:'d/m/Y' }}</span>
+                                    <span>{{ bloque.reserva.hora_inicio|time:'H:i' }}–{{ bloque.reserva.hora_fin|time:'H:i' }}</span>
+                                    <span>Importe: ${{ bloque.importe|floatformat:2 }}</span>
+                                    <span>Estado: {{ bloque.reserva.get_estado_display }}</span>
+                                    <a href="{% url 'reservas:cancelar' bloque.reserva.pk %}">Administrar reserva</a>
+                                </div>
+                            </details>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}<p class="estado-vacio">No se encontraron canchas o reservas para los filtros seleccionados.</p>{% endif %}
+</section>
+{% endblock %}

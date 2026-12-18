@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'usuarios',
     'canchas',
     'reservas',
+    'pagos',
 ]
 
 
@@ -68,6 +69,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'reservas.context_processors.reservas_pendientes',
             ],
         },
     },
@@ -113,6 +115,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # El modelo de usuarios propio debe declararse antes de ejecutar migraciones.
 AUTH_USER_MODEL = 'usuarios.Usuario'
 
+# Un Staff activo administra todos los módulos; los clientes conservan sus permisos normales.
+AUTHENTICATION_BACKENDS = ['core.auth_backends.StaffFullAccessBackend']
+
 
 # Internationalization
 LANGUAGE_CODE = 'es-ar'
@@ -129,6 +134,11 @@ STATIC_URL = 'static/'
 
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
+# Archivos subidos por el personal administrativo.
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+LOGIN_URL = '/admin/login/'

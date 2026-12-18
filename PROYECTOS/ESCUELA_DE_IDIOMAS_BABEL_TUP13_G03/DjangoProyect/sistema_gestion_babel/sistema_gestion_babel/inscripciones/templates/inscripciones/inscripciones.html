@@ -1,0 +1,190 @@
+{% extends 'sistema_gestion_babel/base.html' %}
+{% load static %}
+
+{% block title %}Babel · Inscripciones{% endblock %}
+
+{% block logo %}
+  <img
+    class="logo"
+    src="{% static 'inscripciones/Ilogo.svg' %}"
+    alt="Babel · Inscripciones"
+  />
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'inscripciones/inscripciones.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="contenido">
+  <div class="lista_inscripciones">
+    <h1>Lista de inscripciones</h1>
+
+    {% for inscripcion in inscripciones %}
+    <div class="inscripcion">
+      <p>Alumno: {{ inscripcion.alumno }}</p>
+      <p>Curso: {{ inscripcion.curso }}</p>
+      <p>Año: {{ inscripcion.anio_lectivo }}</p>
+      <p>Fecha: {{ inscripcion.fecha_inscripcion|date:"d/m/Y" }}</p>
+      <p>Regularidad:
+        {% if inscripcion.regularidad %}Regular{% else %}No regular{% endif %}
+      </p>
+      <p>Nota final:
+        {% if inscripcion.nota_final is not None %}
+          {{ inscripcion.nota_final }}
+        {% else %}
+          —
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="inscripcion-acciones">
+      <form action="{% url 'editar_inscripcion' inscripcion.pk %}"
+            method="get" class="form-inline">
+        <button type="submit" class="btn-editar">Editar</button>
+      </form>
+
+      {% if inscripcion.regularidad %}
+        <form action="{% url 'asignar_nota' inscripcion.pk %}"
+              method="post" class="form-nota">
+          {% csrf_token %}
+          <input type="number" name="nota"
+                 min="1" max="10" step="0.01" required
+                 placeholder="Nota (1-10)" />
+          <button type="submit" class="btn-submit-inline">
+            Asignar nota y finalizar
+          </button>
+        </form>
+      {% else %}
+        <form action="{% url 'reabrir_inscripcion' inscripcion.pk %}"
+              method="post" class="form-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn-reabrir">Reabrir</button>
+        </form>
+      {% endif %}
+
+      <form action="{% url 'eliminar_inscripcion' inscripcion.pk %}"
+            method="post" class="form-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn-eliminar">Eliminar</button>
+      </form>
+    </div>
+
+    {% empty %}
+      <div class="inscripcion">
+        <h1>No hay inscripciones disponibles.</h1>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if editando %}
+  <div class="crear_inscripcion">
+    <h1>Editar inscripción</h1>
+
+    {% if errores %}
+      <div class="alert alert-danger" role="alert" data-dismissible-message>
+        <button type="button" class="mensaje-cerrar" data-dismiss-message aria-label="Cerrar mensaje de error">×</button>
+        <ul>
+          {% for campo, mensajes in errores.items %}
+            {% for m in mensajes %}
+              <li><strong>{{ campo }}:</strong> {{ m }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_alumno">Alumno:</label>
+        <select name="alumno" id="id_alumno" required>
+          <option value="">-- Seleccionar alumno --</option>
+          {% for alumno in alumnos %}
+            <option value="{{ alumno.id_alumno }}" {% if alumno.id_alumno == inscripcion.alumno.id_alumno %}selected{% endif %}>{{ alumno }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="id_curso">Curso:</label>
+        <select name="curso" id="id_curso" required>
+          <option value="">-- Seleccionar curso --</option>
+          {% for curso in cursos %}
+            <option value="{{ curso.id_curso }}" {% if curso.id_curso == inscripcion.curso.id_curso %}selected{% endif %}>{{ curso }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="id_fecha_inscripcion">Fecha de inscripción:</label>
+        <input type="date" name="fecha_inscripcion" id="id_fecha_inscripcion"
+               value="{{ inscripcion.fecha_inscripcion|date:'Y-m-d' }}" required>
+      </div>
+      <div class="form-group">
+        <label for="id_anio_lectivo">Año lectivo:</label>
+        <input type="number" name="anio_lectivo" id="id_anio_lectivo"
+               value="{{ inscripcion.anio_lectivo }}" required min="2000" max="2100">
+      </div>
+      <div class="form-group">
+        <label for="id_regularidad">Regular:</label>
+        <input type="checkbox" name="regularidad" id="id_regularidad"
+               {% if inscripcion.regularidad %}checked{% endif %}>
+      </div>
+      <button type="submit" class="btn-submit">Guardar cambios</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="crear_inscripcion">
+    <h1>Crear inscripción</h1>
+
+    {% if errores %}
+      <div class="alert alert-danger" role="alert" data-dismissible-message>
+        <button type="button" class="mensaje-cerrar" data-dismiss-message aria-label="Cerrar mensaje de error">×</button>
+        <ul>
+          {% for campo, mensajes in errores.items %}
+            {% for m in mensajes %}
+              <li><strong>{{ campo }}:</strong> {{ m }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_alumno">Alumno:</label>
+        <select name="alumno" id="id_alumno" required>
+          <option value="">-- Seleccionar alumno --</option>
+          {% for alumno in alumnos %}
+            <option value="{{ alumno.id_alumno }}">{{ alumno }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="id_curso">Curso:</label>
+        <select name="curso" id="id_curso" required>
+          <option value="">-- Seleccionar curso --</option>
+          {% for curso in cursos %}
+            <option value="{{ curso.id_curso }}">{{ curso }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="id_fecha_inscripcion">Fecha de inscripción:</label>
+        <input type="date" name="fecha_inscripcion" id="id_fecha_inscripcion" required>
+      </div>
+      <div class="form-group">
+        <label for="id_anio_lectivo">Año lectivo:</label>
+        <input type="number" name="anio_lectivo" id="id_anio_lectivo"
+               required min="2000" max="2100">
+      </div>
+      <div class="form-group">
+        <label for="id_regularidad">Regular:</label>
+        <input type="checkbox" name="regularidad" id="id_regularidad" checked>
+      </div>
+      <button type="submit" class="btn-submit">Asignar inscripción</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

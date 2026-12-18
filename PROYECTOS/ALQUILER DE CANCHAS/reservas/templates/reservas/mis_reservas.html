@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load cancha_extras %}
+{% block titulo %}Mis reservas | Cancha Libre{% endblock %}
+{% block contenido %}
+<div class="pagina-cabecera"><div><p class="eyebrow">{% if user.is_staff %}Gestión administrativa{% else %}Portal del cliente{% endif %}</p><h1>{% if user.is_staff %}Reservas{% else %}Mis reservas{% endif %}</h1></div>{% if user.is_staff %}<a class="boton" href="{% url 'reservas:todas' %}">Volver a la agenda</a>{% else %}<a class="boton" href="{% url 'reservas:disponibilidad' %}">Reservar otro turno</a>{% endif %}</div>
+<section>
+<div class="mis-reservas-seccion"><h2>Próximas reservas</h2>{% include 'reservas/_lista_reservas.html' with reservas=proximas cancelables=True %}</div>
+<div class="mis-reservas-seccion"><h2>Reservas anteriores</h2>{% include 'reservas/_lista_reservas.html' with reservas=anteriores %}</div>
+<div class="mis-reservas-seccion mis-reservas-canceladas"><h2>Reservas canceladas</h2>{% include 'reservas/_lista_reservas.html' with reservas=canceladas %}</div>
+</section>
+{% endblock %}

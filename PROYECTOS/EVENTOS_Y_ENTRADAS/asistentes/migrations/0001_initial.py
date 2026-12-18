@@ -12,16 +12,16 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.CreateModel(
-            name='Asistente',
-            fields=[
-                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('nombre', models.CharField(max_length=100, validators=[django.core.validators.RegexValidator(code='nombre_invalido', message='Este campo solo admite letras y espacios.', regex="^[^\\W\\d_]+(?:[ \\'\\-][^\\W\\d_]+)*$")])),
-                ('apellido', models.CharField(max_length=100, validators=[django.core.validators.RegexValidator(code='nombre_invalido', message='Este campo solo admite letras y espacios.', regex="^[^\\W\\d_]+(?:[ \\'\\-][^\\W\\d_]+)*$")])),
-                ('dni', models.CharField(max_length=8, unique=True, validators=[django.core.validators.RegexValidator(code='dni_invalido', message='El DNI debe contener únicamente entre 7 y 8 dígitos numéricos sin puntos.', regex='^\\d{7,8}$')])),
-                ('email', models.EmailField(blank=True, max_length=50)),
-                ('tipo', models.CharField(choices=[('regular', 'Regular'), ('vip', 'VIP')], default='regular', max_length=10)),
-                ('codigo_vip', models.CharField(blank=True, max_length=7, null=True, unique=True)),
-            ],
-        ),
-    ]
+            migrations.CreateModel(
+                name='Asistente',
+                fields=[
+                    ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+                    ('nombre', models.CharField(max_length=100, validators=[django.core.validators.RegexValidator(code='nombre_invalido', message='Este campo solo admite letras y espacios.', regex="^[^\\W\\d_]+(?:[ \\'\\-][^\\W\\d_]+)*$")])),
+                    ('apellido', models.CharField(max_length=100, validators=[django.core.validators.RegexValidator(code='nombre_invalido', message='Este campo solo admite letras y espacios.', regex="^[^\\W\\d_]+(?:[ \\'\\-][^\\W\\d_]+)*$")])),
+                    ('dni', models.CharField(max_length=8, unique=True, validators=[django.core.validators.RegexValidator(code='dni_invalido', message='El DNI debe contener únicamente entre 7 y 8 dígitos numéricos sin puntos.', regex='^\\d{7,8}$')])),
+                    ('email', models.EmailField(blank=True, max_length=50)),
+                    ('tipo', models.CharField(choices=[('regular', 'Regular'), ('vip', 'VIP')], default='regular', max_length=10)),
+                    ('codigo_vip', models.CharField(blank=True, max_length=7, null=True, unique=True)),
+                ],
+            ),
+        ]

@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block titulo %}Medicamentos | FarmaGest{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center
+            flex-wrap gap-2 mb-4">
+
+    <h1 class="h3 mb-0">
+        <i class="bi bi-capsule text-primary me-2"></i>
+        Medicamentos
+    </h1>
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        <a href="{% url 'inicio' %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Volver al inicio
+        </a>
+
+        <a href="{% url 'medicamentos:crear' %}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Nuevo medicamento
+        </a>
+
+    </div>
+</div>
+
+<!-- Filtros -->
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+
+        <form method="GET" class="row g-3 align-items-center">
+
+            <div class="col-md-4">
+
+                <select name="proveedor"
+                        class="form-select"
+                        aria-label="Filtrar por proveedor">
+
+                    <option value="">
+                        Todos los proveedores
+                    </option>
+
+                    {% for proveedor in proveedores %}
+                        <option value="{{ proveedor.pk }}"
+                            {% if proveedor_id == proveedor.pk|stringformat:"s" %}
+                                selected
+                            {% endif %}>
+                            {{ proveedor }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-auto">
+
+                <div class="form-check form-switch mb-0">
+
+                    <input class="form-check-input"
+                           type="checkbox"
+                           role="switch"
+                           name="stock_bajo"
+                           id="stock_bajo"
+                           value="1"
+                           {% if stock_bajo == "1" %}checked{% endif %}>
+
+                    <label class="form-check-label"
+                           for="stock_bajo">
+                        Solo stock bajo
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div class="col-auto">
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel me-1"></i>
+                    Filtrar
+                </button>
+
+            </div>
+
+            <div class="col-auto">
+
+                <a href="{% url 'medicamentos:lista' %}"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Limpiar
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Tabla de medicamentos -->
+
+<div class="card border-0 shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Medicamento</th>
+                    <th>Laboratorio</th>
+                    <th>Proveedores</th>
+                    <th class="text-center">Stock</th>
+                    <th class="text-center">Mínimo</th>
+                    <th class="text-center">Objetivo</th>
+                    <th class="text-center">Sugerido</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center pe-3">Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for medicamento in medicamentos %}
+
+                    <tr>
+
+                        <td class="ps-3 fw-semibold">
+                            {{ medicamento.nombre }}
+                        </td>
+
+                        <td class="text-secondary">
+                            {{ medicamento.laboratorio }}
+                        </td>
+
+                        <td>
+
+                            {% for proveedor in medicamento.proveedores.all %}
+
+                                {% if proveedor.activo %}
+
+                                    <a href="{% url 'proveedores:detalle' proveedor.pk %}"
+                                       class="badge bg-primary-subtle
+                                              text-primary-emphasis
+                                              text-decoration-none
+                                              text-wrap mb-1">
+                                        {{ proveedor }}
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary-subtle
+                                                 text-secondary-emphasis
+                                                 text-wrap mb-1">
+                                        {{ proveedor }} (Inactivo)
+                                    </span>
+
+                                {% endif %}
+
+                            {% empty %}
+
+                                <span class="text-muted small">
+                                    Sin asignar
+                                </span>
+
+                            {% endfor %}
+
+                        </td>
+
+                        <td class="text-center fw-semibold
+                                   {% if medicamento.stock_bajo %}
+                                       text-danger
+                                   {% endif %}">
+
+                            {{ medicamento.stock }}
+
+                        </td>
+
+                        <td class="text-center">
+                            {{ medicamento.stock_minimo }}
+                        </td>
+
+                        <td class="text-center">
+                            {{ medicamento.stock_objetivo|default_if_none:"—" }}
+                        </td>
+
+                        <td class="text-center">
+
+                            {% if medicamento.compra_sugerida is None %}
+
+                                <span class="text-muted small">
+                                    Sin configurar
+                                </span>
+
+                            {% elif medicamento.compra_sugerida > 0 %}
+
+                                <span class="badge rounded-pill
+                                             bg-primary px-3 py-2">
+
+                                    {{ medicamento.compra_sugerida }} un.
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="text-muted"
+                                      title="No requiere reposición">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-center">
+
+                            {% if medicamento.stock_bajo %}
+
+                                <span class="badge rounded-pill
+                                             bg-danger-subtle
+                                             text-danger-emphasis px-3 py-2">
+                                    Stock bajo
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge rounded-pill
+                                             bg-success-subtle
+                                             text-success-emphasis px-3 py-2">
+                                    Stock suficiente
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="text-center pe-3">
+
+                            <div class="d-flex justify-content-center gap-1">
+
+                                <a href="{% url 'medicamentos:detalle' medicamento.pk %}"
+                                   class="btn btn-sm btn-outline-secondary"
+                                   title="Ver detalle"
+                                   aria-label="Ver detalle de {{ medicamento.nombre }}">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                <a href="{% url 'medicamentos:editar' medicamento.pk %}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Editar medicamento"
+                                   aria-label="Editar {{ medicamento.nombre }}">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a href="{% url 'medicamentos:eliminar' medicamento.pk %}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   title="Eliminar medicamento"
+                                   aria-label="Eliminar {{ medicamento.nombre }}">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="9"
+                            class="text-center text-muted py-5">
+
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+
+                            {% if stock_bajo == "1" %}
+                                No hay medicamentos con stock bajo
+                                para esta selección.
+
+                            {% elif proveedor_id %}
+                                No hay medicamentos asociados
+                                a este proveedor.
+
+                            {% else %}
+                                No hay medicamentos registrados.
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block titulo %}Detalle del medicamento | FarmaGest{% endblock %}
+
+{% block content %}
+
+    <div class="container mt-5">
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+
+                <div class="card shadow-sm border-0">
+
+                    <div class="card-header bg-primary text-white p-3">
+                        <h4 class="mb-0">Detalle del medicamento</h4>
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <h2>{{ medicamento.nombre }}</h2>
+
+                        <p class="text-muted">
+                            Laboratorio: {{ medicamento.laboratorio }}
+                        </p>
+
+                        <div class="mb-3">
+
+                        <h6>Proveedores asociados</h6>
+
+                        {% for proveedor in medicamento.proveedores.all %}
+
+                            {% if proveedor.activo %}
+                                <a href="{% url 'proveedores:detalle' proveedor.pk %}"
+                                class="badge bg-primary text-decoration-none">
+                                    {{ proveedor }}
+                                </a>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    {{ proveedor }} (Inactivo)
+                                </span>
+                            {% endif %}
+
+                        {% empty %}
+                            <span class="text-muted">Sin proveedores asociados</span>
+                        {% endfor %}
+                    </div>
+
+                        <hr>
+
+                        <div class="row text-center my-4">
+
+                            <div class="col-md-4">
+                                <h6 class="text-muted">Stock actual</h6>
+                                <h3>{{ medicamento.stock }}</h3>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="text-muted">Stock mínimo</h6>
+                                <h3>{{ medicamento.stock_minimo }}</h3>
+                            </div>
+
+                            <div class="col-md-4">
+                                <h6 class="text-muted">Estado</h6>
+
+                                {% if medicamento.stock_bajo %}
+                                    <span class="badge bg-danger fs-6">
+                                        Stock bajo
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success fs-6">
+                                        Stock suficiente
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                {% if medicamento.stock_bajo %}
+
+                        <div class="alert alert-warning">
+
+                            <h5>Reposición recomendada</h5>
+
+                            <p>
+                                El stock actual se encuentra por debajo
+                                del mínimo establecido.
+                            </p>
+
+                            {% if medicamento.compra_sugerida is not None %}
+
+                                <p>
+                                    <strong>Stock objetivo:</strong>
+                                    {{ medicamento.stock_objetivo }} unidades
+                                </p>
+
+                                <p class="mb-0">
+                                    <strong>Compra sugerida:</strong>
+                                    {{ medicamento.compra_sugerida }} unidades
+                                </p>
+
+                            {% else %}
+
+                                <p class="mb-0">
+                                    Configure el stock objetivo para obtener
+                                    una sugerencia de compra.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endif %}
+                        
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between">
+
+                            <a href="{% url 'medicamentos:lista' %}"
+                               class="btn btn-secondary">
+                                Volver al listado
+                            </a>
+
+                            <a href="{% url 'medicamentos:editar' medicamento.pk %}"
+                               class="btn btn-warning">
+                                Editar medicamento
+                            </a>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

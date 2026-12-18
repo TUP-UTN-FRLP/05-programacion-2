@@ -1,3 +1,3 @@
 # Alquiler de Canchas
 
-# Integrantes: Ankudowicks Azul, Brucart Lautaro, Calistro Dylar, Salas Ciro.
+# Integrantes: Ankudowicz Azul, Brucart Lautaro, Calistro Dylar, Salas Ciro.

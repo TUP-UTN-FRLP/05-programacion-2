@@ -7,7 +7,7 @@
     <div class="auth-card">
         <div class="auth-header">
             <div class="auth-logo"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i></div>
-            <span class="auth-overline">Veterinaria</span>
+            <span class="auth-overline">PatitasVet</span>
             <h1 class="auth-title">Iniciar sesión</h1>
             <p class="auth-subtitle">Ingresá con tu DNI y tu contraseña</p>
         </div>
@@ -27,8 +27,10 @@
         </form>
 
         <p class="auth-footer">
-            ¿No tenés cuenta?
-            <a href="{% url 'accesos:registro' %}">Registrate <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            ¿No tenés cuenta? Pedila en la veterinaria.
+        </p>
+        <p class="auth-footer">
+            <a href="{% url 'admin:login' %}"><i class="bi bi-shield-lock" aria-hidden="true"></i> Ingreso de administrador</a>
         </p>
     </div>
 </div>

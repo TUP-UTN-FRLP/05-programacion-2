@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static cancha_extras %}
+{% get_media_prefix as media_url %}
+
+{% block titulo %}Nuestras canchas | Cancha Libre{% endblock %}
+
+{% block contenido %}
+<header class="public-courts-header">
+    <p class="eyebrow">Encontrá tu próximo partido</p>
+    <h1>Nuestras canchas</h1>
+    <p>Elegí tu deporte favorito y encontrá el espacio ideal para jugar.</p>
+</header>
+
+<nav class="public-courts-filters" aria-label="Filtrar canchas por deporte">
+    <a class="public-courts-filter{% if not deporte_seleccionado %} activo{% endif %}" href="{% url 'canchas:list' %}">Todas las canchas</a>
+    {% for deporte in deportes %}
+        <a class="public-courts-filter{% if deporte_seleccionado == deporte.pk|stringformat:'s' %} activo{% endif %}" href="{% url 'canchas:list' %}?deporte={{ deporte.pk }}">{{ deporte.nombre }}</a>
+    {% endfor %}
+</nav>
+
+{% if canchas %}
+    <section class="public-courts-grid">
+        {% if user.is_authenticated and user.is_staff %}
+            <a class="public-court-card public-court-add" href="{% url 'canchas:create' %}"><span>+</span>Agregar cancha</a>
+        {% endif %}
+        {% for cancha in canchas %}
+            <article class="public-court-card{% if cancha.estado == 'Deshabilitada' %} public-court-disabled{% endif %}">
+                {% if cancha.imagen %}
+                    <img src="{{ cancha.imagen.url }}" alt="{{ cancha.nombre }}" class="public-court-image" onerror="this.onerror=null;this.src='{{ media_url }}canchas/images.jpeg';">
+                {% elif cancha.imagen_url_legacy %}
+                    <img src="{{ cancha.imagen_url_legacy }}" alt="{{ cancha.nombre }}" class="public-court-image" onerror="this.onerror=null;this.src='{{ media_url }}canchas/images.jpeg';">
+                {% else %}
+                    <div class="public-court-image public-court-image-placeholder" role="img" aria-label="Fotografía no disponible para {{ cancha.nombre }}">Fotografía no disponible</div>
+                {% endif %}
+                <div class="public-court-content">
+                    <p class="public-court-sport">{{ cancha.deporte.nombre }}</p>
+                    <h2 class="public-court-name">{{ cancha.nombre }}</h2>
+                    <p class="public-court-type">{{ cancha.tipo }}</p>
+                    <p class="public-court-price">{{ cancha.precio_hora|ars }} <span>/ hora</span></p>
+                    {% if user.is_authenticated and user.is_staff %}
+                        <p class="public-court-status {% if cancha.estado == 'Habilitada' %}public-court-status-enabled{% else %}public-court-status-disabled{% endif %}"><span aria-hidden="true"></span>{{ cancha.get_estado_display }}</p>
+                        <a class="boton public-court-action" href="{% url 'reservas:disponibilidad' %}?cancha={{ cancha.pk }}&deporte={{ cancha.deporte.pk }}">Ver turnos</a>
+                        <div class="public-court-admin-actions">
+                            <a class="boton boton-secundario" href="{% url 'canchas:update' cancha.pk %}">Editar</a>
+                            <a class="boton boton-secundario" href="{% url 'canchas:detail' cancha.pk %}">Detalle</a>
+                            <form method="post" action="{% url 'canchas:toggle_estado' cancha.pk %}">{% csrf_token %}<button class="boton boton-estado" type="submit">{% if cancha.estado == 'Habilitada' %}Deshabilitar{% else %}Habilitar{% endif %}</button></form>
+                            <a class="boton boton-peligro" href="{% url 'canchas:delete' cancha.pk %}">Eliminar</a>
+                        </div>
+                    {% elif user.is_authenticated %}
+                        <a class="boton public-court-action" href="{% url 'reservas:disponibilidad' %}?cancha={{ cancha.pk }}&deporte={{ cancha.deporte.pk }}">Ver turnos y reservar</a>
+                    {% else %}
+                        <a class="boton public-court-action" href="{% url 'ingresar' %}?next={% url 'reservas:disponibilidad' %}?cancha={{ cancha.pk }}">Iniciá sesión para reservar</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="public-courts-empty">
+        {% if deporte_seleccionado %}
+            No hay canchas habilitadas para el deporte seleccionado.
+        {% else %}
+            Actualmente no hay canchas habilitadas para reservar.
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% if expensa.pagada %}
+  <span class="badge-estado badge-pagada"><i class="bi bi-check-circle-fill"></i>{{ expensa.estado }}</span>
+{% else %}
+  <span class="badge-estado badge-impaga"><i class="bi bi-clock-fill"></i>{{ expensa.estado }}</span>
+{% endif %}

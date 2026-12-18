@@ -1,30 +1,78 @@
 {% extends 'base.html' %}
+{% load expensas_extras %}
 
 {% block titulo %}Expensa {{ expensa }}{% endblock %}
+{% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Expensa</p>{% endblock %}
+{% block encabezado_titulo %}{{ expensa.unidad }} · {{ expensa.periodo }}{% endblock %}
+{% block encabezado_subtitulo %}Titular: {{ expensa.unidad.titular.nombre }}{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'expensas:lista' %}" class="btn btn-light"><i class="bi bi-arrow-left"></i>Volver</a>
+  {% if not expensa.pagada %}
+    <a href="{% url 'expensas:eliminar' expensa.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i>Eliminar</a>
+    {# Con detalle de gastos no se edita: se elimina y se vuelve a generar #}
+    {% if not detalle.items %}
+      <a href="{% url 'expensas:editar' expensa.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i>Editar</a>
+    {% endif %}
+    <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-success"><i class="bi bi-cash-coin"></i>Registrar pago</a>
+  {% endif %}
+{% endblock %}
 
 {% block contenido %}
-  <h1>Expensa {{ expensa.mes|stringformat:"02d" }}/{{ expensa.anio }}</h1>
-  <dl class="row">
-    <dt class="col-sm-3">Unidad</dt>
-    <dd class="col-sm-9"><a href="{% url 'unidades:detalle' expensa.unidad.pk %}">{{ expensa.unidad }}</a></dd>
-    <dt class="col-sm-3">Titular</dt>
-    <dd class="col-sm-9"><a href="{% url 'propietarios:detalle' expensa.unidad.titular.pk %}">{{ expensa.unidad.titular.nombre }}</a></dd>
-    <dt class="col-sm-3">Monto</dt>
-    <dd class="col-sm-9">${{ expensa.monto }}</dd>
-    <dt class="col-sm-3">Estado</dt>
-    <dd class="col-sm-9">
-      <span class="badge {% if expensa.pagada %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ expensa.estado }}</span>
-    </dd>
-    <dt class="col-sm-3">Fecha de pago</dt>
-    <dd class="col-sm-9">{{ expensa.fecha_pago|default:"—" }}</dd>
-    <dt class="col-sm-3">Deuda total de la unidad</dt>
-    <dd class="col-sm-9">${{ deuda_unidad }}</dd>
-  </dl>
+  <div class="row"><div class="col-12 col-lg-8 col-xl-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h2 class="card-titulo">Detalle</h2>
+        {% include 'includes/badge_estado.html' %}
+      </div>
+      <div class="card-body">
+        <dl class="datos row mb-0">
+          <dt class="col-sm-5">Unidad</dt>
+          <dd class="col-sm-7"><a href="{% url 'unidades:detalle' expensa.unidad.pk %}">{{ expensa.unidad }}</a></dd>
+          <dt class="col-sm-5">Titular</dt>
+          <dd class="col-sm-7"><a href="{% url 'propietarios:detalle' expensa.unidad.titular.pk %}">{{ expensa.unidad.titular.nombre }}</a></dd>
+          <dt class="col-sm-5">Período</dt>
+          <dd class="col-sm-7">{{ expensa.periodo }}</dd>
+          <dt class="col-sm-5">Monto</dt>
+          <dd class="col-sm-7 fw-semibold">${{ expensa.monto }}</dd>
+          <dt class="col-sm-5">Fecha de pago</dt>
+          <dd class="col-sm-7">{{ expensa.fecha_pago|date:"d/m/Y"|default:"—" }}</dd>
+          <dt class="col-sm-5">Deuda total de la unidad</dt>
+          <dd class="col-sm-7 mb-0">${{ deuda_unidad }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div></div>
 
-  <div class="d-flex flex-wrap gap-2 mt-4">
-    {% if not expensa.pagada %}
-      <a href="{% url 'expensas:pagar' expensa.pk %}" class="btn btn-success">Registrar pago</a>
+  {% url 'expensas:pdf' expensa.pk as url_pdf %}
+  {% include 'includes/detalle_gastos.html' with url_pdf=url_pdf %}
+
+  <div class="card mt-3">
+    <div class="card-header"><h2 class="card-titulo">Cupones de pago</h2></div>
+    {% if cupones %}
+      <div class="table-responsive">
+        <table class="table tabla table-hover">
+          <thead>
+            <tr><th>Código</th><th>Estado</th><th class="text-end d-none d-md-table-cell">Monto</th><th class="d-none d-md-table-cell">Generado</th><th class="d-none d-lg-table-cell">Vence</th><th class="d-none d-md-table-cell">Pagado</th></tr>
+          </thead>
+          <tbody>
+            {% for cupon in cupones %}
+              <tr>
+                <td>
+                  <span class="codigo-cupon-chico">{{ cupon.codigo }}</span>
+                  <div class="dato-secundario d-md-none">{{ cupon.generado_por|nombre_usuario }} · {{ cupon.creado|date:"d/m/Y H:i" }}</div>
+                </td>
+                <td>{% include 'includes/badge_cupon.html' %}</td>
+                <td class="monto d-none d-md-table-cell">${{ cupon.monto }}</td>
+                <td class="d-none d-md-table-cell">{{ cupon.generado_por|nombre_usuario }}<div class="dato-secundario">{{ cupon.creado|date:"d/m/Y H:i" }}</div></td>
+                <td class="d-none d-lg-table-cell">{{ cupon.vence|date:"d/m/Y H:i" }}</td>
+                <td class="d-none d-md-table-cell">{% if cupon.pagado_por_id %}{{ cupon.pagado_por|nombre_usuario }}<div class="dato-secundario">{{ cupon.pagado_en|date:"d/m/Y H:i" }}</div>{% else %}—{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include 'includes/vacio.html' with icono='upc-scan' titulo='Sin cupones' texto='Nadie generó un cupón de pago para esta expensa desde el portal.' %}
     {% endif %}
-    <a href="{% url 'expensas:lista' %}" class="btn btn-secondary">Volver</a>
   </div>
 {% endblock %}

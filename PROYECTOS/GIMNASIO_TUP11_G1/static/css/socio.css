@@ -1,0 +1,416 @@
+/* Sistema del socio: mismos colores que Gestión, con bordes redondeados y más aire */
+
+/* ---------- 1. Cabecera ---------- */
+.barra-socio {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    min-height: 4rem;
+    padding: 0 max(1.5rem, calc((100vw - 70rem) / 2));
+    background: var(--superficie);
+}
+
+.barra-socio .marca {
+    padding: 0;
+    color: var(--tinta);
+    white-space: nowrap;
+}
+
+.solapas {
+    display: flex;
+    padding: 0.25rem;
+    border-radius: 2rem;
+    background: var(--papel);
+}
+
+.solapas a, .cuenta-socio > a, .barra-socio .salir {
+    display: grid;
+    place-items: center;
+    min-height: 2.25rem;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 2rem;
+    background: none;
+    color: var(--tinta);
+    font: 600 0.875rem var(--letra);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.solapas a[aria-current] {
+    background: var(--tinta);
+    color: #fff;
+}
+
+.cuenta-socio {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+}
+
+.cuenta-socio > a:hover, .cuenta-socio > a[aria-current], .socio #campanita:hover {
+    background: var(--papel);
+}
+
+.barra-socio .salir {
+    margin-left: 0.5rem;
+    background: var(--papel);
+}
+
+.barra-socio .salir:hover {
+    background: var(--tinta);
+    color: #fff;
+}
+
+.socio #campanita {
+    min-height: 2.25rem;
+    border-radius: 2rem;
+    color: var(--tinta);
+    font-weight: 600;
+}
+
+.socio #notificaciones {
+    right: max(1rem, calc((100vw - 70rem) / 2));
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 0.75rem 2rem rgb(12 14 14 / 20%);
+}
+
+/* ---------- 2. Pantalla ---------- */
+.socio {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.socio .pantalla {
+    width: 100%;
+    max-width: 73rem;
+    margin: 0 auto;
+}
+
+.socio .btn {
+    border-color: transparent;
+    border-radius: 2rem;
+}
+
+.socio .btn:not(.btn-primary, .btn-danger, :hover) {
+    background: color-mix(in srgb, var(--tinta) 8%, transparent);
+}
+
+.socio .mensaje {
+    border: 0;
+    border-radius: 1rem;
+}
+
+.socio .panel {
+    border: 0;
+    border-radius: 1.1rem;
+}
+
+.socio .advertencia {
+    border: 0;
+    border-radius: 0.75rem;
+}
+
+.socio :is(input:not([type="radio"]), select) {
+    border-radius: 0.6rem;
+}
+
+.socio #modal {
+    width: min(32rem, 100vw - 2rem);
+    border-radius: 1.1rem;
+    box-shadow: none;
+}
+
+.socio .paginas {
+    min-height: 2.5rem;
+}
+
+.socio .numeros > * {
+    border-radius: 50%;
+}
+
+/* ---------- 3. Mi semana ---------- */
+#mis-clases {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+}
+
+.proxima {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    padding: clamp(0.75rem, 2.5vh, 1.75rem) 2rem;
+    border-radius: 1.1rem;
+    background: var(--tinta);
+    color: #fff;
+}
+
+.proxima > strong {
+    color: var(--acido);
+    font: 600 clamp(2.5rem, 8vh, 4.25rem)/1 var(--letra-marca);
+}
+
+.proxima > div {
+    flex: 1;
+}
+
+.proxima p {
+    color: #c3c7c4;
+}
+
+.proxima h2 {
+    font: 600 clamp(1.4rem, 4vh, 2rem)/1.2 var(--letra-marca);
+}
+
+.proxima .btn {
+    min-height: 2.75rem;
+    padding: 0 1.4rem;
+}
+
+.proxima .btn:hover {
+    background: #fff;
+    color: var(--tinta);
+}
+
+.agenda {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.6rem;
+    flex: 1;
+    min-height: 0;
+    max-height: 30rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.agenda li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.75rem 0.6rem;
+    overflow: auto;
+    scrollbar-width: thin;
+    border-radius: 1rem;
+    background: #e7e4db;
+}
+
+.agenda li[aria-current] {
+    background: var(--superficie);
+}
+
+.agenda h3 {
+    margin: 0 0.25rem 0.2rem;
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.agenda p {
+    margin: 0 0.25rem;
+    color: var(--texto-suave);
+}
+
+.agenda a {
+    flex: none;
+    padding: 0.4rem 0.7rem;
+    border-radius: 0.75rem;
+    background: var(--acido);
+    color: var(--tinta);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.agenda a:hover {
+    background: var(--tinta);
+    color: #fff;
+}
+
+.agenda strong {
+    display: block;
+    font: 600 1.2rem/1.2 var(--letra-marca);
+}
+
+.nota, .sin-dias {
+    color: var(--texto-suave);
+}
+
+/* ---------- 4. Inscribirme ---------- */
+.elegir {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.elegir select {
+    width: 14rem;
+    min-height: 2.75rem;
+    border: 0;
+}
+
+.elegir-dia {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.4rem;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.elegir-dia label {
+    position: relative;
+    display: grid;
+    place-content: center;
+    min-height: 3.25rem;
+    border-radius: 0.9rem;
+    background: var(--superficie);
+    font-weight: 650;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+}
+
+.elegir-dia small {
+    font-weight: 400;
+}
+
+.elegir-dia label:hover {
+    background: #e7e4db;
+}
+
+.elegir-dia label:has(:checked) {
+    background: var(--tinta);
+    color: #fff;
+}
+
+.elegir-dia label:has(:focus-visible) {
+    outline: 3px solid var(--oliva);
+    outline-offset: 2px;
+}
+
+.turnos {
+    padding: 0 1.5rem;
+    border-radius: 1.1rem;
+    background: var(--superficie);
+    list-style: none;
+}
+
+.turnos li {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-height: clamp(3.4rem, calc((100dvh - 16.5rem) / 5), 5rem);
+}
+
+.turnos li + li {
+    border-top: 1px solid #e7e4db;
+}
+
+.turnos strong {
+    width: 4.5rem;
+    font: 600 1.6rem/1 var(--letra-marca);
+}
+
+.turnos div {
+    flex: 1;
+    min-width: 0;
+}
+
+.turnos :is(p, li > span) {
+    color: var(--texto-suave);
+}
+
+.turnos li > span {
+    width: 8rem;
+}
+
+.turnos li > span:last-child {
+    margin-right: 10rem;
+}
+
+.turnos .btn {
+    width: 8.5rem;
+}
+
+/* ---------- 5. Celular: la pantalla se desliza ---------- */
+@media (width < 900px) {
+    .barra-socio {
+        flex-wrap: wrap;
+        gap: 0 0.5rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .solapas {
+        order: 3;
+        width: 100%;
+    }
+
+    .solapas a {
+        flex: 1;
+    }
+
+    .cuenta-socio > a, .barra-socio .salir {
+        padding-inline: 0.6rem;
+        font-size: 0.8125rem;
+    }
+
+    .socio .contenido, #mis-clases {
+        display: block;
+    }
+
+    .socio .contenido > *, #mis-clases > * {
+        margin-bottom: 0.75rem;
+    }
+
+    .proxima {
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+        padding: 1.25rem;
+    }
+
+    .agenda {
+        grid-template-columns: minmax(0, 1fr);
+        max-height: none;
+    }
+
+    .agenda li:not(:has(a), [aria-current]) {
+        display: none;
+    }
+
+    .elegir {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .elegir select {
+        width: 100%;
+    }
+
+    .turnos {
+        padding-inline: 1rem;
+    }
+
+    .turnos li {
+        flex-wrap: wrap;
+        gap: 0.4rem 1rem;
+        padding: 0.75rem 0;
+    }
+
+    .turnos div {
+        flex-basis: 60%;
+    }
+
+    .turnos li > span {
+        flex: 1;
+    }
+
+    .turnos li > span:last-child {
+        margin-right: 0;
+    }
+}

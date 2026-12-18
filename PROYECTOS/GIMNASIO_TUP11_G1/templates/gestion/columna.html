@@ -1,0 +1,7 @@
+{% if request.orden == campo %}
+<th scope="col" aria-sort="ascending"><button type="submit" form="filtros" name="orden" value="-{{ campo }}" aria-description="Ordenar">{{ texto }}</button></th>
+{% elif request.orden == '-'|add:campo %}
+<th scope="col" aria-sort="descending"><button type="submit" form="filtros" name="orden" value="{{ campo }}" aria-description="Ordenar">{{ texto }}</button></th>
+{% else %}
+<th scope="col"><button type="submit" form="filtros" name="orden" value="{{ campo }}" aria-description="Ordenar">{{ texto }}</button></th>
+{% endif %}

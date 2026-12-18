@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block titulo %}Registrar movimiento | Stock Farmacia{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Registrar movimiento</h1>
+<p class="text-muted mb-3">Paso 1 de 2: elegí el tipo de movimiento y el medicamento.</p>
+
+<form method="get" class="card card-body" novalidate>
+  {% for campo in form %}
+  <div class="mb-3">
+    <label for="{{ campo.id_for_label }}" class="form-label">{{ campo.label }}</label>
+    {{ campo }}
+    {% for error in campo.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Continuar</button>
+    <a href="{% url 'movimientos:lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,42 +1,43 @@
 {% extends 'base.html' %}
 
 {% block titulo %}Unidades{% endblock %}
+{% block encabezado_titulo %}Unidades{% endblock %}
+{% block encabezado_subtitulo %}Departamentos con su titular y porcentaje de expensas{% endblock %}
+{% block encabezado_acciones %}
+  <a href="{% url 'unidades:crear' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i>Nueva unidad</a>
+{% endblock %}
 
 {% block contenido %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <h1 class="m-0">Unidades</h1>
-    <a href="{% url 'unidades:crear' %}" class="btn btn-success">Nueva unidad</a>
+  <div class="card">
+    {% if unidad_list %}
+      <div class="table-responsive">
+        <table class="table tabla table-hover">
+          <thead>
+            <tr><th>Unidad</th><th class="d-none d-md-table-cell">Titular</th><th class="d-none d-md-table-cell">Inquilino</th><th class="text-end">Porcentaje</th><th class="text-end d-none d-md-table-cell">Expensas</th><th class="text-end"><span class="oculto-en-movil">Acciones</span></th></tr>
+          </thead>
+          <tbody>
+            {% for unidad in unidad_list %}
+              <tr>
+                <td>
+                  <a href="{% url 'unidades:detalle' unidad.pk %}">{{ unidad }}</a>
+                  <div class="dato-secundario d-md-none">{{ unidad.titular.nombre }}{% if unidad.inquilino_activo %} · Alquila: {{ unidad.inquilino_activo.nombre }}{% endif %}</div>
+                </td>
+                <td class="d-none d-md-table-cell"><a href="{% url 'propietarios:detalle' unidad.titular.pk %}">{{ unidad.titular.nombre }}</a></td>
+                <td class="d-none d-md-table-cell">{{ unidad.inquilino_activo.nombre|default:"—" }}</td>
+                <td class="monto">{{ unidad.porcentaje }}%</td>
+                <td class="monto d-none d-md-table-cell">{{ unidad.expensas.count }}</td>
+                <td class="acciones">
+                  <a href="{% url 'unidades:editar' unidad.pk %}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i><span class="oculto-en-movil">Editar</span></a>
+                  <a href="{% url 'unidades:eliminar' unidad.pk %}" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i><span class="oculto-en-movil">Eliminar</span></a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% url 'unidades:crear' as url_crear %}
+      {% include 'includes/vacio.html' with icono='door-open' titulo='Todavía no hay unidades' texto='Cargá las unidades del edificio con su titular y porcentaje.' url=url_crear accion='Nueva unidad' %}
+    {% endif %}
   </div>
-
-  {% if unidad_list %}
-    <div class="table-responsive">
-      <table class="table table-striped bg-white">
-        <thead>
-          <tr>
-            <th>Unidad</th>
-            <th>Titular</th>
-            <th>Porcentaje</th>
-            <th>Expensas</th>
-            <th class="text-end">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for unidad in unidad_list %}
-            <tr>
-              <td><a href="{% url 'unidades:detalle' unidad.pk %}">{{ unidad }}</a></td>
-              <td><a href="{% url 'propietarios:detalle' unidad.titular.pk %}">{{ unidad.titular.nombre }}</a></td>
-              <td>{{ unidad.porcentaje }}%</td>
-              <td>{{ unidad.expensas.count }}</td>
-              <td class="text-end">
-                <a href="{% url 'unidades:editar' unidad.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
-                <a href="{% url 'unidades:eliminar' unidad.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="text-muted">Todavía no hay unidades cargadas.</p>
-  {% endif %}
 {% endblock %}

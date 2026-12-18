@@ -1,17 +1,18 @@
+import re
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import models
-
-from .validators import validar_cuit_cuil, validar_dni
+from .validators import(
+    validar_cuit_cuil, validar_dni, validar_nombre_persona,
+    validar_razon_social, limpiar_telefono,  validar_dni_en_cuil,
+)
 
 
 class Duenio(models.Model):
     """Tabla base: una persona fisica o una organizacion (persona juridica).
-
     Ser dueño de una mascota no es un campo: es figurar en MascotaDuenio
     (app mascotas).
     """
-
     class MotivoSuspension(models.TextChoices):
         BAJA_VOLUNTARIA = 'BAJA', 'Baja voluntaria'
         FALLECIMIENTO = 'FALLECIMIENTO', 'Fallecimiento'
@@ -36,20 +37,33 @@ class Duenio(models.Model):
         choices=MotivoSuspension.choices,
     )
 
+
     class Meta:
         verbose_name = 'dueño'
         verbose_name_plural = 'dueños'
         ordering = ['nombre']
 
     def clean(self):
-        # Activo: los datos de suspension van vacios. Suspendido: van los dos.
+        errores = {}
+        self.nombre = re.sub(r'\s+', ' ', (self.nombre or '').strip())
+        self.direccion = re.sub(r'\s+', ' ', (self.direccion or '').strip())
+        self.email = (self.email or '').strip().lower()
+
+        if self.telefono:
+            try:
+                   self.telefono = limpiar_telefono(self.telefono)
+            except ValidationError as e:
+                errores['telefono'] = e
+
         if self.activo and (self.fecha_suspension or self.motivo_suspension):
-            raise ValidationError('Un dueño activo no tiene fecha ni motivo de suspensión.')
+            errores['__all__'] = 'Un dueño activo no debe tener fecha ni motivo de suspensión.'
         if not self.activo and not (self.fecha_suspension and self.motivo_suspension):
-            raise ValidationError('Para suspender hay que completar la fecha y el motivo.')
+            errores['__all__'] = 'Para suspender un dueño se debe completar fecha y motivo.'
+
+        if errores:
+            raise ValidationError(errores)
 
     def __str__(self):
-        # Si es fisica o juridica, muestra el detalle (asi se ve en los desplegables).
         for relacion in ('personafisica', 'personajuridica'):
             try:
                 return str(getattr(self, relacion))
@@ -57,7 +71,7 @@ class Duenio(models.Model):
                 continue
         return self.nombre
 
-
+    
 class PersonaFisica(Duenio):
     apellido = models.CharField(max_length=100)
     dni = models.CharField('DNI', max_length=8, unique=True, validators=[validar_dni])
@@ -77,6 +91,32 @@ class PersonaFisica(Duenio):
         verbose_name_plural = 'personas físicas'
         ordering = ['apellido', 'nombre']
 
+
+    def clean(self):
+        super().clean()
+        errores = {}
+        self.apellido = re.sub(r'\s+', ' ', (self.apellido or '').strip())
+
+        for campo, etiqueta in [('nombre', self.nombre),('apellido', self.apellido)]:
+            if campo == 'nombre':
+                valor = self.nombre
+            else:
+                valor = self.apellido
+            if valor:
+                try:
+                    validar_nombre_persona(valor)
+                    setattr(self, campo, valor.title())
+                except ValidationError as e:
+                    errores[campo] = e                                  
+    
+        try:
+            validar_dni_en_cuil(self.dni, self.cuit_cuil)
+        except ValidationError as e:
+            errores['cuit_cuil'] = e
+
+        if errores:
+            raise ValidationError(errores)
+
     def __str__(self):
         return f'{self.apellido}, {self.nombre} (DNI {self.dni})'
 
@@ -90,5 +130,13 @@ class PersonaJuridica(Duenio):
         verbose_name_plural = 'personas jurídicas'
         ordering = ['nombre']
 
+    def clean(self):
+        super().clean()
+        if self.nombre:
+            try:
+                validar_razon_social(self.nombre)
+            except ValidationError as e:
+                raise ValidationError({'nombre': e})    
+                
     def __str__(self):
         return f'{self.nombre} (CUIT {self.cuit_cuil})'

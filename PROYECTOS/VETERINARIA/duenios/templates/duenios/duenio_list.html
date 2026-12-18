@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Dueños</h1>
+
+<form method="get" class="mb-3">
+    <input type="text" name="q" value="{{ q }}"
+           class="form-control" placeholder="Buscar por nombre, DNI o CUIT">
+    <input type="hidden" name="estado" value="{{ estado }}">
+    <button type="submit" class="btn btn-primary mt-2">Buscar</button>
+</form>
+
+<div class="btn-group mb-3" role="group" aria-label="Filtrar por estado">
+    <a href="?q={{ q|urlencode }}"
+       class="btn btn-outline-secondary {% if not estado %}active{% endif %}">Todos</a>
+    <a href="?q={{ q|urlencode }}&estado=activos"
+       class="btn btn-outline-secondary {% if estado == 'activos' %}active{% endif %}">Activos</a>
+    <a href="?q={{ q|urlencode }}&estado=suspendidos"
+       class="btn btn-outline-secondary {% if estado == 'suspendidos' %}active{% endif %}">Suspendidos</a>
+</div>
+
+<div>
+    <a href="{% url 'duenios:crear_fisica' %}" class="btn btn-success mb-3">Nueva persona física</a>
+    <a href="{% url 'duenios:crear_juridica' %}" class="btn btn-success mb-3">Nueva persona jurídica</a>
+</div>
+
+<table class="table">
+    {% for d in object_list %}
+    <tr>
+        <td>
+            <a href="{% url 'duenios:detalle' d.pk %}">{{ d }}</a>
+            {% if not d.activo %}<span class="badge bg-secondary ms-2">Suspendido</span>{% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td>No hay resultados.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

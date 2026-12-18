@@ -36,16 +36,20 @@ class Turno(models.Model):
         choices=Estado.choices,
         default=Estado.PENDIENTE,
     )
+    es_guardia = models.BooleanField('atención de guardia', default=False)
 
     class Meta:
         verbose_name = 'turno'
         verbose_name_plural = 'turnos'
         ordering = ['-fecha_hora']
         constraints = [
-            # Un veterinario no puede tener dos turnos en el mismo bloque.
+            # Un veterinario no puede tener dos turnos activos en el mismo bloque.
+            # Los cancelados no cuentan: su horario vuelve a quedar libre.
             models.UniqueConstraint(
                 fields=['veterinario', 'fecha_hora'],
+                condition=~models.Q(estado='CANCELADO'),
                 name='un_turno_por_bloque_y_veterinario',
+                violation_error_message='Ese horario ya está ocupado. Elegí otro.',
             ),
         ]
 
@@ -53,7 +57,7 @@ class Turno(models.Model):
         errores = {}
 
         # 1) La hora de inicio cae en la grilla de bloques fijos y no es pasada al crear.
-        if self.fecha_hora:
+        if self.fecha_hora and not self.es_guardia:
             if self.pk is None and self.fecha_hora < timezone.now():
                 errores['fecha_hora'] = 'No se puede crear un turno en una fecha y hora pasada.'
 

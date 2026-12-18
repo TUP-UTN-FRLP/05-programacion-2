@@ -1,0 +1,9 @@
+{% if cupon.estado == 'pagado' %}
+  <span class="badge-estado badge-pagada"><i class="bi bi-check-circle-fill"></i>Pagado</span>
+{% elif cupon.estado == 'anulado' %}
+  <span class="badge-estado badge-anulada"><i class="bi bi-x-circle-fill"></i>Anulado</span>
+{% elif cupon.vencido %}
+  <span class="badge-estado badge-anulada"><i class="bi bi-hourglass-bottom"></i>Vencido</span>
+{% else %}
+  <span class="badge-estado badge-impaga"><i class="bi bi-clock-fill"></i>Pendiente</span>
+{% endif %}

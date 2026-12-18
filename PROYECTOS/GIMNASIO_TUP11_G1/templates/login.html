@@ -1,0 +1,13 @@
+{% extends 'acceso.html' %}
+
+{% block encabezado %}Ingresar{% endblock %}
+
+{% block contenido %}
+<form method="post" class="formulario">
+    {% csrf_token %}
+    {% include 'gestion/campos.html' %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary">Ingresar</button>
+</form>
+<p><a href="{% url 'primera_vez' %}">¿Es tu primer ingreso? Activá tu cuenta</a></p>
+{% endblock %}

@@ -1,0 +1,193 @@
+CARGAR LOS CSV GEOGRAFICOS EN UN PROYECTO DJANGO
+Guía para Windows y PowerShell
+
+Esta guía sirve aunque el proyecto esté en Documentos, Escritorio, otra unidad
+o cualquier otra carpeta. No es necesario mover el proyecto ni los CSV.
+
+QUÉ SE CARGA
+
+provincias.csv: provincias y Ciudad Autónoma de Buenos Aires.
+departamentos.csv: departamentos, partidos y comunas.
+localidades.csv: localidades, parajes y otras entidades del catálogo.
+
+cuadras.csv se entrega para otros proyectos. Este comando no lo importa.
+Los CSV son datos para importar, no una base SQLite que debas reemplazar.
+El comando utiliza la base configurada en DATABASES del proyecto Django.
+
+1. DESCARGAR LOS ARCHIVOS
+
+Descomprimí la entrega en una carpeta, por ejemplo DB_geografica en tu Escritorio.
+La carpeta debe contener los tres CSV y el script cargar_geografia.py.
+Si el script se distribuye por separado, colocá una copia junto a los CSV.
+Los tres CSV deben estar directamente dentro de esa carpeta, no en otra subcarpeta.
+Conservá sus nombres y los códigos como texto: no quites ceros iniciales.
+
+2. UBICAR EL PROYECTO DJANGO
+
+Buscá el archivo manage.py de tu proyecto. La carpeta que lo contiene será
+la carpeta de trabajo de la terminal. No importa dónde esté guardada.
+No confundas esta carpeta con la subcarpeta que contiene settings.py.
+
+3. INSTALAR EL COMANDO EN LA APP
+
+Dentro del proyecto, ubicá la app geografica. Creá esta estructura y copiá
+el script descargado a la ubicación indicada:
+
+carpeta_del_proyecto/
+    manage.py
+    geografica/
+        models.py
+        management/
+            __init__.py
+            commands/
+                __init__.py
+                cargar_geografia.py
+
+Los dos archivos __init__.py pueden estar vacíos. Si ya existen, conservalos.
+management y commands son carpetas. cargar_geografia.py es el archivo del comando.
+No se ejecuta haciendo doble clic ni con "python cargar_geografia.py".
+Se ejecuta a través de manage.py, como se explica más abajo.
+
+4. COMPROBAR LOS MODELOS Y LA CONFIGURACION
+
+La app debe estar incluida en INSTALLED_APPS de settings.py y tener estos modelos:
+
+Provincia:
+    codigo_georef: CharField, unique=True, longitud mínima 2.
+    nombre: CharField, longitud suficiente para los nombres del catálogo.
+    categoria: CharField.
+
+Departamento:
+    codigo_georef: CharField, unique=True, longitud mínima 5.
+    nombre: CharField.
+    categoria: CharField.
+    provincia: ForeignKey a Provincia.
+
+Localidad:
+    codigo_georef: CharField, unique=True, longitud mínima 10.
+    nombre: CharField.
+    categoria: CharField.
+    departamento: ForeignKey a Departamento.
+
+El script distribuido usa el identificador de app "geografica" y los nombres
+de modelo y campo indicados. La ubicación física del proyecto es libre.
+Si tu app tiene otro identificador (por ejemplo geografia), adaptá la línea
+apps.get_model('geografica', modelname) del script a ese identificador.
+Si tus modelos o campos tienen otros nombres, también deben adaptarse.
+
+Los campos lat y lon son OPCIONALES para esta carga. Si no existen, el comando
+los omite y las coordenadas permanecen en los CSV. Si querés almacenarlas,
+agregá campos numéricos llamados exactamente lat y lon en los modelos deseados
+y generá/aplicá las migraciones. El comando los reconocerá al repetir la carga.
+Estas coordenadas ubican entidades geográficas; no cada domicilio particular.
+
+5. ABRIR POWERSHELL EN LA CARPETA DE MANAGE.PY
+
+Podés abrir una terminal desde esa carpeta con el Explorador. Otra opción es
+ejecutar estas líneas. Cuando se solicite la ruta, pegá la carpeta que contiene
+manage.py, sin agregar comillas alrededor de lo que pegás:
+
+$rutaProyecto = Read-Host "Pegá la ruta de la carpeta que contiene manage.py"
+Set-Location -LiteralPath $rutaProyecto
+Test-Path -LiteralPath .\manage.py
+
+El último comando debe mostrar True. Si muestra False, revisá la carpeta.
+
+Activá el entorno virtual que utiliza TU proyecto. Por ejemplo, si .venv está
+en la misma carpeta que manage.py:
+
+.\.venv\Scripts\Activate.ps1
+
+Si .venv está un nivel más arriba:
+
+..\.venv\Scripts\Activate.ps1
+
+Usá solamente la opción que corresponda a la ubicación real de tu entorno.
+Si tiene otro nombre o ubicación, usá su ruta. Si PowerShell bloquea la
+activación, podés ejecutar directamente el python.exe de ese entorno en lugar
+de "python" en cada comando, sin cambiar la política de PowerShell.
+
+Comprobá que ese Python tenga Django:
+
+python -m django --version
+
+6. PREPARAR LAS TABLAS
+
+Si creaste o modificaste los modelos:
+
+python manage.py makemigrations
+
+Aplicá las migraciones pendientes:
+
+python manage.py migrate
+
+Esto utiliza la configuración de base de datos del proyecto. Si los modelos
+ya están migrados, no necesitás generar migraciones nuevas para cargar CSV.
+
+7. INDICAR DONDE ESTAN LOS CSV
+
+En la misma terminal, ejecutá:
+
+$rutaCSV = Read-Host "Pegá la ruta de la carpeta que contiene los tres CSV"
+
+Pegá la ruta de tu carpeta DB_geografica, sin comillas exteriores. Podés copiar
+la ruta desde la barra de direcciones del Explorador. No pegues la ruta del ZIP
+ni la de un archivo CSV individual: debe ser la carpeta de los archivos.
+
+Esta ruta puede estar en cualquier lugar. No tiene que coincidir con la del
+proyecto. Las comillas de los comandos siguientes permiten espacios en la ruta.
+
+8. VALIDAR SIN GUARDAR
+
+python manage.py cargar_geografia --carpeta "$rutaCSV" --validar
+
+Comprueba archivos, columnas, códigos únicos, longitudes y relaciones.
+Prueba la carga en una transacción y revierte todos los cambios al finalizar.
+Debe indicar: "Validación correcta. No se guardó ningún cambio."
+Si aparece un error, corregilo antes de realizar la carga definitiva.
+
+9. CARGAR LOS DATOS
+
+python manage.py cargar_geografia --carpeta "$rutaCSV"
+
+El comando carga primero provincias, después departamentos y luego localidades.
+Relaciona los modelos usando los códigos Georef, sin confundirlos con los ID
+automáticos de Django. Confirma los tres niveles juntos: un error revierte la carga.
+
+Se puede repetir: crea los códigos nuevos y actualiza los ya existentes.
+No duplica códigos ni elimina registros ajenos al CSV. Las coincidencias por
+código pueden actualizar nombre, categoría, relación y coordenadas si existen.
+
+Si cerrás PowerShell, las variables rutaProyecto y rutaCSV se pierden.
+Al abrir otra terminal, volvé a ubicar el proyecto, activar su entorno e indicar
+la carpeta CSV antes de ejecutar el comando nuevamente.
+
+10. VERIFICAR
+
+Entrá al admin y revisá Provincia, Departamento y Localidad.
+En una base inicialmente vacía, esta entrega agrega:
+    24 provincias/jurisdicciones.
+    529 departamentos, partidos y comunas.
+    14.673 localidades y otras entidades pobladas.
+
+Si la base ya tenía otros registros, el total puede ser mayor.
+
+ERRORES FRECUENTES
+
+"Unknown command: cargar_geografia": revisá la ubicación del script, los
+__init__.py y que la app esté en INSTALLED_APPS.
+
+"No module named django": usá el entorno virtual de tu proyecto.
+
+No encuentra un CSV: revisá rutaCSV y que los archivos estén descomprimidos
+directamente en esa carpeta con sus nombres originales.
+
+No existe una tabla: aplicá migrate en el proyecto y base correctos.
+
+No encuentra la app o modelo: revisá el identificador de app y los nombres
+de modelos que requiere el comando.
+
+Un campo adicional obligatorio impide cargar: si agregaste otros campos sin
+valor por defecto, adaptá el importador para proporcionar esos valores.
+
+No cambies ni borres tu archivo de base de datos para realizar esta importación.

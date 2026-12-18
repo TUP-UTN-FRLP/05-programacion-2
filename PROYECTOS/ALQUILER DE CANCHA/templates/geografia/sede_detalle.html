@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}{{ sede.nombre }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'geografia:pais_lista' %}">Países</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'geografia:pais_detalle' sede.ciudad.provincia.pais_id %}">{{ sede.ciudad.provincia.pais }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'geografia:provincia_detalle' sede.ciudad.provincia_id %}">{{ sede.ciudad.provincia }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'geografia:ciudad_detalle' sede.ciudad_id %}">{{ sede.ciudad }}</a></li>
+        <li class="breadcrumb-item active">{{ sede.nombre }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h3 mb-0">{{ sede.nombre }}</h1>
+    <div class="btn-group btn-group-sm">
+        <a class="btn btn-outline-primary" href="{% url 'geografia:sede_editar' sede.pk %}"><i class="bi bi-pencil"></i> Editar</a>
+        <a class="btn btn-outline-danger" href="{% url 'geografia:sede_eliminar' sede.pk %}"><i class="bi bi-trash"></i> Eliminar</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-secondary fw-normal">Dirección</dt>
+            <dd class="col-sm-9 mb-0">{{ sede.direccion }}</dd>
+        </dl>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Canchas en esta sede</h2>
+<div class="table-responsive shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0 bg-white">
+        <tbody>
+            {% for cancha in sede.canchas.all %}
+            <tr><td><a href="{% url 'cancha:editar_cancha' cancha.pk %}">{{ cancha }}</a></td></tr>
+            {% empty %}
+            <tr><td class="text-center text-secondary py-4">Todavía no tiene canchas cargadas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

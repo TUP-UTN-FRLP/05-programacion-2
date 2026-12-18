@@ -107,6 +107,10 @@ CALISTRO Dylan - 36849 - dylancalistro
 
 Proyecto: Alquiler de canchas
 
+Nombre del proyecto: Canchero
+
+Nombre del equipo de desarrollo: CraftCode
+
 Integrantes:
 
 BALISTA Matias - 36838 - BalistaMatias
@@ -162,6 +166,12 @@ IZAURRALDE Bautista - 37021 - izaurraldebautista-svg
 UGARTE Matias - 935556 - MatiasUgarte
 
 ### TUP11 - Grupo 9  
+
+Proyecto: Tienda de ropa
+
+Nombre del proyecto: Trastienda
+
+Nombre del equipo de desarrollo: Pistacho Software
 
 Integrantes:
 
@@ -231,9 +241,13 @@ LOREA Manuel - 36726 - dibulorea
 
 TOVIO Joaquin - 36615 - joacodust7
 
-### TUP13 - Grupo 5
+### TUP13 - Grupo 5 - Nubia Solutions
 
-Proyecto: Veterinaria 
+Proyecto: Veterinaria - PatitasVet
+
+Nombre del proyecto: PatitasVet
+
+Nombre del equipo de desarrollo: Nubia Solutions
 
 Integrantes:
 
@@ -258,6 +272,12 @@ NADOR Kevin - 36584 - kevinnador
 FERIOLI Lucio - 36708 - ferioli02
 
 ### TUP13 - Grupo 7
+
+Proyecto: Gimnasio
+
+Nombre del proyecto: GymUp
+
+Nombre del equipo de desarrollo: DevRock
 
 Integrantes:
 
@@ -285,6 +305,9 @@ LENCINA Mauro Elìas - 37100 - maurolencina
 
 Proyecto: Stock de farmacia
 
+Nombre del proyecto: FarmaGest
+Nombre del equipo de desarrollo: Quad Core
+
 Integrantes:
 
 BRIME Milagros - 36843 - MiliBrime
@@ -298,6 +321,8 @@ VELOSO Brian - 36619 - braianveloso-byte
 ### TUP13 - Grupo 10
 
 Proyecto: Consorcio
+Nombre del proyecto: Consorcio Sur
+Nombre del equipo de desarrollo: x64
 
 Integrantes:
 

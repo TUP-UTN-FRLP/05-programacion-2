@@ -1,6 +1,34 @@
 ## PROYECTO Tienda de ropa
 
-Proyecto integrador de programacion II - TUP11, grupo 9.
+Sistema de gestion para una tienda de ropa, hecho en Django. Permite cargar productos, llevar los clientes y registrar las ventas. 
+
+## como hacerlo andar
+
+Clonar el repositorio y entrar a la carpeta del proyecto:
+git clone URL-DEL-REPO
+cd 05-programacion-2/PROYECTOS/TIENDA_DE_ROPA_TUP11_G9
+
+Crear el entorno virtual y activarlo:
+python -m venv .venv
+.venv/Scripts/Activate.ps1
+
+Instalar las dependencias:
+pip install -r requirements.txt
+
+Preparar la base de datos y cargar los datos:
+python manage.py migrate
+python manag4e.py cargar_demo
+
+Levantar el servidor:
+python manage.py runserver
+
+y entrar a http://127.0.0.1:800/
+
+Para uysar el panel de administracion hace falta crear un usuario:
+python manage.py createsuperuser
+
+despues se entra por http://127.9.9.1:800/admin/
+
 
 ## Integrantes
 - Daiana Sandoval

@@ -15,11 +15,21 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import include, path
+from django.conf import settings
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('core.urls')),
     path('usuarios/', include('usuarios.urls')),
     path('canchas/', include('canchas.urls')),
+    path('reservas/', include('reservas.urls')),
+    path('pagos/', include('pagos.urls')),
+]
+
+# El entorno de entrega usa DEBUG=False, por lo que django.conf.urls.static()
+# no registra MEDIA_URL. Esta ruta mantiene disponibles las fotos cargadas.
+urlpatterns += [
+    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
 ]

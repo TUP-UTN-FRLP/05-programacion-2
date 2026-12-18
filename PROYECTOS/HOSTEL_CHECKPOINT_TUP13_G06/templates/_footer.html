@@ -1,0 +1,33 @@
+{% load static %}
+<footer class="cp-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-12 col-md-4">
+        <a class="cp-marca" href="{% url 'habitaciones:portada' %}">
+          <img src="{% static 'img/isotipo.svg' %}" alt="" width="28" height="28"><span>CHECKPOINT</span>
+        </a>
+        <p class="mt-3 mb-0">Tu punto de encuentro en el viaje.</p>
+      </div>
+      <div class="col-12 col-sm-6 col-md-4">
+        <h2>Explorá</h2>
+        <ul>
+          <li><a href="{% url 'habitaciones:portada' %}">Portada</a></li>
+          <li><a href="{% url 'habitaciones:catalogo' %}">Habitaciones</a></li>
+          {% if not user.is_authenticated %}<li><a href="{% url 'login' %}">Acceso del personal</a></li>{% endif %}
+        </ul>
+      </div>
+      <div class="col-12 col-sm-6 col-md-4">
+        <h2>Contacto</h2>
+        <ul>
+          <li><i class="bi bi-geo-alt" aria-hidden="true"></i> <a href="{% url 'habitaciones:portada' %}#ubicacion">Av. 60 esq. 124, frente a la UTN La Plata</a></li>
+          <li><i class="bi bi-envelope" aria-hidden="true"></i> hola@checkpoint.example</li>
+          <li><i class="bi bi-clock" aria-hidden="true"></i> Recepción 24 h</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cp-footer__base d-flex flex-column flex-md-row justify-content-between gap-1">
+      <span>TFI Programación 2 — Julián, Lucio y Kevin</span>
+      <span>&copy; {% now "Y" %} CHECKPOINT</span>
+    </div>
+  </div>
+</footer>
