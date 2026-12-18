@@ -1,8 +1,8 @@
 ﻿<!-- 
     Muestra el listado de todos los clientes registrados en una tabla con 
-    accesos directos para ver el detalle, editar o eliminar cada uno, además 
-    del botón para crear un nuevo cliente. Si no hay registros cargados, 
-    muestra un aviso amigable. 
+    accesos directos para ver el detalle, editar o eliminar cada uno, la 
+    cantidad de reservas asociadas y el botón para crear un nuevo cliente. 
+    Si no hay registros cargados, muestra un aviso amigable. 
 -->
 
 {% extends "base.html" %}
@@ -23,6 +23,7 @@
                     <th>Nombre completo</th>
                     <th>DNI</th>
                     <th>Teléfono</th>
+                    <th class="text-center">Reservas</th>
                     <th class="text-end">Acciones</th>
                 </tr>
             </thead>
@@ -36,6 +37,9 @@
                         </td>
                         <td>{{ cliente.dni }}</td>
                         <td>{{ cliente.telefono }}</td>
+                        <td class="text-center">
+                            <span class="badge bg-secondary rounded-pill">{{ cliente.cantidad_reservas }}</span>
+                        </td>
                         <td class="text-end">
                             <a href="{% url 'clientes:detalle' cliente.pk %}" class="btn btn-sm btn-outline-secondary">Ver</a>
                             <a href="{% url 'clientes:editar' cliente.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>

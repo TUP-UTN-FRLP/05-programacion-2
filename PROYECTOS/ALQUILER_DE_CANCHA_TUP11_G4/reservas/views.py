@@ -1,6 +1,8 @@
-from datetime import date, timedelta
+from datetime import date, timedelta, time
 from decimal import Decimal
+from django.utils import timezone
 from django.utils.dateparse import parse_date
+from django.urls import reverse
 
 from reservas.servicios import construir_grilla_diaria
 
@@ -13,18 +15,39 @@ from reservas.forms import (
     ConfiguracionHorarioForm,
     ReservaForm,
     ReservaPublicaForm,
+    Reserva,
+    ConfiguracionHorario,
 )
-from reservas.models import ConfiguracionHorario, Reserva
+
+from django.http import JsonResponse
+from reservas.servicios import (
+    obtener_duraciones_disponibles,
+    obtener_horas_en_punto_disponibles,
+)
 
 
 @login_required
 def reserva_lista(request):
-    reservas = Reserva.objects.select_related(
+    vista = request.GET.get("vista", "activas").strip().lower()
+    if vista not in {"activas", "historial"}:
+        vista = "activas"
+
+    reservas_qs = Reserva.objects.select_related(
         "cliente",
         "cancha",
         "cancha__canchabasquet",
         "cancha__canchafutbol",
-    ).all()
+    )
+
+    if vista == "historial":
+        reservas = reservas_qs.filter(
+            estado=Reserva.ESTADO_PAGADO
+        ).order_by("-fecha", "-hora_inicio", "-id")
+    else:
+        reservas = reservas_qs.exclude(
+            estado=Reserva.ESTADO_PAGADO
+        ).order_by("fecha", "hora_inicio", "id")
+
     config_horario = ConfiguracionHorario.obtener_activa()
     return render(
         request,
@@ -32,6 +55,7 @@ def reserva_lista(request):
         {
             "reservas": reservas,
             "config_horario": config_horario,
+            "vista": vista,
         },
     )
 
@@ -179,21 +203,51 @@ def reserva_eliminar(request, pk):
     )
 
 
+@login_required
+def reserva_avanzar_estado(request, pk):
+    reserva = get_object_or_404(Reserva, pk=pk)
+    vista_actual = request.POST.get("vista") or request.GET.get(
+        "vista", "activas"
+    )
+    if vista_actual not in {"activas", "historial"}:
+        vista_actual = "activas"
+
+    if request.method == "POST":
+        proximo_estado = reserva.siguiente_estado
+        if proximo_estado:
+            reserva.estado = proximo_estado
+            reserva.save(update_fields=["estado"])
+            messages.success(
+                request,
+                f"Reserva #{reserva.pk} actualizada a "
+                f"'{reserva.get_estado_display()}'.",
+            )
+        else:
+            messages.info(
+                request,
+                f"La reserva #{reserva.pk} ya tiene el pago completado.",
+            )
+
+    return redirect(f"{reverse('reservas:lista')}?vista={vista_actual}")
+
+
 def reserva_publica(request):
+    hoy = timezone.localdate()
     fecha_str = request.GET.get("fecha")
-    fecha_grilla = date.today()
+    fecha_grilla = hoy
     if fecha_str:
         parsed = parse_date(fecha_str)
-        if parsed:
+        if parsed and parsed >= hoy:
             fecha_grilla = parsed
 
     if request.method == "POST":
         fecha_post = parse_date(request.POST.get("fecha") or "")
-        if fecha_post:
+        if fecha_post and fecha_post >= hoy:
             fecha_grilla = fecha_post
 
     fecha_anterior = fecha_grilla - timedelta(days=1)
     fecha_siguiente = fecha_grilla + timedelta(days=1)
+    puede_retroceder = fecha_grilla > hoy
 
     deporte_filtro = request.GET.get("deporte", "").strip().lower()
     hora_filtro_raw = request.GET.get("hora", "").strip()
@@ -263,6 +317,8 @@ def reserva_publica(request):
             "fecha_grilla": fecha_grilla,
             "fecha_anterior": fecha_anterior,
             "fecha_siguiente": fecha_siguiente,
+            "hoy": hoy,
+            "puede_retroceder": puede_retroceder,
             "filas_grilla": datos_grilla["filas_grilla"],
             "deporte_filtro": deporte_filtro,
             "hora_filtro": hora_filtro,
@@ -305,3 +361,56 @@ def reserva_grilla(request):
             "total_recaudado": total_recaudado,
         },
     )
+
+
+def horas_disponibles_api(request):
+    cancha_id = request.GET.get("cancha")
+    fecha_str = request.GET.get("fecha")
+    horas_raw = request.GET.get("horas", "1")
+    hora_inicio_str = request.GET.get("hora_inicio", "").strip()
+    excluir_id = request.GET.get("excluir_reserva")
+
+    fecha = parse_date(fecha_str) if fecha_str else None
+    if not cancha_id or not fecha:
+        return JsonResponse({"horas": [], "duraciones": [1, 2, 3]})
+
+    cancha = Cancha.objects.filter(pk=cancha_id, estado=True).first()
+    if not cancha:
+        return JsonResponse({"horas": [], "duraciones": [1, 2, 3]})
+
+    try:
+        horas = int(horas_raw)
+    except (ValueError, TypeError):
+        horas = 1
+
+    excluir_reserva = None
+    if excluir_id:
+        excluir_reserva = Reserva.objects.filter(pk=excluir_id).first()
+
+    config = ConfiguracionHorario.obtener_activa()
+    disponibles = obtener_horas_en_punto_disponibles(
+        fecha=fecha,
+        cancha=cancha,
+        horas=horas,
+        excluir_reserva=excluir_reserva,
+        config=config,
+    )
+
+    duraciones = [1, 2, 3]
+    if hora_inicio_str:
+        try:
+            hh, mm = map(int, hora_inicio_str.split(":"))
+            duraciones = obtener_duraciones_disponibles(
+                fecha=fecha,
+                cancha=cancha,
+                hora_inicio=time(hh, mm),
+                excluir_reserva=excluir_reserva,
+                config=config,
+            )
+        except (ValueError, TypeError):
+            duraciones = [1, 2, 3]
+
+    return JsonResponse({
+        "horas": [h.strftime("%H:%M") for h in disponibles],
+        "duraciones": duraciones,
+    })

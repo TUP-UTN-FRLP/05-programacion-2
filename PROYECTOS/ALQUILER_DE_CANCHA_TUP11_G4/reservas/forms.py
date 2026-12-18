@@ -4,6 +4,7 @@ from django.db import transaction
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.utils import timezone
 
 from canchas.models import Cancha
 from clientes.models import Cliente
@@ -94,18 +95,18 @@ class ConfiguracionHorarioForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if not self.is_bound and self.instance and self.instance.pk:
-            self.fields["hora_apertura"].initial = (
+            self.initial["hora_apertura"] = (
                 self.instance.hora_apertura.strftime("%H:%M")
             )
-            self.fields["hora_cierre"].initial = (
+            self.initial["hora_cierre"] = (
                 self.instance.hora_cierre.strftime("%H:%M")
             )
             if self.instance.cierre_mediodia:
-                self.fields["cierre_mediodia"].initial = (
+                self.initial["cierre_mediodia"] = (
                     self.instance.cierre_mediodia.strftime("%H:%M")
                 )
             if self.instance.apertura_tarde:
-                self.fields["apertura_tarde"].initial = (
+                self.initial["apertura_tarde"] = (
                     self.instance.apertura_tarde.strftime("%H:%M")
                 )
 
@@ -455,6 +456,8 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        hoy_str = timezone.localdate().isoformat()
+        self.fields["fecha"].widget.attrs["min"] = hoy_str
         self.fields["cancha"].queryset = Cancha.objects.select_related(
             "canchabasquet",
             "canchafutbol",
@@ -503,6 +506,14 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
     def clean_telefono(self):
         return self.cleaned_data.get("telefono", "").strip()
 
+    def clean_fecha(self):
+        fecha = self.cleaned_data.get("fecha")
+        if fecha and fecha < timezone.localdate():
+            raise ValidationError(
+                "No podés seleccionar una fecha anterior a hoy."
+            )
+        return fecha
+
     def clean(self):
         cleaned_data = super().clean()
         cancha = cleaned_data.get("cancha")
@@ -531,13 +542,23 @@ class ReservaPublicaForm(_CampoHoraEnPuntoMixin, forms.Form):
 
     @transaction.atomic
     def guardar_reserva(self):
-        cliente, _ = Cliente.objects.get_or_create(
+        cliente, creado = Cliente.objects.get_or_create(
             dni=self.cleaned_data["dni"],
             defaults={
                 "nombre": self.cleaned_data["nombre"],
                 "telefono": self.cleaned_data["telefono"],
             },
         )
+        if not creado:
+            nuevo_nombre = self.cleaned_data["nombre"]
+            nuevo_telefono = self.cleaned_data["telefono"]
+            if (
+                cliente.nombre != nuevo_nombre or
+                cliente.telefono != nuevo_telefono
+            ):
+                cliente.nombre = nuevo_nombre
+                cliente.telefono = nuevo_telefono
+                cliente.save(update_fields=["nombre", "telefono"])
 
         return crear_reserva(
             cliente=cliente,

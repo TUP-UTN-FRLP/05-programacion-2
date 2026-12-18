@@ -39,10 +39,9 @@ Aplicación web desarrollada por el equipo **CraftCode** con **Django 5.2**, **P
   - **Capa de servicios (`reservas/servicios.py`):** centraliza las reglas de negocio (`obtener_bloques_horarios`, `obtener_horas_en_punto_disponibles`, `validar_hora_en_punto`, `validar_duracion_horas`, `validar_horario_servicio`, `validar_disponibilidad_cancha`, `validar_sin_solapamiento`, `validar_reserva`, `crear_reserva`, `actualizar_reserva` y `construir_grilla_diaria`).
   - **Grilla horaria (`/reservas/grilla/`):** vista protegida (`reserva_grilla`) y plantilla `templates/reservas/grilla.html` para visualizar reservas diarias por cancha, navegar entre fechas, acceder a crear turnos preseleccionados y ver el resumen de reservas y recaudación estimada del día.
   - **Configuración del complejo (`/reservas/horarios/`):** vista protegida (`configurar_horarios`) con `ConfiguracionHorarioForm` para ajustar apertura, cierre, horario corrido o corte al mediodía, alias para transferencias y WhatsApp.
-  - **Reserva pública sin login (`/reservas/reservar/`):** vista pública (`reserva_publica`) con `ReservaPublicaForm` que permite filtrar por deporte, fecha y hora, seleccionar turnos libres desde la grilla interactiva, solicitar un turno sin registrarse y ver el modal de comprobante con alias y acceso directo a WhatsApp.
+  - **Reserva pública sin login (`/reservas/reservar/`):** vista pública (`reserva_publica`) con `ReservaPublicaForm` que permite filtrar por deporte, fecha y hora, seleccionar turnos libres desde la grilla interactiva o completar manualmente los datos del turno con sincronización bidireccional con la grilla y consulta de horarios disponibles vía `/reservas/api/horas-disponibles/` (`horas_disponibles_api`), registrar un turno sin registrarse y ver el modal de comprobante con alias y acceso directo a WhatsApp.
   - CRUD administrativo completo protegido (`reservas/views.py`), rutas con namespace (`reservas`) y plantillas en `templates/reservas/`.
   - Suite de pruebas unitarias, de reglas de negocio y de vistas en `reservas/tests.py`.
-
 
 ## Puesta en marcha local
 ```bash
@@ -51,6 +50,8 @@ python manage.py createsuperuser
 python manage.py test
 python manage.py runserver
 ```
+
+## Estructura del proyecto
 ```text
 ALQUILER_DE_CANCHA_TUP11_G4/
 ├── alquiler_canchas/

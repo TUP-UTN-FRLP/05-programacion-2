@@ -396,3 +396,52 @@ def construir_grilla_diaria(fecha, canchas=None, config=None):
         "reservas_del_dia": reservas_del_dia,
         "filas_grilla": filas_grilla,
     }
+
+
+def obtener_duraciones_disponibles(fecha, cancha, hora_inicio,
+                                   excluir_reserva=None, config=None):
+    """Devuelve lista de duraciones (1..3) válidas desde `hora_inicio`
+                    sin chocar ni pasarse."""
+    if fecha is None or cancha is None or hora_inicio is None:
+        return [HORAS_MINIMAS, 2, HORAS_MAXIMAS]
+
+    if config is None:
+        config = ConfiguracionHorario.obtener_activa()
+
+    bloques = obtener_bloques_horarios(fecha, config=config)
+    inicio_dt = datetime.combine(fecha, hora_inicio)
+
+    # Buscamos el bloque horario en el que cae inicio_dt
+    fin_bloque_actual = None
+    for inicio_b, fin_b in bloques:
+        if inicio_b <= inicio_dt < fin_b:
+            fin_bloque_actual = fin_b
+            break
+
+    if fin_bloque_actual is None:
+        return []
+
+    reservas_existentes = Reserva.objects.filter(cancha=cancha, fecha=fecha)
+    if excluir_reserva is not None and excluir_reserva.pk is not None:
+        reservas_existentes = reservas_existentes.exclude(
+            pk=excluir_reserva.pk)
+
+    rangos_ocupados = [
+        calcular_rango_horario(res.fecha, res.hora_inicio, res.horas)
+        for res in reservas_existentes
+    ]
+
+    duraciones_validas = []
+    for dur in range(HORAS_MINIMAS, HORAS_MAXIMAS + 1):
+        fin_cand = inicio_dt + timedelta(hours=dur)
+        if fin_cand > fin_bloque_actual:
+            break
+        choca = any(
+            hay_solapamiento_horario(inicio_dt, fin_cand, ini_res, fin_res)
+            for ini_res, fin_res in rangos_ocupados
+        )
+        if choca:
+            break
+        duraciones_validas.append(dur)
+
+    return duraciones_validas

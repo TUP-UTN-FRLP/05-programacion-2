@@ -6,20 +6,40 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Reservas</h1>
     <div class="d-flex gap-2">
-        <a href="{% url 'reservas:horarios' %}" class="btn btn-outline-secondary">Configurar horarios</a>
+        <a href="{% url 'reservas:horarios' %}" class="btn btn-outline-secondary">Configurar Complejo</a>
         <a href="{% url 'reservas:crear' %}" class="btn btn-primary">+ Nueva reserva</a>
     </div>
 </div>
 
 {% if config_horario %}
-    <p class="text-muted small mb-4">
+    <p class="text-muted small mb-3">
         Horario configurado: <strong>{{ config_horario }}</strong> (turnos de 1 a 3 horas en punto).
     </p>
 {% endif %}
 
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group" role="group" aria-label="Filtro de reservas">
+        <a
+            href="{% url 'reservas:lista' %}?vista=activas"
+            class="btn btn-sm {% if vista == 'activas' %}btn-dark{% else %}btn-outline-dark{% endif %}"
+        >
+            Activas
+        </a>
+        <a
+            href="{% url 'reservas:lista' %}?vista=historial"
+            class="btn btn-sm {% if vista == 'historial' %}btn-dark{% else %}btn-outline-dark{% endif %}"
+        >
+            Historial
+        </a>
+    </div>
+    <span class="text-muted small">
+        Hacé clic en una fila para ver el detalle de la reserva.
+    </span>
+</div>
+
 {% if reservas %}
     <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
+        <table class="table table-striped table-hover align-middle" id="tabla-reservas">
             <thead class="table-dark">
                 <tr>
                     <th>Fecha</th>
@@ -33,7 +53,11 @@
             </thead>
             <tbody>
                 {% for reserva in reservas %}
-                    <tr>
+                    <tr
+                        class="js-fila-reserva"
+                        data-href="{% url 'reservas:detalle' reserva.pk %}"
+                        style="cursor: pointer;"
+                    >
                         <td>{{ reserva.fecha|date:"d/m/Y" }}</td>
                         <td>
                             {{ reserva.hora_inicio|time:"H:i" }} - {{ reserva.hora_fin|time:"H:i" }}
@@ -65,9 +89,26 @@
                             {% endif %}
                         </td>
                         <td class="text-end">
-                            <a href="{% url 'reservas:detalle' reserva.pk %}" class="btn btn-sm btn-outline-secondary">Ver</a>
-                            <a href="{% url 'reservas:editar' reserva.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
-                            <a href="{% url 'reservas:eliminar' reserva.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                {% if reserva.siguiente_estado %}
+                                    <form
+                                        method="post"
+                                        action="{% url 'reservas:avanzar_estado' reserva.pk %}"
+                                        class="d-inline"
+                                    >
+                                        {% csrf_token %}
+                                        <input type="hidden" name="vista" value="{{ vista }}">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm {% if reserva.estado == 'PENDIENTE_SENA' %}btn-outline-info text-dark{% else %}btn-outline-success{% endif %}"
+                                        >
+                                            {{ reserva.etiqueta_siguiente_estado }}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                                <a href="{% url 'reservas:editar' reserva.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <a href="{% url 'reservas:eliminar' reserva.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            </div>
                         </td>
                     </tr>
                 {% endfor %}
@@ -75,8 +116,31 @@
         </table>
     </div>
 {% else %}
-    <div class="alert alert-secondary">
-        Todavía no hay reservas registradas. Podés crear la primera desde el botón <strong>+ Nueva reserva</strong>.
-    </div>
+    {% if vista == "historial" %}
+        <div class="alert alert-secondary">
+            Todavía no hay reservas pagadas en el historial.
+        </div>
+    {% else %}
+        <div class="alert alert-secondary">
+            No hay reservas activas en este momento. Podés crear una desde el botón <strong>+ Nueva reserva</strong>.
+        </div>
+    {% endif %}
 {% endif %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const filas = document.querySelectorAll(".js-fila-reserva");
+        filas.forEach(function (fila) {
+            fila.addEventListener("click", function (evento) {
+                if (evento.target.closest("a, button, form, input, select, textarea")) {
+                    return;
+                }
+                const destino = fila.dataset.href;
+                if (destino) {
+                    window.location.href = destino;
+                }
+            });
+        });
+    });
+</script>
 {% endblock %}
