@@ -1,10 +1,21 @@
 {% extends "base.html" %}
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block contenido %}
+{% comment %}Formulario compartido de altas y ediciones. Contexto: titulo, form, texto_boton, url_volver.
+Opcionales: ayuda (texto bajo el título), enlace_extra ({url, texto}), clase_boton (por defecto btn-primary) y texto_cancelar (por defecto "Cancelar").
+Con con_archivo o con un campo de archivo en el form (form.is_multipart) se agrega el enctype que hace falta.{% endcomment %}
 <div class="cp-angosto">
-  <header class="cp-cabecera"><h1>{{ titulo }}</h1></header>
+  <header class="cp-cabecera">
+    <div>
+      <h1>{{ titulo }}</h1>
+      {% if ayuda %}<p class="cp-sub">{{ ayuda }}</p>{% endif %}
+    </div>
+  </header>
   <div class="cp-tarjeta-form">
-    <form method="post" novalidate>
+    {% if enlace_extra %}
+    <p class="cp-enlace-extra"><i class="bi bi-person-plus" aria-hidden="true"></i> <a href="{{ enlace_extra.url }}">{{ enlace_extra.texto }}</a></p>
+    {% endif %}
+    <form method="post" novalidate{% if con_archivo or form.is_multipart %} enctype="multipart/form-data"{% endif %}>
       {% csrf_token %}
       {% include "_errores_formulario.html" with form=form %}
       {% for oculto in form.hidden_fields %}{{ oculto }}{% endfor %}
@@ -12,8 +23,8 @@
         {% include "_campo_formulario.html" with campo=campo %}
       {% endfor %}
       <div class="cp-form-acciones">
-        <button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> {{ texto_boton|default:"Guardar" }}</button>
-        <a class="btn btn-secondary" href="{{ url_volver }}">Cancelar</a>
+        <button type="submit" class="btn {{ clase_boton|default:'btn-primary' }}"><i class="bi bi-check2" aria-hidden="true"></i> {{ texto_boton|default:"Guardar" }}</button>
+        <a class="btn btn-secondary" href="{{ url_volver }}">{{ texto_cancelar|default:"Cancelar" }}</a>
       </div>
     </form>
   </div>

@@ -1,0 +1,10 @@
+{# Una persona de la lista, con corregir y quitar. Usa persona y fijo (True si ya se fueron: no se toca). #}
+<li>
+  <span><strong>{{ persona.nombre }}</strong><small>{% if persona.documento %}{{ persona.documento }}{% else %}Falta el documento{% endif %}</small></span>
+  {% if not fijo %}
+  <span class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'reservas:editar_acompanante' persona.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Corregir<span class="visually-hidden"> los datos de {{ persona.nombre }}</span></a>
+    <form method="post" action="{% url 'reservas:quitar_acompanante' persona.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-lg" aria-hidden="true"></i> Quitar<span class="visually-hidden"> a {{ persona.nombre }}</span></button></form>
+  </span>
+  {% endif %}
+</li>

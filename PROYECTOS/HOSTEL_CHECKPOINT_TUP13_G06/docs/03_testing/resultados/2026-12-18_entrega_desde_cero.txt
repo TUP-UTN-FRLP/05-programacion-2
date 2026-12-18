@@ -1,0 +1,23 @@
+341 archivos -> CHECKPOINT_TUP13_G06.zip (25974 KB), descomprimido en una carpeta vacía y con un entorno de Python nuevo (2026-12-18)
+== Archivos que no tienen que estar:
+ninguno
+Django==5.2.20
+pillow==13.0.0
+python-dotenv==1.2.4
+== manage.py check
+System check identified no issues (0 silenced).
+== manage.py migrate -v0
+== manage.py makemigrations --check --dry-run
+No changes detected
+== manage.py cargar_demo
+Usuarios de ejemplo listos: duenio y recepcion (la clave es DEMO_CLAVE).
+Evento de ejemplo: Cumpleaños de 50 de Marcela · 26 personas · 27/01/2027 al 29/01/2027.
+Demo cargada: 16 comodidades, 22 habitaciones, 20 huéspedes, 62 reservas, 4 temporadas, 6 empleados y 14 gastos nuevos.
+== manage.py cargar_demo
+Usuarios de ejemplo listos: duenio y recepcion (la clave es DEMO_CLAVE).
+Demo cargada: 0 comodidades, 0 habitaciones, 0 huéspedes, 0 reservas, 0 temporadas, 0 empleados y 0 gastos nuevos.
+== manage.py test
+Found 707 test(s).
+Ran 707 tests in 182.944s
+OK
+(El zip final suma estos 2 archivos de evidencia: 343 archivos en total.)

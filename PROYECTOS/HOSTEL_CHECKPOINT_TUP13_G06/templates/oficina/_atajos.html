@@ -1,0 +1,20 @@
+{% comment %}Atajos de fechas y rango a mano. Uso: {% include "oficina/_atajos.html" with atajos=atajos form=form periodo=periodo %}.
+El rango queda cerrado, salvo que el formulario traiga errores.{% endcomment %}
+<nav class="cp-segmentos" aria-label="Elegir el período">
+  {% for atajo in atajos %}
+  <a class="btn btn-secondary" href="?{{ atajo.consulta }}"{% if atajo.activo %} aria-current="true"{% endif %}>{{ atajo.texto }}</a>
+  {% endfor %}
+</nav>
+<details class="cp-rango"{% if form.errors %} open{% endif %}>
+  <summary><i class="bi bi-calendar-range" aria-hidden="true"></i> Elegir otras fechas</summary>
+  <div>
+    <form method="get" novalidate>
+      {% include "_errores_formulario.html" with form=form %}
+      <div class="row g-3 align-items-start">
+        <div class="col-12 col-sm-6">{% include "_campo_formulario.html" with campo=form.desde %}</div>
+        <div class="col-12 col-sm-6">{% include "_campo_formulario.html" with campo=form.hasta %}</div>
+      </div>
+      <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Ver esas fechas</button>
+    </form>
+  </div>
+</details>

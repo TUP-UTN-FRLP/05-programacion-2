@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Mi página{% endblock %}
+{% block contenido %}
+{% comment %}Mi página (D-119), para el Dueño y Recepción. Contexto: form (PaginaWebForm), tematicas (clave, nombre, foto,
+icono…) y fechas (FechaEspecial). Las temáticas se dibujan a mano para mostrar la foto de cada una.{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Mi página</h1>
+    <p class="cp-sub">Elegí cómo se ve la portada según la época, y publicá fechas especiales.</p>
+  </div>
+</header>
+
+{% include "_solapas.html" with grupo="web" %}
+
+<form method="post" class="cp-tarjeta-form mb-5" novalidate>
+  {% csrf_token %}
+  {% include "_errores_formulario.html" with form=form %}
+  <fieldset>
+    <legend class="h4">¿Cómo querés que se vea?</legend>
+    <div class="cp-tematicas">
+      {% for tema in tematicas %}
+      <label class="cp-tematica">
+        <img src="{% static 'img/fotos/lugar/' %}{{ tema.foto }}.jpg" alt="" loading="lazy">
+        <span><input class="form-check-input mt-0" type="radio" name="tema" value="{{ tema.clave }}"{% if form.tema.value == tema.clave %} checked{% endif %}> {{ tema.nombre }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% include "_campo_formulario.html" with campo=form.hasta %}
+  <details class="cp-plegable mt-0 mb-4"{% if form.titulo.value or form.texto.value %} open{% endif %}>
+    <summary><i class="bi bi-pencil" aria-hidden="true"></i> Cambiar el título y el texto</summary>
+    <div>
+      {% include "_campo_formulario.html" with campo=form.titulo %}
+      {% include "_campo_formulario.html" with campo=form.texto %}
+    </div>
+  </details>
+  <div class="cp-form-acciones">
+    <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-check2" aria-hidden="true"></i> Guardar la portada</button>
+  </div>
+</form>
+
+<div class="cp-cabecera">
+  <div>
+    <h2 class="h3 mb-1">Fechas especiales</h2>
+    <p class="cp-sub">Navidad, Año Nuevo, un feriado largo: aparecen en la portada con un botón para ver si hay lugar.</p>
+  </div>
+  <div class="cp-cabecera__acciones"><a class="btn btn-primary" href="{% url 'oficina:crear_fecha_especial' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva fecha especial</a></div>
+</div>
+{% if fechas %}
+<ul class="cp-filas" aria-label="Fechas especiales">
+  {% for fecha in fechas %}
+  <li class="cp-fila">
+    <span class="cp-fecha-chica cp-fila__media"><strong>{{ fecha.ingreso|date:"j" }}</strong>{{ fecha.ingreso|date:"M" }}</span>
+    <span class="cp-fila__titulo">{{ fecha.titulo }} {% if fecha.ya_paso %}<span class="cp-badge cp-badge--inactivo">Ya pasó</span>{% elif not fecha.activa %}<span class="cp-badge cp-badge--inactivo">Quitada</span>{% else %}<span class="cp-badge cp-badge--confirmada">Se muestra</span>{% endif %}</span>
+    <span class="cp-fila__datos">Del {{ fecha.ingreso|date:"j/n" }} al {{ fecha.egreso|date:"j/n" }} · {{ fecha.texto }}</span>
+    <div class="cp-fila__acciones">
+      <a class="btn btn-outline-primary" href="{% url 'oficina:editar_fecha_especial' fecha.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> {{ fecha.titulo }}</span></a>
+      {% if not fecha.ya_paso %}
+      <form method="post" action="{% url 'oficina:cambiar_fecha_especial' fecha.pk %}">{% csrf_token %}
+        <button type="submit" class="btn {% if fecha.activa %}btn-outline-danger{% else %}btn-outline-primary{% endif %}">{% if fecha.activa %}Quitar de la página{% else %}Volver a mostrar{% endif %}<span class="visually-hidden">: {{ fecha.titulo }}</span></button>
+      </form>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="cp-panel">Todavía no publicaste ninguna. Probá con «Pasá la Navidad con nosotros».</p>
+{% endif %}
+{% endblock %}

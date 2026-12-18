@@ -3,235 +3,239 @@
 Trabajo Final Integrador de **Programación 2** · Comisión TUP13, Grupo 6 · Proyecto 11 de la guía de la cátedra: *Hostel*.
 Equipo: **Julián**, **Lucio** y **Kevin**.
 
-## 1. Qué es CHECKPOINT
+![Portada de CHECKPOINT](docs/03_testing/evidencia/v2_fase4/1366_portada.jpg)
 
-CHECKPOINT es una aplicación web hecha con **Django 5.2** para el personal de recepción de un hostel. Permite llevar el registro de **huéspedes**, **habitaciones** y **reservas**, y garantiza con reglas de negocio que una habitación nunca se reserve dos veces para las mismas noches, que no se alojen más personas que camas y que el total de la estadía se calcule siempre igual.
+## 1. Qué es
 
-Tiene dos caras:
+CHECKPOINT es una aplicación web hecha con **Django 5.2** para un hostel ficticio de San Carlos de Bariloche: 22 habitaciones y 68 plazas, con habitaciones de hasta 6 personas. La usan tres tipos de persona:
 
-- **Pública** (sin login): portada y catálogo de habitaciones, filtrable por comodidad y por cantidad de personas.
-- **Gestión** (con login del personal): CRUD de huéspedes, habitaciones y comodidades, y alta, listado, detalle y cancelación de reservas.
+| Quién | Qué hace |
+|---|---|
+| **Visitante** (sin cuenta) | Mira habitaciones y precios, busca por fechas y **manda un pedido**. Nunca confirma una reserva: el pedido no ocupa la habitación |
+| **Recepción** (con login) | Responde pedidos, carga reservas y eventos, registra pagos (efectivo o transferencia), llegadas y salidas, marca habitaciones, imprime las hojas del día, cambia los precios por fechas, arregla la portada de la página y cierra la caja |
+| **Dueño** (con login) | Todo lo anterior, más descuentos sobre una reserva, empleados, sueldos, gastos, números del negocio, promociones, opiniones e historial |
 
-## 2. Funcionalidades
+| "Hoy", la pantalla de trabajo | Números, solo para el Dueño |
+|---|---|
+| ![Hoy](docs/03_testing/evidencia/v2_fase4/1366_hoy.jpg) | ![Números](docs/03_testing/evidencia/v2_fase4/1366_numeros.jpg) |
 
-- **Huéspedes**: alta, listado paginado (10 por página) con búsqueda por nombre o documento y filtro por estado, detalle, edición, baja lógica y reactivación.
-- **Habitaciones**: alta, listado de gestión, detalle, edición, baja lógica y reactivación; catálogo público con filtro por comodidad y por personas.
-- **Comodidades** (relación N:M con habitaciones): listado, alta, edición y eliminación con confirmación.
-- **Reservas**: alta con validación de reglas, listado paginado con filtros (estado, habitación, huésped), detalle y **cancelación** (cambio de estado; el historial se conserva).
-- **Login y logout del personal** (logout por POST). Toda la gestión exige iniciar sesión.
-- **Admin de Django personalizado** para las tres entidades y las comodidades.
-- **Identidad visual propia**: logo, favicon, paleta, tipografías y CSS propio sobre Bootstrap 5.3. Diseño responsive. Sin JavaScript propio.
-- **Páginas de error propias** (403, 404 y 500).
-- Comando `python manage.py cargar_demo` con datos de ejemplo.
+## 2. El recorrido de una reserva
+
+1. El visitante elige fechas, ve el total y manda un **pedido**.
+2. Recepción lo acepta y elige cuánto tiempo guarda el lugar (2 o 24 horas). Recién ahí la habitación queda tomada, en estado *Esperando el pago*.
+3. Llega la transferencia. Para registrarla hay que marcar **"Revisé que la plata entró en la cuenta"**. Con eso la reserva queda **confirmada**.
+4. Si el plazo pasa sin pago, el lugar se libera solo. Si era la única reserva de esa persona, queda de baja; si vuelve, se reactiva.
+5. Recepción registra la llegada y la salida. Después le puede mandar al huésped un enlace para dejar su opinión.
+
+También se puede cargar una reserva directo desde el mostrador, en 3 pasos: fechas, habitación, y huésped con su pago. El tercer paso pregunta **"¿Es la primera vez que se aloja acá?"**: si ya vino, se lo busca escribiendo su nombre, teléfono o documento.
+
+**Los datos del huésped y de quienes lo acompañan** se piden por WhatsApp con un botón: sale un mensaje para completar, la persona contesta y en recepción se pega la respuesta. El sistema llena los campos solo. También se pueden escribir a mano o completar cuando llegan.
+
+**Un evento** (un cumpleaños, un viaje de egresados) son muchas personas a nombre de una sola. Se escribe qué festejan, qué días y cuántos son, y el sistema muestra las combinaciones de habitaciones, **de la más barata a la más cara**. Se cobra, se cancela y se registra la llegada de todo junto.
+
+Solo se paga con **efectivo o transferencia** y hay **un solo precio**: el total es la suma de las noches. Un descuento sobre una reserva lo hace únicamente el Dueño.
+
+> Para entender cómo funciona el código de punta a punta, empezá por la [guía de cómo funciona el código](docs/05_manual/COMO_FUNCIONA_EL_CODIGO.md).
 
 ## 3. Apps, entidades y reglas
 
 ### 3.1 Apps y dependencias
 
 ```
-reservas ──▶ huespedes
-    └──────▶ habitaciones        (huespedes y habitaciones NO se importan entre sí)
+huespedes     habitaciones        (no se importan entre sí)
+      ↖         ↗
+       reservas                   (importa de las dos)
+          ↑
+       oficina                    (importa de las tres; ninguna la nombra)
 ```
 
 | App | Qué contiene |
 |---|---|
-| `huespedes` | Modelo `Huesped`, su CRUD, validador de documento, admin |
-| `habitaciones` | Modelos `Habitacion` y `Comodidad`, CRUD, portada y catálogo públicos, admin |
-| `reservas` | Modelo `Reserva`, `servicios.py` (reglas de negocio), listado/alta/detalle/cancelación, comando `cargar_demo`, admin |
+| `huespedes` | `Huesped` y su CRUD |
+| `habitaciones` | `Habitacion`, `Comodidad`, `Temporada` (precios por fechas), `FotoHabitacion` y el catálogo público |
+| `reservas` | `Reserva`, `Evento`, `Acompanante`, `Pago`, `Pedido`, `Resena`, las **reglas de negocio** (`servicios.py`), la portada y el panel "Hoy" |
+| `oficina` | La administración: `Empleado`, `CambioSueldo`, `Gasto`, `CategoriaGasto`, `Actividad`, `Promocion`, `PaginaWeb`, `FechaEspecial`, `CierreCaja`, `RegistroCambio`, y el comando `cargar_demo` |
 
-La dependencia va en **una sola dirección**: `reservas` importa de las otras dos (`reservas/models.py:9-10`, `reservas/forms.py:3-4`; también `reservas/management/commands/cargar_demo.py:8-9` y los tests, `reservas/tests.py:17-18`); `huespedes` y `habitaciones` no importan nada de `reservas` ni entre sí.
+`huespedes`, `habitaciones` y `reservas` son las 3 apps que pide la guía. `oficina` es un agregado del equipo. La dirección de los imports se controla con un test (`oficina/tests.py`, `DireccionDeImportsTest`).
 
-### 3.2 Entidades (campos clave)
+### 3.2 Reglas de negocio (`reservas/servicios.py`)
 
-| Entidad | Campos principales | Notas |
-|---|---|---|
-| `Huesped` (`huespedes/models.py:8`) | `nombre`, `documento` (único), `pais`, `email` (opcional), `activo` | Baja lógica con `activo` |
-| `Habitacion` (`habitaciones/models.py:34`) | `numero` (único, 1 a 999), `camas` (1 a 12), `precio_noche` (decimal), `descripcion`, `comodidades` (N:M), `activo` | Baja lógica con `activo` |
-| `Comodidad` (`habitaciones/models.py:11`) | `nombre` (único, sin distinguir mayúsculas) | Es la N:M de `Habitacion`; alimenta el filtro del catálogo |
-| `Reserva` (`reservas/models.py:13`) | `huesped` (FK), `habitacion` (FK), `ingreso`, `egreso`, `personas`, `total`, `estado` (`confirmada` / `cancelada`), `creada` | FK con `PROTECT`; `total` se calcula en el servicio y no se carga a mano |
+| Regla | Función |
+|---|---|
+| **1.** Una habitación no puede tener dos reservas que se crucen en las fechas. Se puede ingresar el día en que otra persona se va | `validar_disponibilidad` |
+| **2.** No pueden entrar más personas que la capacidad de la habitación | `validar_capacidad` |
+| **3.** El total lo calcula el sistema: suma el precio de cada noche, con el ajuste de la temporada de ese día. Hay un solo precio, sin importar si se paga en efectivo o por transferencia | `calcular_total` |
 
-### 3.3 Reglas de negocio (viven en `reservas/servicios.py`, nunca en las vistas)
+El código las nombra RN-02, RN-03 y RN-04. `crear_reserva` las aplica en orden dentro de una transacción. Si una no se cumple, lanza un `ValidationError`, no se guarda nada y la pantalla muestra el mensaje.
 
-| ID | Regla | Dónde |
-|---|---|---|
-| RN-01 | El egreso es posterior al ingreso (regla oficial de la guía) | `Reserva.clean()` (`reservas/models.py:52`); `crear_reserva` la ejecuta con `full_clean()` (`reservas/servicios.py:53`) |
-| RN-02 | Una habitación no puede tener dos reservas **confirmadas** con fechas que se solapen (se puede ingresar el día en que otra egresa) | `validar_disponibilidad` (`reservas/servicios.py:20`) |
-| RN-03 | Las personas no pueden superar las camas de la habitación | `validar_capacidad` (`reservas/servicios.py:11`) |
-| RN-04 | Total = noches × precio por noche, calculado por el sistema | `calcular_total` (`reservas/servicios.py:42`) |
+### 3.3 Validaciones en los modelos
 
-`crear_reserva` (`reservas/servicios.py:47`) las orquesta: valida el modelo, aplica RN-03 y RN-02, calcula el total y recién entonces guarda. Cada regla lanza `ValidationError` con un mensaje claro y la vista lo muestra con `messages.error`.
+| Modelo | Qué controla |
+|---|---|
+| `Huesped` | Documento de 6 a 15 letras o números y único · nombre y país con texto · teléfono válido · alergias de hasta 30 letras |
+| `Habitacion` | Número de 1 a 999 y único · de 1 a 6 camas y personas · precio mayor que 0 · foto de hasta 3 MB |
+| `Reserva` | **Egreso posterior al ingreso** · ingreso que no esté en el pasado · hasta 30 noches y un año de anticipación · huésped y habitación activos |
+| `Evento`, `Acompanante` | De 2 personas en adelante · nombre y apellido de cada uno · nunca más nombres que personas |
+| `Pago` | Monto mayor que 0 · comprobante JPG, PNG, WEBP o PDF, de hasta 5 MB y con contenido real de ese tipo |
+| `Gasto`, `Empleado`, `Actividad`, `Resena` | Montos, fechas y textos obligatorios · DNI · puntaje de 1 a 5 |
+| `FechaEspecial`, `CierreCaja` | Fechas en orden y que no hayan pasado · aclaración obligatoria si la caja no coincide |
 
-### 3.4 Validaciones de modelo (red de seguridad aunque se salte el formulario)
+La lista completa, con su fuente, está en [`REQUISITOS.md`](docs/01_consignas/REQUISITOS.md).
 
-| ID | Validación | Dónde |
-|---|---|---|
-| RV-01 | Documento de 6 a 15 letras o números, único | `huespedes/validaciones.py:8` y `huespedes/models.py:12-17` |
-| RV-02 | Nombre obligatorio, no solo espacios | `Huesped.clean()` (`huespedes/models.py:30`) |
-| RV-03 | País obligatorio, no solo espacios | `Huesped.clean()` (`huespedes/models.py:36`) |
-| RV-04 | Número de habitación entre 1 y 999, único | `habitaciones/models.py:37-43` |
-| RV-05 | Camas entre 1 y 12 | `habitaciones/models.py:44-46` |
-| RV-06 | Precio por noche mayor que 0 | `habitaciones/validaciones.py:6` |
-| RV-07 | Ingreso no puede estar en el pasado (al crear) | `Reserva.clean()` (`reservas/models.py:59-62`) |
-| RV-08 | Personas mayor o igual a 1 | `reservas/models.py:33` |
-| RV-09 | Estadía de hasta 30 noches e ingreso con hasta 365 días de anticipación (al crear) | `Reserva.clean()` (`reservas/models.py:55-64`) |
+### 3.4 Extras del equipo
 
-Además, `Reserva.clean()` impide reservar con un huésped o una habitación dados de baja (`reservas/models.py:65-68`).
+Eventos, nombres de todos los que se alojan, portada por época, cierre de caja, precios por temporada, pedidos desde la página, pagos con comprobante privado, descuento del Dueño (permiso `reservas.hacer_descuento`), otras fechas cuando no hay lugar, combinación de habitaciones para grupos (cierran por WhatsApp), opiniones de huéspedes que se alojaron, actividades (incluidas en la estadía o con precio), promociones para los días con poca gente, empleados y sueldos, gastos, números e historial de quién hizo cada cosa.
 
-## 4. Tecnologías y dependencias
+- **"Hoy"** tiene un buscador de reservas, marca **"Falta cobrar"** donde hay saldo y arma un recordatorio de WhatsApp para quien llega mañana. El sistema no manda nada solo: deja el link listo.
+- **Cambiar el estado de una habitación** (para limpiar, en mantenimiento, lista) pide confirmación y avisa si se supone que hay alguien adentro.
+- **Hojas para imprimir**: la hoja del día (`/hoy/imprimir/`), la ficha para firmar de una reserva (`/reservas/<pk>/imprimir/`) y la lista para anotarse a una actividad (`/actividades/<pk>/lista/`).
+- **Promociones** (`/promociones/`, solo Dueño): crean un precio por fechas y preparan el mensaje por WhatsApp o mail para quienes ya se alojaron.
+- **Eventos** (`/eventos/`): si no entran todos, dice cuántos lugares quedan y qué otras fechas sirven. Tiene una lista para imprimir con quién duerme en cada habitación.
+- **Mi página** (`/mi-pagina/`): 7 temáticas para la portada (verano, otoño, invierno, Navidad, Año Nuevo, fechas patrias y la de siempre) y fechas especiales como "Pasá la Navidad con nosotros", con un botón que busca lugar en esos días.
+- **Caja** (`/caja/`): al final del día se cuenta el efectivo y se compara con lo registrado. Si no coincide, pide una aclaración. Las transferencias no se cuentan.
+- **Aspecto**: la zona del personal se ve en modo oscuro azul y Números tiene formato de estado de resultados.
 
-| Tecnología | Versión | Uso |
-|---|---|---|
-| Python | 3.13 o superior (verificado con 3.14.7) | Lenguaje |
-| Django | 5.2.20 (`requirements.txt`) | Framework |
-| python-dotenv | 1.2.4 (`requirements.txt`) | Lee el archivo `.env` |
-| SQLite | incluida con Python | Base de datos de desarrollo |
-| Bootstrap 5.3.3 y Bootstrap Icons 1.11.3 | por CDN | Estilos, íconos y menú colapsable |
-| Google Fonts (Outfit) | por CDN | Tipografía de la identidad visual |
+## 4. Instalación desde cero
 
-`requirements.txt` tiene solo `Django` y `python-dotenv`. Las dependencias de Django (`asgiref`, `sqlparse`, `tzdata`) se instalan solas. **Se necesita conexión a internet para ver el sitio completo**, porque Bootstrap, los íconos y las fuentes se cargan desde CDN.
+Hace falta **Python 3.13 o superior** (probado con 3.14) e internet: Bootstrap, los íconos y las letras se cargan desde un CDN.
 
-## 5. Instalación desde cero
-
-Requisitos previos: Python 3.13 o superior y `pip`. Los comandos se ejecutan en la carpeta donde está `manage.py`.
-
-### 5.1 Windows (PowerShell)
+### Windows (PowerShell)
 
 ```powershell
-# 1. Entrar a la carpeta del proyecto (el zip descomprimido)
-cd CHECKPOINT
-
-# 2. Crear y activar el entorno virtual
+cd CHECKPOINT_TUP13_G06
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-#    Si PowerShell bloquea el script:  Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
-#    En cmd.exe se activa con:         .venv\Scripts\activate.bat
-
-# 3. Instalar dependencias
+# Si PowerShell lo bloquea:  Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 pip install -r requirements.txt
-
-# 4. Crear el archivo .env a partir del ejemplo
 copy .env.example .env
-
-# 5. Generar una SECRET_KEY y pegarla en .env (variable DJANGO_SECRET_KEY)
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-
-# 6. Crear las tablas
-python manage.py migrate
-
-# 7. Cargar datos de ejemplo
-python manage.py cargar_demo
-
-# 8. Crear el usuario del personal (pide nombre, mail opcional y contraseña)
-python manage.py createsuperuser
-
-# 9. Levantar el servidor
-python manage.py runserver
 ```
 
-### 5.2 Linux y macOS
+### Linux o macOS
 
 ```bash
-cd CHECKPOINT
+cd CHECKPOINT_TUP13_G06
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-# pegar la clave en .env, en DJANGO_SECRET_KEY=
+```
+
+### Completar el `.env`
+
+| Variable | Qué poner |
+|---|---|
+| `DJANGO_SECRET_KEY` | La clave que imprimió el último comando |
+| `DEMO_CLAVE` | Una contraseña a elección: es la de los usuarios de ejemplo `duenio` y `recepcion`. Si queda vacía, no se crean |
+| `DJANGO_DEBUG` | `True` para probar en la propia máquina |
+
+Las demás (contacto y datos para transferir) son opcionales y traen valores de ejemplo. El `.env` no se comparte ni va en la entrega.
+
+### Crear la base y entrar
+
+```powershell
 python manage.py migrate
 python manage.py cargar_demo
-python manage.py createsuperuser
+python manage.py createsuperuser     # opcional: solo para entrar a /admin/
 python manage.py runserver
 ```
 
-### 5.3 El archivo `.env`
+`cargar_demo` crea 22 habitaciones con fotos, 20 huéspedes, reservas con sus pagos, pedidos, 6 empleados, gastos, actividades, una promoción, opiniones, un evento de 26 personas, fechas especiales y un cierre de caja, con fechas relativas a hoy. Se puede ejecutar más de una vez sin duplicar nada.
 
-`.env.example` trae tres variables; `.env` **no se incluye en el zip** (tampoco `db.sqlite3` ni `.venv/`) y **nunca se comparte**:
+## 5. Dónde está cada cosa
 
-```
-DJANGO_SECRET_KEY=<la clave generada en el paso 5>
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-```
-
-Si falta `DJANGO_SECRET_KEY` el proyecto no arranca (falla a propósito: `config/settings.py:20`). Con la clave de ejemplo (`cambiar-por-una-clave-larga-y-aleatoria`) arranca, pero **no hay que usarla** salvo para probar.
-
-### 5.4 Notas importantes
-
-- `cargar_demo` **no crea usuarios**: hace falta `createsuperuser` para entrar a la gestión. Se puede ejecutar más de una vez sin duplicar datos.
-- `cargar_demo` crea 6 comodidades, 8 habitaciones (la 8 queda dada de baja a propósito), 10 huéspedes (uno dado de baja) y 8 reservas con fechas relativas a hoy (una cancelada).
-- Si cambiás los modelos: `python manage.py makemigrations` y luego `migrate`.
-
-## 6. Ejecución
-
-Con el servidor levantado (`python manage.py runserver`):
-
-| Qué | URL | Acceso |
+| Pantalla | Dirección | Quién entra |
 |---|---|---|
-| Portada | http://127.0.0.1:8000/ | Público |
-| Catálogo de habitaciones | http://127.0.0.1:8000/catalogo/ | Público |
-| Iniciar sesión | http://127.0.0.1:8000/accounts/login/ | Público |
-| Reservas (destino tras el login) | http://127.0.0.1:8000/reservas/ | Personal |
-| Huéspedes | http://127.0.0.1:8000/huespedes/ | Personal |
-| Habitaciones (gestión) | http://127.0.0.1:8000/habitaciones/ | Personal |
-| Comodidades | http://127.0.0.1:8000/comodidades/ | Personal |
-| Administración de Django | http://127.0.0.1:8000/admin/ | Personal con permiso de staff |
+| Portada | http://127.0.0.1:8000/ | Todos |
+| Habitaciones | http://127.0.0.1:8000/catalogo/ | Todos |
+| Buscar por fechas | http://127.0.0.1:8000/disponibilidad/ | Todos |
+| Ingreso del personal | http://127.0.0.1:8000/accounts/login/ (enlace al pie de la página) | Todos |
+| Hoy | http://127.0.0.1:8000/hoy/ | Recepción y Dueño |
+| Reservas, eventos, huéspedes, habitaciones | `/reservas/`, `/eventos/`, `/huespedes/`, `/habitaciones/` | Recepción y Dueño |
+| Caja y Mi página | `/caja/`, `/mi-pagina/` | Recepción y Dueño |
+| Números, empleados, gastos, promociones, historial | `/numeros/`, `/personal/`, `/gastos/`, `/promociones/`, `/historial/` | Solo Dueño (Recepción recibe un 403) |
+| Hojas para imprimir | `/hoy/imprimir/`, `/reservas/<pk>/imprimir/`, `/eventos/<pk>/imprimir/`, `/actividades/<pk>/lista/` | Recepción y Dueño |
+| Administración de Django | http://127.0.0.1:8000/admin/ | Superusuario |
 
-## 7. Tests
+## 6. Tests
 
-La suite usa `django.test.TestCase`, un grupo de tests por app, y cubre cada regla y cada validación con un caso válido y uno inválido.
-
-```bash
-python manage.py test                 # toda la suite: 159 tests
-python manage.py test huespedes       # 31 tests
-python manage.py test habitaciones    # 42 tests
-python manage.py test reservas        # 86 tests
+```powershell
+python manage.py test                 # los 707 tests
+python manage.py test huespedes       #  66
+python manage.py test habitaciones    #  88
+python manage.py test reservas        # 391
+python manage.py test oficina         # 162
 ```
 
-Resultado esperado: `Ran 159 tests ... OK` (31 + 42 + 86). Las pruebas usan una base de datos temporal; no tocan `db.sqlite3`.
+Usan `django.test.TestCase`, con un grupo por app. Cada regla y cada validación tiene un caso válido y uno inválido. Corren sobre una base temporal y no tocan los datos. La última salida está en [`docs/03_testing/resultados/`](docs/03_testing/resultados/) y el resumen, en el [informe de QA](docs/03_testing/informe_final_qa.md).
 
-## 8. Estructura de carpetas
+## 7. Tecnologías
+
+| Qué | Versión | Para qué |
+|---|---|---|
+| Django | 5.2.20 | Framework |
+| python-dotenv | 1.2.4 | Leer el `.env` |
+| Pillow | 13.0.0 | Fotos de las habitaciones y control de los comprobantes |
+| SQLite | la de Python | Base de datos |
+| Bootstrap y Bootstrap Icons | 5.3.3 y 1.11.3, por CDN | Estilos, menú e íconos |
+
+No hay JavaScript propio: solo el archivo de Bootstrap.
+
+## 8. Carpetas
 
 ```
-CHECKPOINT/
-├── manage.py
-├── requirements.txt
-├── .env.example               # plantilla de variables de entorno (.env no se versiona)
-├── config/                    # settings.py y urls.py raíz
-├── huespedes/                 # app: models, forms, views, urls, admin, validaciones, tests
-├── habitaciones/              # app: Habitacion y Comodidad, portada y catálogo públicos
-├── reservas/                  # app: Reserva, servicios.py, management/commands/cargar_demo.py
-├── templates/                 # base.html, includes "_*.html", una subcarpeta por app,
-│                              # registration/ (login) y páginas de error 403/404/500
-└── static/                    # css/checkpoint.css, css/admin.css, img/ (logo, isotipo, favicon)
+CHECKPOINT_TUP13_G06/
+├── manage.py · requirements.txt · .env.example
+├── config/          configuración y URLs raíz
+├── huespedes/ · habitaciones/ · reservas/ · oficina/
+│                    cada app: models, forms, views, urls, admin, tests y migrations
+├── templates/       base.html, partes compartidas (_*.html) y una carpeta por app
+├── static/          CSS propio, logo y fotos
+├── media/           fotos cargadas (la crea cargar_demo)
+├── privado/         comprobantes de pago, sin dirección pública (se crea sola)
+└── docs/            requisitos, decisiones, manual técnico y pruebas
 ```
 
-## 9. Bonus implementados
+## 9. Bonus
 
-1. **Login y logout** del personal: `django.contrib.auth.urls` en `/accounts/`, `@login_required` en la gestión, logout por POST con token CSRF (`templates/_navbar.html:28-31`).
-2. **Admin personalizado**: `list_display`, `list_filter`, `search_fields`, `readonly_fields`, `date_hierarchy`, acciones de baja y reactivación, acción de cancelar reservas, `TabularInline`, `filter_horizontal` y marca propia del sitio (`config/urls.py:12-14`, `static/css/admin.css`).
-3. **Identidad visual propia**: isotipo, logo y favicon en SVG, tema azul noche propio con variables `--cp-*`, tipografía Outfit y fotos con licencia libre (`static/css/checkpoint.css`, `static/img/fotos/`).
+1. **Login y logout** con dos roles. El permiso se controla en cada vista, no solo en el menú.
+2. **Admin personalizado**: columnas, filtros, búsqueda, acciones, tablas internas y marca propia.
+3. **Identidad visual propia**: logo, favicon, colores, tipografías y CSS, pensados para el celular.
 
-## 10. Limitaciones conocidas
+## 10. Límites conocidos
 
-- La capacidad (RN-03) se controla **al crear** la reserva. Si después se reducen las camas de una habitación o se la da de baja, las reservas ya confirmadas no cambian solas (la pantalla de confirmación de la baja lo avisa). Resolverlo obligaría a `habitaciones` a consultar `reservas` y rompería la dirección de dependencias.
-- `cargar_demo` no crea reservas "finalizadas", porque todas pasan por `crear_reserva` y RV-07 prohíbe ingresos en el pasado. La etapa "Finalizada" se calcula sola con las fechas y se prueba en los tests.
-- **Mails solo por consola**: la recuperación de contraseña existe como rutas de `django.contrib.auth`, pero el envío usa `EMAIL_BACKEND` de consola (`config/settings.py:112`) y no hay enlace desde el login; enviar mails está fuera de alcance.
-- No hay reservas online del público ni pagos ni API (fuera de alcance de la guía).
-- Es un proyecto de desarrollo: para publicarlo hay que ajustar la configuración de producción.
+- No hay cobro en línea: los pagos los registra una persona después de revisar la cuenta.
+- Los mails de recuperación de clave salen por la consola (modo desarrollo).
+- El sistema no manda mensajes solo: arma el texto, abre WhatsApp o el mail y la persona aprieta Enviar.
+- Si se achica la capacidad de una habitación, las reservas ya hechas no cambian.
+- El hostel, las personas, los teléfonos y los datos bancarios son ficticios.
+- Para publicarlo en internet hay que ajustar la configuración de HTTPS (ver el manual técnico, sección 7).
 
-## 11. Equipo
+## 11. Documentación
+
+| Documento | Para qué |
+|---|---|
+| [Cómo funciona el código](docs/05_manual/COMO_FUNCIONA_EL_CODIGO.md) | Guía para entender y defender el sistema, de lo general al detalle |
+| [Manual técnico](docs/05_manual/MANUAL_TECNICO.md) | Referencia de cómo está hecho por dentro |
+| [Requisitos](docs/01_consignas/REQUISITOS.md) y [matriz de cumplimiento](docs/01_consignas/MATRIZ.md) | Qué pide la guía y dónde se cumple |
+| [Decisiones](docs/02_planificacion/DECISIONES.md) | Por qué se eligió cada cosa |
+| [Trazabilidad](docs/00_catedra/TRAZABILIDAD.md) | Qué sale de la cátedra y qué es externo |
+| [Pruebas](docs/03_testing/) | Plan, matriz, resultados y capturas |
+| [Reparto de tareas](docs/02_planificacion/REPARTO_TAREAS.md) | Quién hizo qué |
+
+## 12. Equipo
 
 | Integrante | Rol | Responsable de |
 |---|---|---|
-| **Julián** | Backend | Configuración del proyecto, app `huespedes`, login y admin; documentación: README y manual técnico |
-| **Lucio** | Frontend y UX | Identidad visual, templates, app `habitaciones` y catálogo; presentación y guion de la demo |
-| **Kevin** | QA y testing | App `reservas`, `servicios.py`, tests y `cargar_demo`; guiones de defensa, guías por integrante y banco de preguntas |
+| **Julián** | Backend | Configuración, `huespedes`, `oficina`, login y admin |
+| **Lucio** | Frontend y experiencia de uso | Identidad visual, templates, `habitaciones` y catálogo |
+| **Kevin** | QA y testing | `reservas`, `servicios.py`, tests y `cargar_demo` |
 
-## 12. Créditos y fuentes
+El trabajo se hizo en una sola máquina y sin git (decisión D-04): el registro de quién hizo cada tarea es el reparto de tareas.
 
-- Material de la cátedra de Programación 2 (manual de Python y Django, apuntes y el proyecto BANCO como molde).
-- Documentación oficial de Django 5.2 y de Bootstrap 5.3 para lo que la cátedra no cubre.
-- Bootstrap, Bootstrap Icons y Google Fonts (Outfit) por CDN.
-- Fotos de [Unsplash](https://unsplash.com) bajo la Licencia Unsplash (uso libre); autor y origen de cada una en `static/img/fotos/CREDITOS.md`.
-- Mapa: Google Maps embebido (sin clave de API). Dirección de la UTN Facultad Regional La Plata según su sitio oficial; coordenadas según Wikipedia.
+## 13. Créditos
+
+- Material de la cátedra de Programación 2 (manual, apuntes y el proyecto BANCO como molde) y documentación oficial de Django y Bootstrap.
+- Fotos de [Unsplash](https://unsplash.com), con autor y enlace en [`CREDITOS.md`](static/img/fotos/CREDITOS.md). Letras National Park y Schibsted Grotesk, de Google Fonts. Mapa de Google Maps.
+- Proyecto desarrollado con asistencia de Claude Code (Anthropic). Las decisiones del equipo están en `DECISIONES.md`.

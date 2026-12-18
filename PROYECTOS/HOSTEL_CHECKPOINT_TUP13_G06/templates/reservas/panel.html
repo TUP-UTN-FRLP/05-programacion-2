@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block titulo %}Hoy{% endblock %}
+{% block extra_head %}<meta http-equiv="refresh" content="120">{% endblock %}
+{% block contenido %}
+{% comment %}Panel "Hoy" (D-61, D-80). Contexto de resumen_de_hoy(): habitaciones (lista de {habitacion, estado, palabra, detalle, reserva}),
+conteo (dict por estado), por_vencer, vencidas, llegadas, salidas, proximas, pedidos (sin responder, el más viejo primero),
+desayunos ({personas, alergias[{huesped, habitacion, alergias}]}). La página se recarga sola cada 2 minutos. Cada estado se ve por color Y por palabra.{% endcomment %}
+<div class="cp-cabecera">
+  <div>
+    <p class="cp-sello mb-2">{{ hoy|date:"l j \d\e F" }}</p>
+    <h1>Hoy en el hostel</h1>
+    <p class="cp-sub"><i class="bi bi-shield-check" aria-hidden="true"></i> Tranquilidad: una habitación nunca se reserva dos veces para la misma noche.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn btn-secondary btn-lg" href="{% url 'reservas:hoja_del_dia' %}"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir el día</a>
+    <a class="btn cp-btn-reservar btn-lg" href="{% url 'reservas:crear_reserva' %}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva reserva</a>
+  </div>
+</div>
+
+<form method="get" action="{% url 'reservas:listar_reservas' %}" class="cp-buscar-rapido" role="search">
+  <label class="visually-hidden" for="buscar-rapido">Buscar una reserva por huésped</label>
+  <input class="form-control" type="search" id="buscar-rapido" name="q" maxlength="100" placeholder="Nombre o teléfono">
+  <button type="submit" class="btn btn-secondary"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+</form>
+
+{% if pedidos %}
+<section class="cp-bloque-aviso mb-4" aria-labelledby="pedidos-titulo">
+  <h2 id="pedidos-titulo"><i class="bi bi-inbox" aria-hidden="true"></i> {{ pedidos|length }} pedido{{ pedidos|length|pluralize }} sin responder</h2>
+  <ul class="cp-espera">
+    {% for pedido in pedidos %}
+    <li>
+      <span><strong>{{ pedido.nombre }}</strong>
+        <small>Hab. {{ pedido.habitacion.numero }} · del {{ pedido.ingreso|date:"j/n" }} al {{ pedido.egreso|date:"j/n" }} · {{ pedido.personas }} persona{{ pedido.personas|pluralize }} · <span class="cp-importe">$&nbsp;{{ pedido.total_visto|floatformat:"0g" }}</span></small></span>
+      <a class="btn cp-btn-reservar" href="{% url 'reservas:responder_pedido' pedido.pk %}"><i class="bi bi-reply" aria-hidden="true"></i> Responder<span class="visually-hidden"> el pedido de {{ pedido.nombre }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<ul class="cp-resumen-estados" aria-label="Habitaciones por estado">
+  <li class="cp-estado--disponible"><strong>{{ conteo.disponible|default:0 }}</strong> Disponibles</li>
+  <li class="cp-estado--ocupada"><strong>{{ conteo.ocupada|default:0 }}</strong> Ocupadas</li>
+  <li class="cp-estado--limpieza"><strong>{{ conteo.limpieza|default:0 }}</strong> En limpieza</li>
+  <li class="cp-estado--no_disponible"><strong>{{ conteo.no_disponible|default:0 }}</strong> No disponibles</li>
+</ul>
+
+{% if vencidas %}
+<section class="cp-bloque-aviso cp-bloque-aviso--mal mb-4" aria-labelledby="vencidas-titulo">
+  <h2 id="vencidas-titulo"><i class="bi bi-alarm" aria-hidden="true"></i> Se pasó el plazo</h2>
+  <p class="mb-1">Estas reservas ya no guardan el lugar. Si el huésped todavía las quiere, recuperalas.</p>
+  <ul class="cp-espera">
+    {% for reserva in vencidas %}
+    <li>
+      <span><a class="cp-espera__nombre" href="{% url 'reservas:detalle_reserva' reserva.pk %}">{{ reserva.huesped.nombre }}</a>
+        <small>Hab. {{ reserva.habitacion.numero }} · llega el {{ reserva.ingreso|date:"j/n" }} · falta $ {{ reserva.saldo|floatformat:"0g" }}</small></span>
+      <a class="btn btn-outline-danger" href="{% url 'reservas:recuperar_reserva' reserva.pk %}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Recuperar<span class="visually-hidden"> la reserva de {{ reserva.huesped.nombre }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if por_vencer %}
+<section class="cp-bloque-aviso mb-4" aria-labelledby="espera-titulo">
+  <h2 id="espera-titulo"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Esperando el pago</h2>
+  <ul class="cp-espera">
+    {% for reserva in por_vencer %}
+    <li>
+      <span><a class="cp-espera__nombre" href="{% url 'reservas:detalle_reserva' reserva.pk %}">{{ reserva.huesped.nombre }}</a>
+        <small>Hab. {{ reserva.habitacion.numero }} · llega el {{ reserva.ingreso|date:"j/n" }} · falta $ {{ reserva.saldo|floatformat:"0g" }}</small>
+        {% include "reservas/_plazo.html" with reserva=reserva %}</span>
+      <a class="btn btn-outline-primary" href="{% url 'reservas:registrar_pago' reserva.pk %}"><i class="bi bi-cash-coin" aria-hidden="true"></i> Registrar pago<span class="visually-hidden"> de {{ reserva.huesped.nombre }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="mb-4" aria-labelledby="habitaciones-titulo">
+  <h2 id="habitaciones-titulo" class="h3 mb-3">Las habitaciones ahora</h2>
+  {% if habitaciones %}
+  <ul class="cp-panel-hab">
+    {% for item in habitaciones %}
+    <li>
+      <article class="cp-hab-estado cp-hab-estado--{{ item.estado }} cp-estado--{{ item.estado }}" aria-label="Habitación {{ item.habitacion.numero }}: {{ item.palabra }}">
+        <span class="cp-hab-estado__num"><span class="visually-hidden">Habitación </span>{{ item.habitacion.numero }}</span>
+        <span class="cp-hab-estado__palabra">
+          <i class="bi {% if item.estado == 'disponible' %}bi-check-circle-fill{% elif item.estado == 'ocupada' %}bi-person-fill{% elif item.estado == 'limpieza' %}bi-stars{% else %}bi-slash-circle-fill{% endif %}" aria-hidden="true"></i> {{ item.palabra }}</span>
+        <span class="cp-hab-estado__detalle" title="{{ item.detalle }}">{% if item.reserva %}<a href="{% url 'reservas:detalle_reserva' item.reserva.pk %}">{{ item.detalle }}</a>{% else %}{{ item.detalle|default:"&nbsp;" }}{% endif %}</span>
+        <a class="btn btn-outline-secondary cp-hab-estado__marcar" href="{% url 'reservas:marcar_habitacion' item.habitacion.pk %}">Marcar<span class="visually-hidden"> la habitación {{ item.habitacion.numero }}</span></a>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    {% url 'habitaciones:crear_habitacion' as url_nueva_hab %}
+    {% include "_estado_vacio.html" with icono="bi-door-open" titulo="Todavía no hay habitaciones" texto="Cargá la primera habitación y aparece acá." url=url_nueva_hab accion="Nueva habitación" %}
+  {% endif %}
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="cp-lista-dia" aria-labelledby="llegadas-titulo">
+      <h2 id="llegadas-titulo" class="h3"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Llegan hoy</h2>
+      {% if llegadas %}
+      <ul>
+        {% for reserva in llegadas %}
+        <li class="cp-con-boton"><a href="{% url 'reservas:detalle_reserva' reserva.pk %}"><span class="cp-avatar" aria-hidden="true">{{ reserva.huesped.nombre|slice:":1" }}</span>
+          <span><strong>{{ reserva.huesped.nombre }}</strong><small>Hab. {{ reserva.habitacion.numero }} · {{ reserva.personas }} persona{{ reserva.personas|pluralize }} · hasta el {{ reserva.egreso|date:"d/m" }}{% if reserva.evento %} · {{ reserva.evento.nombre }}{% endif %}</small>{% if reserva.saldo %} <small class="cp-debe">Falta cobrar $&nbsp;{{ reserva.saldo|floatformat:"0g" }}</small>{% endif %}</span></a>
+          <form method="post" action="{% url 'reservas:registrar_llegada' reserva.pk %}">{% csrf_token %}<button type="submit" class="btn btn-outline-primary"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Llegó<span class="visually-hidden"> {{ reserva.huesped.nombre }}</span></button></form></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="cp-sub mb-0">Hoy no llega nadie.</p>{% endif %}
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <section class="cp-lista-dia" aria-labelledby="salidas-titulo">
+      <h2 id="salidas-titulo" class="h3"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Se van hoy</h2>
+      {% if salidas %}
+      <ul>
+        {% for reserva in salidas %}
+        <li class="cp-con-boton"><a href="{% url 'reservas:detalle_reserva' reserva.pk %}"><span class="cp-avatar" aria-hidden="true">{{ reserva.huesped.nombre|slice:":1" }}</span>
+          <span><strong>{{ reserva.huesped.nombre }}</strong><small>Hab. {{ reserva.habitacion.numero }} · llegó el {{ reserva.ingreso|date:"d/m" }}</small>{% if reserva.saldo %} <small class="cp-debe">Falta cobrar $&nbsp;{{ reserva.saldo|floatformat:"0g" }}</small>{% endif %}</span></a>
+          <a class="btn btn-outline-primary" href="{% url 'reservas:registrar_salida' reserva.pk %}"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Se fue<span class="visually-hidden"> {{ reserva.huesped.nombre }}</span></a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="cp-sub mb-0">Hoy no se va nadie.</p>{% endif %}
+    </section>
+  </div>
+  <div class="col-12">
+    <section class="cp-lista-dia" aria-labelledby="desayunos-titulo">
+      <h2 id="desayunos-titulo" class="h3"><i class="bi bi-cup-hot" aria-hidden="true"></i> Desayunos para mañana</h2>
+      <p class="mb-2"><strong>{{ desayunos.personas }}</strong> persona{{ desayunos.personas|pluralize }} duerme{{ desayunos.personas|pluralize:",n" }} esta noche.</p>
+      {% if desayunos.alergias %}
+      <ul>
+        {% for a in desayunos.alergias %}
+        <li class="py-2"><span class="cp-alergia mb-0"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <span>{{ a.huesped.nombre }} · Hab. {{ a.habitacion.numero }}: {{ a.alergias }}</span></span></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="cp-sub mb-0">Nadie avisó alergias.</p>{% endif %}
+    </section>
+  </div>
+  <div class="col-12">
+    <section class="cp-lista-dia" aria-labelledby="proximas-titulo">
+      <h2 id="proximas-titulo" class="h3"><i class="bi bi-calendar-check" aria-hidden="true"></i> Próximas llegadas</h2>
+      {% if proximas %}
+      <ul>
+        {% for reserva in proximas %}
+        <li{% if reserva.ingreso == manana and reserva.huesped.telefono %} class="cp-con-boton"{% endif %}><a href="{% url 'reservas:detalle_reserva' reserva.pk %}"><span class="cp-fecha-chica"><strong>{{ reserva.ingreso|date:"d" }}</strong>{{ reserva.ingreso|date:"M" }}</span>
+          <span><strong>{{ reserva.huesped.nombre }}</strong><small>Hab. {{ reserva.habitacion.numero }} · {{ reserva.noches }} noche{{ reserva.noches|pluralize }}{% if reserva.evento %} · {{ reserva.evento.nombre }}{% endif %}{% if reserva.ingreso == manana %} · <strong>llega mañana</strong>{% endif %}</small></span></a>
+          {% if reserva.ingreso == manana and reserva.huesped.telefono %}<a class="btn cp-btn-whatsapp" href="https://wa.me/{{ reserva.huesped.telefono|cut:'+' }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_recordatorio.txt' %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Recordarle<span class="visually-hidden"> a {{ reserva.huesped.nombre }} que llega mañana (se abre en una pestaña nueva)</span></a>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      <a class="cp-link-flecha" href="{% url 'reservas:listar_reservas' %}">Ver todas las reservas <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      {% else %}<p class="cp-sub mb-0">No hay llegadas programadas.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

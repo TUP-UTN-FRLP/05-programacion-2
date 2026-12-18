@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Tu opinión{% endblock %}
+{% block contenido %}
+{% comment %}Opinión con enlace firmado. Contexto: form (None si ya opinó o la estadía no terminó), reserva, resena, ya_opino, termino.
+No muestra apellido, teléfono ni documento: solo la habitación y las fechas.{% endcomment %}
+<div class="cp-angosto">
+  <header class="cp-cabecera">
+    <div>
+      <h1>Contanos cómo la pasaste</h1>
+      <p class="cp-sub">Tu estadía en la habitación {{ reserva.habitacion.numero }}, del {{ reserva.ingreso|date:"j/n" }} al {{ reserva.egreso|date:"j/n" }}.</p>
+    </div>
+  </header>
+
+  {% if ya_opino %}
+  <section class="cp-bloque-aviso cp-bloque-aviso--ok mb-4" aria-labelledby="gracias">
+    <h2 id="gracias"><i class="bi bi-heart-fill" aria-hidden="true"></i> ¡Gracias por tu opinión!</h2>
+    <p class="mb-2">Ya la recibimos{% if resena.estado == "nueva" %}: la revisamos antes de publicarla{% elif resena.estado == "publicada" %} y ya está publicada{% endif %}. Solo se puede opinar una vez por estadía.</p>
+    <p class="mb-1">{% include "_estrellas.html" with valor=resena.puntaje %} <strong>{{ resena.puntaje }} de 5</strong></p>
+    <p class="mb-0">{{ resena.texto|linebreaksbr }}</p>
+  </section>
+  <a class="btn btn-primary" href="{% url 'reservas:portada' %}"><i class="bi bi-house" aria-hidden="true"></i> Volver al inicio</a>
+  {% elif not termino %}
+  <section class="cp-bloque-aviso mb-4" aria-labelledby="falta">
+    <h2 id="falta"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Tu estadía todavía no terminó</h2>
+    <p class="mb-0">Cuando termine tu estadía vas a poder contarnos cómo fue. Guardá este enlace y volvé a entrar.</p>
+  </section>
+  <a class="btn btn-primary" href="{% url 'reservas:portada' %}"><i class="bi bi-house" aria-hidden="true"></i> Volver al inicio</a>
+  {% else %}
+  <form method="post" class="cp-tarjeta-form" novalidate>
+    {% csrf_token %}
+    {% include "_errores_formulario.html" with form=form %}
+    <div class="cp-campo cp-campo--puntaje mb-3{% if form.puntaje.errors %} cp-campo--error{% endif %}">
+      <fieldset>
+        <legend class="form-label fs-6">{{ form.puntaje.label }} <span class="cp-obligatorio" aria-hidden="true">*</span><span class="visually-hidden">obligatorio</span></legend>
+        <div class="cp-opciones">
+          {% for radio in form.puntaje %}
+          {% with n=radio.data.value|add:"0" %}
+          <label class="cp-opcion cp-opcion--puntaje" for="{{ radio.id_for_label }}">{{ radio.tag }}<span class="cp-opcion__texto"><span class="cp-opcion__nombre">{{ radio.choice_label }}</span></span>{% include "_estrellas.html" with valor=n %}</label>
+          {% endwith %}
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% for error in form.puntaje.errors %}<div class="cp-campo__error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>{% endfor %}
+    </div>
+    {% include "_campo_formulario.html" with campo=form.nombre %}
+    {% include "_campo_formulario.html" with campo=form.texto %}
+    <p class="cp-sub">Revisamos tu opinión antes de publicarla. Se muestra con el nombre que escribas arriba, sin apellido ni datos de contacto.</p>
+    <div class="cp-form-acciones">
+      <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-send" aria-hidden="true"></i> Enviar mi opinión</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

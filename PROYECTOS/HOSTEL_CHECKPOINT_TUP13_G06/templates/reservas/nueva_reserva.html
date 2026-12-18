@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva reserva{% endblock %}
+{% block contenido %}
+{% comment %}Nueva reserva en 3 pasos, sin JavaScript. Contexto: paso (1, 2 o 3), busqueda, consulta (querystring), huesped.
+Paso 2: resultados (cada uno con habitacion, noches, total). Paso 3: form, conocidos, habitacion, cotizacion, ingreso, egreso, personas.
+Primero se pregunta si es la primera vez: con "sí" aparecen nombre y WhatsApp; con "no", el buscador (datalist: el navegador filtra al escribir).
+"monto", "comprobante" y "verificado" (revisé que la plata entró; obligatorio con transferencia) se muestran con CSS :has() solo si eligió "Ya pagó" (o si traen errores).{% endcomment %}
+<div class="cp-cabecera">
+  <div>
+    <h1>Nueva reserva</h1>
+    {% if huesped %}<p class="cp-sub"><i class="bi bi-person-check" aria-hidden="true"></i> Para {{ huesped.nombre }}</p>{% endif %}
+  </div>
+</div>
+
+<ol class="cp-pasos-reserva" aria-label="Pasos de la reserva">
+  <li{% if paso == 1 %} aria-current="step"{% elif paso > 1 %} class="cp-hecho"{% endif %}><span class="cp-pasos-reserva__num">1</span><span class="cp-pasos-reserva__txt">Fechas</span></li>
+  <li{% if paso == 2 %} aria-current="step"{% elif paso > 2 %} class="cp-hecho"{% endif %}><span class="cp-pasos-reserva__num">2</span><span class="cp-pasos-reserva__txt">Habitación</span></li>
+  <li{% if paso == 3 %} aria-current="step"{% endif %}><span class="cp-pasos-reserva__num">3</span><span class="cp-pasos-reserva__txt">Huésped y pago</span></li>
+</ol>
+
+{% if paso != 3 %}
+{% if paso == 2 %}
+<details class="cp-plegable mt-0 mb-4"{% if not resultados %} open{% endif %}>
+  <summary><i class="bi bi-calendar-event" aria-hidden="true"></i> {% with d=busqueda.cleaned_data %}Del {{ d.ingreso|date:"j/n" }} al {{ d.egreso|date:"j/n" }} · {{ d.personas }} persona{{ d.personas|pluralize }} · cambiar{% endwith %}</summary>
+  <div>
+{% endif %}
+<form method="get" action="{% url 'reservas:crear_reserva' %}" class="cp-filtros" aria-label="Fechas de la estadía" novalidate>
+  {% include "_errores_formulario.html" with form=busqueda %}
+  {% if huesped %}<input type="hidden" name="huesped" value="{{ huesped.pk }}">{% endif %}
+  <div class="row g-3 align-items-start">
+    <div class="col-12 col-sm-6 col-lg-3">{% include "_campo_formulario.html" with campo=busqueda.ingreso %}</div>
+    <div class="col-12 col-sm-6 col-lg-3">{% include "_campo_formulario.html" with campo=busqueda.egreso %}</div>
+    <div class="col-12 col-sm-6 col-lg-3">{% include "_campo_formulario.html" with campo=busqueda.personas %}</div>
+    <div class="col-12 col-sm-6 col-lg-3 cp-filtros__boton">
+      <button type="submit" class="btn cp-btn-reservar w-100"><i class="bi bi-search" aria-hidden="true"></i> Ver habitaciones libres</button>
+    </div>
+  </div>
+</form>
+{% if paso == 2 %}</div></details>{% endif %}
+{% endif %}
+
+{% if paso == 1 %}
+  {% include "_estado_vacio.html" with icono="bi-calendar-check" titulo="Elegí las fechas" texto="Con la llegada, la salida y cuántas personas son, te mostramos las habitaciones libres." %}
+
+{% elif paso == 2 %}
+  {% if resultados %}
+  <p class="cp-contador" role="status">{{ resultados|length }} habitaci{{ resultados|length|pluralize:"ón libre,ones libres" }}. Elegí una.</p>
+  <ul class="cp-elegir" aria-label="Habitaciones libres">
+    {% for resultado in resultados %}
+    <li>
+      <span><strong>Hab. {{ resultado.habitacion.numero }}</strong>
+        <small>{{ resultado.habitacion.titulo }} · hasta {{ resultado.habitacion.capacidad }} persona{{ resultado.habitacion.capacidad|pluralize }}</small></span>
+      <span class="cp-elegir__precio"><b>$ {{ resultado.total|floatformat:"0g" }}</b>
+        <small>{{ resultado.noches }} noche{{ resultado.noches|pluralize }}, en total</small></span>
+      <a class="btn cp-btn-reservar stretched-link" href="{% url 'reservas:crear_reserva' %}?habitacion={{ resultado.habitacion.pk }}&amp;{{ consulta }}{% if huesped %}&amp;huesped={{ huesped.pk }}{% endif %}">Elegir esta<span class="visually-hidden"> habitación {{ resultado.habitacion.numero }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  {% include "_estado_vacio.html" with icono="bi-calendar-x" titulo="No hay lugar para esas fechas" texto="Probá con otras fechas o con menos personas." %}
+  {% endif %}
+
+{% else %}
+  <section class="cp-resumen-estadia" aria-label="Resumen de la estadía">
+    <div>
+      <strong>Hab. {{ habitacion.numero }}</strong>
+      <div>Del {{ ingreso|date:"j/n" }} al {{ egreso|date:"j/n" }} · {{ cotizacion.noches }} noche{{ cotizacion.noches|pluralize }} · {{ personas }} persona{{ personas|pluralize }}</div>
+    </div>
+    <span class="cp-resumen-estadia__total"><small>Total</small> $&nbsp;{{ cotizacion.total|floatformat:"0g" }}</span>
+    <a class="btn btn-outline-primary" href="{% url 'reservas:crear_reserva' %}?{{ consulta }}{% if huesped %}&amp;huesped={{ huesped.pk }}{% endif %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Cambiar habitación</a>
+  </section>
+
+  <div class="cp-angosto cp-angosto--izq">
+    {% include "reservas/_completar_por_whatsapp.html" %}
+    <div class="cp-tarjeta-form">
+      <form method="post" action="{% url 'reservas:crear_reserva' %}?habitacion={{ habitacion.pk }}&amp;{{ consulta }}{% if huesped %}&amp;huesped={{ huesped.pk }}{% endif %}" enctype="multipart/form-data" novalidate>
+        {% include "reservas/_huesped_y_pago.html" %}
+        <div class="cp-form-acciones">
+          <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-check2-circle" aria-hidden="true"></i> Guardar la reserva</button>
+          <a class="btn btn-secondary" href="{% url 'reservas:panel' %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

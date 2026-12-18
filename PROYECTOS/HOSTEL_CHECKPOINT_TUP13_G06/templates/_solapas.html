@@ -1,0 +1,19 @@
+{% comment %}Solapas para las pantallas que van juntas en el menú. Uso: {% include "_solapas.html" with grupo="habitaciones" %}
+Grupos: habitaciones, numeros (solo Dueño) y web. La solapa de la pantalla abierta se marca sola.{% endcomment %}
+{% with vista=request.resolver_match.view_name %}
+<nav class="cp-segmentos cp-solapas" aria-label="Más pantallas de esta sección">
+  {% if grupo == "habitaciones" %}
+  <a class="btn btn-secondary" href="{% url 'habitaciones:listar_habitaciones' %}"{% if vista == 'habitaciones:listar_habitaciones' %} aria-current="page"{% endif %}>Habitaciones</a>
+  <a class="btn btn-secondary" href="{% url 'habitaciones:listar_temporadas' %}"{% if vista == 'habitaciones:listar_temporadas' %} aria-current="page"{% endif %}>Precios por fechas</a>
+  <a class="btn btn-secondary" href="{% url 'habitaciones:listar_comodidades' %}"{% if vista == 'habitaciones:listar_comodidades' %} aria-current="page"{% endif %}>Comodidades</a>
+  {% elif grupo == "numeros" %}
+  <a class="btn btn-secondary" href="{% url 'oficina:numeros' %}"{% if vista == 'oficina:numeros' %} aria-current="page"{% endif %}>Resumen</a>
+  <a class="btn btn-secondary" href="{% url 'oficina:listar_gastos' %}"{% if vista == 'oficina:listar_gastos' %} aria-current="page"{% endif %}>Gastos</a>
+  {% elif grupo == "web" %}
+  <a class="btn btn-secondary" href="{% url 'oficina:mi_pagina' %}"{% if vista == 'oficina:mi_pagina' %} aria-current="page"{% endif %}>Portada</a>
+  <a class="btn btn-secondary" href="{% url 'oficina:administrar_actividades' %}"{% if vista == 'oficina:administrar_actividades' %} aria-current="page"{% endif %}>Actividades</a>
+  {% if perms.reservas.change_resena %}<a class="btn btn-secondary" href="{% url 'reservas:revisar_opiniones' %}"{% if vista == 'reservas:revisar_opiniones' %} aria-current="page"{% endif %}>Opiniones{% if opiniones_nuevas %} <span class="cp-menu-cuenta">{{ opiniones_nuevas }}<span class="visually-hidden"> sin revisar</span></span>{% endif %}</a>{% endif %}
+  <a class="btn btn-secondary" href="{% url 'reservas:portada' %}"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver la página</a>
+  {% endif %}
+</nav>
+{% endwith %}

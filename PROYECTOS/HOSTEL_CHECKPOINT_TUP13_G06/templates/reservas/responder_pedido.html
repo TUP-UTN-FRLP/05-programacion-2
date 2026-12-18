@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido de {{ pedido.nombre }}{% endblock %}
+{% block contenido %}
+{% comment %}Responder un pedido (§16.3). Contexto: pedido, form (AceptarPedidoForm: habitacion, horas), sigue_libre, cotizacion, conocido.
+Aceptar crea la reserva (esperando el pago) y guarda el lugar por las horas elegidas. Rechazar va a su pantalla de confirmación.{% endcomment %}
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <a href="{% url 'reservas:panel' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Hoy</a>
+</nav>
+
+<header class="cp-cabecera">
+  <div>
+    <h1>Pedido de {{ pedido.nombre }}</h1>
+    <p class="cp-sub">Llegó el {{ pedido.creado|date:"j/n" }} a las {{ pedido.creado|date:"H:i" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if pedido.estado == "nuevo" %}<span class="cp-badge cp-badge--pendiente">Sin responder</span>
+    {% elif pedido.estado == "aceptado" %}<span class="cp-badge cp-badge--confirmada">Aceptado</span>
+    {% else %}<span class="cp-badge cp-badge--cancelada">Sin lugar</span>{% endif %}
+  </div>
+</header>
+
+{% if pedido.paso_la_fecha %}
+<p class="cp-faltan-datos" role="note"><i class="bi bi-calendar-x" aria-hidden="true"></i> La fecha de ingreso ya pasó. Seguramente conviene rechazarlo o escribirle.</p>
+{% endif %}
+{% if pedido.estado == "nuevo" and not sigue_libre %}
+<p class="cp-faltan-datos" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <span><strong>Ya no hay lugar en esa habitación para esas fechas.</strong> Elegí otra habitación abajo o rechazá el pedido.</span></p>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="cp-ficha h-100" aria-labelledby="que-pidio">
+      <div class="cp-ficha__cabecera"><h2 id="que-pidio" class="h4 m-0">Qué pidió</h2></div>
+      <div class="cp-ficha__cuerpo">
+        {% if pedido.alergias %}<p class="cp-alergia" role="note"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Alergias: {{ pedido.alergias }}</p>{% endif %}
+        <dl class="cp-ficha__datos">
+          <div class="cp-ficha__item"><dt>Habitación</dt><dd>Hab. {{ pedido.habitacion.numero }} · {{ pedido.habitacion.titulo }}</dd></div>
+          <div class="cp-ficha__item"><dt>Fechas</dt><dd>Del {{ pedido.ingreso|date:"j/n" }} al {{ pedido.egreso|date:"j/n" }}<br><small class="text-muted">{{ pedido.noches }} noche{{ pedido.noches|pluralize }}</small></dd></div>
+          <div class="cp-ficha__item"><dt>Personas</dt><dd>{{ pedido.personas }}</dd></div>
+          <div class="cp-ficha__item"><dt>Quiere pagar con</dt><dd>{{ pedido.get_forma_pago_display }}</dd></div>
+          <div class="cp-ficha__item cp-ficha__item--total"><dt>Total que vio</dt><dd><strong class="cp-importe">$&nbsp;{{ pedido.total_visto|floatformat:"0g" }}</strong></dd></div>
+          <div class="cp-ficha__item"><dt>Teléfono</dt><dd>{{ pedido.telefono_para_mostrar }}</dd></div>
+        </dl>
+        {% if pedido.mensaje %}<p class="cp-panel"><strong>Dejó dicho:</strong> {{ pedido.mensaje }}</p>{% endif %}
+        {% if conocido %}
+        <p class="cp-aviso-huesped"><i class="bi bi-person-check" aria-hidden="true"></i> Ya estuvo antes: <a href="{% url 'huespedes:detalle_huesped' conocido.pk %}">{{ conocido.nombre }}</a>. Se usa su ficha.</p>
+        {% endif %}
+        <a class="btn cp-btn-whatsapp" href="https://wa.me/{{ pedido.telefono|cut:'+' }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Escribirle por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    {% if pedido.estado == "nuevo" %}
+    <section class="cp-tarjeta-form" aria-labelledby="que-hacer">
+      <h2 id="que-hacer" class="h4">¿Qué hacemos con el pedido?</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "_errores_formulario.html" with form=form %}
+        {% include "_campo_formulario.html" with campo=form.habitacion %}
+        {% include "_campo_formulario.html" with campo=form.horas %}
+        <div class="cp-form-acciones">
+          <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-check2-circle" aria-hidden="true"></i> Aceptar y guardar el lugar</button>
+          <a class="btn btn-outline-danger" href="{% url 'reservas:rechazar_pedido' pedido.pk %}"><i class="bi bi-x-circle" aria-hidden="true"></i> Rechazar</a>
+        </div>
+      </form>
+    </section>
+    {% else %}
+    <section class="cp-panel" aria-labelledby="ya-respondido">
+      <h2 id="ya-respondido" class="h4">Ya se respondió</h2>
+      {% if pedido.reserva %}<a class="btn btn-primary" href="{% url 'reservas:detalle_reserva' pedido.reserva.pk %}"><i class="bi bi-journal-check" aria-hidden="true"></i> Ver la reserva</a>
+      {% else %}<p class="mb-0">Este pedido se rechazó: no hay reserva.</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

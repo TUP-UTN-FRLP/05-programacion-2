@@ -1,0 +1,13 @@
+{% comment %}
+Botones para que el visitante consulte por WhatsApp o por mail (D-64). El visitante no reserva
+en la página: consulta, y el personal carga la reserva con las reglas del sistema.
+Uso: {% include "_consulta_contacto.html" with habitacion=h llegada=f1 salida=f2 personas=n total=t %}
+(todo opcional). El include ve también el contexto de la página: pasá en None lo que no corresponda
+(ej. habitacion=None llegada=None) para que no se cuele una variable del template padre.
+El mensaje sale de _mensaje_consulta.txt, así WhatsApp y mail dicen lo mismo.
+contacto_whatsapp y contacto_email llegan del context processor config.context_processors.contacto.
+{% endcomment %}
+<div class="cp-consulta">
+  <a class="btn cp-btn-whatsapp" href="https://wa.me/{{ contacto_whatsapp }}?text={% filter urlencode:'' %}{% include '_mensaje_consulta.txt' %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Consultar por WhatsApp<span class="visually-hidden">{% if habitacion %}: {{ habitacion.titulo }}{% endif %} (se abre en una pestaña nueva)</span></a>
+  <a class="btn cp-btn-claro" href="mailto:{{ contacto_email }}?subject={% filter urlencode:'' %}{% autoescape off %}Consulta{% if habitacion %}: {{ habitacion.titulo }} (Hab. {{ habitacion.numero }}){% else %} de reserva{% endif %}{% endautoescape %}{% endfilter %}&amp;body={% filter urlencode:'' %}{% include '_mensaje_consulta.txt' %}{% endfilter %}"><i class="bi bi-envelope" aria-hidden="true"></i> Por mail<span class="visually-hidden">{% if habitacion %}: {{ habitacion.titulo }}{% endif %}</span></a>
+</div>

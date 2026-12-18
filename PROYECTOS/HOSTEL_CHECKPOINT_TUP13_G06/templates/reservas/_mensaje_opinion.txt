@@ -1,0 +1,1 @@
+{# Mensaje de WhatsApp para pedirle una opinión al huésped. Autoescape off: incluirlo SOLO dentro de {% filter urlencode:'' %}. Usa reserva y enlace_opinion. Sin salto de línea final. #}{% autoescape off %}Hola {{ reserva.huesped.nombre }}, gracias por alojarte en CHECKPOINT. ¿Nos contás cómo la pasaste? Dejanos tu opinión acá: {{ enlace_opinion }}{% endautoescape %}

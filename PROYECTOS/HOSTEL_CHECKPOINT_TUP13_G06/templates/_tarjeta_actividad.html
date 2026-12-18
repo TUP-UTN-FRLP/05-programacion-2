@@ -1,0 +1,11 @@
+{% comment %}Uso: {% include "_tarjeta_actividad.html" with actividad=a %}. La actividad trae fecha_proxima (servicios.proximas_actividades).
+Botón de WhatsApp: el mensaje sale de _mensaje_actividad.txt. Nunca reserva nada: solo avisa que quiere ir.{% endcomment %}
+<article class="cp-renglon">
+  <p class="cp-renglon__fecha"><strong>{{ actividad.fecha_proxima|date:"j" }}</strong> {{ actividad.fecha_proxima|date:"F"|lower }}<span>{{ actividad.fecha_proxima|date:"l"|lower }}, {{ actividad.hora|time:"H:i" }}</span></p>
+  <div class="cp-renglon__que">
+    <h3>{{ actividad.nombre }}</h3>
+    {% if actividad.descripcion %}<p>{{ actividad.descripcion }}</p>{% endif %}
+  </div>
+  <p class="cp-renglon__datos">{{ actividad.lugar }}<br><strong>{% if actividad.es_gratis %}Incluida en tu estadía{% else %}$&nbsp;{{ actividad.precio|floatformat:"0g" }} por persona{% endif %}</strong>{% if actividad.semanal %}<br>Todas las semanas{% endif %}</p>
+  <a class="cp-renglon__ir" href="https://wa.me/{{ contacto_whatsapp }}?text={% filter urlencode:'' %}{% include '_mensaje_actividad.txt' with actividad=actividad %}{% endfilter %}" target="_blank" rel="noopener noreferrer">Quiero ir<span class="visually-hidden"> a {{ actividad.nombre }} por WhatsApp (se abre en una pestaña nueva)</span></a>
+</article>

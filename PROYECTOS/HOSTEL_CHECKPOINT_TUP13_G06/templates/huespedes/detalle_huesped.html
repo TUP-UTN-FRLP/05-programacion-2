@@ -14,19 +14,28 @@
     {% if huesped.activo %}
       <span class="cp-badge cp-badge--activo">Activo</span>
     {% else %}
-      <span class="cp-badge cp-badge--inactivo">Inactivo</span>
+      <span class="cp-badge cp-badge--inactivo">De baja</span>
     {% endif %}
   </div>
   <div class="cp-ficha__cuerpo">
+    {% if huesped.tiene_alergias %}
+    <p class="cp-alergia"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> <span>Alergia o condición alimentaria: {{ huesped.alergias }}</span></p>
+    {% endif %}
+    {% if huesped.datos_incompletos %}
+    <p class="cp-faltan-datos"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i> <span><strong>Faltan datos: documento y país.</strong> Completalos cuando llegue.
+      <a href="{% url 'huespedes:editar_huesped' huesped.pk %}">Completar ahora</a></span></p>
+    {% endif %}
     <dl class="cp-ficha__datos">
-      <div class="cp-ficha__item"><dt>Documento</dt><dd>{{ huesped.documento }}</dd></div>
-      <div class="cp-ficha__item"><dt>País</dt><dd>{{ huesped.pais }}</dd></div>
+      <div class="cp-ficha__item"><dt>Teléfono (WhatsApp)</dt>
+      <dd>{% if huesped.telefono %}{{ huesped.telefono_para_mostrar }}{% else %}<span class="text-muted">No informado</span>{% endif %}</dd></div>
+      <div class="cp-ficha__item"><dt>Documento</dt><dd>{% if huesped.documento %}{{ huesped.documento }}{% else %}<span class="text-muted">Falta cargarlo</span>{% endif %}</dd></div>
+      <div class="cp-ficha__item"><dt>País</dt><dd>{% if huesped.pais %}{{ huesped.pais }}{% else %}<span class="text-muted">Falta cargarlo</span>{% endif %}</dd></div>
       <div class="cp-ficha__item"><dt>Email</dt>
       <dd>{% if huesped.email %}<a href="mailto:{{ huesped.email }}">{{ huesped.email }}</a>{% else %}<span class="text-muted">No informado</span>{% endif %}</dd></div>
     </dl>
 
     {% if not huesped.activo %}
-      <p class="text-muted">Este huésped está dado de baja: no aparece al cargar reservas nuevas, pero su historial se conserva.</p>
+      <p class="text-muted">Está de baja: no aparece al cargar reservas nuevas, pero su historial se conserva.</p>
     {% endif %}
 
     <div class="cp-ficha__acciones">

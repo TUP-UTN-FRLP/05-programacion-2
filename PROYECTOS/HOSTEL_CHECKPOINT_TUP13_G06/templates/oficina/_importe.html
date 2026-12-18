@@ -1,0 +1,2 @@
+{% comment %}Importe en pesos que no se parte en dos renglones. Uso: {% include "oficina/_importe.html" with valor=x %}. Los negativos llevan "−".{% endcomment %}
+<span class="cp-importe">{% if valor < 0 %}− {% endif %}$&nbsp;{{ valor|floatformat:"0g"|cut:"-" }}</span>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block titulo %}{{ evento.nombre }}{% endblock %}
+{% block contenido %}
+{% comment %}Ficha de un evento (D-116). Contexto: evento (total, pagado, saldo, estado, vence_en y activas salen de sus
+reservas), form_respuesta, faltan (cuántos nombres faltan), pueden_llegar y pueden_salir.{% endcomment %}
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <a href="{% url 'reservas:listar_eventos' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Eventos</a>
+</nav>
+
+<article class="cp-ficha">
+  <div class="cp-ficha__cabecera">
+    <h1>{{ evento.nombre }}</h1>
+    <div class="d-flex flex-wrap gap-2">{% include "reservas/_badge_evento.html" with estado=evento.estado %}</div>
+  </div>
+  <div class="cp-ficha__cuerpo">
+    <p class="cp-sub mb-3">A nombre de <a href="{% url 'huespedes:detalle_huesped' evento.titular.pk %}">{{ evento.titular.nombre }}</a> · del {{ evento.ingreso|date:"l j/n"|lower }} al {{ evento.egreso|date:"l j/n"|lower }} · {{ evento.noches }} noche{{ evento.noches|pluralize }} · {{ evento.personas }} personas</p>
+    {% if evento.titular.tiene_alergias and evento.titular.alergias %}<p class="cp-alergia" role="note"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Alergias: {{ evento.titular.alergias }}</p>{% endif %}
+    {% if evento.estado == "pendiente" %}<p class="mb-3"><span class="cp-plazo"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Lugar guardado hasta el {{ evento.vence_en|date:"j/n" }} a las {{ evento.vence_en|date:"H:i" }}</span></p>{% endif %}
+    {% if evento.estado == "cancelada" %}<p class="text-muted">Este evento está cancelado: las habitaciones quedaron libres.</p>{% endif %}
+
+    <dl class="cp-plata" aria-label="Plata del evento">
+      {% if evento.activas %}<div><dt>Total</dt><dd>$ {{ evento.total|floatformat:"0g" }}</dd></div>{% endif %}
+      <div><dt>{% if evento.activas %}Pagado{% else %}Cobrado{% endif %}</dt><dd>$ {{ evento.pagado|floatformat:"0g" }}</dd></div>
+      {% if evento.activas %}<div class="cp-plata__falta{% if not evento.saldo %} cp-plata__falta--cero{% endif %}"><dt>Falta</dt><dd>$ {{ evento.saldo|floatformat:"0g" }}</dd></div>{% endif %}
+    </dl>
+
+    <div class="cp-ficha__acciones border-0 pt-0 mb-4">
+      {% if evento.saldo %}<a href="{% url 'reservas:pagar_evento' evento.pk %}" class="btn cp-btn-reservar btn-lg"><i class="bi bi-cash-coin" aria-hidden="true"></i> Registrar pago</a>{% endif %}
+      {% if pueden_llegar %}
+      <form method="post" action="{% url 'reservas:marcar_evento' evento.pk %}">{% csrf_token %}<button type="submit" name="marca" value="llegada" class="btn cp-btn-reservar btn-lg"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Llegaron todos</button></form>
+      {% endif %}
+      {% if pueden_salir %}
+      <form method="post" action="{% url 'reservas:marcar_evento' evento.pk %}">{% csrf_token %}<button type="submit" name="marca" value="salida" class="btn cp-btn-reservar btn-lg"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Se fueron todos</button></form>
+      {% endif %}
+      {% if evento.estado == "vencida" %}<a href="{% url 'reservas:recuperar_evento' evento.pk %}" class="btn btn-primary btn-lg"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Recuperar</a>{% endif %}
+      {% if evento.titular.telefono %}<a class="btn cp-btn-whatsapp" href="https://wa.me/{{ evento.titular.telefono|cut:'+' }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_evento.txt' %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Mandarle el resumen<span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span></a>{% endif %}
+    </div>
+
+    {% if evento.activas %}
+    <h2 class="h4">Quiénes vienen</h2>
+    <p class="cp-sub mb-3">{{ evento.nombres_cargados }} de {{ evento.personas }} con nombre y apellido.{% if faltan %} Pegá la lista y se van ubicando solos en las habitaciones. Lo que falte se completa cuando llegan.{% endif %}</p>
+    {% if evento.estado != "terminada" %}{% if faltan or evento.titular.datos_incompletos %}
+    {% url "reservas:cargar_invitados" evento.pk as url_personas %}
+    {% include "reservas/_sumar_personas.html" with huesped=evento.titular personas=evento.personas llegada=evento.ingreso salida=evento.egreso %}
+    {% endif %}{% endif %}
+    <div class="cp-cuartos">
+      {% for reserva in evento.activas %}
+      <section class="cp-cuarto" aria-labelledby="cuarto-{{ reserva.pk }}">
+        <header>
+          <h3 id="cuarto-{{ reserva.pk }}">Hab. {{ reserva.habitacion.numero }}</h3>
+          <span>{{ reserva.personas }} persona{{ reserva.personas|pluralize }} · $&nbsp;{{ reserva.total|floatformat:"0g" }}</span>
+          <a href="{{ reserva.get_absolute_url }}">Ver reserva<span class="visually-hidden"> de la habitación {{ reserva.habitacion.numero }}</span></a>
+        </header>
+        <ul class="cp-pagos mb-0">
+          {% if reserva.duerme_el_titular %}{% include "reservas/_titular.html" with huesped=evento.titular volver=evento.get_absolute_url %}{% endif %}
+          {% for persona in reserva.acompanantes.all %}{% include "reservas/_persona.html" with fijo=reserva.salida %}{% endfor %}
+          {% with n=reserva.nombres_que_faltan %}{% if n %}<li><small>Falta{{ n|pluralize:",n" }} {{ n }} nombre{{ n|pluralize }}</small></li>{% endif %}{% endwith %}
+        </ul>
+      </section>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="cp-ficha__acciones">
+      {% if evento.activas %}<a href="{% url 'reservas:lista_del_evento' evento.pk %}" class="btn btn-outline-primary"><i class="bi bi-printer" aria-hidden="true"></i> Lista para imprimir</a>{% endif %}
+      {% if evento.pagado %}<a href="{% url 'reservas:pagar_evento' evento.pk %}" class="btn btn-outline-primary"><i class="bi bi-wallet2" aria-hidden="true"></i> Devolver plata</a>{% endif %}
+      {% if evento.puede_cancelarse %}<a href="{% url 'reservas:cancelar_evento' evento.pk %}" class="btn btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar el evento</a>{% endif %}
+    </div>
+  </div>
+</article>
+{% endblock %}

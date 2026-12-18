@@ -1,0 +1,6 @@
+{# El titular, primero en la lista de quienes se alojan. Usa huesped y volver (adónde ir después de corregirlo). #}
+<li>
+  <span><strong>{{ huesped.nombre }} <span class="cp-badge cp-etapa--proxima">Titular</span></strong>
+    <small>{% if huesped.documento %}{{ huesped.documento }}{% else %}Falta el documento{% endif %} · {% if huesped.pais %}{{ huesped.pais }}{% else %}falta el país{% endif %}</small></span>
+  <a class="btn btn-outline-primary" href="{% url 'huespedes:editar_huesped' huesped.pk %}?next={{ volver|urlencode }}"><i class="bi bi-pencil" aria-hidden="true"></i> {% if huesped.datos_incompletos %}Completar{% else %}Corregir{% endif %}<span class="visually-hidden"> los datos de {{ huesped.nombre }}</span></a>
+</li>

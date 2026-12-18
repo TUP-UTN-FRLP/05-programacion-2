@@ -1,0 +1,79 @@
+# Instalación desde cero con el zip de entrega - 2026-12-17
+# Pasos del README sección 4, en una carpeta nueva y con un entorno virtual nuevo
+
+$ pip install -r requirements.txt
+asgiref       3.14.0
+Django        5.2.20
+pillow        13.0.0
+pip           26.2.1
+python-dotenv 1.2.4
+sqlparse      0.6.1
+tzdata        2026.6
+
+$ python manage.py migrate
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, habitaciones, huespedes, oficina, reservas, sessions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying habitaciones.0001_initial... OK
+  Applying habitaciones.0002_alter_habitacion_numero... OK
+  Applying habitaciones.0003_capacidad_foto_icono... OK
+  Applying habitaciones.0004_temporada_habitacion_excepcion_and_more... OK
+  Applying huespedes.0001_initial... OK
+  Applying huespedes.0002_huesped_alergias_huesped_telefono_and_more... OK
+  Applying oficina.0001_initial... OK
+  Applying oficina.0002_sueldos_gastos_e_historial... OK
+  Applying oficina.0003_actividades... OK
+  Applying oficina.0004_historial_corto_sin_fotos... OK
+  Applying reservas.0001_initial... OK
+  Applying reservas.0002_pagos_plazos_y_regalos... OK
+  Applying reservas.0003_pedidos_llegada_y_salida... OK
+  Applying reservas.0004_opiniones... OK
+  Applying reservas.0005_sin_regalos_ni_limite_por_ip... OK
+  Applying sessions.0001_initial... OK
+
+$ python manage.py cargar_demo   (vez 1)
+Usuarios de ejemplo listos: duenio y recepcion (la clave es DEMO_CLAVE).
+Demo cargada: 16 comodidades, 22 habitaciones, 20 huéspedes, 62 reservas, 4 temporadas, 6 empleados y 14 gastos nuevos.
+
+$ python manage.py cargar_demo   (vez 2)
+Usuarios de ejemplo listos: duenio y recepcion (la clave es DEMO_CLAVE).
+Demo cargada: 0 comodidades, 0 habitaciones, 0 huéspedes, 0 reservas, 0 temporadas, 0 empleados y 0 gastos nuevos.
+
+$ python manage.py check
+System check identified no issues (0 silenced).
+
+$ python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ python manage.py test
+Creating test database for alias 'default'...
+..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 542 tests in 78.779s
+
+OK
+Destroying test database for alias 'default'...
+Found 542 test(s).
+System check identified no issues (0 silenced).
+
+# Reservas simultáneas, contra el sitio instalado desde el zip
+10 envíos a la vez, misma habitación y fechas (2027-07-05 al 2027-07-07)
+guardadas: 1 (/reservas/64/)
+rechazadas: 9 (vuelven a la búsqueda)

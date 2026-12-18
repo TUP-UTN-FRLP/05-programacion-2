@@ -1,0 +1,6 @@
+{% comment %}Uso: {% include "reservas/_opinion.html" with opinion=resena %}. Pública: solo el nombre que escribió el huésped, nunca apellido, teléfono ni documento.{% endcomment %}
+<article class="cp-opinion">
+  <p class="cp-opinion__puntaje">{% include "_estrellas.html" with valor=opinion.puntaje %} <span class="cp-opinion__nota">{{ opinion.puntaje }} de 5</span></p>
+  <blockquote class="cp-opinion__texto">{{ opinion.texto|linebreaksbr }}</blockquote>
+  <p class="cp-opinion__autor"><strong>{{ opinion.nombre }}</strong> · {{ opinion.creada|date:"F \d\e Y" }}</p>
+</article>

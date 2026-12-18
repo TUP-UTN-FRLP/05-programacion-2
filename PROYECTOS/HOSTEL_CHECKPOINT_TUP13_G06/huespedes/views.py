@@ -4,6 +4,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import HuespedForm
@@ -23,27 +24,47 @@ def listar_huespedes(request):
     elif estado == "inactivos":
         huespedes = huespedes.filter(activo=False)
     if q:
-        huespedes = huespedes.filter(Q(nombre__icontains=q) | Q(documento__icontains=q))
+        filtro = Q(nombre__icontains=q) | Q(documento__icontains=q)
+        digitos = "".join(c for c in q if c.isdigit())
+        if digitos:  # el teléfono se guarda como +549...: se compara por dígitos
+            filtro |= Q(telefono__contains=digitos)
+        huespedes = huespedes.filter(filtro)
     page_obj = Paginator(huespedes, 10).get_page(request.GET.get("page"))
     return render(request, "huespedes/listar_huespedes.html", {
         "page_obj": page_obj, "q": q, "estado": estado,
     })
 
 
+def destino_seguro(request):
+    """Devuelve ?next= solo si apunta a este mismo sitio; si no, None (evita redirecciones abiertas)."""
+    destino = request.GET.get("next", "")
+    if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
+        return destino
+    return None
+
+
 @login_required
 def crear_huesped(request):
-    """Alta de un huésped con el formulario compartido."""
+    """Alta de un huésped con el formulario compartido.
+
+    Con ?next=<url> (por ejemplo, desde "Nueva reserva"), después de guardar vuelve
+    a esa página con ?huesped=<pk>, así el huésped queda elegido (D-62).
+    """
+    destino = destino_seguro(request)
     if request.method == "POST":
         form = HuespedForm(request.POST)
         if form.is_valid():
             huesped = form.save()
             messages.success(request, f"Se registró a {huesped.nombre}.")
+            if destino:
+                separador = "&" if "?" in destino else "?"
+                return redirect(f"{destino}{separador}huesped={huesped.pk}")
             return redirect(huesped)
     else:
         form = HuespedForm()
     return render(request, "formulario.html", {
         "titulo": "Nuevo huésped", "form": form, "texto_boton": "Guardar",
-        "url_volver": reverse("huespedes:listar_huespedes"),
+        "url_volver": destino or reverse("huespedes:listar_huespedes"),
     })
 
 
@@ -56,7 +77,11 @@ def detalle_huesped(request, pk):
 
 @login_required
 def editar_huesped(request, pk):
-    """Edita un huésped existente con el mismo template de alta."""
+    """Edita un huésped existente con el mismo template de alta.
+
+    Con ?next=<url> (por ejemplo, al registrar la llegada) vuelve a esa página al guardar.
+    """
+    destino = destino_seguro(request)
     huesped = get_object_or_404(Huesped, pk=pk)
     # El ModelForm copia los datos a la instancia al validar: guardamos el nombre antes.
     nombre_actual = huesped.nombre
@@ -65,12 +90,12 @@ def editar_huesped(request, pk):
         if form.is_valid():
             form.save()
             messages.success(request, f"Se guardaron los cambios de {huesped.nombre}.")
-            return redirect(huesped)
+            return redirect(destino or huesped)
     else:
         form = HuespedForm(instance=huesped)
     return render(request, "formulario.html", {
         "titulo": f"Editar a {nombre_actual}", "form": form,
-        "texto_boton": "Guardar cambios", "url_volver": huesped.get_absolute_url(),
+        "texto_boton": "Guardar cambios", "url_volver": destino or huesped.get_absolute_url(),
     })
 
 
@@ -79,12 +104,12 @@ def dar_de_baja_huesped(request, pk):
     """Baja lógica: GET pide confirmación, POST la ejecuta."""
     huesped = get_object_or_404(Huesped, pk=pk)
     if not huesped.activo:
-        messages.info(request, f"{huesped.nombre} ya estaba dado de baja.")
+        messages.info(request, f"{huesped.nombre} ya figura de baja.")
         return redirect(huesped)
     if request.method == "POST":
         huesped.dar_de_baja()
         messages.success(
-            request, f"{huesped.nombre} quedó dado de baja. Podés reactivarlo cuando quieras."
+            request, f"Listo, se dio de baja a {huesped.nombre}. Se puede reactivar cuando quieras."
         )
         return redirect(huesped)
     return render(request, "confirmar_accion.html", {

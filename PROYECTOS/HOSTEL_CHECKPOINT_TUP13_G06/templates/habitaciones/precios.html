@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block titulo %}Precios{% endblock %}
+{% block contenido %}
+{% comment %}Precios por fechas (D-77). Contexto: temporadas (vigentes y futuras), pasadas, habitaciones (activas, con precio_hoy) y rige_hoy.{% endcomment %}
+<div class="cp-cabecera">
+  <div>
+    <h1>Precios</h1>
+    <p class="cp-sub">Los días de temporada alta o baja cambian el precio de todas las habitaciones.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn cp-btn-reservar" href="{% url 'habitaciones:crear_temporada' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva temporada</a>
+  </div>
+</div>
+
+{% include "_solapas.html" with grupo="habitaciones" %}
+
+<p class="cp-rige" role="status">
+  {% if rige_hoy %}<i class="bi bi-calendar-event" aria-hidden="true"></i> Hoy vale «{{ rige_hoy.nombre }}»: {{ rige_hoy.en_palabras }}.
+  {% else %}<i class="bi bi-calendar-event" aria-hidden="true"></i> Hoy vale el precio normal.{% endif %}
+</p>
+
+<section class="mb-5" aria-labelledby="temporadas-titulo">
+  <h2 id="temporadas-titulo" class="h3">Temporadas</h2>
+  <p class="cp-regla-precios"><i class="bi bi-info-circle" aria-hidden="true"></i> <span>El porcentaje es contra el precio normal. Si dos fechas coinciden, vale la más corta.</span></p>
+  {% if temporadas %}
+  <ul class="cp-temporadas cp-panel">
+    {% for temporada in temporadas %}
+    <li>
+      <span><strong>{{ temporada.nombre }}</strong>
+        <small>Del {{ temporada.desde|date:"j/n" }} al {{ temporada.hasta|date:"j/n" }} · {{ temporada.en_palabras }}</small></span>
+      <span class="cp-temporadas__acciones">
+        <a class="btn btn-outline-primary" href="{% url 'habitaciones:editar_temporada' temporada.pk %}">Editar<span class="visually-hidden"> {{ temporada.nombre }}</span></a>
+        <a class="btn btn-outline-danger" href="{% url 'habitaciones:eliminar_temporada' temporada.pk %}">Eliminar<span class="visually-hidden"> {{ temporada.nombre }}</span></a>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    {% url 'habitaciones:crear_temporada' as url_nueva_temp %}
+    {% include "_estado_vacio.html" with icono="bi-calendar-range" titulo="No hay temporadas cargadas" texto="Todas las fechas se cobran al precio normal de cada habitación." url=url_nueva_temp accion="Nueva temporada" %}
+  {% endif %}
+
+  {% if pasadas %}
+  <details class="cp-plegable mt-3">
+    <summary><i class="bi bi-clock-history" aria-hidden="true"></i> Temporadas que ya terminaron ({{ pasadas|length }})</summary>
+    <div>
+      <ul class="cp-temporadas">
+        {% for temporada in pasadas %}
+        <li>
+          <span><strong>{{ temporada.nombre }}</strong>
+            <small>Del {{ temporada.desde|date:"j/n/Y" }} al {{ temporada.hasta|date:"j/n/Y" }} · {{ temporada.en_palabras }}</small></span>
+          <span class="cp-temporadas__acciones">
+            <a class="btn btn-outline-danger" href="{% url 'habitaciones:eliminar_temporada' temporada.pk %}">Eliminar<span class="visually-hidden"> {{ temporada.nombre }}</span></a>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </details>
+  {% endif %}
+</section>
+
+<section aria-labelledby="hoy-titulo">
+  <h2 id="hoy-titulo" class="h3">Precio de hoy, por noche</h2>
+  {% if habitaciones %}
+  <ul class="cp-temporadas cp-panel">
+    {% for habitacion in habitaciones %}
+    <li>
+      <span><strong>Hab. {{ habitacion.numero }}</strong>
+        <small>{{ habitacion.titulo }}{% if habitacion.precio_hoy != habitacion.precio_noche %}<br>Precio normal: $&nbsp;{{ habitacion.precio_noche|floatformat:"0g" }}{% endif %}</small></span>
+      <span class="cp-temporadas__acciones align-items-center">
+        <span class="cp-pagos__monto">$ {{ habitacion.precio_hoy|floatformat:"0g" }}</span>
+        <a class="btn btn-outline-primary" href="{% url 'habitaciones:editar_habitacion' habitacion.pk %}">Cambiar<span class="visually-hidden"> el precio de la habitación {{ habitacion.numero }}</span></a>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    {% url 'habitaciones:crear_habitacion' as url_nueva_hab %}
+    {% include "_estado_vacio.html" with icono="bi-door-open" titulo="Todavía no hay habitaciones" url=url_nueva_hab accion="Nueva habitación" %}
+  {% endif %}
+</section>
+{% endblock %}

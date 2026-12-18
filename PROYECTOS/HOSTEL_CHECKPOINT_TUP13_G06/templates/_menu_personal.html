@@ -1,0 +1,58 @@
+{% load static %}{% comment %}Menú del personal. Desde lg es una columna fija a la izquierda; en el celular es el panel que abre el
+botón "Menú" (offcanvas de Bootstrap, sin JavaScript propio) y una barra de arriba siempre deja a mano "Nueva reserva".
+Arriba van las iniciales, el nombre y el puesto (empleado_actual); sin empleado, el nombre de usuario.
+El grupo "Dueño" (Fase 3) se suma con {% if perms.oficina.ver_oficina %}.{% endcomment %}
+{% with vista=request.resolver_match.view_name app=request.resolver_match.app_name %}
+<header class="cp-barra-personal d-lg-none">
+  <button type="button" class="btn btn-secondary" data-bs-toggle="offcanvas" data-bs-target="#menu-personal" aria-controls="menu-personal"><i class="bi bi-list" aria-hidden="true"></i> Menú</button>
+  <a class="cp-marca" href="{% url 'reservas:panel' %}" aria-label="CHECKPOINT, ir a Hoy"><img src="{% static 'img/isotipo.svg' %}" alt="" width="32" height="32"></a>
+  <a class="btn cp-btn-reservar" href="{% url 'reservas:crear_reserva' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva reserva</a>
+</header>
+
+<aside class="cp-menu-personal offcanvas-lg offcanvas-start" id="menu-personal" tabindex="-1" aria-label="Menú del personal">
+  <div class="lateral">
+    <div class="lateral__cabecera">
+      <a class="cp-marca" href="{% url 'reservas:panel' %}"><img src="{% static 'img/isotipo.svg' %}" alt="" width="30" height="30"><span>CHECKPOINT</span></a>
+      <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#menu-personal" aria-label="Cerrar el menú"></button>
+    </div>
+    <div class="lateral__persona">
+      <span class="cp-avatar" aria-hidden="true">{% if empleado_actual %}{{ empleado_actual.iniciales }}{% else %}{{ user.get_username|slice:":1" }}{% endif %}</span>
+      <div>
+        <strong>{% if empleado_actual %}{{ empleado_actual.nombre }}{% else %}{{ user.get_username }}{% endif %}</strong>
+        {% if empleado_actual %}<small>{{ empleado_actual.get_puesto_display }}</small>{% endif %}
+      </div>
+    </div>
+    <nav aria-label="Menú del personal">
+      <a class="lateral__nueva" href="{% url 'reservas:crear_reserva' %}"{% if vista == 'reservas:crear_reserva' %} aria-current="page"{% endif %}><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva reserva</a>
+      <ul>
+        <li><a href="{% url 'reservas:panel' %}"{% if vista == 'reservas:panel' %} aria-current="page"{% endif %}><i class="bi bi-sun" aria-hidden="true"></i> Hoy{% if pedidos_nuevos %} <span class="cp-menu-cuenta">{{ pedidos_nuevos }}<span class="visually-hidden"> pedido{{ pedidos_nuevos|pluralize }} sin responder</span></span>{% endif %}</a></li>
+        <li><a href="{% url 'reservas:listar_reservas' %}"{% if vista == 'reservas:listar_reservas' or vista == 'reservas:detalle_reserva' or vista == 'reservas:cancelar_reserva' %} aria-current="page"{% endif %}><i class="bi bi-journal-check" aria-hidden="true"></i> Reservas</a></li>
+        <li><a href="{% url 'reservas:listar_eventos' %}"{% if 'evento' in vista %} aria-current="page"{% endif %}><i class="bi bi-balloon" aria-hidden="true"></i> Eventos</a></li>
+        <li><a href="{% url 'huespedes:listar_huespedes' %}"{% if app == 'huespedes' %} aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i> Huéspedes</a></li>
+        <li><a href="{% url 'habitaciones:listar_habitaciones' %}"{% if app == 'habitaciones' and vista != 'habitaciones:catalogo' %} aria-current="page"{% endif %}><i class="bi bi-door-open" aria-hidden="true"></i> Habitaciones</a></li>
+        <li><a href="{% url 'oficina:caja' %}"{% if vista == 'oficina:caja' %} aria-current="page"{% endif %}><i class="bi bi-cash-stack" aria-hidden="true"></i> Caja</a></li>
+        <li><a href="{% url 'oficina:mi_pagina' %}"{% if 'actividad' in vista or 'opinion' in vista or 'mi_pagina' in vista or 'fecha_especial' in vista %} aria-current="page"{% endif %}><i class="bi bi-globe" aria-hidden="true"></i> Mi página{% if perms.reservas.change_resena and opiniones_nuevas %} <span class="cp-menu-cuenta">{{ opiniones_nuevas }}<span class="visually-hidden"> opinion{{ opiniones_nuevas|pluralize:"es" }} sin revisar</span></span>{% endif %}</a></li>
+      </ul>
+      {% if perms.oficina.ver_oficina %}
+      <p class="cp-lateral-grupo" id="menu-duenio">Dueño</p>
+      <ul aria-labelledby="menu-duenio">
+        <li><a href="{% url 'oficina:numeros' %}"{% if vista == 'oficina:numeros' or 'gasto' in vista %} aria-current="page"{% endif %}><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Números</a></li>
+        <li><a href="{% url 'oficina:listar_promociones' %}"{% if 'promocion' in vista %} aria-current="page"{% endif %}><i class="bi bi-megaphone" aria-hidden="true"></i> Promociones</a></li>
+        <li><a href="{% url 'oficina:listar_empleados' %}"{% if 'empleado' in vista %} aria-current="page"{% endif %}><i class="bi bi-person-badge" aria-hidden="true"></i> Empleados</a></li>
+        <li><a href="{% url 'oficina:historial' %}"{% if vista == 'oficina:historial' %} aria-current="page"{% endif %}><i class="bi bi-clock-history" aria-hidden="true"></i> Historial</a></li>
+      </ul>
+      {% endif %}
+      <ul class="lateral__chico">
+        {% if user.is_superuser %}<li><a href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i> Administración</a></li>{% endif %}
+        <li>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Salir</button>
+          </form>
+        </li>
+      </ul>
+    </nav>
+    <div class="lateral__pie"><span class="cp-sello-personal"><i class="bi bi-person-badge" aria-hidden="true"></i> Sesión del personal</span></div>
+  </div>
+</aside>
+{% endwith %}

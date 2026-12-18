@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Opiniones{% endblock %}
+{% block contenido %}
+{% comment %}Opiniones publicadas. Contexto: page_obj (10 por página), resumen ({cantidad, promedio}). Sin apellido, teléfono ni documento.{% endcomment %}
+<header class="cp-cabecera cp-ventana">
+  {% if not user.is_authenticated %}<div class="cp-paisaje"><img src="{% static 'img/fotos/lugar/fogon.jpg' %}" alt=""></div>{% endif %}
+  <div>
+    <h1>Opiniones de huéspedes</h1>
+    <p class="cp-sub">Solo opinan quienes ya se alojaron con nosotros. Las revisamos antes de publicarlas.</p>
+  </div>
+</header>
+<div class="cp-pliego">
+
+{% if page_obj %}
+{% if resumen.promedio %}
+<div class="cp-total">
+  <div>
+    <span class="cp-total__etiqueta">Puntaje promedio</span>
+    <span class="cp-total__valor">{{ resumen.promedio|floatformat:"1" }} <small class="cp-promedio__de">de 5</small></span>
+  </div>
+  <div>
+    {% include "_estrellas.html" with valor=resumen.promedio %}
+    <span class="cp-sub d-block">{{ resumen.cantidad }} opinion{{ resumen.cantidad|pluralize:"es" }}</span>
+  </div>
+</div>
+{% endif %}
+<div class="cp-opiniones">
+  {% for opinion in page_obj %}
+  {% include "reservas/_opinion.html" with opinion=opinion %}
+  {% endfor %}
+</div>
+{% include "_paginacion.html" with page_obj=page_obj %}
+{% else %}
+{% url 'habitaciones:catalogo' as url_catalogo %}
+{% include "_estado_vacio.html" with icono="bi-chat-heart" titulo="Todavía no hay opiniones" texto="Cuando los huéspedes cuenten cómo la pasaron, las vas a ver acá." url=url_catalogo accion="Ver habitaciones" %}
+{% endif %}
+</div>
+{% endblock %}

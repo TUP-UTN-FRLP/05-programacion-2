@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Gastos{% endblock %}
+{% block contenido %}
+{% comment %}Gastos (§15.5). Contexto: form (RangoForm), page_obj (20), total (sin anulados), atajos, desde, hasta, periodo.
+Los anulados se ven tachados y con la palabra "Anulado"; no se borran.{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Gastos</h1>
+    <p class="cp-periodo"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ periodo }}</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn cp-btn-reservar btn-lg" href="{% url 'oficina:crear_gasto' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cargar un gasto</a>
+  </div>
+</header>
+
+{% include "_solapas.html" with grupo="numeros" %}
+
+<div class="cp-total">
+  <div>
+    <span class="cp-total__etiqueta">Gastaste en este período</span>
+    <span class="cp-total__valor">{% include "oficina/_importe.html" with valor=total %}</span>
+  </div>
+  <span class="cp-sub">No incluye los anulados ni los sueldos: esos se suman solos en Números.</span>
+</div>
+
+{% include "oficina/_atajos.html" with atajos=atajos form=form %}
+
+{% if page_obj %}
+<ul class="cp-filas" aria-label="Gastos del período">
+  {% for gasto in page_obj %}
+  <li class="cp-fila{% if gasto.anulado %} cp-fila--anulado{% endif %}">
+    <span class="cp-fecha-chica cp-fila__media"><strong>{{ gasto.fecha|date:"d" }}</strong>{{ gasto.fecha|date:"M" }}</span>
+    <span class="cp-fila__titulo">{{ gasto.categoria.nombre }}</span>
+    <span class="cp-fila__datos">{% if gasto.detalle %}{{ gasto.detalle }}{% else %}Sin detalle{% endif %}{% if gasto.anulado %} · <span class="cp-badge cp-badge--anulado">Anulado</span>{% endif %}</span>
+    <span class="cp-fila__monto">{% include "oficina/_importe.html" with valor=gasto.monto %}</span>
+    {% if not gasto.anulado %}
+    <div class="cp-fila__acciones">
+      <a class="btn btn-outline-primary" href="{% url 'oficina:editar_gasto' gasto.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> el gasto de {{ gasto.categoria.nombre }} del {{ gasto.fecha|date:"j/n" }}</span></a>
+      <a class="btn btn-outline-danger" href="{% url 'oficina:anular_gasto' gasto.pk %}"><i class="bi bi-x-circle" aria-hidden="true"></i> Anular<span class="visually-hidden"> el gasto de {{ gasto.categoria.nombre }} del {{ gasto.fecha|date:"j/n" }}</span></a>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% include "_paginacion.html" with page_obj=page_obj %}
+{% else %}
+  {% url 'oficina:crear_gasto' as url_nuevo %}
+  {% include "_estado_vacio.html" with icono="bi-receipt" titulo="No hay gastos en estas fechas" texto="Cargá el primero o probá con otro período." url=url_nuevo accion="Cargar un gasto" %}
+{% endif %}
+{% endblock %}

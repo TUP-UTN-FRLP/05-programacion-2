@@ -57,13 +57,13 @@
           <td data-label="Nombre">
             <span class="cp-persona"><span class="cp-avatar" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span><a href="{% url 'huespedes:detalle_huesped' huesped.pk %}" class="fw-semibold">{{ huesped.nombre }}</a></span>
           </td>
-          <td data-label="Documento">{{ huesped.documento }}</td>
-          <td data-label="País">{{ huesped.pais }}</td>
+          <td data-label="Documento">{{ huesped.documento|default:"Falta" }}</td>
+          <td data-label="País">{{ huesped.pais|default:"Falta" }}</td>
           <td data-label="Estado">
             {% if huesped.activo %}
               <span class="cp-badge cp-badge--activo">Activo</span>
             {% else %}
-              <span class="cp-badge cp-badge--inactivo">Inactivo</span>
+              <span class="cp-badge cp-badge--inactivo">De baja</span>
             {% endif %}
           </td>
           <td data-label="Acciones" class="cp-acciones">

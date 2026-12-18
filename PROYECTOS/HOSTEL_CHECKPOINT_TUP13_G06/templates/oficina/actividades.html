@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Actividades{% endblock %}
+{% block contenido %}
+{% comment %}Actividades públicas. Contexto: actividades (cada una con fecha_proxima). No reserva nada: el botón abre WhatsApp.{% endcomment %}
+<header class="cp-cabecera cp-ventana">
+  {% if not user.is_authenticated %}{% include "_paisaje.html" with escena="muelle" alt="" %}{% endif %}
+  <div>
+    <h1>Actividades</h1>
+    <p class="cp-sub">Planes para compartir con otros viajeros. Varios ya están incluidos en tu estadía: anotate en recepción o escribinos por WhatsApp.</p>
+  </div>
+  {% if user.is_authenticated %}
+  <div class="cp-cabecera__acciones"><a class="btn btn-outline-primary" href="{% url 'oficina:administrar_actividades' %}"><i class="bi bi-gear" aria-hidden="true"></i> Administrar</a></div>
+  {% endif %}
+</header>
+<div class="cp-pliego">
+{% if actividades %}
+<div class="cp-cartelera">
+  {% for actividad in actividades %}{% include "_tarjeta_actividad.html" with actividad=actividad %}{% endfor %}
+</div>
+{% else %}
+{% url 'habitaciones:catalogo' as url_catalogo %}
+{% include "_estado_vacio.html" with icono="bi-calendar-event" titulo="Por ahora no hay actividades" texto="Cuando armemos alguna, la vas a ver acá. Mientras tanto, mirá las habitaciones." url=url_catalogo accion="Ver habitaciones" %}
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block titulo %}Tu pedido{% endblock %}
+{% block contenido %}
+{% comment %}Estado del pedido para el cliente (§16.3, §16.4). Contexto: pedido, reserva (None hasta que el hostel acepta).
+Tres pasos con palabra e ícono. Sin teléfono ni documento. Nunca dice "confirmada" antes de que el hostel responda.{% endcomment %}
+<div class="cp-angosto cp-angosto--izq">
+  <header class="cp-cabecera">
+    <div>
+      <h1>Tu pedido</h1>
+      <p class="cp-sub">A nombre de {{ pedido.nombre }}. Guardá esta página: acá ves en qué paso está.</p>
+    </div>
+  </header>
+
+  {% if pedido.estado == "rechazado" %}
+  <section class="cp-bloque-aviso cp-bloque-aviso--mal mb-4" aria-labelledby="sin-lugar">
+    <h2 id="sin-lugar"><i class="bi bi-calendar-x" aria-hidden="true"></i> No tenemos lugar en esas fechas</h2>
+    <p class="mb-3">Lamentablemente no pudimos guardarte la habitación. Probá con otras fechas u otra habitación.</p>
+    <a class="btn cp-btn-reservar btn-lg" href="{% url 'reservas:disponibilidad' %}"><i class="bi bi-search" aria-hidden="true"></i> Buscar otras fechas</a>
+  </section>
+  {% elif reserva and reserva.estado == "cancelada" %}
+  <section class="cp-bloque-aviso cp-bloque-aviso--mal mb-4" aria-labelledby="cancelada">
+    <h2 id="cancelada"><i class="bi bi-x-circle" aria-hidden="true"></i> La reserva se canceló</h2>
+    <p class="mb-3">Si no lo pediste o querés otras fechas, escribinos.</p>
+    <a class="btn cp-btn-reservar btn-lg" href="{% url 'reservas:disponibilidad' %}"><i class="bi bi-search" aria-hidden="true"></i> Buscar otras fechas</a>
+  </section>
+  {% else %}
+  <ol class="cp-camino" aria-label="Pasos del pedido">
+    <li class="cp-hecho">
+      <span class="cp-camino__icono" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+      <span class="cp-camino__texto"><span class="cp-camino__estado">Hecho</span><strong>Pedido recibido</strong>
+        Lo vamos a mirar y te respondemos por WhatsApp.</span>
+    </li>
+    <li{% if reserva and reserva.estado == "pendiente" %} aria-current="step"{% elif reserva %} class="cp-hecho"{% endif %}>
+      <span class="cp-camino__icono" aria-hidden="true"><i class="bi {% if reserva %}bi-lock-fill{% else %}bi-hourglass-split{% endif %}"></i></span>
+      <span class="cp-camino__texto">
+        {% if reserva %}
+          <span class="cp-camino__estado">{% if reserva.estado == "pendiente" %}Ahora{% else %}Hecho{% endif %}</span>
+          <strong>Lugar guardado{% if reserva.estado == "pendiente" and reserva.vence_en %} hasta el {{ reserva.vence_en|date:"j/n" }} a las {{ reserva.vence_en|date:"H:i" }}{% endif %}</strong>
+          {% if reserva.estado == "pendiente" %}
+          {% if reserva.vencida %}El plazo se pasó. Escribinos por WhatsApp y vemos si todavía podemos guardártelo.
+          {% else %}{% if reserva.forma_pago == "transferencia" %}Para que no se pierda, hacé la transferencia antes de ese momento y mandanos el comprobante por WhatsApp.
+          {% else %}Para que no se pierda, pagá en recepción antes de ese momento. Si preferís, podés transferir: escribinos y lo cambiamos.{% endif %}
+          {% if reserva.forma_pago == "transferencia" %}          <dl class="cp-datos-pago">
+            <div><dt>Alias</dt><dd>{{ pago_alias }}</dd></div>
+            <div><dt>Titular</dt><dd>{{ pago_titular }}</dd></div>
+            <div><dt>Monto a transferir</dt><dd><span class="cp-importe">$&nbsp;{{ reserva.saldo|floatformat:"0g" }}</span></dd></div>
+          </dl>
+          {% endif %}
+          {% endif %}
+          {% endif %}
+        {% else %}
+          <span class="cp-camino__estado">Esperando</span>
+          <strong>Lugar guardado</strong>
+          Cuando aceptemos el pedido, te guardamos la habitación y te pasamos cómo pagar.
+          {% if pedido.paso_la_fecha %}<br><em>La fecha de ingreso ya pasó. Escribinos si todavía lo necesitás.</em>{% endif %}
+        {% endif %}
+      </span>
+    </li>
+    <li{% if reserva and reserva.estado == "confirmada" %} class="cp-hecho"{% endif %}>
+      <span class="cp-camino__icono" aria-hidden="true"><i class="bi {% if reserva and reserva.estado == 'confirmada' %}bi-patch-check-fill{% else %}bi-circle{% endif %}"></i></span>
+      <span class="cp-camino__texto">
+        <span class="cp-camino__estado">{% if reserva and reserva.estado == "confirmada" %}Hecho{% else %}Falta{% endif %}</span>
+        <strong>Reserva confirmada</strong>
+        {% if reserva and reserva.estado == "confirmada" %}Recibimos tu pago. Te esperamos el {{ reserva.ingreso|date:"j \d\e F" }}.{% else %}Se confirma cuando recibimos tu pago.{% endif %}
+      </span>
+    </li>
+  </ol>
+  {% endif %}
+
+  <section class="cp-panel mb-4" aria-labelledby="que-pediste">
+    <h2 id="que-pediste" class="h5">{% if reserva %}Tu estadía{% else %}Lo que pediste{% endif %}</h2>
+    {% if reserva and reserva.habitacion_id != pedido.habitacion_id %}<p class="mb-2">Te dimos otra habitación, porque la que pediste se ocupó.</p>{% endif %}
+    <dl class="cp-ficha__datos mb-0">
+      <div class="cp-ficha__item"><dt>Habitación</dt><dd>{% if reserva %}{{ reserva.habitacion.titulo }} · Hab. {{ reserva.habitacion.numero }}{% else %}{{ pedido.habitacion.titulo }} · Hab. {{ pedido.habitacion.numero }}{% endif %}</dd></div>
+      <div class="cp-ficha__item"><dt>Fechas</dt>{% if reserva %}<dd>Del {{ reserva.ingreso|date:"j/n" }} al {{ reserva.egreso|date:"j/n" }} · {{ reserva.noches }} noche{{ reserva.noches|pluralize }}</dd>{% else %}<dd>Del {{ pedido.ingreso|date:"j/n" }} al {{ pedido.egreso|date:"j/n" }} · {{ pedido.noches }} noche{{ pedido.noches|pluralize }}</dd>{% endif %}</div>
+      <div class="cp-ficha__item"><dt>Personas</dt><dd>{% if reserva %}{{ reserva.personas }}{% else %}{{ pedido.personas }}{% endif %}</dd></div>
+      <div class="cp-ficha__item"><dt>Total</dt><dd><span class="cp-importe">$&nbsp;{% if reserva %}{{ reserva.total|floatformat:"0g" }}{% else %}{{ pedido.total_visto|floatformat:"0g" }}{% endif %}</span></dd></div>
+    </dl>
+  </section>
+
+  {% if enlace_opinion %}
+  <section class="cp-bloque-aviso cp-bloque-aviso--ok mb-4" aria-labelledby="opinion-pedido">
+    <h2 id="opinion-pedido"><i class="bi bi-chat-heart" aria-hidden="true"></i> ¿Cómo la pasaste?</h2>
+    <p class="mb-3">Tu opinión ayuda a otros viajeros y a nosotros a mejorar.</p>
+    <a class="btn cp-btn-reservar btn-lg" href="{{ enlace_opinion }}"><i class="bi bi-star" aria-hidden="true"></i> Contanos cómo la pasaste</a>
+  </section>
+  {% endif %}
+
+  {% include "_consulta_contacto.html" with habitacion=pedido.habitacion llegada=None salida=None personas=None total=None %}
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Eventos{% endblock %}
+{% block contenido %}
+{% comment %}Eventos (D-116). Contexto: proximos y pasados.{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Eventos</h1>
+    <p class="cp-sub">Cumpleaños, viajes y reuniones con mucha gente, a nombre de una sola persona.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn cp-btn-reservar btn-lg" href="{% url 'reservas:crear_evento' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo evento</a>
+  </div>
+</header>
+
+<h2 class="h4 mb-3">Los que vienen</h2>
+{% if proximos %}
+<ul class="cp-filas mb-5" aria-label="Eventos que vienen">
+  {% for evento in proximos %}{% include "reservas/_fila_evento.html" %}{% endfor %}
+</ul>
+{% else %}
+{% url 'reservas:crear_evento' as url_nuevo %}
+<div class="mb-5">{% include "_estado_vacio.html" with icono="bi-balloon" titulo="No hay eventos a la vista" texto="Decinos cuántos son y te armamos las habitaciones, de la opción más barata a la más cara." url=url_nuevo accion="Nuevo evento" %}</div>
+{% endif %}
+
+{% if pasados %}
+<h2 class="h4 mb-3">Ya pasaron</h2>
+<ul class="cp-filas" aria-label="Eventos que ya pasaron">
+  {% for evento in pasados %}{% include "reservas/_fila_evento.html" %}{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
