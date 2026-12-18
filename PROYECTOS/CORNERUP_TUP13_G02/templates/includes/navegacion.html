@@ -1,26 +1,36 @@
-<header class="bg-dark py-3">
-    <div class="container d-flex flex-wrap align-items-center gap-3">
-        <span class="text-white fw-bold">CornerUp!</span>
+{% load static %}
+{% url 'mesas:lista' as url_mesas %}
+{% url 'platos:lista' as url_platos %}
+{% url 'pedidos:lista' as url_pedidos %}
 
-    <nav class="d-flex flex-wrap gap-2" aria-label="Navegación principal">
-        <a class="btn btn-outline-light btn-sm" href="{% url 'inicio' %}">
+<aside class="panel-lateral p-3">
+    <a class="panel-marca d-flex align-items-center gap-2 mb-3" href="{% url 'inicio' %}">
+        <span class="panel-emblema">
+            <img src="{% static 'cornerup/img/logo-cu.png' %}" alt="">
+        </span>
+        <span class="fs-4 fw-bold">CornerUp!</span>
+    </a>
+
+    <nav class="panel-menu nav gap-1" aria-label="Navegación principal">
+        <a class="nav-link" href="{% url 'inicio' %}"
+           {% if request.resolver_match.view_name == 'inicio' %}aria-current="page"{% endif %}>
             Inicio
         </a>
-
-        {% url 'mesas:lista' as url_mesas %}
         {% if url_mesas %}
-            <a class="btn btn-outline-light btn-sm" href="{{ url_mesas }}">Mesas</a>
+            <a class="nav-link" href="{{ url_mesas }}"
+               {% if request.resolver_match.namespace == 'mesas' %}aria-current="location"{% endif %}>Mesas</a>
         {% endif %}
-
-        {% url 'platos:lista' as url_platos %}
         {% if url_platos %}
-            <a class="btn btn-outline-light btn-sm" href="{{ url_platos }}">Platos</a>
+            <a class="nav-link" href="{{ url_platos }}"
+               {% if request.resolver_match.namespace == 'platos' %}aria-current="location"{% endif %}>Platos</a>
         {% endif %}
-
-        {% url 'pedidos:lista' as url_pedidos %}
         {% if url_pedidos %}
-            <a class="btn btn-outline-light btn-sm" href="{{ url_pedidos }}">Pedidos</a>
+            <a class="nav-link" href="{{ url_pedidos }}"
+               {% if request.resolver_match.namespace == 'pedidos' %}aria-current="location"{% endif %}>Pedidos</a>
         {% endif %}
     </nav>
-    </div>
-</header>
+
+    <footer class="panel-firma">
+        <span class="fw-semibold">DinaTech</span>
+    </footer>
+</aside>

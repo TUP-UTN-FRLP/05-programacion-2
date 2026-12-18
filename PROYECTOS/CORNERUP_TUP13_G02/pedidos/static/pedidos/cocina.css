@@ -1,0 +1,113 @@
+/* Cocina: una tarjeta por mesa con todas sus comandas (app pedidos). */
+
+.cocina-cuenta {
+    display: inline-block;
+    min-width: 1.2rem;
+    margin-left: .2rem;
+    padding: 0 .35rem;
+    border-radius: 1rem;
+    background: #E7F1FF;
+    color: #0A58CA;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.cocina-tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.cocina-tarjeta {
+    overflow: hidden;
+    border-top-width: 6px;
+    border-radius: .75rem;
+    box-shadow: 0 .25rem .8rem rgb(23 44 59 / 6%);
+}
+
+.cocina-tarjeta--pendiente { border-top-color: #FFC107; }
+.cocina-tarjeta--en_preparacion { border-top-color: #0D6EFD; }
+.cocina-tarjeta--listo { border-top-color: #198754; }
+.cocina-tarjeta--entregado { border-top-color: #ADB5BD; }
+
+.cocina-tarjeta-encabezado {
+    padding: 1rem 1.1rem .75rem;
+    border-bottom: 1px solid #E6ECF1;
+}
+
+.cocina-demora {
+    padding: .15rem .6rem;
+    border: 1px solid;
+    border-radius: 1rem;
+    font-size: .875rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.cocina-demora--baja { background: #E7F1FF; border-color: #B6D4FE; color: #0A58CA; }
+.cocina-demora--media { background: #FFF3CD; border-color: #FFE69C; color: #664D03; }
+.cocina-demora--alta { background: #F8D7DA; border-color: #F1AEB5; color: #842029; }
+
+.cocina-alergia {
+    padding: .6rem 1.1rem;
+    background: #DC3545;
+    color: #fff;
+    font-weight: 700;
+}
+
+.cocina-grupo {
+    padding: .75rem 1.1rem 1rem;
+}
+
+.cocina-grupo + .cocina-grupo {
+    border-top: 1px dashed #DCE5EE;
+}
+
+.cocina-grupo-titulo {
+    margin-bottom: .4rem;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.cocina-grupo-titulo--pendiente { color: #997404; }
+.cocina-grupo-titulo--en_preparacion { color: #0A58CA; }
+.cocina-grupo-titulo--listo { color: #0F5132; }
+
+.cocina-linea {
+    display: flex;
+    gap: .6rem;
+    padding: .35rem 0;
+}
+
+.cocina-cantidad {
+    flex-shrink: 0;
+    min-width: 2rem;
+    height: 1.6rem;
+    border-radius: .4rem;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.6rem;
+    text-align: center;
+}
+
+.cocina-cantidad--pendiente { background: #FFF3CD; color: #664D03; }
+.cocina-cantidad--en_preparacion { background: #E7F1FF; color: #0A58CA; }
+.cocina-cantidad--listo { background: #D1E7DD; color: #0F5132; }
+.cocina-cantidad--entregado { background: #E9ECEF; color: #495057; }
+
+.cocina-boton {
+    color: #fff;
+    font-weight: 600;
+}
+
+.cocina-boton--pendiente,
+.cocina-boton--en_preparacion { background: #174A70; border-color: #174A70; }
+.cocina-boton--listo { background: #198754; border-color: #198754; }
+
+.cocina-boton:hover,
+.cocina-boton:focus-visible { color: #fff; filter: brightness(1.1); }
+
+.min-w-0 { min-width: 0; }

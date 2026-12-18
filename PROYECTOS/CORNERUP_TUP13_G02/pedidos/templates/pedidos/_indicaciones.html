@@ -1,0 +1,11 @@
+{% if pedido.indicaciones %}
+    <p class="mb-1">{{ pedido.indicaciones|linebreaksbr }}</p>
+{% endif %}
+{% if pedido.extras %}
+    <p class="mb-1"><strong>Extras</strong><br>{{ pedido.extras|linebreaksbr }}</p>
+{% endif %}
+{% if pedido.alergia_informada %}
+    <p class="alert alert-danger py-2 my-2 text-break">
+        <strong>Alergia informada</strong> {{ pedido.alergia_informada }}
+    </p>
+{% endif %}

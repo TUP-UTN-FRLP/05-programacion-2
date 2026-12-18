@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Eliminar {{ plato.nombre }} - CornerUp!{% endblock %}
+
+{% block contenido %}
+<link rel="stylesheet" href="{% static 'platos/css/platos.css' %}">
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <nav class="platos-breadcrumb mb-1" aria-label="Ruta de navegación">
+            Operación &rsaquo;
+            <a href="{% url 'platos:lista' %}">Platos</a> &rsaquo;
+            <a href="{% url 'platos:detalle' plato.id %}">{{ plato.nombre }}</a> &rsaquo;
+            Eliminar
+        </nav>
+        <h1 class="panel-titulo fw-bold mb-1">Eliminar plato</h1>
+        <p class="platos-subtitulo mb-0">Confirmá si querés quitar este plato del menú.</p>
+    </div>
+    <div>
+        <a href="{% url 'platos:detalle' plato.id %}" class="btn btn-platos-secundario">
+            Volver
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card platos-card">
+            <div class="platos-card-header">
+                <h2 class="h5 fw-bold mb-1">Confirmar eliminación</h2>
+                <p class="small text-muted mb-0">Revisá los datos del plato antes de continuar.</p>
+            </div>
+
+            <div class="platos-card-body">
+                <div class="platos-alerta-borrado mb-3" role="alert">
+                    <div class="fw-bold mb-1">Esta acción eliminará el plato del menú.</div>
+                    <div class="small">
+                        Si el plato ya forma parte de pedidos registrados, el sistema impedirá borrarlo para conservar el historial.
+                    </div>
+                </div>
+
+                <div class="platos-resumen-item d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="platos-icono-caja" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 4v2"></path>
+                                <path d="M10 4h4"></path>
+                                <path d="M4 16a8 8 0 0 1 16 0"></path>
+                                <line x1="2" y1="16" x2="22" y2="16"></line>
+                                <line x1="4" y1="19" x2="20" y2="19"></line>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="fw-bold text-dark">{{ plato.nombre }}</div>
+                            <div class="small text-muted">{{ plato.get_categoria_display }}</div>
+                        </div>
+                    </div>
+                    <div class="fw-bold fs-5 text-dark">
+                        $ {{ plato.precio }}
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" class="platos-card-footer d-flex justify-content-end gap-2">
+                {% csrf_token %}
+                <a href="{% url 'platos:detalle' plato.id %}" class="btn btn-platos-secundario">
+                    Cancelar
+                </a>
+                <button type="submit" class="btn btn-platos-peligro">
+                    Eliminar plato
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="platos-nota-card">
+            <span class="platos-icono-caja" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </span>
+            <h2 class="h6 fw-bold mt-3 mb-2">¿Preferís ocultarlo temporalmente?</h2>
+            <p class="small text-muted mb-3">
+                Si solo querés dejar de ofrecer este plato por un tiempo sin perder sus datos, podés editarlo y desmarcar la opción "Disponible".
+            </p>
+            <a href="{% url 'platos:editar' plato.id %}" class="btn btn-sm btn-platos-secundario">
+                Ir a editar plato
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

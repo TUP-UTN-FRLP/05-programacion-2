@@ -1,10 +1,42 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block titulo %}Inicio | CornerUp!{% endblock %}
 
 {% block contenido %}
-    <h1>Sistema de gastronomía</h1>
-    <p class="alert alert-info">
-    Registrá los pedidos de cada mesa para que cocina pueda consultarlos.
-    </p>
+{% url 'mesas:lista' as url_mesas %}
+{% url 'platos:lista' as url_platos %}
+{% url 'pedidos:lista' as url_pedidos %}
+
+<h1 class="panel-titulo fw-bold mb-2">Buen Servicio!</h1>
+<p class="text-secondary mb-4">Gestioná mesas, platos y pedidos desde un solo lugar.</p>
+
+<section class="panel-portada rounded-4 p-4 p-lg-5 mb-4" aria-labelledby="titulo-portada">
+    <div>
+        <h2 id="titulo-portada" class="panel-portada-titulo fw-bold mb-3">Del salón a la cocina.</h2>
+        <p class="panel-portada-descripcion mb-0">Registrá lo que pide cada mesa y seguí la preparación hasta la entrega.</p>
+    </div>
+
+    <div class="panel-portada-logo d-none d-md-flex" aria-hidden="true">
+        <span class="panel-emblema">
+            <img src="{% static 'cornerup/img/logo-cu.png' %}" alt="">
+        </span>
+    </div>
+</section>
+
+<section aria-labelledby="titulo-accesos">
+    <h2 id="titulo-accesos" class="h4 fw-bold mb-3">Accesos rápidos</h2>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            {% include 'includes/acceso_inicio.html' with titulo='Mesas' descripcion='Consultá la capacidad y el estado de cada mesa.' icono='mesas' enlace=url_mesas accion='Ir a mesas' only %}
+        </div>
+        <div class="col-md-4">
+            {% include 'includes/acceso_inicio.html' with titulo='Platos' descripcion='Consultá el menú, sus categorías y precios.' icono='platos' enlace=url_platos accion='Ir a platos' only %}
+        </div>
+        <div class="col-md-4">
+            {% include 'includes/acceso_inicio.html' with titulo='Pedidos' descripcion='Registrá pedidos y seguí su estado hasta la entrega.' icono='pedidos' enlace=url_pedidos accion='Ir a pedidos' only %}
+        </div>
+    </div>
+</section>
 {% endblock %}

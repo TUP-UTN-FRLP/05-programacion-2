@@ -1,124 +1,78 @@
-# CornerUp!
+# CornerUp! — DinaTech
 
 Proyecto final de Programación 2 · UTN FRLP · TUP13, Grupo 2 · Proyecto 17.
 
-El objetivo del sistema es registrar los pedidos de platos de las mesas de un restaurante. El proyecto se desarrolla con Python y Django.
+CornerUp! organiza el servicio de un restaurante desde que el mozo sienta a un grupo hasta que consulta su cuenta. Reúne el plano del salón, la carta y el seguimiento de los pedidos en cocina.
 
-## Apps y entidades
+## Integrantes
 
-| App | Entidad | Datos principales |
+| Integrante | Responsabilidad principal |
+| --- | --- |
+| Santiago Gómez | Portada, navegación e integración de la carta y la personalización de pedidos |
+| Camila Harguindeguy | CRUD de mesas, plano del salón y gestión de la ocupación |
+| Nicolás Oliva | CRUD de platos, filtros de la carta y disponibilidad |
+| Hilda Filardo | Toma de pedidos, seguimiento en cocina y cuenta de la mesa |
+
+## Aplicaciones y funcionalidades
+
+| Aplicación | Entidades | Funcionalidades |
 | --- | --- | --- |
-| `mesas` | `Mesa` | Número y capacidad |
-| `platos` | `Plato` | Nombre, categoría y precio |
-| `pedidos` | `Pedido` | Mesa, plato, cantidad y estado |
+| `mesas` | `Mesa`, `ElementoPlano` | Alta, consulta, edición y baja de mesas, armado del salón y ubicación de clientes |
+| `platos` | `Plato`, `OpcionPlato` | Alta, consulta, edición y baja de platos, filtros por categoría y nombre, y control de disponibilidad |
+| `pedidos` | `Pedido` | Toma y revisión del pedido, personalización y avisos de alergia, comandas por visita, seguimiento en cocina y cuenta de la mesa |
 
-Cada pedido referencia una mesa y un plato. El alcance incluye alta, listado, detalle, modificación y baja de mesas y platos, y alta, listado y detalle de pedidos.
+## Reglas principales
 
-## Reglas de negocio
+- Solo se pueden tomar pedidos en mesas abiertas con clientes sentados. La cantidad de clientes debe respetar la capacidad de la mesa, con hasta dos sillas extra.
+- Los pedidos requieren cantidades positivas y platos disponibles. Al confirmar se guarda el precio aplicado, incluidos los recargos de la personalización.
+- Los pedidos empiezan en Pendiente y avanzan en orden a En preparación, Listo y Entregado.
+- Cada ocupación de una mesa tiene su propia comanda. La cuenta reúne los platos de la visita actual, e indica si quedan platos por entregar o faltan importes históricos.
+- Las mesas y los platos vinculados a pedidos se conservan para mantener el historial.
 
-- La cantidad pedida debe ser mayor que cero.
-- Una mesa cerrada no puede recibir pedidos.
-- Los estados de un pedido deben seguir un orden fijo.
+## Instalación en Windows
 
-## Preparación del entorno en Windows
-
-Usamos **Python 3.14.7** y **Django 5.2.19**. Para seguir estos pasos necesitás Git, PowerShell y Visual Studio Code.
-
-### 1. Clonar y abrir el repositorio
-
-Desde PowerShell, ubicado en la carpeta donde querés guardar el proyecto:
-
-```powershell
-git clone https://github.com/Santiago-Gomez14/pedidos-restaurante-tup13-g02.git
-cd .\pedidos-restaurante-tup13-g02
-code .
-```
-
-Si ya lo clonaste, abrí tu copia en VS Code. Si `code .` no se reconoce, abrí la carpeta desde **Archivo → Abrir carpeta**.
-
-### 2. Verificar Python y crear el entorno virtual
-
-En la terminal de PowerShell de VS Code, ejecutá:
-
-```powershell
-python --version
-```
-
-El resultado esperado es `Python 3.14.7`. Si todavía no existe `.venv` dentro del proyecto, crealo:
+Usamos **Python 3.14.7**, **Django 5.2.19** y **SQLite**. Ejecutá los comandos en PowerShell desde la carpeta que contiene `manage.py`.
 
 ```powershell
 python -m venv .venv
-```
-
-Cada integrante tiene su propio entorno virtual.
-
-### 3. Instalar las dependencias
-
-Desde la carpeta que contiene `requerimientos.txt`, ejecutá:
-
-```powershell
 .\.venv\Scripts\python.exe -m pip install -r requerimientos.txt
 ```
 
-`pip` lee el archivo e instala la versión de Django indicada junto con sus dependencias. El comando usa directamente el Python de `.venv`.
-
-### 4. Verificar las versiones
+## Ejecutar el proyecto
 
 ```powershell
-.\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe -m django --version
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py cargar_demo
+.\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Los resultados esperados son `Python 3.14.7` y `5.2.19`, respectivamente.
+`cargar_demo` carga la carta con precios y personalizaciones. Se puede repetir sin duplicar los datos. Para probar el circuito completo, creá una mesa desde el salón, ubicá a los clientes, tomá un pedido y consultá la comanda en Cocina. Después podés ver la cuenta desde el salón. [Abrir CornerUp!](http://127.0.0.1:8000/)
+
+Para ingresar al panel de administración, creá un usuario con `.\.venv\Scripts\python.exe manage.py createsuperuser`. [Abrir el panel de administración](http://127.0.0.1:8000/admin/)
 
 ## Trabajo con Git
 
-Cada integrante trabaja en una rama con su nombre y apellido, en minúsculas,
-sin espacios y separados por un guion. Por ejemplo, `santiago-gomez`.
-
-### Crear tu rama por primera vez
-
-Después de clonar el repositorio y antes de editar archivos, ejecutá:
+Cada integrante trabaja en su rama `nombre-apellido`.
 
 ```powershell
 git switch main
 git pull --ff-only
 git switch -c nombre-apellido
-git branch --show-current
 ```
 
-Reemplazá `nombre-apellido` por tus datos. Los dos primeros comandos
-te ubican en `main` y la actualizan con los cambios de GitHub. El tercero
-crea tu rama y te cambia a ella. El último confirma en qué rama estás.
-
-Si tu rama ya existe en tu computadora, entrá con `git switch nombre-apellido`.
-
-### Compartir tus cambios
-
-Después de hacer el primer commit en tu rama, subila a GitHub:
-
-```powershell
-git push -u origin nombre-apellido
-```
-
-Cuando el cambio esté listo para revisar, abrí un pull request desde tu rama
-hacia `main`.
-
-## Ejecutar el proyecto
-
-Una vez que `manage.py` esté incorporado al repositorio, ejecutá estos comandos desde la carpeta que lo contiene:
-
-```powershell
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py runserver
-```
-
-`migrate` aplica las migraciones a la base de datos local. `runserver` inicia el servidor de desarrollo. Abrí `http://127.0.0.1:8000/` en el navegador. Para detener el servidor, presioná `Ctrl + C` en la terminal.
+Si tu rama ya existe, usá `git switch nombre-apellido`. Después de hacer el commit, subila con `git push -u origin nombre-apellido` y abrí el PR hacia `main`.
 
 ## Ejecutar las pruebas
 
-Cuando los tests estén incorporados, ejecutá desde la carpeta de `manage.py`:
+Las pruebas usan una base de datos temporal. Ejecutá estos comandos desde la misma carpeta.
 
 ```powershell
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 .\.venv\Scripts\python.exe manage.py test
 ```
+
+## Mejoras futuras
+
+- Incluir mesas y pedidos de ejemplo para facilitar las demostraciones.
+- Agregar un historial de cuentas por visita para consultar servicios anteriores.

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ encabezado }} | CornerUp!{% endblock %}
+
+{% block contenido %}
+<h1 class="panel-titulo fw-bold mb-4">{{ encabezado }}</h1>
+
+<form method="post" class="card rounded-4">
+    <div class="card-body">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="mb-3">
+            <label class="form-label" for="{{ form.numero.id_for_label }}">Número</label>
+            {{ form.numero }}
+            <div class="text-danger small">{{ form.numero.errors|join:" " }}</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="{{ form.capacidad.id_for_label }}">Capacidad (personas)</label>
+            {{ form.capacidad }}
+            <div class="text-danger small">{{ form.capacidad.errors|join:" " }}</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="{{ form.forma.id_for_label }}">Forma</label>
+            {{ form.forma }}
+            <div class="text-danger small">{{ form.forma.errors|join:" " }}</div>
+        </div>
+
+        <div class="form-check mb-1">
+            {{ form.abierta }}
+            <label class="form-check-label" for="{{ form.abierta.id_for_label }}">Mesa abierta</label>
+        </div>
+        <div class="text-danger small mb-4">{{ form.abierta.errors|join:" " }}</div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        {% if mesa %}
+            <a class="btn btn-link" href="{% url 'mesas:detalle' mesa.pk %}">Cancelar</a>
+        {% else %}
+            <a class="btn btn-link" href="{% url 'mesas:plano' %}">Cancelar</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

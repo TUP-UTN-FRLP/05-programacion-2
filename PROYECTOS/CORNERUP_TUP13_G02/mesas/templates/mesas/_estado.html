@@ -1,0 +1,7 @@
+{% if mesa.estado == 'ocupada' %}
+    <span class="badge text-bg-primary">Ocupada</span>
+{% elif mesa.estado == 'cerrada' %}
+    <span class="badge text-bg-secondary">Cerrada</span>
+{% else %}
+    <span class="badge text-bg-success">Libre</span>
+{% endif %}

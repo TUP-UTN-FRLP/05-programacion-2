@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Cuenta{% if mesa %} · {{ mesa }}{% endif %} | CornerUp!{% endblock %}
+
+{% block contenido %}
+<a class="d-inline-block mb-3" href="{% url 'mesas:plano' %}">← Volver al salón</a>
+
+{% if error_mesa %}
+    <h1 class="panel-titulo fw-bold mb-3">Cuenta</h1>
+    <div class="alert alert-warning">{{ error_mesa }}</div>
+    <a class="btn btn-primary" href="{% url 'mesas:plano' %}">Ir al salón</a>
+{% else %}
+    <h1 class="panel-titulo fw-bold mb-1">Cuenta · {{ mesa }}</h1>
+    <p class="text-secondary mb-4">
+        {{ mesa.personas }} persona{{ mesa.personas|pluralize }}{% if mesa.ocupada_desde %} · en la mesa desde las {{ mesa.ocupada_desde|time:"H:i" }}{% endif %}
+    </p>
+
+    {% if sin_entregar %}
+        <div class="alert alert-warning">
+            Hay {{ sin_entregar }} pedido{{ sin_entregar|pluralize }} que todavía no se entreg{{ sin_entregar|pluralize:"ó,aron" }}. Revisalo antes de cobrar.
+        </div>
+    {% endif %}
+
+    {% if sin_importe %}
+        <div class="alert alert-danger">
+            <strong>Cuenta incompleta:</strong> falta el importe de {{ sin_importe }} pedido{{ sin_importe|pluralize }} (marcado{{ sin_importe|pluralize }} con —). Consultá el precio antes de cobrar.
+        </div>
+    {% endif %}
+
+    {% if pedidos %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Plato</th>
+                            <th class="text-end">Cantidad</th>
+                            <th class="text-end">Precio</th>
+                            <th class="text-end">Subtotal</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pedido in pedidos %}
+                            <tr>
+                                <td>
+                                    {{ pedido.plato.nombre }}
+                                    {% if pedido.indicaciones %}<div class="small text-secondary">{{ pedido.indicaciones }}</div>{% endif %}
+                                </td>
+                                <td class="text-end">{{ pedido.cantidad }}</td>
+                                <td class="text-end">{% if pedido.precio_unitario is not None %}$ {{ pedido.precio_unitario|floatformat:"-2g" }}{% else %}—{% endif %}</td>
+                                <td class="text-end">{% if pedido.subtotal is not None %}$ {{ pedido.subtotal|floatformat:"-2g" }}{% else %}—{% endif %}</td>
+                                <td>{{ pedido.get_estado_display }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if sin_importe %}
+            <p class="display-6 fw-bold mb-1">Total parcial $ {{ total|floatformat:"-2g" }}</p>
+            <p class="text-danger mb-4">No incluye {{ sin_importe }} pedido{{ sin_importe|pluralize }} sin importe.</p>
+        {% else %}
+            <p class="display-6 fw-bold mb-4">Total $ {{ total|floatformat:"-2g" }}</p>
+        {% endif %}
+    {% else %}
+        <p class="text-secondary">Esta mesa todavía no pidió nada.</p>
+    {% endif %}
+
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{% url 'mesas:plano' %}">Volver al salón</a>
+        <a class="btn btn-outline-primary" href="{% url 'pedidos:crear' %}?mesa={{ mesa.pk }}">Tomar otro pedido</a>
+    </div>
+{% endif %}
+{% endblock %}

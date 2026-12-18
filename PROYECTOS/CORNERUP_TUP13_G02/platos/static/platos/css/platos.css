@@ -1,0 +1,309 @@
+/* Estilos específicos del módulo Platos - CornerUp! */
+
+.platos-breadcrumb {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--cornerup-azul);
+}
+
+.platos-breadcrumb a {
+    color: var(--cornerup-azul);
+    text-decoration: none;
+}
+
+.platos-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.platos-subtitulo {
+    color: #5b6e80;
+    font-size: 0.98rem;
+}
+
+/* Botones alineados a las capturas de CornerUp! */
+.btn-platos-primario,
+.panel-contenido .card a.btn-platos-primario {
+    background-color: var(--cornerup-azul);
+    border: 1px solid var(--cornerup-azul);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.65rem;
+    padding: 0.55rem 1.15rem;
+}
+
+.btn-platos-primario:hover,
+.panel-contenido .card a.btn-platos-primario:hover {
+    background-color: var(--cornerup-petroleo);
+    border-color: var(--cornerup-petroleo);
+    color: #ffffff;
+}
+
+.btn-platos-secundario,
+.panel-contenido .card a.btn-platos-secundario {
+    background-color: #ffffff;
+    border: 1px solid #d5e0ea;
+    color: var(--cornerup-petroleo);
+    font-weight: 600;
+    border-radius: 0.65rem;
+    padding: 0.55rem 1.1rem;
+    text-decoration: none;
+}
+
+.btn-platos-secundario:hover,
+.panel-contenido .card a.btn-platos-secundario:hover {
+    background-color: #f0f5fa;
+    border-color: #bfd0e0;
+    color: var(--cornerup-petroleo);
+}
+
+.btn-platos-peligro-outline,
+.panel-contenido .card a.btn-platos-peligro-outline {
+    background-color: #ffffff;
+    border: 1px solid #f1c6c9;
+    color: #b42318;
+    font-weight: 600;
+    border-radius: 0.65rem;
+    padding: 0.55rem 1.1rem;
+    text-decoration: none;
+}
+
+.btn-platos-peligro-outline:hover,
+.panel-contenido .card a.btn-platos-peligro-outline:hover {
+    background-color: #fef3f2;
+    border-color: #e49b9f;
+    color: #912018;
+}
+
+.btn-platos-peligro {
+    background-color: #9f2228;
+    border: 1px solid #9f2228;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.65rem;
+    padding: 0.55rem 1.2rem;
+}
+
+.btn-platos-peligro:hover {
+    background-color: #821b20;
+    border-color: #821b20;
+    color: #ffffff;
+}
+
+/* Buscador y pestañas de categoría */
+.platos-buscador-grupo {
+    background-color: #ffffff;
+    border: 1px solid #dce5ee;
+    border-radius: 0.7rem;
+    overflow: hidden;
+    min-width: 240px;
+    flex-shrink: 0;
+}
+
+.platos-buscador-grupo .input-group-text,
+.platos-buscador-grupo .form-control {
+    border: none;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.platos-pills {
+    background-color: #e9f0f7;
+    padding: 0.25rem;
+    border-radius: 0.7rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.platos-pill {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #385066;
+    text-decoration: none;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.55rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.platos-pill:hover {
+    color: var(--cornerup-petroleo);
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+.platos-pill.activa {
+    background-color: #ffffff;
+    color: var(--cornerup-petroleo);
+    box-shadow: 0 1px 3px rgba(23, 44, 59, 0.12);
+}
+
+/* Tabla y elementos de fila */
+.platos-tabla thead th {
+    background-color: #eaf1f8;
+    color: #4b6175;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #dce5ee;
+    padding: 0.85rem 1rem;
+}
+
+.platos-tabla tbody td {
+    padding: 0.95rem 1rem;
+    border-bottom: 1px solid #edf2f7;
+    vertical-align: middle;
+}
+
+.platos-tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.platos-icono-caja {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.65rem;
+    background-color: #eaf1f8;
+    color: var(--cornerup-azul);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.platos-badge-categoria {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: #eaf1f8;
+    color: var(--cornerup-azul);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+}
+
+.platos-badge-punto {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background-color: var(--cornerup-azul);
+}
+
+/* Tarjetas de detalle, formulario y eliminación */
+.platos-card {
+    border-radius: 0.9rem;
+    background-color: #ffffff;
+}
+
+.platos-card-header {
+    padding: 1.25rem 1.4rem 1rem;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.platos-card-body {
+    padding: 1.25rem 1.4rem;
+}
+
+.platos-card-footer {
+    padding: 1rem 1.4rem;
+    border-top: 1px solid #edf2f7;
+    background-color: #ffffff;
+    border-bottom-left-radius: 0.9rem;
+    border-bottom-right-radius: 0.9rem;
+}
+
+.platos-nota-card {
+    background-color: #eaf1f8;
+    border: 1px solid #d5e3f0;
+    border-radius: 0.9rem;
+    padding: 1.4rem;
+}
+
+.platos-ficha-fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.platos-ficha-fila:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.platos-ficha-fila:first-child {
+    padding-top: 0;
+}
+
+.platos-alerta-borrado {
+    background-color: #fdf2f2;
+    border: 1px solid #f5c6c8;
+    border-radius: 0.7rem;
+    padding: 0.95rem 1.1rem;
+    color: #9f2228;
+}
+
+.platos-resumen-item {
+    background-color: #eaf1f8;
+    border-radius: 0.75rem;
+    padding: 0.95rem 1.1rem;
+}
+
+/* Interruptor de disponibilidad en la lista de platos */
+.platos-interruptor {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #B42318;
+}
+
+.platos-interruptor.encendido {
+    color: #174A70;
+}
+
+.platos-interruptor-pista {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 46px;
+    height: 26px;
+    border-radius: 13px;
+    background-color: #CED4DA;
+}
+
+.platos-interruptor.encendido .platos-interruptor-pista {
+    background-color: #174A70;
+}
+
+.platos-interruptor-bolita {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.platos-interruptor.encendido .platos-interruptor-bolita {
+    left: 23px;
+}
+
+.platos-interruptor:focus-visible {
+    outline: 2px solid #174A70;
+    outline-offset: 2px;
+    border-radius: 0.4rem;
+}
+
+.platos-fila-pausada td > *:not(form) {
+    opacity: 0.55;
+}
