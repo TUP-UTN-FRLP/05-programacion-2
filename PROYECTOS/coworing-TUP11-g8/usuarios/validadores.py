@@ -1,7 +1,7 @@
 """
 Validadores personalizados para la aplicación usuarios.
 
-Separa las expresiones regulares y validaciones de credenciales administrativas
+Separa las expresiones regulares y validaciones de jerarquía de usuarios
 cumpliendo con los criterios Backend-First de la cátedra.
 """
 
@@ -29,23 +29,6 @@ validador_telefono_usuario = RegexValidator(
     code='telefono_usuario_invalido'
 )
 
-# Validador para legajo administrativo de Staff (Ej: ADM-1001 o SUP-0001)
-validador_legajo_staff = RegexValidator(
-    regex=r'^(ADM|SUP)-\d{4}$',
-    message='El legajo administrativo debe tener el formato ADM-XXXX o SUP-XXXX (4 dígitos).',
-    code='legajo_invalido'
-)
-
-# Validador para código de seguridad de staff
-validador_codigo_staff = RegexValidator(
-    regex=r'^[A-Z0-9\-]{6,30}$',
-    message=(
-        'El código de seguridad de staff debe tener entre 6 y 30 caracteres '
-        'alfanuméricos en mayúsculas o guiones (ej: STAFF-2026).'
-    ),
-    code='codigo_staff_invalido'
-)
-
 
 def validar_jerarquia_creacion(usuario_operador, nivel_objetivo):
     """
@@ -61,12 +44,11 @@ def validar_jerarquia_creacion(usuario_operador, nivel_objetivo):
 
     if usuario_operador.nivel_jerarquia == 1:
         raise ValidationError(
-            'Un Usuario Común (Nivel 1) no posee permisos de administración de usuarios.'
+            'Un Usuario no posee permisos de administración de usuarios.'
         )
 
     if usuario_operador.nivel_jerarquia == 2 and nivel_objetivo >= 2:
         raise ValidationError(
-            'Restricción de Jerarquía: Un Administrador (Nivel 2) solo tiene permitido '
-            'crear o gestionar Usuarios Comunes (Nivel 1). No puede crear ni modificar '
-            'Administradores ni Superadministradores (Nivel 3).'
+            'Restricción de jerarquía: un Administrador solo puede crear o gestionar '
+            'Usuarios. No puede crear ni modificar Administradores ni Superadministradores.'
         )

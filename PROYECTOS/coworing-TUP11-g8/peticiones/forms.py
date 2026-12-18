@@ -6,7 +6,23 @@ from django.db.models import Q
 from django.utils import timezone
 from espacios.models import EspacioTrabajo
 from usuarios.models import CustomUser
+from base.models import ConfiguracionEmpresa
 from .models import Peticion
+from .validadores import validar_horario_dentro_de_atencion
+
+# <input type="date"> solo acepta AAAA-MM-DD; sin esto Django usa el formato
+# local (dd/mm/aaaa) y el navegador muestra el campo vacío al precargarlo.
+FORMATO_FECHA_HTML = '%Y-%m-%d'
+
+MENSAJE_HORA_PASADA = 'La hora de inicio ya pasó para el día de hoy.'
+
+
+def horario_ya_paso(fecha, hora_inicio):
+    """True si la fecha es hoy y la hora de inicio ya pasó (o es anterior a hoy)."""
+    ahora = timezone.localtime()
+    if fecha != ahora.date():
+        return fecha < ahora.date()
+    return hora_inicio <= ahora.time().replace(second=0, microsecond=0)
 
 
 class ReservaEspacioForm(forms.Form):
@@ -14,7 +30,7 @@ class ReservaEspacioForm(forms.Form):
 
     fecha_solicitada = forms.DateField(
         label='Fecha de uso',
-        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control', 'type': 'date'}),
     )
     hora_inicio = forms.TimeField(
         label='Hora de inicio',
@@ -67,6 +83,80 @@ class ReservaEspacioForm(forms.Form):
             )
         return cantidad
 
+    def clean(self):
+        cleaned_data = super().clean()
+        fecha = cleaned_data.get('fecha_solicitada')
+        hora_inicio = cleaned_data.get('hora_inicio')
+        if fecha and hora_inicio and horario_ya_paso(fecha, hora_inicio):
+            self.add_error('hora_inicio', MENSAJE_HORA_PASADA)
+        return cleaned_data
+
+
+class BusquedaEspaciosForm(forms.Form):
+    """
+    Primer paso de la reserva (regla 6 de cátedra): fecha, horario y cantidad
+    de personas. Con estos datos se listan solo los espacios que sirven.
+    """
+
+    fecha_solicitada = forms.DateField(
+        label='Fecha de uso',
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control', 'type': 'date'}),
+    )
+    hora_inicio = forms.TimeField(
+        label='Hora de inicio',
+        widget=forms.TimeInput(format='%H:%M', attrs={'class': 'form-control', 'type': 'time', 'step': 1800}),
+    )
+    horas = forms.IntegerField(
+        label='Duración (horas)',
+        min_value=1,
+        max_value=24,
+        initial=1,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 24}),
+    )
+    cantidad_personas = forms.IntegerField(
+        label='Cantidad de personas',
+        min_value=1,
+        max_value=150,
+        initial=1,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 150}),
+    )
+
+    def clean_fecha_solicitada(self):
+        fecha = self.cleaned_data['fecha_solicitada']
+        if fecha < timezone.localdate():
+            raise ValidationError('La fecha de uso no puede ser anterior a hoy.')
+        return fecha
+
+    def clean(self):
+        cleaned_data = super().clean()
+        fecha = cleaned_data.get('fecha_solicitada')
+        hora_inicio = cleaned_data.get('hora_inicio')
+        horas = cleaned_data.get('horas')
+        if not (fecha and hora_inicio and horas):
+            return cleaned_data
+
+        if horario_ya_paso(fecha, hora_inicio):
+            self.add_error('hora_inicio', MENSAJE_HORA_PASADA)
+            return cleaned_data
+        franja = Peticion(fecha_solicitada=fecha, hora_inicio=hora_inicio, horas=horas)
+        try:
+            validar_horario_dentro_de_atencion(
+                hora_inicio, franja.hora_fin, ConfiguracionEmpresa.vigente()
+            )
+        except ValidationError as exc:
+            self.add_error(None, exc)
+        return cleaned_data
+
+    def buscar(self):
+        """Espacios libres para los datos validados del formulario."""
+        datos = self.cleaned_data
+        return Peticion.buscar_espacios_libres(
+            datos['fecha_solicitada'],
+            datos['hora_inicio'],
+            datos['horas'],
+            datos['cantidad_personas'],
+        )
+
 
 class ReservaAdministrativaForm(forms.Form):
     """Reserva confirmada por Staff a nombre de un Usuario común."""
@@ -74,16 +164,18 @@ class ReservaAdministrativaForm(forms.Form):
     solicitante = forms.ModelChoiceField(
         queryset=CustomUser.objects.none(),
         label='Usuario',
+        empty_label='Seleccione un usuario',
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
     espacio = forms.ModelChoiceField(
         queryset=EspacioTrabajo.objects.none(),
         label='Espacio',
+        empty_label='Seleccione un espacio',
         widget=forms.Select(attrs={'class': 'form-select'}),
     )
     fecha_solicitada = forms.DateField(
         label='Fecha',
-        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control', 'type': 'date'}),
     )
     hora_inicio = forms.TimeField(
         label='Hora de inicio',
@@ -140,69 +232,49 @@ class ReservaAdministrativaForm(forms.Form):
                 'cantidad_personas',
                 f'Este espacio admite hasta {espacio.capacidad} personas.',
             )
+        fecha = cleaned_data.get('fecha_solicitada')
+        hora_inicio = cleaned_data.get('hora_inicio')
+        if fecha and hora_inicio and horario_ya_paso(fecha, hora_inicio):
+            self.add_error('hora_inicio', MENSAJE_HORA_PASADA)
         return cleaned_data
 
 
-class PeticionUsuarioForm(forms.ModelForm):
+class ConsultaUsuarioForm(forms.ModelForm):
     """
-    Formulario disponible en el Panel de Usuario Común (Nivel 1) para generar
-    una nueva petición o consulta dirigida a la administración del coworking.
+    Formulario del panel del Usuario para enviar una consulta a la administración.
+
+    Regla 6 de cátedra: no hay categorías de petición. Las reservas de espacios
+    se piden por su propio flujo (`peticiones:solicitar_reserva`), así que este
+    formulario genera siempre una Consulta, sin espacio ni horario.
     """
 
     class Meta:
         model = Peticion
-        fields = [
-            'tipo',
-            'espacio',
-            'asunto',
-            'fecha_solicitada',
-            'hora_inicio',
-            'horas',
-            'cantidad_personas',
-            'descripcion',
-        ]
+        fields = ['asunto', 'descripcion']
+        labels = {
+            'asunto': 'Asunto',
+            'descripcion': 'Detalle de la consulta',
+        }
         widgets = {
-            'tipo': forms.Select(attrs={'class': 'form-select'}),
-            'espacio': forms.Select(attrs={'class': 'form-select'}),
             'asunto': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: Reserva de Sala de Directorio para presentación trimestral',
-            }),
-            'fecha_solicitada': forms.DateInput(attrs={
-                'class': 'form-control',
-                'type': 'date',
-            }),
-            'hora_inicio': forms.TimeInput(attrs={
-                'class': 'form-control',
-                'type': 'time',
-                'step': 1800,
-            }),
-            'horas': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'min': 1,
-                'max': 24,
-            }),
-            'cantidad_personas': forms.NumberInput(attrs={
-                'class': 'form-control',
-                'min': 1,
-                'max': 150,
+                'placeholder': 'Ej: Planes mensuales para un equipo de 6 personas',
             }),
             'descripcion': forms.Textarea(attrs={
                 'class': 'form-control',
-                'rows': 4,
-                'placeholder': (
-                    'Detalle los requerimientos de su petición o consulta '
-                    '(horario estimado, equipamiento necesario, dudas sobre membresía, etc.)...'
-                ),
+                'rows': 5,
+                'placeholder': 'Escriba su consulta para la administración del coworking.',
             }),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['espacio'].queryset = EspacioTrabajo.objects.filter(disponible=True)
-        self.fields['espacio'].empty_label = '--- Sin espacio específico (Consulta general) ---'
-        self.fields['hora_inicio'].help_text = 'Obligatoria para reservas de un espacio.'
-        self.fields['horas'].help_text = 'Obligatoria para reservas de un espacio.'
+        # Se fija antes de validar: el modelo valida la coherencia según el tipo
+        # y el tipo por defecto del campo es Reserva de espacio.
+        self.instance.tipo = Peticion.TipoPeticion.CONSULTA_GENERAL
+        self.instance.espacio = None
+        self.instance.hora_inicio = None
+        self.instance.horas = None
 
 
 class ResolucionPeticionForm(forms.Form):
@@ -227,6 +299,21 @@ class ResolucionPeticionForm(forms.Form):
     )
 
 
+class RespuestaConsultaForm(forms.Form):
+    """Respuesta de un Administrador o Superadministrador a una consulta de un usuario."""
+
+    respuesta = forms.CharField(
+        label='Respuesta',
+        min_length=5,
+        max_length=1500,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control form-control-sm',
+            'rows': 3,
+            'placeholder': 'Escriba la respuesta para el usuario...',
+        }),
+    )
+
+
 class FiltroPeticionesForm(forms.Form):
     """Filtros del registro de peticiones del Dashboard Administrativo."""
 
@@ -246,12 +333,12 @@ class FiltroPeticionesForm(forms.Form):
     desde = forms.DateField(
         required=False,
         label='Desde',
-        widget=forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
     )
     hasta = forms.DateField(
         required=False,
         label='Hasta',
-        widget=forms.DateInput(attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
+        widget=forms.DateInput(format=FORMATO_FECHA_HTML, attrs={'class': 'form-control form-control-sm', 'type': 'date'}),
     )
     q = forms.CharField(
         required=False,

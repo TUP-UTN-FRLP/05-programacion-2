@@ -14,9 +14,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinLengthValidator, MaxLengthValidator
 from django.db import models
 from .validadores import (
-    validador_codigo_staff,
     validador_dni_argentino,
-    validador_legajo_staff,
     validador_nombre_persona,
     validador_telefono_usuario,
     validar_jerarquia_creacion,
@@ -26,15 +24,17 @@ from .validadores import (
 class CustomUser(AbstractUser):
     """
     Modelo de usuario personalizado del sistema de coworking con validación
-    Backend-First de permisos, credenciales de staff y jerarquía en tres niveles.
+    Backend-First de permisos y jerarquía en tres niveles.
     """
 
     class NivelJerarquia(models.IntegerChoices):
         """Enumeración de niveles jerárquicos del sistema."""
 
-        NIVEL_1_COMUN = 1, 'Nivel 1 - Usuario Común'
-        NIVEL_2_ADMIN = 2, 'Nivel 2 - Administrador'
-        NIVEL_3_SUPERADMIN = 3, 'Nivel 3 - Superadministrador'
+        # Las etiquetas son las que ve la gente (regla 5: sin niveles numéricos
+        # ni "Común"); el número queda solo como valor interno.
+        NIVEL_1_COMUN = 1, 'Usuario'
+        NIVEL_2_ADMIN = 2, 'Administrador'
+        NIVEL_3_SUPERADMIN = 3, 'Superadministrador'
 
     first_name = models.CharField(
         max_length=80,
@@ -73,22 +73,6 @@ class CustomUser(AbstractUser):
         choices=NivelJerarquia.choices,
         default=NivelJerarquia.NIVEL_1_COMUN,
         verbose_name='nivel de jerarquía'
-    )
-    legajo_staff = models.CharField(
-        max_length=12,
-        unique=True,
-        null=True,
-        blank=True,
-        validators=[validador_legajo_staff],
-        verbose_name='legajo administrativo',
-        help_text='Obligatorio para Nivel 2 (ADM-XXXX) y Nivel 3 (SUP-XXXX).'
-    )
-    codigo_seguridad_staff = models.CharField(
-        max_length=30,
-        blank=True,
-        validators=[validador_codigo_staff],
-        verbose_name='código de seguridad de staff',
-        help_text='Credencial adicional requerida en el formulario de acceso administrativo.'
     )
     creado_por = models.ForeignKey(
         'self',
@@ -159,6 +143,35 @@ class CustomUser(AbstractUser):
 
         return False
 
+    @property
+    def tiene_historial(self):
+        """True si el usuario envió o resolvió peticiones (no conviene borrarlo)."""
+        return self.peticiones_realizadas.exists() or self.peticiones_evaluadas.exists()
+
+    def dar_de_baja(self):
+        """
+        Desactiva la cuenta conservando su historial. Las solicitudes que el
+        usuario dejó pendientes se cancelan para que no queden en las bandejas.
+        Retorna la cantidad de solicitudes canceladas.
+        """
+        from django.utils import timezone
+
+        canceladas = 0
+        for peticion in self.peticiones_realizadas.filter(estado='PENDIENTE'):
+            peticion.estado = 'CANCELADA'
+            peticion.observacion_resolucion = 'Cancelada por baja de la cuenta.'
+            peticion.fecha_resolucion = timezone.now()
+            peticion.save()
+            canceladas += 1
+        self.is_active = False
+        self.save(update_fields=['is_active'])
+        return canceladas
+
+    def reactivar(self):
+        """Vuelve a habilitar el acceso de una cuenta dada de baja."""
+        self.is_active = True
+        self.save(update_fields=['is_active'])
+
     def clean(self):
         """
         Valida las reglas de negocio multi-campo y sincroniza los atributos de staff
@@ -166,65 +179,41 @@ class CustomUser(AbstractUser):
         """
         super().clean()
 
-        # Normalizar legajo vacío a None para evitar colisiones de unique con cadenas vacías
-        if self.legajo_staff == '':
-            self.legajo_staff = None
+        # El correo es la credencial de acceso: se guarda en minúsculas y no puede
+        # repetirse aunque difiera solo en mayúsculas (el login no las distingue).
+        if self.email:
+            self.email = self.email.strip().lower()
+            if CustomUser.objects.filter(email__iexact=self.email).exclude(pk=self.pk).exists():
+                raise ValidationError({
+                    'email': 'Ya existe una cuenta registrada con este correo electrónico.'
+                })
 
         # Validar jerarquía del creador si fue asignado
         if self.creado_por_id:
             validar_jerarquia_creacion(self.creado_por, self.nivel_jerarquia)
 
-        # Reglas específicas para Nivel 1 (Usuario Común)
+        # Sincronización de permisos según nivel de jerarquía
         if self.nivel_jerarquia == self.NivelJerarquia.NIVEL_1_COMUN:
             self.is_staff = False
             self.is_superuser = False
-            if self.legajo_staff:
-                raise ValidationError({
-                    'legajo_staff': 'Un Usuario Común (Nivel 1) no debe poseer legajo administrativo.'
-                })
-            if self.codigo_seguridad_staff:
-                raise ValidationError({
-                    'codigo_seguridad_staff': (
-                        'Un Usuario Común (Nivel 1) no debe poseer código de seguridad de staff.'
-                    )
-                })
-
-        # Reglas específicas para Nivel 2 (Administrador)
         elif self.nivel_jerarquia == self.NivelJerarquia.NIVEL_2_ADMIN:
             self.is_staff = True
             self.is_superuser = False
-            if not self.legajo_staff:
-                raise ValidationError({
-                    'legajo_staff': (
-                        'Todo Administrador (Nivel 2) requiere un legajo administrativo '
-                        '(formato ADM-XXXX).'
-                    )
-                })
-            if not self.codigo_seguridad_staff:
-                raise ValidationError({
-                    'codigo_seguridad_staff': (
-                        'Todo Administrador (Nivel 2) requiere un código de seguridad de staff '
-                        'para el formulario de acceso administrativo.'
-                    )
-                })
-
-        # Reglas específicas para Nivel 3 (Superadministrador)
         elif self.nivel_jerarquia == self.NivelJerarquia.NIVEL_3_SUPERADMIN:
             self.is_staff = True
             self.is_superuser = True
-            if not self.legajo_staff:
-                raise ValidationError({
-                    'legajo_staff': (
-                        'Todo Superadministrador (Nivel 3) requiere un legajo administrativo '
-                        '(formato SUP-XXXX o ADM-XXXX).'
-                    )
-                })
-            if not self.codigo_seguridad_staff:
-                raise ValidationError({
-                    'codigo_seguridad_staff': (
-                        'Todo Superadministrador (Nivel 3) requiere un código de seguridad de staff.'
-                    )
-                })
+
+    @classmethod
+    def _dni_libre_para_consola(cls):
+        """
+        DNI provisorio para superusuarios creados con `createsuperuser`, que no
+        pide el DNI. Busca el primero libre desde 10000000 para no chocar con
+        el campo único cuando se crea más de un superusuario.
+        """
+        dni = 10000000
+        while cls.objects.filter(dni=str(dni)).exists():
+            dni += 1
+        return str(dni)
 
     def save(self, *args, **kwargs):
         """
@@ -240,11 +229,7 @@ class CustomUser(AbstractUser):
             if not self.last_name:
                 self.last_name = 'Administrador'
             if not self.dni:
-                self.dni = '10000000'
-            if not self.legajo_staff:
-                self.legajo_staff = 'SUP-0001'
-            if not self.codigo_seguridad_staff:
-                self.codigo_seguridad_staff = 'SUPER-UTN-2026'
+                self.dni = self._dni_libre_para_consola()
 
         self.full_clean()
         super().save(*args, **kwargs)

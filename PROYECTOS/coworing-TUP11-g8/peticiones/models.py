@@ -35,13 +35,13 @@ class Peticion(models.Model):
     """
 
     class TipoPeticion(models.TextChoices):
-        """Categorías de petición o consulta disponibles para el usuario."""
+        """
+        Regla 6 de cátedra: sin categorías de petición. Una petición es una
+        reserva directa de un espacio o una consulta general a la administración.
+        """
 
-        RESERVA_ESPACIO = 'RESERVA_ESPACIO', 'Solicitud de Reserva de Espacio'
-        MEMBRESIA_MENSUAL = 'MEMBRESIA_MENSUAL', 'Consulta por Plan / Membresía Mensual'
-        EQUIPAMIENTO_SOPORTE = 'EQUIPAMIENTO_SOPORTE', 'Requerimiento Técnico o Equipamiento'
-        EVENTO_CORPORATIVO = 'EVENTO_CORPORATIVO', 'Organización de Evento / Jornada'
-        CONSULTA_GENERAL = 'CONSULTA_GENERAL', 'Consulta Administrativa General'
+        RESERVA_ESPACIO = 'RESERVA_ESPACIO', 'Reserva de espacio'
+        CONSULTA_GENERAL = 'CONSULTA_GENERAL', 'Consulta'
 
     class EstadoPeticion(models.TextChoices):
         """Estados del ciclo de vida de la petición."""
@@ -50,6 +50,7 @@ class Peticion(models.Model):
         ACEPTADA = 'ACEPTADA', 'Aceptada'
         DENEGADA = 'DENEGADA', 'Denegada'
         CANCELADA = 'CANCELADA', 'Cancelada por el usuario'
+        RESPONDIDA = 'RESPONDIDA', 'Respondida'
 
     solicitante = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -69,7 +70,7 @@ class Peticion(models.Model):
         max_length=25,
         choices=TipoPeticion.choices,
         default=TipoPeticion.RESERVA_ESPACIO,
-        verbose_name='categoría de petición'
+        verbose_name='tipo de petición'
     )
     asunto = models.CharField(
         max_length=120,
@@ -126,6 +127,11 @@ class Peticion(models.Model):
         validators=[MaxLengthValidator(300)],
         verbose_name='observación o motivo de resolución'
     )
+    respuesta = models.TextField(
+        blank=True,
+        validators=[MaxLengthValidator(1500)],
+        verbose_name='respuesta de la administración a la consulta'
+    )
     fecha_creacion = models.DateTimeField(
         auto_now_add=True,
         verbose_name='fecha de envío'
@@ -161,6 +167,16 @@ class Peticion(models.Model):
         return fin.time()
 
     @property
+    def esta_vencida(self):
+        """True si es una reserva con horario cuyo inicio ya pasó."""
+        if not self.es_reserva_con_horario:
+            return False
+        ahora = timezone.localtime()
+        if self.fecha_solicitada != ahora.date():
+            return self.fecha_solicitada < ahora.date()
+        return self.hora_inicio <= ahora.time()
+
+    @property
     def precio_estimado(self):
         """Tarifa por hora del espacio multiplicada por la duración reservada."""
         if self.espacio_id and self.horas:
@@ -189,6 +205,73 @@ class Peticion(models.Model):
             horas__isnull=False,
         ).exclude(pk=self.pk).select_related('espacio')
         return [otra for otra in candidatas if self.se_superpone_con(otra)]
+
+    @classmethod
+    def reservas_futuras_activas(cls, **filtros):
+        """Reservas con horario, aceptadas o pendientes, de hoy en adelante."""
+        return cls.objects.filter(
+            tipo=cls.TipoPeticion.RESERVA_ESPACIO,
+            estado__in=(cls.EstadoPeticion.ACEPTADA, cls.EstadoPeticion.PENDIENTE),
+            fecha_solicitada__gte=timezone.localdate(),
+            hora_inicio__isnull=False,
+            horas__isnull=False,
+            **filtros,
+        ).select_related('espacio')
+
+    @classmethod
+    def reservas_fuera_de_horario(cls, apertura, cierre):
+        """Reservas futuras activas que no entran en el horario de atención indicado."""
+        return [
+            reserva for reserva in cls.reservas_futuras_activas()
+            if reserva.hora_inicio < apertura
+            or reserva.hora_fin is None
+            or reserva.hora_fin > cierre
+        ]
+
+    @classmethod
+    def buscar_espacios_libres(cls, fecha, hora_inicio, horas, cantidad_personas):
+        """
+        Regla 6 de cátedra: a partir de la fecha, el horario y la cantidad de
+        personas, devuelve los espacios habilitados con capacidad suficiente que
+        no tienen una reserva ACEPTADA superpuesta en esa franja.
+
+        Retorna una lista de diccionarios con el espacio, el precio estimado y
+        cuántas solicitudes pendientes compiten por la misma franja.
+        """
+        espacios = list(EspacioTrabajo.objects.filter(
+            disponible=True,
+            capacidad__gte=cantidad_personas,
+        ).order_by('capacidad', 'tarifa_hora', 'codigo'))
+
+        # Una sola consulta con todas las reservas activas del día (evita N+1)
+        reservas_del_dia = cls.objects.filter(
+            espacio__in=espacios,
+            fecha_solicitada=fecha,
+            estado__in=(cls.EstadoPeticion.ACEPTADA, cls.EstadoPeticion.PENDIENTE),
+            hora_inicio__isnull=False,
+            horas__isnull=False,
+        )
+        por_espacio = {}
+        for reserva in reservas_del_dia:
+            por_espacio.setdefault(reserva.espacio_id, []).append(reserva)
+
+        resultados = []
+        for espacio in espacios:
+            buscada = cls(
+                espacio=espacio,
+                fecha_solicitada=fecha,
+                hora_inicio=hora_inicio,
+                horas=horas,
+            )
+            superpuestas = [r for r in por_espacio.get(espacio.pk, []) if buscada.se_superpone_con(r)]
+            if any(r.estado == cls.EstadoPeticion.ACEPTADA for r in superpuestas):
+                continue
+            resultados.append({
+                'espacio': espacio,
+                'precio_estimado': espacio.tarifa_hora * Decimal(horas),
+                'pendientes': len(superpuestas),
+            })
+        return resultados
 
     def _validar_reserva(self):
         """Reglas de negocio propias de las reservas de espacios con horario."""
@@ -252,10 +335,26 @@ class Peticion(models.Model):
         """
         super().clean()
 
+        if self.tipo == self.TipoPeticion.RESERVA_ESPACIO and not self.espacio_id:
+            raise ValidationError({'espacio': 'Una reserva debe indicar el espacio a reservar.'})
+        if self.tipo == self.TipoPeticion.CONSULTA_GENERAL and (self.hora_inicio or self.horas):
+            raise ValidationError(
+                'Una consulta no lleva horario: para ocupar un espacio, solicite una reserva.'
+            )
+
         validar_cupo_espacio(self.espacio, self.cantidad_personas)
         self._validar_reserva()
 
-        if self.estado in (self.EstadoPeticion.ACEPTADA, self.EstadoPeticion.DENEGADA):
+        es_consulta = self.tipo == self.TipoPeticion.CONSULTA_GENERAL
+        if self.estado == self.EstadoPeticion.RESPONDIDA:
+            if not es_consulta:
+                raise ValidationError('Solo las consultas pueden quedar en estado Respondida.')
+            if not self.respuesta.strip():
+                raise ValidationError({'respuesta': 'Una consulta respondida debe tener la respuesta.'})
+            validar_evaluador_autorizado(self.evaluado_por)
+            if not self.fecha_resolucion:
+                self.fecha_resolucion = timezone.now()
+        elif self.estado in (self.EstadoPeticion.ACEPTADA, self.EstadoPeticion.DENEGADA):
             validar_evaluador_autorizado(self.evaluado_por)
             if not self.fecha_resolucion:
                 self.fecha_resolucion = timezone.now()
@@ -277,6 +376,15 @@ class Peticion(models.Model):
             )
         if nuevo_estado not in (self.EstadoPeticion.ACEPTADA, self.EstadoPeticion.DENEGADA):
             raise ValidationError('El estado de resolución debe ser ACEPTADA o DENEGADA.')
+        if self.tipo == self.TipoPeticion.CONSULTA_GENERAL:
+            raise ValidationError(
+                'Las consultas no se aceptan ni se deniegan: respóndalas desde la bandeja de consultas.'
+            )
+        if nuevo_estado == self.EstadoPeticion.ACEPTADA and self.esta_vencida:
+            raise ValidationError(
+                'La reserva no puede aceptarse porque su horario de inicio ya pasó. '
+                'Puede denegarla para cerrarla.'
+            )
 
         self.evaluado_por = operador_staff
         self.estado = nuevo_estado
@@ -295,6 +403,35 @@ class Peticion(models.Model):
             self.fecha_resolucion = None
             raise
 
+    def responder(self, operador_staff, texto):
+        """
+        Método de dominio para que un Administrador (Nivel 2) o Superadministrador
+        (Nivel 3) responda una consulta PENDIENTE. La respuesta queda visible en
+        el panel del usuario.
+        """
+        if self.tipo != self.TipoPeticion.CONSULTA_GENERAL:
+            raise ValidationError('Solo las consultas se responden; las reservas se aceptan o deniegan.')
+        if self.estado != self.EstadoPeticion.PENDIENTE:
+            raise ValidationError(
+                f'La consulta ya fue cerrada ({self.get_estado_display()}) y no puede volver a responderse.'
+            )
+        texto = (texto or '').strip()
+        if len(texto) < 5:
+            raise ValidationError({'respuesta': 'Escriba una respuesta de al menos 5 caracteres.'})
+
+        self.evaluado_por = operador_staff
+        self.estado = self.EstadoPeticion.RESPONDIDA
+        self.respuesta = texto
+        self.fecha_resolucion = timezone.now()
+        try:
+            self.save()
+        except ValidationError:
+            self.estado = self.EstadoPeticion.PENDIENTE
+            self.evaluado_por = None
+            self.respuesta = ''
+            self.fecha_resolucion = None
+            raise
+
     def cancelar(self, usuario):
         """Permite al solicitante retirar su petición mientras siga PENDIENTE."""
         if usuario.pk != self.solicitante_id:
@@ -307,6 +444,54 @@ class Peticion(models.Model):
         self.observacion_resolucion = 'Cancelada por el usuario.'
         self.fecha_resolucion = timezone.now()
         self.save()
+
+    CAMPOS_EDITABLES_RESERVA = (
+        'fecha_solicitada',
+        'hora_inicio',
+        'horas',
+        'cantidad_personas',
+        'descripcion',
+    )
+
+    @property
+    def puede_editarse(self):
+        """True si es una reserva de espacio que sigue pendiente de revisión."""
+        return self.estado == self.EstadoPeticion.PENDIENTE and self.es_reserva_con_horario
+
+    def editar(self, usuario, **datos):
+        """
+        Permite al solicitante modificar una reserva propia mientras siga PENDIENTE.
+
+        Solo cambia fecha, horario, duración, personas y detalle; el espacio se
+        mantiene (para otro espacio corresponde una nueva solicitud). Vuelve a
+        aplicar todas las validaciones de la reserva: horario futuro, horario de
+        atención, capacidad y superposición con reservas aceptadas.
+        """
+        if usuario.pk != self.solicitante_id:
+            raise ValidationError('Solo el solicitante puede modificar esta reserva.')
+        if not self.puede_editarse:
+            raise ValidationError(
+                'Solo pueden modificarse reservas de espacio que siguen pendientes de revisión.'
+            )
+        campos_invalidos = set(datos) - set(self.CAMPOS_EDITABLES_RESERVA)
+        if campos_invalidos:
+            raise ValidationError(f'Campos no editables: {", ".join(sorted(campos_invalidos))}.')
+
+        originales = {campo: getattr(self, campo) for campo in datos}
+        for campo, valor in datos.items():
+            setattr(self, campo, valor)
+        try:
+            if not (self.hora_inicio and self.horas):
+                raise ValidationError('Indique la hora de inicio y la duración de la reserva.')
+            if self.esta_vencida:
+                raise ValidationError({
+                    'hora_inicio': 'El nuevo horario de la reserva ya pasó. Elija uno futuro.'
+                })
+            self.save()
+        except ValidationError:
+            for campo, valor in originales.items():
+                setattr(self, campo, valor)
+            raise
 
     def save(self, *args, **kwargs):
         """Garantiza la ejecución de self.full_clean() antes de guardar en la BD."""

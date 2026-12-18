@@ -38,14 +38,14 @@ class Command(BaseCommand):
         empresa, _ = ConfiguracionEmpresa.objects.update_or_create(
             cuit='30-71549821-9',
             defaults={
-                'nombre_comercial': 'NexoWork Hub La Plata',
-                'razon_social': 'NexoWork Espacios Profesionales S.A.',
+                'nombre_comercial': 'MiOfi La Plata',
+                'razon_social': 'MiOfi Espacios Profesionales S.A.',
                 'eslogan_bienvenida': (
                     'Impulsamos el trabajo colaborativo, la innovación profesional '
                     'y el crecimiento empresarial en el corazón de La Plata.'
                 ),
                 'descripcion_institucional': (
-                    'NexoWork Espacios Profesionales S.A. es una empresa dedicada al diseño '
+                    'MiOfi Espacios Profesionales S.A. es una empresa dedicada al diseño '
                     'y gestión integral de ecosistemas de coworking para profesionales '
                     'independientes, estudios técnicos, startups y equipos corporativos. '
                     'Contamos con más de 1.400 m² distribuidos en cuatro niveles con '
@@ -54,7 +54,7 @@ class Command(BaseCommand):
                 ),
                 'direccion_sede': 'Av. 7 N° 842 entre 48 y 49, La Plata, Provincia de Buenos Aires',
                 'telefono_contacto': '+54 221 425-8900',
-                'email_institucional': 'administracion@nexowork.com.ar',
+                'email_institucional': 'administracion@miofi.com.ar',
                 'hora_apertura': time(8, 0),
                 'hora_cierre': time(20, 0),
                 'activa': True,
@@ -116,13 +116,11 @@ class Command(BaseCommand):
             datos={
                 'first_name': 'Martín',
                 'last_name': 'Echeverría',
-                'email': 'martin.echeverria@nexowork.com.ar',
+                'email': 'martin.echeverria@miofi.com.ar',
                 'dni': '26845120',
                 'telefono': '+54 221 501-0001',
-                'empresa_o_profesion': 'Dirección General NexoWork S.A.',
+                'empresa_o_profesion': 'Dirección General MiOfi S.A.',
                 'nivel_jerarquia': CustomUser.NivelJerarquia.NIVEL_3_SUPERADMIN,
-                'legajo_staff': 'SUP-0001',
-                'codigo_seguridad_staff': 'SUPER-UTN-2026',
             },
         )
 
@@ -133,13 +131,11 @@ class Command(BaseCommand):
             datos={
                 'first_name': 'Lucía',
                 'last_name': 'Fernández',
-                'email': 'lucia.fernandez@nexowork.com.ar',
+                'email': 'lucia.fernandez@miofi.com.ar',
                 'dni': '33910450',
                 'telefono': '+54 221 502-0002',
                 'empresa_o_profesion': 'Coordinación Operativa de Sede',
                 'nivel_jerarquia': CustomUser.NivelJerarquia.NIVEL_2_ADMIN,
-                'legajo_staff': 'ADM-1001',
-                'codigo_seguridad_staff': 'STAFF-2026',
                 'creado_por': superadmin,
             },
         )
@@ -194,8 +190,7 @@ class Command(BaseCommand):
             )
             Peticion.objects.create(
                 solicitante=usuario2,
-                espacio=espacios_creados['OFI-B02'],
-                tipo=Peticion.TipoPeticion.MEMBRESIA_MENSUAL,
+                tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
                 asunto='Consulta por membresía corporativa para 6 arquitectos',
                 descripcion=(
                     'Quisiéramos conocer el arancel mensual bonificado para ocupar la Oficina '
@@ -206,8 +201,7 @@ class Command(BaseCommand):
             )
             peticion_aprobada = Peticion.objects.create(
                 solicitante=usuario1,
-                espacio=espacios_creados['BOX-A01'],
-                tipo=Peticion.TipoPeticion.EQUIPAMIENTO_SOPORTE,
+                tipo=Peticion.TipoPeticion.CONSULTA_GENERAL,
                 asunto='Habilitación de monitor externo HDMI en puesto flex',
                 descripcion=(
                     'Necesito conectar una segunda pantalla durante la jornada del jueves '
@@ -215,10 +209,9 @@ class Command(BaseCommand):
                 ),
                 cantidad_personas=1,
             )
-            peticion_aprobada.resolver(
-                operador_staff=admin_sede,
-                nuevo_estado=Peticion.EstadoPeticion.ACEPTADA,
-                observacion='Monitor 27 pulgadas asignado en recepción para el puesto A01.',
+            peticion_aprobada.responder(
+                admin_sede,
+                'Monitor 27 pulgadas asignado en recepción para el puesto A01.',
             )
 
         self.stdout.write(self.style.SUCCESS(

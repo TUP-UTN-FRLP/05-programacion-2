@@ -13,9 +13,10 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
-from peticiones.forms import PeticionUsuarioForm
+from peticiones.forms import ConsultaUsuarioForm
 from peticiones.models import Peticion
 from .decorators import requiere_nivel_administrador, requiere_usuario_autenticado
 from .forms import (
@@ -144,30 +145,28 @@ def panel_usuario(request):
         return redireccion_post_login(request)
 
     if request.method == 'POST':
-        form_peticion = PeticionUsuarioForm(request.POST)
-        if form_peticion.is_valid():
-            nueva_peticion = form_peticion.save(commit=False)
-            nueva_peticion.solicitante = request.user
-            nueva_peticion.save()
+        form_consulta = ConsultaUsuarioForm(request.POST)
+        form_consulta.instance.solicitante = request.user
+        if form_consulta.is_valid():
+            nueva_consulta = form_consulta.save()
             messages.success(
                 request,
-                f'Su petición "{nueva_peticion.asunto}" fue registrada correctamente '
-                f'y se encuentra PENDIENTE de evaluación administrativa.'
+                f'Su consulta "{nueva_consulta.asunto}" fue enviada a la administración.'
             )
             return redirect('usuarios:panel_usuario')
         messages.error(
             request,
-            'Revise los campos del formulario antes de enviar su petición.'
+            'Revise los campos del formulario antes de enviar su consulta.'
         )
     else:
-        form_peticion = PeticionUsuarioForm()
+        form_consulta = ConsultaUsuarioForm()
 
     mis_peticiones = Peticion.objects.filter(
         solicitante=request.user
     ).select_related('espacio', 'evaluado_por')
 
     contexto = {
-        'form_peticion': form_peticion,
+        'form_consulta': form_consulta,
         'mis_peticiones': mis_peticiones,
     }
     return render(request, 'usuarios/panel_usuario.html', contexto)
@@ -193,8 +192,10 @@ def crear_usuario_jerarquico(request):
         )
     else:
         for campo, errores in form.errors.items():
+            etiqueta = str(form.fields[campo].label) if campo in form.fields else 'Alta de usuario'
+            etiqueta = etiqueta[:1].upper() + etiqueta[1:]
             for error in errores:
-                messages.error(request, f'Error en alta de usuario ({campo}): {error}')
+                messages.error(request, f'{etiqueta}: {error}')
 
     return redireccion_post_login(request)
 
@@ -219,43 +220,70 @@ def eliminar_usuario_jerarquico(request, usuario_id):
         )
         return redireccion_post_login(request)
 
+    # Se borra físicamente solo a un Usuario sin historial; al resto se lo da de baja
+    conservar = usuario_objetivo.es_administrador or usuario_objetivo.tiene_historial
+
     if request.method == 'POST':
-        nombre_eliminado = f'{usuario_objetivo.get_full_name()} ({usuario_objetivo.username})'
-        rol_eliminado = _obtener_etiqueta_rol(usuario_objetivo)
-        if usuario_objetivo.es_administrador:
-            usuario_objetivo.is_active = False
-            usuario_objetivo.save(update_fields=['is_active'])
+        nombre = f'{usuario_objetivo.get_full_name()} ({usuario_objetivo.username})'
+        rol = _obtener_etiqueta_rol(usuario_objetivo)
+        if conservar:
+            canceladas = usuario_objetivo.dar_de_baja()
+            detalle = (
+                f' Se cancelaron {canceladas} solicitud(es) pendiente(s).' if canceladas else ''
+            )
             messages.success(
                 request,
-                f'La cuenta de {nombre_eliminado} [{rol_eliminado}] fue desactivada. '
-                'Se conservó su historial administrativo.'
+                f'La cuenta de {nombre} [{rol}] fue dada de baja y se conservó su historial.'
+                f'{detalle} Puede reactivarla desde el gestor de usuarios.'
             )
         else:
             try:
-                usuario_objetivo.peticiones_realizadas.all().delete()
                 usuario_objetivo.delete()
-                messages.success(
-                    request,
-                    f'El usuario {nombre_eliminado} [{rol_eliminado}] fue eliminado correctamente.'
-                )
             except ProtectedError:
                 messages.error(
                     request,
-                    f'No es posible eliminar físicamente a {nombre_eliminado} porque posee '
-                    'registros históricos protegidos.',
+                    f'No es posible eliminar a {nombre} porque posee registros históricos.',
                 )
+            else:
+                messages.success(request, f'El usuario {nombre} [{rol}] fue eliminado.')
         return redireccion_post_login(request)
 
     contexto = {
         'usuario_objetivo': usuario_objetivo,
-        'accion': 'desactivar' if usuario_objetivo.es_administrador else 'eliminar',
+        'accion': 'desactivar' if conservar else 'eliminar',
     }
     return render(request, 'usuarios/confirmar_eliminar_usuario.html', contexto)
 
 
-@require_http_methods(['POST', 'GET'])
+@requiere_nivel_administrador
+@require_http_methods(['POST'])
+def reactivar_usuario(request, usuario_id):
+    """Vuelve a habilitar una cuenta dada de baja, respetando la jerarquía."""
+    usuario_objetivo = get_object_or_404(CustomUser, pk=usuario_id, is_active=False)
+    if not request.user.puede_gestionar_usuario(usuario_objetivo):
+        messages.error(
+            request,
+            f'Su rol ({_obtener_etiqueta_rol(request.user)}) no puede reactivar a '
+            f'"{usuario_objetivo.username}" ({_obtener_etiqueta_rol(usuario_objetivo)}).'
+        )
+    else:
+        usuario_objetivo.reactivar()
+        messages.success(
+            request,
+            f'La cuenta de {usuario_objetivo.get_full_name()} ({usuario_objetivo.username}) '
+            'fue reactivada.'
+        )
+    return redirect(f"{reverse('usuarios:redireccion_post_login')}#buscar-usuarios")
+
+
+@require_http_methods(['POST'])
 def cerrar_sesion(request):
-    """Cierra la sesión activa del usuario y redirige a la Landing Page pública."""
+    """
+    Cierra la sesión activa del usuario y redirige a la Landing Page pública.
+
+    Solo acepta POST (con token CSRF) para que un enlace externo no pueda
+    cerrar la sesión del usuario sin su intención.
+    """
     if request.user.is_authenticated:
         logout(request)
         messages.info(request, 'Ha cerrado su sesión en el sistema de coworking.')
