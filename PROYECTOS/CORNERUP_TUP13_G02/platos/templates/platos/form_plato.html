@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}{% if es_edicion %}Editar plato{% else %}Nuevo plato{% endif %} - CornerUp!{% endblock %}
+
+{% block contenido %}
+<link rel="stylesheet" href="{% static 'platos/css/platos.css' %}">
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <nav class="platos-breadcrumb mb-1" aria-label="Ruta de navegación">
+            Operación &rsaquo; <a href="{% url 'platos:lista' %}">Platos</a> &rsaquo; {% if es_edicion %}Editar plato{% else %}Nuevo plato{% endif %}
+        </nav>
+        <h1 class="panel-titulo fw-bold mb-1">
+            {% if es_edicion %}Editar plato{% else %}Nuevo plato{% endif %}
+        </h1>
+        <p class="platos-subtitulo mb-0">
+            {% if es_edicion %}
+                Modificá los datos de {{ plato.nombre }}.
+            {% else %}
+                Sumá un plato al menú.
+            {% endif %}
+        </p>
+    </div>
+    <div>
+        {% if es_edicion %}
+            <a href="{% url 'platos:detalle' plato.id %}" class="btn btn-platos-secundario">Volver</a>
+        {% else %}
+            <a href="{% url 'platos:lista' %}" class="btn btn-platos-secundario">Volver</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <form method="post" novalidate class="card platos-card">
+            {% csrf_token %}
+
+            <div class="platos-card-header">
+                <h2 class="h5 fw-bold mb-1">Datos del plato</h2>
+                <p class="small text-muted mb-0">Completá los campos para guardar el plato.</p>
+            </div>
+
+            <div class="platos-card-body">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger mb-3" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="{{ form.nombre.id_for_label }}" class="form-label fw-semibold">
+                        {{ form.nombre.label }}
+                    </label>
+                    {{ form.nombre }}
+                    {% for error in form.nombre.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label for="{{ form.categoria.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.categoria.label }}
+                        </label>
+                        {{ form.categoria }}
+                        {% for error in form.categoria.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="{{ form.precio.id_for_label }}" class="form-label fw-semibold">
+                            {{ form.precio.label }}
+                        </label>
+                        {{ form.precio }}
+                        {% if form.precio.help_text %}
+                            <div class="form-text">{{ form.precio.help_text }}</div>
+                        {% endif %}
+                        {% for error in form.precio.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.descripcion.id_for_label }}" class="form-label fw-semibold">
+                        {{ form.descripcion.label }}
+                    </label>
+                    {{ form.descripcion }}
+                    {% for error in form.descripcion.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.acompanamiento_incluido.id_for_label }}" class="form-label fw-semibold">
+                        {{ form.acompanamiento_incluido.label }}
+                    </label>
+                    {{ form.acompanamiento_incluido }}
+                    {% for error in form.acompanamiento_incluido.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-check">
+                    {{ form.activo }}
+                    <label for="{{ form.activo.id_for_label }}" class="form-check-label fw-semibold">
+                        {{ form.activo.label }}
+                    </label>
+                    {% for error in form.activo.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="platos-card-footer d-flex justify-content-end gap-2">
+                {% if es_edicion %}
+                    <a href="{% url 'platos:detalle' plato.id %}" class="btn btn-platos-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-platos-primario">Guardar cambios</button>
+                {% else %}
+                    <a href="{% url 'platos:lista' %}" class="btn btn-platos-secundario">Cancelar</a>
+                    <button type="submit" class="btn btn-platos-primario">Crear plato</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="platos-nota-card">
+            <span class="platos-icono-caja" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 4v2"></path>
+                    <path d="M10 4h4"></path>
+                    <path d="M4 16a8 8 0 0 1 16 0"></path>
+                    <line x1="2" y1="16" x2="22" y2="16"></line>
+                    <line x1="4" y1="19" x2="20" y2="19"></line>
+                </svg>
+            </span>
+            <h2 class="h6 fw-bold mt-3 mb-2">Mantené el menú ordenado</h2>
+            <p class="small text-muted mb-0">
+                Asigná una categoría clara para que el equipo encuentre el plato rápido.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

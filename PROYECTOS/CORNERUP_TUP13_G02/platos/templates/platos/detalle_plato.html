@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}{{ plato.nombre }} - CornerUp!{% endblock %}
+
+{% block contenido %}
+<link rel="stylesheet" href="{% static 'platos/css/platos.css' %}">
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <nav class="platos-breadcrumb mb-1" aria-label="Ruta de navegación">
+            Operación &rsaquo; <a href="{% url 'platos:lista' %}">Platos</a> &rsaquo; {{ plato.nombre }}
+        </nav>
+        <h1 class="panel-titulo fw-bold mb-1">{{ plato.nombre }}</h1>
+        <p class="platos-subtitulo mb-0">Consultá la categoría, el precio y la disponibilidad de este plato.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'platos:lista' %}" class="btn btn-platos-secundario">
+            Volver
+        </a>
+        <a href="{% url 'platos:editar' plato.id %}" class="btn btn-platos-primario">
+            Editar plato
+        </a>
+        <a href="{% url 'platos:eliminar' plato.id %}" class="btn btn-platos-peligro-outline">
+            Eliminar
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="card platos-card">
+            <div class="platos-card-header">
+                <h2 class="h5 fw-bold mb-1">Ficha del plato</h2>
+                <p class="small text-muted mb-0">Información que figura en el menú.</p>
+            </div>
+            <div class="platos-card-body">
+                <div class="platos-ficha-fila">
+                    <span class="text-muted">Nombre</span>
+                    <span class="fw-bold text-end">{{ plato.nombre }}</span>
+                </div>
+                <div class="platos-ficha-fila">
+                    <span class="text-muted">Categoría</span>
+                    <span class="fw-bold text-end">{{ plato.get_categoria_display }}</span>
+                </div>
+                <div class="platos-ficha-fila">
+                    <span class="text-muted">Precio</span>
+                    <span class="fw-bold text-end">{% if plato.precio is None %}Pendiente{% else %}$ {{ plato.precio }}{% endif %}</span>
+                </div>
+                <div class="platos-ficha-fila">
+                    <span class="text-muted">Disponibilidad</span>
+                    <span class="text-end">
+                        {% if plato.activo %}
+                            <span class="badge bg-success-subtle text-success">Disponible</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">No disponible</span>
+                        {% endif %}
+                    </span>
+                </div>
+                {% if plato.descripcion %}
+                    <div class="platos-ficha-fila">
+                        <span class="text-muted">Descripción</span>
+                        <span class="fw-semibold text-end" style="max-width: 65%;">{{ plato.descripcion }}</span>
+                    </div>
+                {% endif %}
+                {% if plato.acompanamiento_incluido %}
+                    <div class="platos-ficha-fila">
+                        <span class="text-muted">Acompañamiento incluido</span>
+                        <span class="fw-semibold text-end">{{ plato.acompanamiento_incluido }}</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="platos-nota-card">
+            <span class="platos-icono-caja" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 4v2"></path>
+                    <path d="M10 4h4"></path>
+                    <path d="M4 16a8 8 0 0 1 16 0"></path>
+                    <line x1="2" y1="16" x2="22" y2="16"></line>
+                    <line x1="4" y1="19" x2="20" y2="19"></line>
+                </svg>
+            </span>
+            <h2 class="h6 fw-bold mt-3 mb-2">Menú del restaurante</h2>
+            <p class="small text-muted mb-0">
+                El nombre del plato es el que se muestra al seleccionarlo en un nuevo pedido.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

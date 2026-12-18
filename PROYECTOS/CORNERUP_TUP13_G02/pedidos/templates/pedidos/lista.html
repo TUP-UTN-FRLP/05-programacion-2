@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Pedidos en cocina | CornerUp!{% endblock %}
+
+{% block contenido %}
+<link rel="stylesheet" href="{% static 'pedidos/cocina.css' %}">
+<a class="d-inline-block mb-3" href="{% url 'mesas:plano' %}">← Volver al salón</a>
+
+<h1 class="panel-titulo fw-bold mb-3">Pedidos en cocina</h1>
+
+<nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filtrar por estado">
+    <a class="btn btn-sm {% if not estado_elegido %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'pedidos:lista' %}">En curso <span class="cocina-cuenta">{{ en_curso }}</span></a>
+    {% for valor, etiqueta, mesas in estados %}
+        <a class="btn btn-sm {% if estado_elegido == valor %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'pedidos:lista' %}?estado={{ valor }}">{% if valor == 'entregado' %}Entregados{% else %}{{ etiqueta }} <span class="cocina-cuenta">{{ mesas }}</span>{% endif %}</a>
+    {% endfor %}
+</nav>
+
+{% if tarjetas %}
+<div class="cocina-tarjetas">
+    {% for tarjeta in tarjetas %}
+        <article class="card cocina-tarjeta cocina-tarjeta--{{ tarjeta.estado_principal }}" aria-label="{{ tarjeta.mesa }}">
+            <header class="cocina-tarjeta-encabezado">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <h2 class="h3 fw-bold mb-0">{{ tarjeta.mesa }}</h2>
+                    <span class="cocina-demora cocina-demora--{{ tarjeta.demora }}">{{ tarjeta.minutos }} min</span>
+                </div>
+                <p class="small text-secondary mb-0">
+                    Desde las {{ tarjeta.desde|time:"H:i" }}
+                    {% if tarjeta.actual %}· <a href="{% url 'pedidos:cuenta' %}?mesa={{ tarjeta.mesa.pk }}">Ver cuenta actual</a>{% endif %}
+                </p>
+            </header>
+            {% if tarjeta.alergia %}
+                <p class="cocina-alergia mb-0">⚠ ALERGIA en esta mesa: revisá cada plato</p>
+            {% endif %}
+            {% for grupo in tarjeta.grupos %}
+                <section class="cocina-grupo">
+                    {% if tarjeta.varios_estados %}
+                        <h3 class="cocina-grupo-titulo cocina-grupo-titulo--{{ grupo.estado }}">{{ grupo.etiqueta }}</h3>
+                    {% endif %}
+                    <ul class="list-unstyled mb-0">
+                        {% for pedido in grupo.pedidos %}
+                            <li class="cocina-linea">
+                                <span class="cocina-cantidad cocina-cantidad--{{ grupo.estado }}">{{ pedido.cantidad }}x</span>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex justify-content-between gap-2">
+                                        <strong>{{ pedido.plato }}</strong>
+                                        <a class="small" href="{% url 'pedidos:detalle' pedido.pk %}">Ver</a>
+                                    </div>
+                                    {% include 'pedidos/_indicaciones.html' %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if grupo.estado != 'entregado' %}
+                        <form method="post" action="{% url 'pedidos:avanzar_grupo' %}" class="mt-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="desde" value="{{ grupo.estado }}">
+                            {% for pedido in grupo.pedidos %}<input type="hidden" name="pedidos" value="{{ pedido.pk }}">{% endfor %}
+                            <button type="submit" class="btn btn-lg w-100 cocina-boton cocina-boton--{{ grupo.estado }}">
+                                {% if grupo.estado == 'pendiente' %}Pasar a preparación →{% elif grupo.estado == 'en_preparacion' %}✓ Marcar listo{% else %}Entregar{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </section>
+            {% endfor %}
+        </article>
+    {% endfor %}
+</div>
+{% else %}
+    <p class="text-secondary">No hay pedidos para mostrar.</p>
+{% endif %}
+{% endblock %}

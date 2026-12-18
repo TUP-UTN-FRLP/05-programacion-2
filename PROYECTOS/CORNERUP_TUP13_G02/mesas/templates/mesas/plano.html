@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Salón | CornerUp!{% endblock %}
+
+{% block contenido %}
+<link rel="stylesheet" href="{% static 'mesas/plano.css' %}?v=2">
+
+<div class="plano-pagina">
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        {% if modo == 'armar' %}
+            <p class="text-uppercase small fw-semibold text-secondary mb-1">Antes del servicio · Armado</p>
+            <h1 class="panel-titulo fw-bold mb-1">Salón</h1>
+            <p class="text-secondary mb-0">Armá el plano de tu local: mesas, entrada, barra y todo lo que tenga.</p>
+        {% else %}
+            <p class="text-uppercase small fw-semibold text-secondary mb-1">Servicio</p>
+            <h1 class="panel-titulo fw-bold mb-1">Salón</h1>
+            <p class="text-secondary mb-0">Tocá una mesa libre para ubicar a los clientes que llegan.</p>
+        {% endif %}
+    </div>
+    {% if modo == 'armar' %}
+        <a class="btn btn-outline-primary" href="{% url 'mesas:plano' %}">Terminar armado</a>
+    {% else %}
+        <a class="btn btn-outline-primary" href="{% url 'mesas:armar' %}">Armar salón</a>
+    {% endif %}
+</div>
+
+<div class="row g-4" id="salon">
+    <div class="col-xl-8">
+        <section class="card rounded-4">
+            <div class="card-body">
+                {% if modo == 'armar' %}
+                    {% include 'mesas/_flechas.html' %}
+                {% else %}
+                    <p class="small text-secondary d-flex flex-wrap gap-3 mb-3">
+                        <span><span class="plano-leyenda" style="border: 2px solid #174A70; background: #FFFFFF;"></span> Libre ({{ cantidad_libres }})</span>
+                        <span><span class="plano-leyenda" style="border: 2px solid #9FB0C0; background: #D5DEE7;"></span> Ocupada ({{ cantidad_ocupadas }})</span>
+                        <span><span class="plano-leyenda" style="border: 2px dashed #9AA5B1; background: #EEF1F4;"></span> Cerrada ({{ cantidad_cerradas }})</span>
+                        <span><span class="plano-leyenda" style="border-radius: 50%; width: 10px; height: 10px; background: #D97706;"></span> Silla extra</span>
+                    </p>
+                {% endif %}
+
+                <div class="plano-caja">
+                    <div class="plano{% if modo == 'armar' %} plano--armar{% endif %}" style="width: {{ plano_ancho }}px; height: {{ plano_alto }}px;">
+                        {% for elemento in elementos %}
+                            {% if modo == 'armar' %}
+                                <a href="{{ url_pantalla }}?elemento={{ elemento.pk }}#{{ ancla }}" aria-label="{{ elemento }}"
+                                   class="plano-elemento plano-elemento--{{ elemento.tipo }}{% if elemento.vertical %} plano-elemento--vertical{% endif %}{% if elemento == elemento_elegido %} plano-elemento--elegido{% endif %}"
+                                   style="left: {{ elemento.pos_x }}px; top: {{ elemento.pos_y }}px; width: {{ elemento.ancho }}px; height: {{ elemento.alto }}px;">{{ elemento }}</a>
+                            {% else %}
+                                <div class="plano-elemento plano-elemento--{{ elemento.tipo }}{% if elemento.vertical %} plano-elemento--vertical{% endif %}"
+                                     style="left: {{ elemento.pos_x }}px; top: {{ elemento.pos_y }}px; width: {{ elemento.ancho }}px; height: {{ elemento.alto }}px;">{{ elemento }}</div>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% for item in mesas_plano %}
+                            <a href="{{ url_pantalla }}?mesa={{ item.mesa.pk }}#{{ ancla }}" aria-label="{{ item.mesa }}, {{ item.estado }}"
+                               class="plano-mesa plano-mesa--{{ item.mesa.forma }} plano-mesa--{{ item.estado }}{% if item.elegida %} plano-mesa--elegida{% endif %}"
+                               style="left: {{ item.mesa.pos_x }}px; top: {{ item.mesa.pos_y }}px; width: {{ item.mesa.ancho }}px; height: {{ item.mesa.alto }}px;">
+                                {% for silla in item.sillas %}
+                                    <span aria-hidden="true" class="plano-silla{% if silla.extra %} plano-silla--extra{% endif %}" style="left: {{ silla.x }}px; top: {{ silla.y }}px;"></span>
+                                {% endfor %}
+                                <span class="plano-mesa-numero">{{ item.mesa.numero }}</span>
+                                <span class="plano-mesa-detalle">
+                                    {% if item.estado == 'ocupada' %}{{ item.mesa.personas }} pers.{% elif item.estado == 'cerrada' %}Cerrada{% else %}{{ item.mesa.capacidad }} sillas{% endif %}
+                                </span>
+                            </a>
+                        {% endfor %}
+
+                    </div>
+                </div>
+
+                {% if mesas_sin_lugar %}
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <p class="fw-semibold mb-1">Sin lugar en el plano</p>
+                        <p class="small mb-2">El plano está lleno. Hacé espacio y tocá la mesa para buscarle lugar desde Armar salón.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for mesa in mesas_sin_lugar %}
+                                <a class="btn btn-sm btn-outline-primary" href="{{ url_pantalla }}?mesa={{ mesa.pk }}#{{ ancla }}">{{ mesa }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-4">
+        <section class="card rounded-4 h-100">
+            <div class="card-body d-flex flex-column gap-3">
+                {% if aviso and modo == 'servicio' %}
+                    <div class="alert {% if aviso.tipo == 'error' %}alert-danger{% else %}alert-success{% endif %} mb-0" role="status">{{ aviso.texto }}</div>
+                {% endif %}
+
+                {% if modo == 'servicio' %}
+                    {% if not mesa_elegida %}
+                        <h2 class="h4 fw-bold mb-0">Elegí una mesa</h2>
+                        <p class="text-secondary mb-0">Tocá una mesa libre del plano para ubicar a los clientes.</p>
+                        {% if not mesas_plano %}
+                            <p class="mb-0">Todavía no hay mesas. <a href="{% url 'mesas:armar' %}">Armá el salón</a> para empezar.</p>
+                        {% endif %}
+
+                    {% elif estado_elegida == 'libre' %}
+                        <div>
+                            <h2 class="h4 fw-bold mb-1">{{ mesa_elegida }}</h2>
+                            <p class="text-secondary mb-0">{{ mesa_elegida.get_forma_display }} · {{ mesa_elegida.capacidad }} sillas · Libre</p>
+                        </div>
+                        <form method="post" action="{% url 'mesas:ubicar' mesa_elegida.pk %}" class="d-flex flex-column gap-3 flex-grow-1">
+                            {% csrf_token %}
+                            <div>
+                                <label class="form-label fw-semibold" for="{{ form.personas.id_for_label }}">{{ form.personas.label }}</label>
+                                {{ form.personas }}
+                            </div>
+                            <div>
+                                <label class="form-label fw-semibold" for="{{ form.sillas_extra.id_for_label }}">{{ form.sillas_extra.label }}</label>
+                                {{ form.sillas_extra }}
+                                <div class="form-text">A criterio del mozo, hasta 2 sillas más por mesa.</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg mt-auto">Ubicar clientes</button>
+                        </form>
+
+                    {% elif estado_elegida == 'ocupada' %}
+                        {# Resumen de la mesa ocupada. Usa solo clases de Bootstrap y estilos en línea: #}
+                        {# se ve bien aunque el navegador tenga guardada una versión vieja de plano.css. #}
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="h4 fw-bold mb-0 me-auto">{{ mesa_elegida }}</h2>
+                            <span class="badge rounded-pill" style="background-color: #174A70; color: #FFFFFF; font-size: .8rem; padding: .45em .85em;">Ocupada</span>
+                            {% if tiempo_ocupada %}<span class="fw-bold text-nowrap" title="Tiempo desde que se sentaron">{{ tiempo_ocupada }}</span>{% endif %}
+                        </div>
+                        <ul class="list-unstyled d-flex flex-column gap-2 mb-0 pb-3 border-bottom" style="color: #3A5063;">
+                            <li class="d-flex align-items-center gap-2">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M18 14c2 .6 3 2.7 3 6"></path></svg>
+                                <span>{{ mesa_elegida.personas }} persona{{ mesa_elegida.personas|pluralize }} · {{ mesa_elegida.get_forma_display|lower }}, {{ mesa_elegida.capacidad }} sillas{% if mesa_elegida.sillas_extra %} + {{ mesa_elegida.sillas_extra }} extra{% endif %}</span>
+                            </li>
+                            {% if apertura %}
+                                <li class="d-flex align-items-center gap-2">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                                    <span>Apertura: {{ apertura }}</span>
+                                </li>
+                            {% endif %}
+                        </ul>
+                        {% if resumen_pedido %}
+                            <section aria-labelledby="titulo-resumen-pedido">
+                                <h3 id="titulo-resumen-pedido" class="h6 fw-bold mb-2">Resumen de pedido</h3>
+                                {% if resumen_pedido.lineas %}
+                                    {# Con muchos platos la lista se desplaza sola y los botones quedan a mano. #}
+                                    <ul class="list-unstyled mb-0 pe-1" style="max-height: 17rem; overflow-y: auto;">
+                                        {% for linea in resumen_pedido.lineas %}
+                                            <li class="d-flex align-items-baseline gap-2 py-1">
+                                                <span class="text-secondary flex-shrink-0" style="min-width: 1.9rem;">{{ linea.cantidad }}x</span>
+                                                <span class="flex-grow-1" style="min-width: 0; overflow-wrap: anywhere;">{{ linea.nombre }}</span>
+                                                <span class="text-nowrap">{% if linea.subtotal is not None %}$ {{ linea.subtotal|floatformat:"-2g" }}{% else %}Sin precio{% endif %}</span>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                    <div class="d-flex justify-content-between align-items-baseline gap-2 mt-3 px-3 py-2 rounded-3" style="background-color: #F4F7FB;">
+                                        <span class="fw-bold">Total</span>
+                                        <span class="fw-bold fs-5 text-nowrap">$ {{ resumen_pedido.total|floatformat:"-2g" }}</span>
+                                    </div>
+                                    {% if resumen_pedido.faltan_importes %}<p class="small text-danger mb-0 mt-2">Hay platos sin precio: revisá la cuenta antes de cobrar.</p>{% endif %}
+                                {% else %}
+                                    <p class="text-secondary mb-0 px-3 py-2 rounded-3" style="background-color: #F4F7FB;">Todavía no pidieron nada.</p>
+                                {% endif %}
+                            </section>
+                        {% endif %}
+                        <div class="d-flex flex-column gap-2 mt-auto pt-2">
+                            {% if url_tomar_pedido %}
+                                <a class="btn btn-primary btn-lg d-flex align-items-center justify-content-center gap-2" href="{{ url_tomar_pedido }}">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"></path></svg>
+                                    Tomar pedido
+                                </a>
+                            {% endif %}
+                            {% if url_ver_cuenta %}
+                                <a class="btn btn-primary btn-lg d-flex align-items-center justify-content-center gap-2" href="{{ url_ver_cuenta }}">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"></path></svg>
+                                    Ver cuenta
+                                </a>
+                            {% endif %}
+                            <form method="post" action="{% url 'mesas:liberar' mesa_elegida.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-link w-100 fw-semibold text-decoration-none" style="color: #174A70;">Liberar mesa (los clientes se fueron)</button>
+                            </form>
+                        </div>
+
+                    {% else %}
+                        <div>
+                            <h2 class="h4 fw-bold mb-1">{{ mesa_elegida }}</h2>
+                            <p class="text-secondary mb-0">{{ mesa_elegida.get_forma_display }} · {{ mesa_elegida.capacidad }} sillas</p>
+                        </div>
+                        <div class="alert alert-secondary mb-0">Esta mesa está cerrada: no recibe clientes ni pedidos.</div>
+                        <a class="btn btn-outline-primary mt-auto" href="{% url 'mesas:editar' mesa_elegida.pk %}">Abrir la mesa</a>
+                    {% endif %}
+
+                {% else %}
+                    {% if mesa_elegida %}
+                        <div>
+                            <h2 class="h4 fw-bold mb-1">{{ mesa_elegida }}</h2>
+                            <p class="text-secondary mb-0">{{ mesa_elegida.capacidad }} sillas · {% if mesa_elegida.abierta %}Abierta{% else %}Cerrada{% endif %}</p>
+                        </div>
+                        <form method="post" action="{% url 'mesas:armar_mesa' mesa_elegida.pk %}" class="d-flex flex-column gap-3">
+                            {% csrf_token %}
+                            {% if not mesa_elegida.en_plano %}
+                                <div class="alert alert-warning mb-0">Esta mesa no tiene lugar en el plano.</div>
+                                <button type="submit" name="accion" value="buscar-lugar" class="btn btn-primary">Buscarle lugar</button>
+                            {% else %}
+                                <p class="small text-secondary mb-0">Movela con las flechas de arriba del plano. Después de tocar una, apretá <strong>Enter</strong> para repetir el movimiento.</p>
+                            {% endif %}
+                            <div>
+                                <p class="fw-semibold mb-2">Forma</p>
+                                <div class="d-flex gap-2">
+                                    {% for valor, nombre in formas %}
+                                        <button type="submit" name="accion" value="forma-{{ valor }}"
+                                                class="btn flex-fill {% if mesa_elegida.forma == valor %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ nombre }}</button>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </form>
+                        <form method="post" action="{% url 'mesas:armar_datos' mesa_elegida.pk %}" class="d-flex flex-column gap-2">
+                            {% csrf_token %}
+                            {% for error in form_datos.non_field_errors %}
+                                <div class="alert alert-danger mb-0">{{ error }}</div>
+                            {% endfor %}
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold mb-1" for="{{ form_datos.numero.id_for_label }}">{{ form_datos.numero.label|capfirst }}</label>
+                                    {{ form_datos.numero }}
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold mb-1" for="{{ form_datos.capacidad.id_for_label }}">{{ form_datos.capacidad.label }}</label>
+                                    {{ form_datos.capacidad }}
+                                </div>
+                            </div>
+                            {% for campo in form_datos %}
+                                {% for error in campo.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            {% endfor %}
+                            <div class="form-check">
+                                {{ form_datos.abierta }}
+                                <label class="form-check-label" for="{{ form_datos.abierta.id_for_label }}">{{ form_datos.abierta.label }}</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Guardar número, sillas y estado</button>
+                        </form>
+                        <div class="d-flex gap-2 mt-auto">
+                            <a class="btn btn-outline-danger flex-fill" href="{% url 'mesas:eliminar' mesa_elegida.pk %}?desde=armar">Quitar mesa</a>
+                            <a class="btn btn-outline-primary flex-fill" href="{% url 'mesas:armar' %}#controles">Elegir otra</a>
+                        </div>
+
+                    {% elif elemento_elegido %}
+                        <h2 class="h4 fw-bold mb-0">{{ elemento_elegido }}</h2>
+                        <form method="post" action="{% url 'mesas:armar_elemento' elemento_elegido.pk %}" class="d-flex flex-column gap-3">
+                            {% csrf_token %}
+                            <p class="small text-secondary mb-0">Movelo con las flechas de arriba del plano. Después de tocar una, apretá <strong>Enter</strong> para repetir el movimiento.</p>
+                            <div>
+                                <p class="fw-semibold mb-2">Tamaño</p>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" name="accion" value="achicar" class="btn btn-outline-primary flex-fill">Más chico</button>
+                                    <button type="submit" name="accion" value="agrandar" class="btn btn-outline-primary flex-fill">Más grande</button>
+                                    <button type="submit" name="accion" value="girar" class="btn btn-outline-primary flex-fill">Girar</button>
+                                </div>
+                            </div>
+                            <button type="submit" name="accion" value="quitar" class="btn btn-outline-danger">Quitar del plano</button>
+                        </form>
+                        <a class="btn btn-outline-primary mt-auto" href="{% url 'mesas:armar' %}#controles">Elegir otra cosa</a>
+
+                    {% else %}
+                        <div>
+                            <h2 class="h4 fw-bold mb-1">Armá tu plano</h2>
+                            <p class="text-secondary mb-0">Agregá mesas y todo lo que tiene tu local. Tocá cualquier cosa del plano para moverla o cambiarla, sin salir de acá.</p>
+                        </div>
+                        <form method="post" action="{% url 'mesas:nueva_en_plano' %}">
+                            {% csrf_token %}
+                            <p class="fw-semibold mb-2">Agregar mesa</p>
+                            <div class="d-flex gap-2">
+                                {% for valor, nombre in formas %}
+                                    <button type="submit" name="forma" value="{{ valor }}" class="btn btn-outline-primary flex-fill">{{ nombre }}</button>
+                                {% endfor %}
+                            </div>
+                        </form>
+                        <form method="post" action="{% url 'mesas:nuevo_elemento' %}" class="d-flex flex-column gap-2">
+                            {% csrf_token %}
+                            <label class="form-label fw-semibold mb-0" for="{{ form_elemento.tipo.id_for_label }}">{{ form_elemento.tipo.label }}</label>
+                            <div class="d-flex gap-2">
+                                {{ form_elemento.tipo }}
+                                <button type="submit" class="btn btn-outline-primary">Agregar</button>
+                            </div>
+                        </form>
+                        <a class="btn btn-primary btn-lg mt-auto" href="{% url 'mesas:plano' %}">Terminar armado</a>
+                    {% endif %}
+                {% endif %}
+
+            </div>
+        </section>
+    </div>
+</div>
+</div>
+{% endblock %}

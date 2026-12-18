@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Tomar pedido{% if mesa %} · {{ mesa }}{% endif %} | CornerUp!{% endblock %}
+
+{% block contenido %}
+{% if mesa %}
+    <a class="d-inline-block mb-3" href="{% url 'mesas:detalle' mesa.pk %}">← Volver a {{ mesa }}</a>
+{% else %}
+    <a class="d-inline-block mb-3" href="{% url 'mesas:plano' %}">← Volver al salón</a>
+{% endif %}
+<h1 class="panel-titulo fw-bold mb-3">{% if mesa %}Pedido · {{ mesa }}{% else %}Tomar pedido{% endif %}</h1>
+{% if mesa and not error_mesa %}
+    <p class="mb-3"><a href="{% url 'pedidos:cuenta' %}?mesa={{ mesa.pk }}">Ver la cuenta de {{ mesa }} →</a></p>
+{% endif %}
+
+{% if error_mesa %}
+    <div class="alert alert-warning" role="alert">{{ error_mesa }}</div>
+    {% if mesa.abierta and mesa.ocupada %}
+        <a class="btn btn-primary" href="{% url 'pedidos:crear' %}?mesa={{ mesa.pk }}">Abrir la carta de {{ mesa }}</a>
+    {% endif %}
+{% else %}
+    {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="{% url 'pedidos:crear' %}?mesa={{ mesa.pk }}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="borrador" value="{{ token }}">
+
+        {% if form %}
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h2 class="h4">{{ form.plato.nombre }}</h2>
+                    <p class="fw-semibold">Precio base $ {{ form.plato.precio|floatformat:"-2g" }}</p>
+                    {% if form.plato.descripcion %}<p>{{ form.plato.descripcion }}</p>{% endif %}
+                    {% if form.plato.acompanamiento_incluido %}
+                        <p><strong>Incluye</strong> {{ form.plato.acompanamiento_incluido }}</p>
+                    {% endif %}
+                    {{ form.non_field_errors }}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.cantidad.id_for_label }}">{{ form.cantidad.label }}</label>
+                        {{ form.cantidad }}
+                        {% for error in form.cantidad.errors %}<p class="text-danger">{{ error }}</p>{% endfor %}
+                    </div>
+                    {% for campo in form.campos_opciones %}
+                        {% if campo.use_fieldset %}
+                            <fieldset class="mb-3">
+                                <legend class="fs-6 fw-semibold">{{ campo.label }}</legend>
+                                {{ campo }}
+                                {% for error in campo.errors %}<p class="text-danger">{{ error }}</p>{% endfor %}
+                            </fieldset>
+                        {% else %}
+                            <div class="mb-3">
+                                <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                                {{ campo }}
+                                {% for error in campo.errors %}<p class="text-danger">{{ error }}</p>{% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    <div class="form-check mb-2">
+                        {{ form.alergia_informada }}
+                        <label class="form-check-label fw-semibold" for="{{ form.alergia_informada.id_for_label }}">
+                            {{ form.alergia_informada.label }}
+                        </label>
+                    </div>
+                    <label class="form-label" for="{{ form.detalle_alergia.id_for_label }}">{{ form.detalle_alergia.label }}</label>
+                    {{ form.detalle_alergia }}
+                    {% for error in form.detalle_alergia.errors %}<p class="text-danger">{{ error }}</p>{% endfor %}
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button class="btn btn-primary" name="accion" value="{{ accion_guardar }}">Guardar línea</button>
+                        <button class="btn btn-outline-secondary" name="accion" value="carta">Volver a la carta</button>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+
+        {% if resumen and not form %}
+            <section class="card mb-4" id="resumen">
+                <div class="card-body">
+                    <h2 class="h4">Resumen del pedido</h2>
+                    <ul class="list-group list-group-flush">
+                        {% for linea in resumen %}
+                            <li class="list-group-item px-0 py-3">
+                                <div class="d-flex justify-content-between flex-wrap gap-2">
+                                    <strong>{{ linea.datos.cantidad }} × {{ linea.nombre }}</strong>
+                                    {% if linea.subtotal is not None %}
+                                        <span>$ {{ linea.subtotal|floatformat:"-2g" }} <span class="text-secondary">($ {{ linea.precio_unitario|floatformat:"-2g" }} c/u)</span></span>
+                                    {% endif %}
+                                </div>
+                                {% if linea.indicaciones %}<p class="mb-1">{{ linea.indicaciones|linebreaksbr }}</p>{% endif %}
+                                {% if linea.extras %}<p class="mb-1"><strong>Extras</strong><br>{{ linea.extras|linebreaksbr }}</p>{% endif %}
+                                {% if linea.datos.alergia %}
+                                    <p class="alert alert-danger py-2 mb-2"><strong>Alergia informada</strong> {{ linea.datos.alergia }}</p>
+                                {% endif %}
+                                {% for error_linea in linea.errores %}<p class="text-danger mb-2">{{ error_linea }}</p>{% endfor %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% if linea.plato.activo %}
+                                        <button class="btn btn-sm btn-outline-primary" name="accion" value="editar:{{ forloop.counter0 }}">Editar línea</button>
+                                    {% endif %}
+                                    <button class="btn btn-sm btn-outline-danger" name="accion" value="quitar:{{ forloop.counter0 }}">Quitar línea</button>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    {% if total is not None %}<p class="mt-3 fw-bold">Total $ {{ total|floatformat:"-2g" }}</p>{% endif %}
+                    {% if revisando %}
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if total is not None %}<button class="btn btn-primary" name="accion" value="confirmar">Enviar a cocina</button>{% endif %}
+                            <button class="btn btn-outline-secondary" name="accion" value="carta">Volver a la carta</button>
+                        </div>
+                    {% else %}
+                        <button class="btn btn-primary" name="accion" value="revisar">Revisar pedido</button>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if not form and not revisando %}
+            {% if no_disponibles %}
+                <p class="alert alert-danger py-2" role="status">
+                    <strong>Hoy no hay:</strong> {{ no_disponibles|slice:":5"|join:", " }}{% if no_disponibles|length > 5 %} y {{ no_disponibles|length|add:"-5" }} más{% endif %}. Avisale al cliente antes de tomar el pedido.
+                </p>
+            {% endif %}
+            <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Categorías de la carta">
+                {% for categoria, platos in categorias %}
+                    <a class="btn btn-sm btn-outline-primary" href="#{{ categoria|slugify }}">{{ categoria }}</a>
+                {% endfor %}
+            </nav>
+            {% for categoria, platos in categorias %}
+                <section id="{{ categoria|slugify }}" class="mb-4">
+                    <h2 class="h5">{{ categoria }}</h2>
+                    <ul class="list-group">
+                        {% for entrada in platos %}
+                            {% if not entrada.disponible %}
+                            <li class="list-group-item bg-body-tertiary text-secondary">
+                                <div class="d-flex justify-content-between align-items-baseline gap-3">
+                                    <span><strong>{{ entrada.plato.nombre }}</strong> <span class="badge text-bg-danger ms-1">No disponible</span></span>
+                                    {% if entrada.plato.precio is not None %}<span class="text-nowrap text-decoration-line-through">$ {{ entrada.plato.precio|floatformat:"-2g" }}</span>{% endif %}
+                                </div>
+                                <p class="small mb-0 mt-1">Está pausado en Platos: no se puede agregar al pedido.</p>
+                            </li>
+                            {% else %}
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-baseline gap-3">
+                                    <strong>{{ entrada.plato.nombre }}</strong>
+                                    <span class="text-nowrap">{% if not entrada.habitual %}Desde {% endif %}$ {{ entrada.plato.precio|floatformat:"-2g" }}</span>
+                                </div>
+                                {% if entrada.plato.descripcion %}<p class="small mb-1">{{ entrada.plato.descripcion }}</p>{% endif %}
+                                {% if entrada.plato.acompanamiento_incluido %}
+                                    <p class="small mb-1">Incluye {{ entrada.plato.acompanamiento_incluido|lower }}</p>
+                                {% endif %}
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    {% if entrada.habitual %}
+                                        <button class="btn btn-sm btn-primary" name="accion" value="habitual:{{ entrada.plato.pk }}">Agregar habitual</button>
+                                    {% endif %}
+                                    <button class="btn btn-sm btn-outline-primary" name="accion" value="personalizar:{{ entrada.plato.pk }}">Personalizar</button>
+                                </div>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% empty %}
+                <p>No hay platos disponibles en la carta.</p>
+            {% endfor %}
+        {% endif %}
+    </form>
+{% endif %}
+{% endblock %}

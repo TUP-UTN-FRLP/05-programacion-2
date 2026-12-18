@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Platos - CornerUp!{% endblock %}
+
+{% block contenido %}
+<link rel="stylesheet" href="{% static 'platos/css/platos.css' %}">
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <nav class="platos-breadcrumb mb-1" aria-label="Ruta de navegación">
+            Operación &rsaquo; Platos
+        </nav>
+        <h1 class="panel-titulo fw-bold mb-1">Platos</h1>
+        <p class="platos-subtitulo mb-0">Consultá las categorías y los precios del menú.</p>
+    </div>
+    <div>
+        <a href="{% url 'platos:crear' %}" class="btn btn-platos-primario">
+            Nuevo plato
+        </a>
+    </div>
+</div>
+
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <form method="get" class="flex-grow-1" style="max-width: 24rem;">
+        {% if categoria_seleccionada %}
+            <input type="hidden" name="categoria" value="{{ categoria_seleccionada }}">
+        {% endif %}
+        <div class="input-group platos-buscador-grupo">
+            <button type="submit" class="input-group-text text-muted border-0 bg-transparent" aria-label="Buscar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+            <input
+                type="text"
+                name="q"
+                value="{{ busqueda }}"
+                class="form-control"
+                placeholder="Buscar por nombre..."
+                aria-label="Buscar plato por nombre"
+            >
+            {% if busqueda %}
+                <a href="{% url 'platos:lista' %}{% if categoria_seleccionada %}?categoria={{ categoria_seleccionada|urlencode }}{% endif %}"
+                   class="btn btn-sm text-muted d-flex align-items-center"
+                   title="Limpiar búsqueda">
+                    &times;
+                </a>
+            {% endif %}
+        </div>
+    </form>
+
+    <div class="platos-pills" role="navigation" aria-label="Filtrar por categoría">
+        <a href="{% url 'platos:lista' %}{% if busqueda %}?q={{ busqueda|urlencode }}{% endif %}"
+           class="platos-pill {% if not categoria_seleccionada %}activa{% endif %}">
+            Todos
+        </a>
+        {% for valor, etiqueta in categorias %}
+            <a href="?categoria={{ valor|urlencode }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}"
+               class="platos-pill {% if categoria_seleccionada == valor %}activa{% endif %}">
+                {{ etiqueta }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if platos %}
+    <div class="card platos-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover platos-tabla mb-0">
+                <thead>
+                    <tr>
+                        <th>Plato</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Disponible</th>
+                        <th class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for plato in platos %}
+                        <tr id="plato-{{ plato.id }}"{% if not plato.activo %} class="platos-fila-pausada"{% endif %}>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="platos-icono-caja" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 4v2"></path>
+                                            <path d="M10 4h4"></path>
+                                            <path d="M4 16a8 8 0 0 1 16 0"></path>
+                                            <line x1="2" y1="16" x2="22" y2="16"></line>
+                                            <line x1="4" y1="19" x2="20" y2="19"></line>
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ plato.nombre }}</div>
+                                        <div class="small text-muted">
+                                            Menú del restaurante
+                                            {% if not plato.activo %}
+                                                <span class="badge bg-secondary-subtle text-secondary ms-1">No disponible</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="platos-badge-categoria">
+                                    <span class="platos-badge-punto"></span>
+                                    {{ plato.get_categoria_display }}
+                                </span>
+                            </td>
+                            <td class="fw-bold">{% if plato.precio is None %}Pendiente{% else %}$ {{ plato.precio }}{% endif %}</td>
+                            <td>
+                                <form method="post" action="{% url 'platos:toggle_activo' plato.id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="siguiente" value="{{ request.get_full_path }}#plato-{{ plato.id }}">
+                                    <button type="submit"
+                                            class="platos-interruptor {% if plato.activo %}encendido{% endif %}"
+                                            role="switch"
+                                            aria-checked="{% if plato.activo %}true{% else %}false{% endif %}"
+                                            aria-label="Disponible: {{ plato.nombre }}">
+                                        <span class="platos-interruptor-pista" aria-hidden="true"><span class="platos-interruptor-bolita"></span></span>
+                                        {% if plato.activo %}Disponible{% else %}No disponible{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'platos:detalle' plato.id %}" class="btn btn-sm btn-platos-secundario">
+                                    Ver detalle
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% elif not hay_platos %}
+    <div class="card platos-card text-center py-5 px-3">
+        <h2 class="h5 fw-bold mb-2">Todavía no hay platos cargados</h2>
+        <p class="text-muted mb-3">Agregá el primer plato para empezar a armar la carta del restaurante.</p>
+        <div>
+            <a href="{% url 'platos:crear' %}" class="btn btn-platos-primario">Nuevo plato</a>
+        </div>
+    </div>
+{% else %}
+    <div class="card platos-card text-center py-5 px-3">
+        <h2 class="h5 fw-bold mb-2">No se encontraron platos</h2>
+        <p class="text-muted mb-3">No hay coincidencias con los filtros aplicados.</p>
+        <div>
+            <a href="{% url 'platos:lista' %}" class="btn btn-platos-secundario">Limpiar filtros</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

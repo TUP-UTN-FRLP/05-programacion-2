@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es-AR">
 <head>
@@ -10,14 +11,21 @@
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
         crossorigin="anonymous"
     >
+    <link rel="stylesheet" href="{% static 'cornerup/css/panel.css' %}">
 </head>
 <body>
-    <header>
+    <div class="panel-shell">
         {% include 'includes/navegacion.html' %}
-    </header>
 
-    <main class="container py-4">
-        {% block contenido %}{% endblock %}
-    </main>
+        <main class="panel-contenido p-3 p-lg-4">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag }}{% endif %}" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
 </body>
 </html>

@@ -1,0 +1,253 @@
+:root {
+    --cornerup-petroleo: #172C3B;
+    --cornerup-azul: #174A70;
+    --cornerup-hielo: #F4F7FB;
+}
+
+.panel-shell {
+    min-height: 100vh;
+    background: var(--cornerup-hielo);
+    color: var(--cornerup-petroleo);
+}
+
+.panel-lateral {
+    display: flex;
+    flex-direction: column;
+    background: var(--cornerup-petroleo);
+}
+
+.panel-marca,
+.panel-menu .nav-link {
+    color: var(--cornerup-hielo);
+    text-decoration: none;
+}
+
+.panel-marca:hover {
+    color: white;
+}
+
+.panel-emblema {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--cornerup-hielo);
+    border: 1px solid #dce9f3;
+    border-radius: .75rem;
+}
+
+/* El PNG trae el nombre completo. El marco muestra solo el monograma CU. */
+.panel-emblema img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 370%;
+    max-width: none;
+    height: auto;
+    transform: translate(-20.6%, -50%);
+}
+
+.panel-menu .nav-link {
+    border-radius: .6rem;
+}
+
+.panel-menu .nav-link:hover,
+.panel-menu .nav-link:focus-visible,
+.panel-menu .nav-link[aria-current] {
+    background: var(--cornerup-azul);
+    color: white;
+}
+
+.panel-firma {
+    margin-top: 1rem;
+    padding-top: .85rem;
+    border-top: 1px solid rgb(244 247 251 / 22%);
+    color: var(--cornerup-hielo);
+    font-size: .875rem;
+    letter-spacing: .02em;
+}
+
+.panel-contenido {
+    min-width: 0;
+    width: 100%;
+    max-width: 92rem;
+    margin-inline: auto;
+}
+
+.panel-titulo {
+    font-size: clamp(2rem, 3vw, 3rem);
+    letter-spacing: -.025em;
+}
+
+.panel-portada {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(1rem, 4vw, 3rem);
+    overflow: hidden;
+    background: linear-gradient(110deg, var(--cornerup-petroleo), var(--cornerup-azul));
+    box-shadow: 0 .6rem 1.5rem rgb(23 44 59 / 10%);
+    color: white;
+}
+
+.panel-portada-titulo {
+    font-size: clamp(1.9rem, 4vw, 2.65rem);
+    letter-spacing: -.025em;
+}
+
+.panel-portada-descripcion {
+    max-width: 37rem;
+    color: #e0edf5;
+    line-height: 1.65;
+}
+
+.panel-portada-logo {
+    flex: 0 0 clamp(11rem, 24vw, 18rem);
+    justify-content: center;
+    align-items: center;
+    min-height: 10rem;
+    background: repeating-radial-gradient(
+        circle at center,
+        transparent 0 2.45rem,
+        rgb(244 247 251 / 16%) 2.45rem 2.52rem,
+        transparent 2.52rem 3.45rem
+    );
+}
+
+.panel-portada-logo .panel-emblema {
+    width: clamp(6.5rem, 10vw, 9rem);
+    border-radius: 1.4rem;
+    box-shadow: 0 .6rem 1.5rem rgb(10 24 35 / 25%);
+}
+
+.panel-contenido .card {
+    --bs-card-border-color: #dce5ee;
+    --bs-card-spacer-x: 1.25rem;
+    --bs-card-spacer-y: 1.15rem;
+    box-shadow: 0 .25rem .8rem rgb(23 44 59 / 5%);
+}
+
+.panel-contenido .card a {
+    color: var(--cornerup-azul);
+    font-weight: 600;
+    text-underline-offset: .2em;
+}
+
+.panel-acceso {
+    color: var(--cornerup-petroleo);
+}
+
+.panel-acceso:focus-within {
+    outline: 2px solid var(--cornerup-azul);
+    outline-offset: 3px;
+}
+
+.panel-acceso-icono {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .75rem;
+    background: #e5eff7;
+    color: var(--cornerup-azul);
+}
+
+.panel-acceso-dibujo {
+    position: relative;
+    display: block;
+    border: 2px solid currentColor;
+}
+
+.panel-acceso-dibujo--mesas {
+    width: 1.25rem;
+    height: .8rem;
+    border-radius: .25rem;
+}
+
+.panel-acceso-dibujo--mesas::before,
+.panel-acceso-dibujo--mesas::after {
+    position: absolute;
+    left: .12rem;
+    right: .12rem;
+    height: .2rem;
+    border-inline: 2px solid currentColor;
+    content: "";
+}
+
+.panel-acceso-dibujo--mesas::before {
+    bottom: calc(100% + 2px);
+}
+
+.panel-acceso-dibujo--mesas::after {
+    top: calc(100% + 2px);
+}
+
+.panel-acceso-dibujo--platos {
+    width: 1.25rem;
+    height: .7rem;
+    border-radius: 1rem 1rem 0 0;
+}
+
+.panel-acceso-dibujo--platos::before {
+    position: absolute;
+    bottom: 100%;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: .25rem;
+    background: currentColor;
+    content: "";
+}
+
+.panel-acceso-dibujo--platos::after {
+    position: absolute;
+    top: calc(100% + 4px);
+    inset-inline: -.2rem;
+    border-top: 2px solid currentColor;
+    content: "";
+}
+
+.panel-acceso-dibujo--pedidos {
+    width: 1rem;
+    height: 1.25rem;
+    border-radius: .2rem;
+}
+
+.panel-acceso-dibujo--pedidos::before {
+    position: absolute;
+    inset: .22rem .13rem;
+    background: repeating-linear-gradient(currentColor 0 1px, transparent 1px 4px);
+    content: "";
+}
+
+.panel-acceso-enlace {
+    align-self: flex-start;
+    text-decoration-thickness: 1px;
+}
+
+@media (hover: hover) {
+    .panel-acceso:has(.panel-acceso-enlace):hover {
+        --bs-card-border-color: #98b2c7;
+        box-shadow: 0 .4rem 1.2rem rgb(23 44 59 / 10%);
+    }
+}
+
+@media (min-width: 992px) {
+    .panel-shell {
+        display: grid;
+        grid-template-columns: 238px minmax(0, 1fr);
+    }
+
+    .panel-menu {
+        flex-direction: column;
+    }
+
+    .panel-firma {
+        margin-top: auto;
+    }
+
+    .panel-portada {
+        min-height: 16.5rem;
+    }
+}

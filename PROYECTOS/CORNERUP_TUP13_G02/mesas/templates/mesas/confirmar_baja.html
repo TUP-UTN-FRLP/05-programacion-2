@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Dar de baja {{ mesa }} | CornerUp!{% endblock %}
+
+{% block contenido %}
+<h1 class="panel-titulo fw-bold mb-4">Dar de baja {{ mesa }}</h1>
+
+<form method="post" class="card rounded-4">
+    <div class="card-body">
+        {% csrf_token %}
+        <p>¿Seguro que querés dar de baja la <strong>{{ mesa }}</strong>? Esta acción no se puede deshacer.</p>
+        <button type="submit" class="btn btn-danger">Sí, dar de baja</button>
+        {% if desde_armar %}
+            <a class="btn btn-link" href="{% url 'mesas:armar' %}?mesa={{ mesa.pk }}#controles">Cancelar</a>
+        {% else %}
+            <a class="btn btn-link" href="{% url 'mesas:detalle' mesa.pk %}">Cancelar</a>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

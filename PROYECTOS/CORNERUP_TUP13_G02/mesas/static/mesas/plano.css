@@ -1,0 +1,172 @@
+/* Bootstrap hace que la página se deslice con animación hasta el ancla (#controles).
+   Como en el salón se recarga en cada toque, eso marea: acá la página aparece
+   directo en su lugar. Este archivo se carga solo en la pantalla del salón. */
+:root { scroll-behavior: auto; }
+
+/* Plano del salón (app mesas). Colores de CornerUp!: #172C3B, #174A70, #F4F7FB */
+
+.plano-caja {
+    overflow-x: auto;
+}
+
+.plano {
+    position: relative;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background-color: #F4F7FB;
+    overflow: hidden;
+}
+
+.plano--armar {
+    background-image: radial-gradient(circle, #C3D1DE 1px, transparent 1.5px);
+    background-size: 20px 20px;
+}
+
+.plano-elemento {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #DCE3EA;
+    color: #33475B;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.plano-elemento--entrada { background: #172C3B; color: #FFFFFF; }
+.plano-elemento--ventanal { background: #CFE0EF; }
+.plano-elemento--columna { background: #9AA5B1; color: transparent; }
+.plano-elemento--vertical { writing-mode: vertical-rl; }
+.plano-elemento--elegido { box-shadow: 0 0 0 3px #174A70; }
+a.plano-elemento:hover { box-shadow: 0 0 0 2px #174A70; }
+
+/* panel.css pinta de azul todos los links dentro de .card: acá cada link del plano mantiene su color. */
+.plano-pagina a.plano-elemento { color: #33475B; font-weight: 600; text-decoration: none; }
+.plano-pagina a.plano-elemento--entrada { color: #FFFFFF; }
+.plano-pagina a.plano-elemento--columna { color: transparent; }
+
+.plano-mesa {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 2px solid #174A70;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #172C3B;
+    text-decoration: none;
+}
+
+.plano-pagina a.plano-mesa { color: #172C3B; text-decoration: none; }
+.plano-pagina a.plano-mesa:hover { box-shadow: 0 0 0 3px rgba(23, 74, 112, .25); }
+.plano-mesa--redonda { border-radius: 50%; }
+.plano-mesa--ocupada { background: #D5DEE7; border-color: #9FB0C0; }
+.plano-mesa--cerrada { background: #EEF1F4; border: 2px dashed #9AA5B1; }
+.plano-pagina a.plano-mesa--cerrada { color: #5E6B78; }
+.plano-pagina a.plano-mesa--elegida,
+.plano-pagina a.plano-mesa--elegida:hover { background: #174A70; border-color: #174A70; color: #FFFFFF; box-shadow: 0 0 0 4px rgba(23, 74, 112, .18); }
+
+.plano-mesa-numero { font-size: 18px; font-weight: 700; line-height: 1; }
+.plano-mesa-detalle { font-size: 11px; font-weight: 500; line-height: 1.2; }
+
+.plano-silla {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #9DB6CC;
+}
+
+.plano-mesa--ocupada .plano-silla { background: #9FB0C0; }
+.plano-mesa--cerrada .plano-silla { background: #C8CFD6; }
+.plano-mesa--elegida .plano-silla { background: #174A70; }
+.plano-mesa .plano-silla--extra,
+.plano-mesa--elegida .plano-silla--extra { background: #D97706; }
+
+.plano-leyenda {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    vertical-align: -2px;
+}
+
+.plano-flechas {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: 6px;
+}
+
+.plano-flechas .btn { width: 44px; height: 44px; padding: 0; }
+
+/* Barra fija arriba del plano, en Armar salón (ver mesas/_flechas.html). */
+.plano-barra {
+    display: flex;
+    flex-wrap: wrap;
+    /* Arriba de todo, para que las flechas estén siempre a la misma altura. */
+    align-items: flex-start;
+    gap: 8px 16px;
+    margin-bottom: 12px;
+    /* La página vuelve siempre hasta acá: queda la barra arriba y el plano abajo. */
+    scroll-margin-top: 1rem;
+}
+
+.plano-barra .btn { width: 44px; height: 44px; padding: 0; scroll-margin-top: 1rem; }
+
+.plano-barra-flechas { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+
+.plano-barra-aviso {
+    flex: 1 1 240px;
+    /* Mismo alto con o sin aviso, para que el plano no se corra. */
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.35;
+    background: #E3F1E8;
+    color: #1E5B35;
+}
+
+.plano-barra-aviso--error { background: #FDECEA; color: #8F1D14; }
+
+.plano-barra-aviso--vacio { background: transparent; color: #4A6075; }
+
+/* En el celular el aviso va abajo de las flechas y puede ocupar tres renglones. */
+@media (max-width: 575.98px) {
+    .plano-barra-aviso { min-height: 64px; }
+}
+
+/* Botones con los colores de CornerUp! (solo en esta pantalla). */
+.plano-pagina .btn-primary {
+    --bs-btn-bg: #174A70;
+    --bs-btn-border-color: #174A70;
+    --bs-btn-hover-bg: #172C3B;
+    --bs-btn-hover-border-color: #172C3B;
+    --bs-btn-active-bg: #172C3B;
+    --bs-btn-active-border-color: #172C3B;
+}
+
+.plano-pagina .btn-outline-primary {
+    --bs-btn-color: #174A70;
+    --bs-btn-border-color: #174A70;
+    --bs-btn-hover-bg: #174A70;
+    --bs-btn-hover-border-color: #174A70;
+    --bs-btn-active-bg: #172C3B;
+    --bs-btn-active-border-color: #172C3B;
+}
+
+.plano-pagina .text-primary { color: #174A70 !important; }
+.plano-pagina .card a.btn-primary,
+.plano-pagina .card a.btn-primary:hover,
+.plano-pagina .card a.btn-outline-primary:hover,
+.plano-pagina .card a.btn-outline-danger:hover { color: #FFFFFF; }
+.plano-pagina .card a.btn-outline-danger { color: #B42318; }
+

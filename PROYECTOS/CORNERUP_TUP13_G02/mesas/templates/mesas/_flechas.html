@@ -1,0 +1,26 @@
+{% comment %}
+Barra fija arriba del plano, en Armar salón: flechas para mover lo elegido y el
+aviso de lo último que pasó. Está siempre en el mismo lugar y la página vuelve
+siempre hasta acá (ancla #controles o #mover-<dirección>), así que la pantalla
+queda quieta. El navegador deja marcada la flecha que se usó: con Enter se repite
+el movimiento. Todo sin JavaScript.
+{% endcomment %}
+<div id="controles" class="plano-barra">
+    {% if controles %}
+        <form method="post" action="{{ controles.accion }}" class="plano-barra-flechas">
+            {% csrf_token %}
+            <span class="fw-semibold">Mover {{ controles.nombre }}</span>
+            <button type="submit" name="accion" value="izquierda" id="mover-izquierda" class="btn btn-outline-primary" aria-label="Mover a la izquierda">&larr;</button>
+            <button type="submit" name="accion" value="arriba" id="mover-arriba" class="btn btn-outline-primary" aria-label="Mover arriba">&uarr;</button>
+            <button type="submit" name="accion" value="abajo" id="mover-abajo" class="btn btn-outline-primary" aria-label="Mover abajo">&darr;</button>
+            <button type="submit" name="accion" value="derecha" id="mover-derecha" class="btn btn-outline-primary" aria-label="Mover a la derecha">&rarr;</button>
+        </form>
+    {% else %}
+        <span class="plano-barra-flechas text-secondary">Tocá una mesa o un elemento del plano para moverlo.</span>
+    {% endif %}
+    {% if aviso %}
+        <div class="plano-barra-aviso{% if aviso.tipo == 'error' %} plano-barra-aviso--error{% endif %}" role="status"><span>{{ aviso.texto }}</span></div>
+    {% else %}
+        <div class="plano-barra-aviso plano-barra-aviso--vacio"><span>Después de tocar una flecha, apretá <strong>Enter</strong> para repetir el movimiento.</span></div>
+    {% endif %}
+</div>
