@@ -1,0 +1,6 @@
+{# En qué está un evento. Uso: {% include "reservas/_badge_evento.html" with estado=evento.estado %} #}
+{% if estado == "confirmada" %}<span class="cp-badge cp-badge--confirmada">Confirmado</span>
+{% elif estado == "pendiente" %}<span class="cp-badge cp-badge--pendiente">Esperando el pago</span>
+{% elif estado == "vencida" %}<span class="cp-badge cp-badge--vencida">Venció el plazo</span>
+{% elif estado == "cancelada" %}<span class="cp-badge cp-badge--cancelada">Cancelado</span>
+{% else %}<span class="cp-badge cp-badge--inactivo">Terminado</span>{% endif %}

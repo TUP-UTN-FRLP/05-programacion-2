@@ -1,0 +1,7 @@
+{# Un evento en el listado. Usa evento. #}
+<li class="cp-fila">
+  <span class="cp-fecha-chica cp-fila__media"><strong>{{ evento.ingreso|date:"j" }}</strong>{{ evento.ingreso|date:"M" }}</span>
+  <span class="cp-fila__titulo"><a class="stretched-link" href="{{ evento.get_absolute_url }}">{{ evento.nombre }}</a> {% include "reservas/_badge_evento.html" with estado=evento.estado %}</span>
+  <span class="cp-fila__datos">{{ evento.titular.nombre }} · {{ evento.personas }} personas · {{ evento.activas|length }} habitaci{{ evento.activas|length|pluralize:"ón,ones" }} · del {{ evento.ingreso|date:"j/n" }} al {{ evento.egreso|date:"j/n" }}</span>
+  <span class="cp-fila__monto">$ {{ evento.total|floatformat:"0g" }}{% if evento.saldo %}<small>falta $ {{ evento.saldo|floatformat:"0g" }}</small>{% elif evento.activas %}<small>pagado</small>{% endif %}</span>
+</li>

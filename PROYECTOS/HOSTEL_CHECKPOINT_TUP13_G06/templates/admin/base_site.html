@@ -5,10 +5,10 @@
 
 {% block extrastyle %}{{ block.super }}
 <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&family=National+Park:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/admin.css' %}">
-<style>body, .module, input, select, textarea, button { font-family: "Outfit", system-ui, "Segoe UI", sans-serif; }</style>
-<meta name="color-scheme" content="dark">
+<style>body, .module, input, select, textarea, button { font-family: "Schibsted Grotesk", system-ui, "Segoe UI", sans-serif; } #site-name, h1, h2 { font-family: "National Park", "Schibsted Grotesk", system-ui, sans-serif; }</style>
+<meta name="color-scheme" content="light">
 {% endblock %}
 
 {% block dark-mode-vars %}{% endblock %}
@@ -18,7 +18,7 @@
   <a href="{% url 'admin:index' %}" class="cp-admin-marca">
     <img src="{% static 'img/isotipo.svg' %}" alt="" width="28" height="28">
     <strong>CHECKPOINT</strong>
-    <small>Administración</small>
+    <small>Administración · Bariloche</small>
   </a>
 </div>
 {% endblock %}

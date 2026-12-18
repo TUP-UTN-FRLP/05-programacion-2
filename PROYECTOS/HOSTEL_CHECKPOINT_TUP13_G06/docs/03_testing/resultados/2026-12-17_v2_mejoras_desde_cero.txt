@@ -1,0 +1,25 @@
+Instalación desde cero con el zip de entrega, en una carpeta nueva (2026-12-17)
+263 archivos -> CHECKPOINT_entrega.zip (11392 KB)
+== Archivos que no tienen que estar:
+ninguno
+Django==5.2.20
+pillow==13.0.0
+python-dotenv==1.2.4
+== manage.py check
+System check identified no issues (0 silenced).
+== manage.py migrate -v0
+== manage.py makemigrations --check --dry-run
+No changes detected
+== manage.py cargar_demo
+Usuarios de ejemplo listos: duenio y recepcion (la clave es DEMO_CLAVE).
+Demo cargada: 16 comodidades, 22 habitaciones, 20 huéspedes, 62 reservas, 4 temporadas, 6 empleados y 14 gastos nuevos.
+== manage.py cargar_demo
+Usuarios de ejemplo listos: duenio y recepcion (la clave es DEMO_CLAVE).
+Demo cargada: 0 comodidades, 0 habitaciones, 0 huéspedes, 0 reservas, 0 temporadas, 0 empleados y 0 gastos nuevos.
+== manage.py test
+Ran 600 tests in 96.250s
+
+OK
+Destroying test database for alias 'default'...
+Found 600 test(s).
+System check identified no issues (0 silenced).

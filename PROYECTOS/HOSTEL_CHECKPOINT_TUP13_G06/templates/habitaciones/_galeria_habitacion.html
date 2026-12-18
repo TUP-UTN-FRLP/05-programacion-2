@@ -1,0 +1,13 @@
+{% load static %}{% comment %}Uso: {% include "habitaciones/_galeria_habitacion.html" with habitacion=habitacion fotos=habitacion.fotos.all %}
+Más fotos de la habitación. Las de muestra que carga cargar_demo son las mismas para todas las de un tipo: en su lugar van las del
+número (por_numero/<número>_2.jpg), si las hay. Las fotos que suba el hostel se muestran siempre.{% endcomment %}
+{% with numero=habitacion.numero clave=habitacion.numero|stringformat:"05d" demo="habitaciones/individual_1.jpg habitaciones/individual_2.jpg habitaciones/individual_3.jpg habitaciones/matrimonial_1.jpg habitaciones/matrimonial_2.jpg habitaciones/matrimonial_3.jpg habitaciones/matrimonial_lago_1.jpg habitaciones/matrimonial_lago_2.jpg habitaciones/matrimonial_lago_3.jpg habitaciones/doble_matrimonial_1.jpg habitaciones/doble_matrimonial_2.jpg habitaciones/doble_matrimonial_3.jpg habitaciones/cuadruple_1.jpg habitaciones/cuadruple_2.jpg habitaciones/cuadruple_3.jpg habitaciones/familiar_1.jpg habitaciones/familiar_2.jpg habitaciones/familiar_3.jpg habitaciones/compartida_1.jpg habitaciones/compartida_2.jpg habitaciones/compartida_3.jpg" %}
+<ul class="cp-galeria" aria-label="Más fotos de la habitación">
+  {% if habitacion.foto and habitacion.foto.name in demo %}
+  {% if clave in "00101 00201 00203 00204 00206 00303" %}<li><a href="{% static 'img/fotos/habitaciones/por_numero/' %}{{ numero }}_2.jpg" target="_blank" rel="noopener noreferrer"><img src="{% static 'img/fotos/habitaciones/por_numero/' %}{{ numero }}_2.jpg" alt="{% if habitacion.numero == 206 %}Otra foto{% else %}La vista{% endif %} (foto de muestra)" loading="lazy"><span class="visually-hidden">Abrir la foto grande (se abre en una pestaña nueva)</span></a></li>{% endif %}
+  {% endif %}
+  {% for foto in fotos %}{% if foto.foto.name not in demo %}
+  <li><a href="{{ foto.foto.url }}" target="_blank" rel="noopener noreferrer"><img src="{{ foto.foto.url }}" alt="Foto {{ forloop.counter }} de {{ habitacion.titulo }}" loading="lazy"><span class="visually-hidden">Abrir la foto grande (se abre en una pestaña nueva)</span></a></li>
+  {% endif %}{% endfor %}
+</ul>
+{% endwith %}

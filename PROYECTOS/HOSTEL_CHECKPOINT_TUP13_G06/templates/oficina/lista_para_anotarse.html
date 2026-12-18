@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Lista para {{ actividad.nombre }}{% endblock %}
+{% block contenido %}
+{% comment %}Hoja para dejar en recepción (D-112). Contexto: actividad (con fecha_proxima, None si ya pasó) y renglones (para anotarse a mano).{% endcomment %}
+<div class="cp-no-imprimir">
+  <nav aria-label="Ruta de navegación" class="mb-3"><a href="{% url 'oficina:administrar_actividades' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Actividades</a></nav>
+  {% include "_como_imprimir.html" %}
+</div>
+<article class="cp-hoja">
+  <header class="cp-hoja__cabecera"><strong>CHECKPOINT Bariloche</strong><span>Anotate acá</span></header>
+  <h1 class="mt-3">{{ actividad.nombre }}</h1>
+  <p class="cp-hoja__grande">{% if actividad.fecha_proxima %}{{ actividad.fecha_proxima|date:"l j \d\e F"|lower|capfirst }}, {% endif %}{{ actividad.hora|time:"H:i" }} h · {{ actividad.lugar }}</p>
+  <p>{% if actividad.es_gratis %}<strong>Incluida en tu estadía.</strong>{% else %}<strong>$&nbsp;{{ actividad.precio|floatformat:"0g" }} por persona.</strong>{% endif %} {{ actividad.descripcion }}</p>
+  <table>
+    <thead><tr><th scope="col">Nº</th><th scope="col">Nombre</th><th scope="col">Hab.</th><th scope="col">Cuántos</th>{% if not actividad.es_gratis %}<th scope="col">Pagó</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for numero in renglones %}<tr><td>{{ numero }}</td><td class="cp-hoja__renglon"></td><td></td><td></td>{% if not actividad.es_gratis %}<td></td>{% endif %}</tr>{% endfor %}
+    </tbody>
+  </table>
+</article>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo evento{% endblock %}
+{% block contenido %}
+{% comment %}Nuevo evento en 3 pasos, sin JavaScript (D-116). Contexto: paso, busqueda (EventoForm) y consulta (querystring).
+Paso 2: opciones (filas, total, resumen, sobran, por_persona, codigo, etiqueta) o, si no hay, lugares y otras_fechas.
+Paso 3: form, form_respuesta, conocidos, opcion y datos.{% endcomment %}
+<div class="cp-cabecera">
+  <div>
+    <h1>{% if paso == 1 %}Nuevo evento{% else %}{{ busqueda.cleaned_data.nombre }}{% endif %}</h1>
+    {% if paso == 1 %}<p class="cp-sub">Decinos cuántos son y te mostramos qué habitaciones les convienen.</p>{% endif %}
+  </div>
+</div>
+
+<ol class="cp-pasos-reserva" aria-label="Pasos del evento">
+  <li{% if paso == 1 %} aria-current="step"{% else %} class="cp-hecho"{% endif %}><span class="cp-pasos-reserva__num">1</span><span class="cp-pasos-reserva__txt">Cuántos son</span></li>
+  <li{% if paso == 2 %} aria-current="step"{% elif paso > 2 %} class="cp-hecho"{% endif %}><span class="cp-pasos-reserva__num">2</span><span class="cp-pasos-reserva__txt">Habitaciones</span></li>
+  <li{% if paso == 3 %} aria-current="step"{% endif %}><span class="cp-pasos-reserva__num">3</span><span class="cp-pasos-reserva__txt">Titular y pago</span></li>
+</ol>
+
+{% if paso != 3 %}
+{% if paso == 2 %}
+<details class="cp-plegable mt-0 mb-4"{% if not opciones %} open{% endif %}>
+  <summary><i class="bi bi-calendar-event" aria-hidden="true"></i> {% with d=busqueda.cleaned_data %}Del {{ d.ingreso|date:"j/n" }} al {{ d.egreso|date:"j/n" }} · {{ d.personas }} personas · cambiar{% endwith %}</summary>
+  <div>
+{% endif %}
+<form method="get" action="{% url 'reservas:crear_evento' %}" class="cp-filtros" aria-label="Datos del evento" novalidate>
+  {% include "_errores_formulario.html" with form=busqueda %}
+  {% include "_campo_formulario.html" with campo=busqueda.nombre %}
+  <div class="row g-3 align-items-start">
+    <div class="col-12 col-sm-6 col-lg-3">{% include "_campo_formulario.html" with campo=busqueda.ingreso %}</div>
+    <div class="col-12 col-sm-6 col-lg-3">{% include "_campo_formulario.html" with campo=busqueda.egreso %}</div>
+    <div class="col-12 col-sm-6 col-lg-3">{% include "_campo_formulario.html" with campo=busqueda.personas %}</div>
+    <div class="col-12 col-sm-6 col-lg-3 cp-filtros__boton">
+      <button type="submit" class="btn cp-btn-reservar w-100"><i class="bi bi-search" aria-hidden="true"></i> Ver opciones</button>
+    </div>
+  </div>
+</form>
+{% if paso == 2 %}</div></details>{% endif %}
+{% endif %}
+
+{% if paso == 2 %}
+  {% if opciones %}
+  <p class="cp-contador" role="status">{{ opciones|length }} {{ opciones|length|pluralize:"forma,formas" }} de alojar a {{ busqueda.cleaned_data.personas }} personas, de la más barata a la más cara.</p>
+  <ul class="cp-elegir" aria-label="Opciones de habitaciones">
+    {% for opcion in opciones %}
+    <li>
+      <span><strong>{{ opcion.filas|length }} habitaci{{ opcion.filas|length|pluralize:"ón,ones" }}{% if opcion.etiqueta %} <span class="cp-badge cp-etapa--proxima">{{ opcion.etiqueta }}</span>{% endif %}</strong>
+        <small>{{ opcion.resumen }} · {% if opcion.sobran %}sobra{{ opcion.sobran|pluralize:",n" }} {{ opcion.sobran }} lugar{{ opcion.sobran|pluralize:"es" }}{% else %}entran justo{% endif %}</small>
+        <small>Hab. {% for fila in opcion.filas %}{{ fila.habitacion.numero }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></span>
+      <span class="cp-elegir__precio"><b>$ {{ opcion.total|floatformat:"0g" }}</b>
+        <small>{{ opcion.noches }} noche{{ opcion.noches|pluralize }}, en total</small>
+        <small>$ {{ opcion.por_persona|floatformat:"0g" }} por persona</small></span>
+      <a class="btn cp-btn-reservar stretched-link" href="{% url 'reservas:crear_evento' %}?{{ consulta }}&amp;habitaciones={{ opcion.codigo }}">Elegir esta<span class="visually-hidden"> opción de {{ opcion.filas|length }} habitaciones</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="cp-panel my-4">
+    <h2 class="h4"><i class="bi bi-calendar-x" aria-hidden="true"></i> No entran {{ busqueda.cleaned_data.personas }} personas en esas fechas</h2>
+    <p class="mb-0">{% if lugares %}En esos días hay lugar para {{ lugares }} persona{{ lugares|pluralize }}. Probá con menos gente{% if otras_fechas %} o con otra fecha{% endif %}.{% else %}Esos días está todo ocupado.{% endif %}</p>
+  </div>
+  {% if otras_fechas %}
+  <h2 class="h4 mb-3">Fechas cercanas donde entran todos</h2>
+  <ul class="cp-elegir" aria-label="Otras fechas con lugar">
+    {% for otra in otras_fechas %}
+    <li>
+      <span><strong>Del {{ otra.ingreso|date:"D j/n"|lower }} al {{ otra.egreso|date:"D j/n"|lower }}</strong><small>{{ otra.noches }} noche{{ otra.noches|pluralize }}</small></span>
+      <span class="cp-elegir__precio"><b>$ {{ otra.total|floatformat:"0g" }}</b><small>desde, en total</small></span>
+      <a class="btn btn-primary stretched-link" href="{% url 'reservas:crear_evento' %}?{{ otra.consulta }}">Ver opciones<span class="visually-hidden"> del {{ otra.ingreso|date:"j/n" }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% endif %}
+
+{% elif paso == 3 %}
+  <section class="cp-resumen-estadia" aria-label="Resumen del evento">
+    <div>
+      <strong>{{ opcion.filas|length }} habitaci{{ opcion.filas|length|pluralize:"ón,ones" }}</strong>
+      <div>Del {{ datos.ingreso|date:"j/n" }} al {{ datos.egreso|date:"j/n" }} · {{ opcion.noches }} noche{{ opcion.noches|pluralize }} · {{ datos.personas }} personas</div>
+      <small>{% for fila in opcion.filas %}Hab. {{ fila.habitacion.numero }} ({{ fila.personas }}){% if not forloop.last %} · {% endif %}{% endfor %}</small>
+    </div>
+    <span class="cp-resumen-estadia__total"><small>Total</small> $&nbsp;{{ opcion.total|floatformat:"0g" }}</span>
+    <a class="btn btn-outline-primary" href="{% url 'reservas:crear_evento' %}?{{ consulta }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Ver otras opciones</a>
+  </section>
+
+  <div class="cp-angosto cp-angosto--izq">
+    {% include "reservas/_completar_por_whatsapp.html" with personas=datos.personas ingreso=datos.ingreso egreso=datos.egreso %}
+    <div class="cp-tarjeta-form">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% include "reservas/_huesped_y_pago.html" %}
+        <div class="cp-form-acciones">
+          <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-check2-circle" aria-hidden="true"></i> Guardar el evento</button>
+          <a class="btn btn-secondary" href="{% url 'reservas:listar_eventos' %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

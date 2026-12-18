@@ -1,0 +1,28 @@
+{% comment %}Pedir los datos, pegar la respuesta o cargar a mano (D-117). Contexto: url_personas, huesped, personas,
+llegada, salida, form_respuesta y faltan (cuántos nombres faltan; con 0 no se ofrece cargar a mano).{% endcomment %}
+<div class="cp-sumar">
+  {% if huesped.telefono %}
+  <a class="btn cp-btn-whatsapp" href="https://wa.me/{{ huesped.telefono|cut:'+' }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_pedir_datos.txt' with nombre=huesped.nombre %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Pedirle los datos<span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span></a>
+  {% endif %}
+  <details class="cp-plegable">
+    <summary><i class="bi bi-clipboard-check" aria-hidden="true"></i> Pegar lo que mandó</summary>
+    <form method="post" action="{{ url_personas }}" novalidate>
+      {% csrf_token %}
+      {% include "_campo_formulario.html" with campo=form_respuesta.texto %}
+      <button type="submit" class="btn btn-primary">Cargar los datos</button>
+    </form>
+  </details>
+  {% if faltan %}
+  <details class="cp-plegable">
+    <summary><i class="bi bi-person-plus" aria-hidden="true"></i> Cargar a una persona a mano</summary>
+    <form method="post" action="{{ url_personas }}" novalidate>
+      {% csrf_token %}
+      <div class="row">
+        <div class="col-sm-7 mb-3"><label class="form-label" for="persona-nombre">Nombre y apellido</label><input class="form-control" id="persona-nombre" name="nombre" maxlength="100" autocomplete="off"></div>
+        <div class="col-sm-5 mb-3"><label class="form-label" for="persona-documento">Documento (si lo tenés)</label><input class="form-control" id="persona-documento" name="documento" maxlength="25" autocomplete="off"></div>
+      </div>
+      <button type="submit" class="btn btn-primary">Agregar</button>
+    </form>
+  </details>
+  {% endif %}
+</div>

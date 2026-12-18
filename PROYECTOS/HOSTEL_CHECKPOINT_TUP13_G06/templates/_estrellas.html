@@ -1,0 +1,3 @@
+{% comment %}Uso: {% include "_estrellas.html" with valor=4 %} (número entero o decimal; las estrellas se redondean para abajo, nunca se infla).
+Ícono Y texto: el lector de pantalla lee "4 de 5 estrellas".{% endcomment %}
+<span class="cp-estrellas" role="img" aria-label="{{ valor|floatformat:'-1' }} de 5 estrellas">{% for n in "12345" %}<i class="bi {% if forloop.counter <= valor %}bi-star-fill{% else %}bi-star{% endif %}" aria-hidden="true"></i>{% endfor %}</span>

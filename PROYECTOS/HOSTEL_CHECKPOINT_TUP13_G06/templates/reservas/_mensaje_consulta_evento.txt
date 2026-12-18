@@ -1,0 +1,1 @@
+{# Mensaje de WhatsApp de la sección "Eventos y grupos". Autoescape off: incluirlo SOLO dentro de {% filter urlencode:'' %}. Opcional: cantidad. Sin salto de línea final: va a una URL. #}{% autoescape off %}Hola, CHECKPOINT. Queremos festejar en el hostel{% if cantidad %}: somos unos {{ cantidad }}{% endif %}. Qué festejamos y qué días: {% endautoescape %}

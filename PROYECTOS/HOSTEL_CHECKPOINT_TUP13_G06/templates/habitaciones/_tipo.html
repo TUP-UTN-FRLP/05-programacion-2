@@ -1,0 +1,24 @@
+{% comment %}Uso: {% include "habitaciones/_tipo.html" with titulo=tipo.grouper habitaciones=tipo.list %}
+Un tipo de habitación: una foto grande y, al lado, cada habitación con su número, sus plazas y su precio.{% endcomment %}
+{% with primera=habitaciones.0 %}
+<article class="cp-tipo">
+  <a class="cp-tipo__foto" href="{% url 'habitaciones:detalle_habitacion' primera.pk %}" tabindex="-1" aria-hidden="true">{% include "habitaciones/_foto_habitacion.html" with habitacion=primera lazy=True %}</a>
+  <div class="cp-tipo__texto">
+    <h3>{{ titulo }}</h3>
+    {% with comodidades=primera.comodidades.all %}{% if comodidades %}
+    <p class="cp-tipo__tiene">{% if habitaciones|length > 1 %}La {{ primera.numero }} tiene{% else %}Tiene{% endif %} {% for c in comodidades %}{% if "TV" in c.nombre or "Wi-Fi" in c.nombre %}{{ c.nombre }}{% else %}{{ c.nombre|lower }}{% endif %}{% if forloop.revcounter == 2 %} y {% elif not forloop.last %}, {% endif %}{% endfor %}.</p>
+    {% endif %}{% endwith %}
+    <ul class="cp-tipo__lista">
+      {% for habitacion in habitaciones %}
+      <li><a href="{% url 'habitaciones:detalle_habitacion' habitacion.pk %}">
+        <span class="cp-numero"><span class="visually-hidden">Habitación </span>{{ habitacion.numero }}</span>
+        {% if habitaciones|length > 1 %}<span class="cp-tipo__mini">{% include "habitaciones/_foto_habitacion.html" with habitacion=habitacion lazy=True %}</span>{% endif %}
+        <span class="cp-tipo__plazas">{{ habitacion.camas }} cama{{ habitacion.camas|pluralize }}, hasta {{ habitacion.capacidad }} persona{{ habitacion.capacidad|pluralize }}</span>
+        <span class="cp-tipo__precio">$&nbsp;{{ habitacion.precio_noche|floatformat:"0g" }}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    <p class="cp-tipo__nota">Precio de la habitación por noche.</p>
+  </div>
+</article>
+{% endwith %}

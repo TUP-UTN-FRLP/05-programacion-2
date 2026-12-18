@@ -1,51 +1,47 @@
-"""Vistas de habitaciones: portada y catálogo públicos, gestión y comodidades."""
+"""Vistas de habitaciones: catálogo público, gestión y comodidades.
+
+La portada vive en reservas (D-56): combina habitaciones con datos de reservas.
+"""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from .forms import ComodidadForm, FiltroCatalogoForm, HabitacionForm
-from .models import Comodidad, Habitacion
+from django.utils import timezone
 
-
-def portada(request):
-    """Portada pública: habitaciones destacadas y cifras del hostel."""
-    activas = Habitacion.objects.filter(activo=True)
-    return render(request, "habitaciones/portada.html", {
-        "destacadas": activas.prefetch_related("comodidades")[:3],
-        "cantidad_habitaciones": activas.count(),
-        "cantidad_camas": activas.aggregate(total=Sum("camas"))["total"] or 0,
-        "cantidad_comodidades": Comodidad.objects.count(),
-        "filtro": FiltroCatalogoForm(),  # buscador de la portada: el mismo form del catálogo (GET)
-    })
+from .forms import ComodidadForm, FiltroCatalogoForm, HabitacionForm, TemporadaForm
+from .models import Comodidad, Habitacion, Temporada
+from .precios import precio_de_la_noche, temporada_del_dia, temporadas_entre
 
 
 def catalogo(request):
-    """Catálogo público de habitaciones activas, filtrable por comodidad y personas."""
+    """Catálogo público de habitaciones activas, filtrable por comodidades (todas las elegidas) y personas."""
     habitaciones = Habitacion.objects.filter(activo=True).prefetch_related("comodidades")
     form = FiltroCatalogoForm(request.GET)
     form.is_valid()  # los campos inválidos quedan fuera de cleaned_data
     datos = form.cleaned_data
     filtrando = False
-    if datos.get("comodidad"):
-        habitaciones = habitaciones.filter(comodidades=datos["comodidad"])
+    elegidas = list(datos.get("comodidades") or [])
+    for comodidad in elegidas:
+        # Un filtro por cada una: la habitación tiene que tenerlas todas
+        habitaciones = habitaciones.filter(comodidades=comodidad)
         filtrando = True
     if datos.get("personas"):
         # Filtro de búsqueda del catálogo; la regla RN-03 vive en reservas/servicios.py (validar_capacidad)
-        habitaciones = habitaciones.filter(camas__gte=datos["personas"])
+        habitaciones = habitaciones.filter(capacidad__gte=datos["personas"])
         filtrando = True
     return render(request, "habitaciones/catalogo.html", {
         "habitaciones": habitaciones, "form": form, "filtrando": filtrando,
+        "elegidas": elegidas,
     })
 
 
 def detalle_habitacion(request, pk):
     """Detalle público; una habitación inactiva solo la ve el personal."""
-    habitacion = get_object_or_404(Habitacion.objects.prefetch_related("comodidades"), pk=pk)
+    habitacion = get_object_or_404(Habitacion.objects.prefetch_related("comodidades", "fotos"), pk=pk)
     if not habitacion.activo and not request.user.is_authenticated:
         raise Http404
     return render(request, "habitaciones/detalle_habitacion.html", {"habitacion": habitacion})
@@ -69,9 +65,9 @@ def listar_habitaciones(request):
 
 @login_required
 def crear_habitacion(request):
-    """Alta de habitación."""
+    """Alta de habitación (la foto llega en request.FILES)."""
     if request.method == "POST":
-        form = HabitacionForm(request.POST)
+        form = HabitacionForm(request.POST, request.FILES)
         if form.is_valid():
             habitacion = form.save()
             messages.success(request, f"Se creó la habitación {habitacion.numero}.")
@@ -90,7 +86,7 @@ def editar_habitacion(request, pk):
     habitacion = get_object_or_404(Habitacion, pk=pk)
     numero_actual = habitacion.numero  # el form inválido modifica la instancia
     if request.method == "POST":
-        form = HabitacionForm(request.POST, instance=habitacion)
+        form = HabitacionForm(request.POST, request.FILES, instance=habitacion)
         if form.is_valid():
             form.save()
             messages.success(request, f"Se guardaron los cambios de la habitación {habitacion.numero}.")
@@ -201,4 +197,76 @@ def eliminar_comodidad(request, pk):
         "mensaje": alcance + "Las habitaciones no se borran. No se puede deshacer.",
         "texto_boton": "Eliminar",
         "url_volver": reverse("habitaciones:listar_comodidades"),
+    })
+
+
+@login_required
+def listar_temporadas(request):
+    """Precios: temporadas vigentes y pasadas, y lo que sale hoy cada habitación."""
+    hoy = timezone.localdate()
+    temporadas = Temporada.objects.filter(hasta__gte=hoy).order_by("desde", "pk")
+    pasadas = Temporada.objects.filter(hasta__lt=hoy).order_by("-hasta", "-pk")
+    de_hoy = temporadas_entre(hoy, hoy)  # una sola consulta para todas las habitaciones
+    habitaciones = list(Habitacion.objects.filter(activo=True))
+    for habitacion in habitaciones:
+        habitacion.precio_hoy = precio_de_la_noche(habitacion, hoy, de_hoy)
+    return render(request, "habitaciones/precios.html", {
+        "temporadas": temporadas,
+        "pasadas": pasadas,
+        "habitaciones": habitaciones,
+        "rige_hoy": temporada_del_dia(de_hoy, hoy),
+    })
+
+
+@login_required
+def crear_temporada(request):
+    """Alta de temporada."""
+    if request.method == "POST":
+        form = TemporadaForm(request.POST)
+        if form.is_valid():
+            temporada = form.save()
+            messages.success(request, f"Se creó la temporada {temporada.nombre}.")
+            return redirect("habitaciones:listar_temporadas")
+    else:
+        form = TemporadaForm()
+    return render(request, "formulario.html", {
+        "titulo": "Nueva temporada", "form": form, "texto_boton": "Guardar",
+        "url_volver": reverse("habitaciones:listar_temporadas"),
+    })
+
+
+@login_required
+def editar_temporada(request, pk):
+    """Edita una temporada con el mismo template del alta."""
+    temporada = get_object_or_404(Temporada, pk=pk)
+    if request.method == "POST":
+        form = TemporadaForm(request.POST, instance=temporada)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Se guardaron los cambios de la temporada {temporada.nombre}.")
+            return redirect("habitaciones:listar_temporadas")
+    else:
+        form = TemporadaForm(instance=temporada)
+    return render(request, "formulario.html", {
+        "titulo": "Editar temporada", "form": form, "texto_boton": "Guardar cambios",
+        "url_volver": reverse("habitaciones:listar_temporadas"),
+    })
+
+
+@login_required
+def eliminar_temporada(request, pk):
+    """Borrado físico: GET pide confirmación, POST borra (cada reserva ya guardó su total)."""
+    temporada = get_object_or_404(Temporada, pk=pk)
+    if request.method == "POST":
+        nombre = temporada.nombre
+        temporada.delete()
+        messages.success(request, f"Se eliminó la temporada {nombre}.")
+        return redirect("habitaciones:listar_temporadas")
+    return render(request, "confirmar_accion.html", {
+        "titulo": f"¿Eliminar la temporada {temporada.nombre}?",
+        "objeto": temporada,
+        "mensaje": "Las reservas que ya existen no cambian de precio. "
+                   "Las nuevas se calculan sin esta temporada. No se puede deshacer.",
+        "texto_boton": "Eliminar",
+        "url_volver": reverse("habitaciones:listar_temporadas"),
     })

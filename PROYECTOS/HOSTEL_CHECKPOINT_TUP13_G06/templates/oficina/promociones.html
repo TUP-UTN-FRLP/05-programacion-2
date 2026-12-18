@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Promociones{% endblock %}
+{% block contenido %}
+{% comment %}Promociones del Dueño (D-114). Contexto: flojos (servicios.dias_flojos: desde, hasta, noches, ocupacion) y
+promociones (con estado: Activa, Terminada o Quitada).{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Promociones</h1>
+    <p class="cp-sub">Armá un descuento para unos días y avisales a tus huéspedes por WhatsApp o mail.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn cp-btn-reservar btn-lg" href="{% url 'oficina:crear_promocion' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva promoción</a>
+  </div>
+</header>
+
+<h2 class="h4 mb-1">Días con poca gente</h2>
+<p class="cp-sub">Los próximos 30 días con menos de 4 de cada 10 habitaciones reservadas y sin promoción.</p>
+{% if flojos %}
+<ul class="cp-filas mb-5" aria-label="Días con poca gente">
+  {% for tramo in flojos %}
+  <li class="cp-fila">
+    <span class="cp-fecha-chica cp-fila__media"><strong>{{ tramo.desde|date:"j" }}</strong>{{ tramo.desde|date:"M" }}</span>
+    <span class="cp-fila__titulo">Del {{ tramo.desde|date:"D j/n"|lower }} al {{ tramo.hasta|date:"D j/n"|lower }}</span>
+    <span class="cp-fila__datos">{{ tramo.noches }} noches seguidas</span>
+    <span class="cp-fila__monto">{{ tramo.ocupacion }} %<small>ocupado</small></span>
+    <div class="cp-fila__acciones">
+      <a class="btn btn-outline-primary" href="{% url 'oficina:crear_promocion' %}?desde={{ tramo.desde|date:'Y-m-d' }}&amp;hasta={{ tramo.hasta|date:'Y-m-d' }}"><i class="bi bi-megaphone" aria-hidden="true"></i> Armar promoción<span class="visually-hidden"> del {{ tramo.desde|date:"j/n" }} al {{ tramo.hasta|date:"j/n" }}</span></a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="cp-panel mb-5"><i class="bi bi-check-circle" aria-hidden="true"></i> No hay días flojos a la vista.</p>
+{% endif %}
+
+<h2 class="h4 mb-3">Tus promociones</h2>
+{% if promociones %}
+<ul class="cp-filas" aria-label="Promociones">
+  {% for promo in promociones %}
+  <li class="cp-fila">
+    <span class="cp-fecha-chica cp-fila__media"><strong>{{ promo.desde|date:"j" }}</strong>{{ promo.desde|date:"M" }}</span>
+    <span class="cp-fila__titulo">{{ promo.nombre }} <span class="cp-badge {% if promo.vigente %}cp-badge--confirmada{% else %}cp-badge--inactivo{% endif %}">{{ promo.estado }}</span></span>
+    <span class="cp-fila__datos">Noches del {{ promo.desde|date:"j/n" }} al {{ promo.hasta|date:"j/n" }}</span>
+    <span class="cp-fila__monto">{{ promo.descuento }} %<small>menos</small></span>
+    {% if promo.vigente %}
+    <div class="cp-fila__acciones">
+      <a class="btn btn-primary" href="{% url 'oficina:enviar_promocion' promo.pk %}"><i class="bi bi-send" aria-hidden="true"></i> Mandar a huéspedes<span class="visually-hidden">: {{ promo.nombre }}</span></a>
+      <a class="btn btn-outline-danger" href="{% url 'oficina:quitar_promocion' promo.pk %}"><i class="bi bi-x-circle" aria-hidden="true"></i> Quitar<span class="visually-hidden"> {{ promo.nombre }}</span></a>
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% url 'oficina:crear_promocion' as url_nueva %}
+{% include "_estado_vacio.html" with icono="bi-megaphone" titulo="Todavía no hay promociones" texto="Elegí unos días con poca gente y ofrecé un descuento." url=url_nueva accion="Nueva promoción" %}
+{% endif %}
+{% endblock %}

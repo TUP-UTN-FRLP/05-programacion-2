@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Empleados{% endblock %}
+{% block contenido %}
+{% comment %}Personal (§15.5). Contexto: empleados (activos), bajas, total_sueldos. Cada renglón es un link a la ficha.{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Empleados</h1>
+    <p class="cp-sub">Quiénes trabajan en el hostel y cuánto cobran por mes.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn cp-btn-reservar" href="{% url 'oficina:crear_empleado' %}"><i class="bi bi-person-plus" aria-hidden="true"></i> Sumar a alguien</a>
+  </div>
+</header>
+
+<div class="cp-total">
+  <div>
+    <span class="cp-total__etiqueta">Sueldos por mes, hoy</span>
+    <span class="cp-total__valor">{% include "oficina/_importe.html" with valor=total_sueldos %}</span>
+  </div>
+  <span class="cp-sub">{{ empleados|length }} persona{{ empleados|length|pluralize }} trabajando</span>
+</div>
+
+{% if empleados %}
+<ul class="cp-filas" aria-label="Empleados que trabajan hoy">
+  {% for e in empleados %}
+  <li class="cp-fila">
+    <span class="cp-fila__media">
+      <span class="cp-avatar cp-avatar--lg" aria-hidden="true">{{ e.iniciales }}</span>
+    </span>
+    <a class="cp-fila__titulo stretched-link" href="{% url 'oficina:detalle_empleado' e.pk %}">{{ e.nombre }}</a>
+    <span class="cp-fila__datos">{{ e.get_puesto_display }}{% if e.usuario_id %} · puede entrar al sistema{% endif %}</span>
+    <span class="cp-fila__monto">{% if e.sueldo_actual %}{% include "oficina/_importe.html" with valor=e.sueldo_actual %}<small>por mes</small>{% else %}<small>Sin sueldo</small>{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+  {% url 'oficina:crear_empleado' as url_nuevo %}
+  {% include "_estado_vacio.html" with icono="bi-people" titulo="Todavía no hay empleados" texto="Sumá a la primera persona del equipo para ver sus sueldos acá." url=url_nuevo accion="Sumar a alguien" %}
+{% endif %}
+
+{% if bajas %}
+<details class="cp-ver mt-4">
+  <summary><i class="bi bi-person-dash" aria-hidden="true"></i> Ya no trabajan ({{ bajas|length }})</summary>
+  <div>
+    <ul class="cp-filas">
+      {% for e in bajas %}
+      <li class="cp-fila">
+        <span class="cp-fila__media"><span class="cp-avatar cp-avatar--lg" aria-hidden="true">{{ e.iniciales }}</span></span>
+        <a class="cp-fila__titulo stretched-link" href="{% url 'oficina:detalle_empleado' e.pk %}">{{ e.nombre }}</a>
+        <span class="cp-fila__datos">{{ e.get_puesto_display }} · hasta el {{ e.fecha_egreso|date:"j/n/Y" }}</span>
+        <span class="cp-fila__monto"><span class="cp-badge cp-badge--baja">De baja</span></span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</details>
+{% endif %}
+{% endblock %}

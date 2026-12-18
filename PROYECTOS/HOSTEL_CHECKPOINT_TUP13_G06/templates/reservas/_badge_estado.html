@@ -1,6 +1,12 @@
 {# Uso: {% include "reservas/_badge_estado.html" with reserva=reserva %} #}
-{# El punto de color lo dibuja el CSS (.cp-badge::before) #}
+{# El punto de color lo dibuja el CSS (.cp-badge::before). Pendiente = esperando el pago; vencida = se pasó el plazo. #}
+{% if reserva.vencida %}
+<span class="cp-badge cp-badge--vencida">Venció el plazo</span>
+{% elif reserva.estado == "pendiente" %}
+<span class="cp-badge cp-badge--pendiente">{{ reserva.get_estado_display }}</span>
+{% else %}
 <span class="cp-badge cp-badge--{{ reserva.estado }}">{{ reserva.get_estado_display }}</span>
 {% if reserva.estado == "confirmada" %}
 <span class="cp-badge cp-etapa--{{ reserva.etapa|slugify }}">{{ reserva.etapa }}</span>
+{% endif %}
 {% endif %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}Plata de la reserva #{{ reserva.pk }}{% endblock %}
+{% block contenido %}
+{% comment %}La plata de una reserva, todo junto. Contexto: reserva, form (PagoForm o None si está paga),
+form_devolver (None si no se cobró nada) y form_descuento (solo para el Dueño, mientras falte cobrar).
+Devolver y descontar van plegados: lo de todos los días es cobrar.{% endcomment %}
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <a href="{{ reserva.get_absolute_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a la reserva</a>
+</nav>
+
+<div class="cp-angosto">
+  <header class="cp-cabecera">
+    <div>
+      <h1>{% if form %}Registrar pago{% else %}Devolver plata{% endif %}</h1>
+      <p class="cp-sub">{{ reserva.huesped.nombre }} · Hab. {{ reserva.habitacion.numero }} · paga con {{ reserva.get_forma_pago_display|lower }}</p>
+    </div>
+  </header>
+
+  <dl class="cp-plata" aria-label="Plata de la reserva">
+    <div><dt>Total</dt><dd>$ {{ reserva.total|floatformat:"0g" }}</dd></div>
+    <div><dt>{% if reserva.estado == "cancelada" %}Cobrado{% else %}Pagado{% endif %}</dt><dd>$ {{ reserva.pagado|floatformat:"0g" }}</dd></div>
+    {% if reserva.estado != "cancelada" %}<div class="cp-plata__falta{% if not reserva.saldo %} cp-plata__falta--cero{% endif %}"><dt>Falta</dt><dd>$ {{ reserva.saldo|floatformat:"0g" }}</dd></div>{% endif %}
+  </dl>
+
+  {% if form %}
+  <div class="cp-tarjeta-form">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include "_errores_formulario.html" with form=form %}
+      {% for campo in form.visible_fields %}{% include "_campo_formulario.html" with campo=campo %}{% endfor %}
+      <div class="cp-form-acciones">
+        <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-check2" aria-hidden="true"></i> Registrar pago</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if form_descuento %}
+  <details class="cp-plegable">
+    <summary><i class="bi bi-tag" aria-hidden="true"></i> Hacer un descuento</summary>
+    <form method="post" action="{% url 'reservas:hacer_descuento' reserva.pk %}" novalidate>
+      {% csrf_token %}
+      <p class="cp-sub">El total sin descuento es $ {{ reserva.total_lista|floatformat:"0g" }}.</p>
+      {% for campo in form_descuento %}{% include "_campo_formulario.html" with campo=campo %}{% endfor %}
+      <button type="submit" class="btn btn-primary">Guardar el descuento</button>
+    </form>
+  </details>
+  {% endif %}
+
+  {% if form_devolver %}
+  <details class="cp-plegable"{% if not form %} open{% endif %}>
+    <summary><i class="bi bi-arrow-return-left" aria-hidden="true"></i> Devolver plata</summary>
+    <form method="post" action="{% url 'reservas:registrar_devolucion' reserva.pk %}" novalidate>
+      {% csrf_token %}
+      {% for campo in form_devolver %}{% include "_campo_formulario.html" with campo=campo %}{% endfor %}
+      <button type="submit" class="btn btn-primary">Registrar devolución</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

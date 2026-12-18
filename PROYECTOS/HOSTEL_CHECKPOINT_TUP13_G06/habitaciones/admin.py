@@ -1,14 +1,22 @@
 from django.contrib import admin
 
-from .models import Comodidad, Habitacion
+from .models import Comodidad, FotoHabitacion, Habitacion, Temporada
+
+
+class FotoHabitacionInline(admin.TabularInline):
+    """Galería de fotos de la habitación, editable desde su ficha."""
+
+    model = FotoHabitacion
+    extra = 0
 
 
 @admin.register(Habitacion)
 class HabitacionAdmin(admin.ModelAdmin):
     """Admin de habitaciones con acciones de baja y reactivación."""
 
-    list_display = ["numero", "camas", "precio_noche", "activo"]
-    list_filter = ["activo", "comodidades"]
+    list_display = ["numero", "titulo", "camas", "capacidad", "precio_noche", "excepcion", "activo"]
+    list_filter = ["activo", "excepcion", "comodidades"]
+    inlines = [FotoHabitacionInline]
     search_fields = ["numero", "descripcion"]
     filter_horizontal = ["comodidades"]
     actions = ["dar_de_baja", "reactivar"]
@@ -45,6 +53,15 @@ class HabitacionesDeLaComodidadInline(admin.TabularInline):
 class ComodidadAdmin(admin.ModelAdmin):
     """Admin de comodidades con el inline de habitaciones."""
 
-    list_display = ["nombre"]
+    list_display = ["nombre", "icono"]
     search_fields = ["nombre"]
     inlines = [HabitacionesDeLaComodidadInline]
+
+
+@admin.register(Temporada)
+class TemporadaAdmin(admin.ModelAdmin):
+    """Admin de temporadas de precio."""
+
+    list_display = ["nombre", "desde", "hasta", "ajuste"]
+    list_filter = ["desde"]
+    search_fields = ["nombre"]

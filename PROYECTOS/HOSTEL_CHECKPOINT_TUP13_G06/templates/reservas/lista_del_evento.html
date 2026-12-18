@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Lista de {{ evento.nombre }}{% endblock %}
+{% block contenido %}
+{% comment %}Hoja para imprimir: quién duerme en cada habitación. Lo que falta queda en blanco para completarlo cuando llegan.{% endcomment %}
+<div class="cp-no-imprimir">
+  <nav aria-label="Ruta de navegación" class="mb-3"><a href="{{ evento.get_absolute_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al evento</a></nav>
+  {% include "_como_imprimir.html" %}
+</div>
+<article class="cp-hoja">
+  <header class="cp-hoja__cabecera"><strong>CHECKPOINT Bariloche</strong><span>Lista del evento</span></header>
+  <h1 class="h3 mt-3">{{ evento.nombre }}</h1>
+  <p>A nombre de {{ evento.titular.nombre }} · {{ evento.personas }} personas · del {{ evento.ingreso|date:"j/n/Y" }} al {{ evento.egreso|date:"j/n/Y" }}</p>
+  <table>
+    <thead><tr><th scope="col">Hab.</th><th scope="col">Nombre y apellido</th><th scope="col">Documento</th><th scope="col">Llegó</th></tr></thead>
+    <tbody>
+      {% for reserva in evento.activas %}
+      {% if reserva.duerme_el_titular %}<tr><td><strong>{{ reserva.habitacion.numero }}</strong></td><td>{{ evento.titular.nombre }} (titular)</td><td class="cp-hoja__renglon">{{ evento.titular.documento|default:"" }}</td><td class="cp-hoja__tilde"><span class="cp-cuadrito"></span></td></tr>{% endif %}
+      {% for persona in reserva.acompanantes.all %}<tr><td><strong>{{ reserva.habitacion.numero }}</strong></td><td>{{ persona.nombre }}</td><td class="cp-hoja__renglon">{{ persona.documento }}</td><td class="cp-hoja__tilde"><span class="cp-cuadrito"></span></td></tr>{% endfor %}
+      {% for vacio in reserva.renglones_vacios %}<tr><td><strong>{{ reserva.habitacion.numero }}</strong></td><td class="cp-hoja__renglon"></td><td class="cp-hoja__renglon"></td><td class="cp-hoja__tilde"><span class="cp-cuadrito"></span></td></tr>{% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+</article>
+{% endblock %}

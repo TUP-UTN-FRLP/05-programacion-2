@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}Pedir {{ habitacion.titulo }}{% endblock %}
+{% block contenido %}
+{% comment %}Pedido del cliente (§16.3). Contexto: form (PedidoForm), habitacion, cotizacion, ingreso, egreso, personas.
+El cliente manda un PEDIDO: no reserva ni confirma nada. El hostel responde y recién ahí se guarda el lugar.
+sitio_web es el campo trampa: fuera de pantalla con CSS, aria-hidden y tabindex -1 (no es type="hidden").{% endcomment %}
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <a href="{% url 'reservas:disponibilidad' %}?habitacion={{ habitacion.pk }}&amp;ingreso={{ ingreso|date:'Y-m-d' }}&amp;egreso={{ egreso|date:'Y-m-d' }}&amp;personas={{ personas }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Cambiar las fechas</a>
+</nav>
+
+<header class="cp-cabecera">
+  <div>
+    <h1>Pedir esta habitación</h1>
+    <p class="cp-sub">Dejanos tus datos y te respondemos por WhatsApp.</p>
+  </div>
+</header>
+
+<section class="cp-resumen-estadia" aria-label="Lo que estás pidiendo">
+  <div>
+    <strong>{{ habitacion.titulo }} · Hab. {{ habitacion.numero }}</strong>
+    <div>Del {{ ingreso|date:"j/n" }} al {{ egreso|date:"j/n" }} · {{ cotizacion.noches }} noche{{ cotizacion.noches|pluralize }} · {{ personas }} persona{{ personas|pluralize }}</div>
+  </div>
+  <span class="cp-resumen-estadia__total"><small>Total</small> {% if cotizacion.ahorro %}<s class="cp-precio__antes">$&nbsp;{{ cotizacion.lista|floatformat:"0g" }}</s> {% endif %}$&nbsp;{{ cotizacion.total|floatformat:"0g" }}{% if cotizacion.ahorro %} <span class="cp-ahorro">Ahorrás $&nbsp;{{ cotizacion.ahorro|floatformat:"0g" }}</span>{% endif %}</span>
+</section>
+
+<div class="cp-angosto cp-angosto--izq">
+  <p class="cp-aclaracion" role="note"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> <span><strong>Esto es un pedido, todavía no es una reserva.</strong> Te respondemos por WhatsApp. El lugar se guarda cuando aceptamos tu pedido.</span></p>
+
+  <div class="cp-tarjeta-form">
+    <form method="post" action="{% url 'reservas:crear_pedido' %}?habitacion={{ habitacion.pk }}&amp;ingreso={{ ingreso|date:'Y-m-d' }}&amp;egreso={{ egreso|date:'Y-m-d' }}&amp;personas={{ personas }}" novalidate>
+      {% csrf_token %}
+      {% include "_errores_formulario.html" with form=form %}
+
+      <h2 class="cp-subtitulo-form mt-0">Tus datos</h2>
+      {% include "_campo_formulario.html" with campo=form.nombre %}
+      {% include "_campo_formulario.html" with campo=form.telefono %}
+
+      <h2 class="cp-subtitulo-form">¿Cómo pensás pagar?</h2>
+      <div class="cp-campo cp-campo--forma_pago{% if form.forma_pago.errors %} cp-campo--error{% endif %}">
+        <fieldset>
+          <legend class="visually-hidden">Forma de pago</legend>
+          <div class="cp-opciones cp-opciones--pago">
+            {% for radio in form.forma_pago %}
+            <label class="cp-opcion" for="{{ radio.id_for_label }}">{{ radio.tag }}<span class="cp-opcion__texto"><span class="cp-opcion__nombre">{{ radio.choice_label }}</span></span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% for error in form.forma_pago.errors %}<div class="cp-campo__error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>{% endfor %}
+      </div>
+
+      <h2 class="cp-subtitulo-form">Para que lo tengamos en cuenta</h2>
+      {% include "_campo_formulario.html" with campo=form.alergias %}
+      {% include "_campo_formulario.html" with campo=form.mensaje %}
+
+      <div class="cp-trampa" aria-hidden="true">
+        <label for="id_sitio_web">No completes este campo</label>
+        <input type="text" name="{{ form.sitio_web.html_name }}" id="id_sitio_web" value="{{ form.sitio_web.value|default:'' }}" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="cp-form-acciones">
+        <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-send" aria-hidden="true"></i> Enviar el pedido</button>
+        <a class="btn btn-secondary" href="{% url 'reservas:disponibilidad' %}?habitacion={{ habitacion.pk }}&amp;ingreso={{ ingreso|date:'Y-m-d' }}&amp;egreso={{ egreso|date:'Y-m-d' }}&amp;personas={{ personas }}">Volver</a>
+      </div>
+    </form>
+  </div>
+  <p class="cp-sub mt-3"><i class="bi bi-shield-check" aria-hidden="true"></i> No te pedimos tarjeta ni pagás nada ahora. Usamos tu teléfono solo para responderte.</p>
+</div>
+{% endblock %}

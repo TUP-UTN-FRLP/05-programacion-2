@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Ficha de la reserva #{{ reserva.pk }}{% endblock %}
+{% block contenido %}
+{% comment %}Ficha de ingreso para imprimir y firmar (D-112). Contexto: reserva, hora_ingreso, hora_egreso.
+Lo que falta del huésped queda como un renglón para completar a mano. No es una factura.{% endcomment %}
+<div class="cp-no-imprimir">
+  <nav aria-label="Ruta de navegación" class="mb-3"><a href="{{ reserva.get_absolute_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a la reserva</a></nav>
+  {% include "_como_imprimir.html" %}
+</div>
+<article class="cp-hoja">
+  <header class="cp-hoja__cabecera"><strong>CHECKPOINT Bariloche</strong><span>Ficha de ingreso · Reserva #{{ reserva.pk }}</span></header>
+  <h1 class="h3 mt-3">{{ reserva.huesped.nombre }}</h1>
+  <table>
+    <tbody>
+      <tr><th scope="row">Documento</th><td class="cp-hoja__renglon">{{ reserva.huesped.documento|default:"" }}</td></tr>
+      <tr><th scope="row">País</th><td class="cp-hoja__renglon">{{ reserva.huesped.pais }}</td></tr>
+      <tr><th scope="row">WhatsApp</th><td class="cp-hoja__renglon">{{ reserva.huesped.telefono_para_mostrar }}</td></tr>
+      <tr><th scope="row">Alergias</th><td class="cp-hoja__renglon">{{ reserva.huesped.alergias }}</td></tr>
+      <tr><th scope="row">Habitación</th><td>{{ reserva.habitacion.numero }} · {{ reserva.habitacion.titulo }}</td></tr>
+      <tr><th scope="row">Llegada</th><td>{{ reserva.ingreso|date:"l j/n/Y"|lower }}, desde las {{ hora_ingreso }} h</td></tr>
+      <tr><th scope="row">Salida</th><td>{{ reserva.egreso|date:"l j/n/Y"|lower }}, hasta las {{ hora_egreso }} h</td></tr>
+      <tr><th scope="row">Personas</th><td>{{ reserva.personas }} · {{ reserva.noches }} noche{{ reserva.noches|pluralize }}</td></tr>
+    </tbody>
+  </table>
+  {% if reserva.lugares_para_acompanantes %}
+  <h2>Con quiénes se aloja</h2>
+  <table>
+    <thead><tr><th scope="col">Nombre y apellido</th><th scope="col">Documento</th></tr></thead>
+    <tbody>
+      {% for persona in reserva.acompanantes.all %}<tr><td class="cp-hoja__renglon">{{ persona.nombre }}</td><td class="cp-hoja__renglon">{{ persona.documento }}</td></tr>{% endfor %}
+      {% for vacio in renglones_vacios %}<tr><td class="cp-hoja__renglon"></td><td class="cp-hoja__renglon"></td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <table class="mt-3">
+    <tbody>
+      {% if reserva.descuento %}<tr><th scope="row">Descuento</th><td class="text-end">− $&nbsp;{{ reserva.descuento|floatformat:"0g" }}</td></tr>{% endif %}
+      <tr><th scope="row">Total</th><td class="text-end">$&nbsp;{{ reserva.total|floatformat:"0g" }}</td></tr>
+      <tr><th scope="row">Pagado</th><td class="text-end">$&nbsp;{{ reserva.pagado|floatformat:"0g" }}</td></tr>
+      <tr><th scope="row">Falta pagar</th><td class="text-end"><strong>$&nbsp;{{ reserva.saldo|floatformat:"0g" }}</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="cp-hoja__firmas"><span>Firma del huésped</span><span>Recepción</span></div>
+  <p class="cp-hoja__nota">Documento interno del hostel. No es una factura.</p>
+</article>
+{% endblock %}

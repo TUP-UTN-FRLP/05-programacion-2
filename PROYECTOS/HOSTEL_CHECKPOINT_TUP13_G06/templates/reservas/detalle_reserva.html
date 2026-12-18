@@ -3,44 +3,142 @@
 {% block titulo %}Reserva #{{ reserva.pk }}{% endblock %}
 
 {% block contenido %}
+{% comment %}Ficha de la reserva. Contexto: reserva, pagos (y pago_alias / pago_titular de todos los templates). Propiedades usadas: puede_llegar, puede_salir, puede_moverse, llegada, salida.{% endcomment %}
 <nav aria-label="Ruta de navegación" class="mb-3">
   <a href="{% url 'reservas:listar_reservas' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Reservas</a>
 </nav>
 
 <article class="cp-ficha">
   <div class="cp-ficha__cabecera">
-    <h1>Reserva #{{ reserva.pk }}</h1>
+    <h1>{{ reserva.huesped.nombre }} · Hab. {{ reserva.habitacion.numero }}</h1>
     <div class="d-flex flex-wrap gap-2">{% include "reservas/_badge_estado.html" with reserva=reserva %}</div>
   </div>
   <div class="cp-ficha__cuerpo">
+    {% if reserva.huesped.tiene_alergias and reserva.huesped.alergias %}
+    <p class="cp-alergia" role="note"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Alergias: {{ reserva.huesped.alergias }}</p>
+    {% endif %}
+
+    {% if reserva.estado == "pendiente" %}
+    <p class="mb-3">{% include "reservas/_plazo.html" with reserva=reserva %}</p>
+    {% endif %}
+
+    <dl class="cp-plata" aria-label="Plata de la reserva">
+      <div><dt>Total</dt><dd>$ {{ reserva.total|floatformat:"0g" }}</dd></div>
+      <div><dt>{% if reserva.estado == "cancelada" %}Cobrado{% else %}Pagado{% endif %}</dt><dd>$ {{ reserva.pagado|floatformat:"0g" }}</dd></div>
+      {% if reserva.estado != "cancelada" %}<div class="cp-plata__falta{% if not reserva.saldo %} cp-plata__falta--cero{% endif %}"><dt>Falta</dt><dd>$ {{ reserva.saldo|floatformat:"0g" }}</dd></div>{% endif %}
+    </dl>
+    {% if reserva.descuento and reserva.estado != "cancelada" %}
+    <p class="cp-sub mb-3"><i class="bi bi-tag" aria-hidden="true"></i> Tiene un descuento de $ {{ reserva.descuento|floatformat:"0g" }}. Sin descuento eran $ {{ reserva.total_lista|floatformat:"0g" }}.</p>
+    {% endif %}
+
+    {% if reserva.estado == "cancelada" %}
+    <p class="text-muted">Esta reserva está cancelada: se conserva en el historial y las fechas quedaron libres.</p>
+    {% endif %}
+
+    <div class="cp-ficha__acciones border-0 pt-0 mb-4">
+      {% if reserva.puede_cobrarse %}
+        <a href="{% url 'reservas:registrar_pago' reserva.pk %}" class="btn cp-btn-reservar btn-lg"><i class="bi bi-cash-coin" aria-hidden="true"></i> Registrar pago</a>
+      {% endif %}
+      {% if reserva.puede_llegar %}
+        <form method="post" action="{% url 'reservas:registrar_llegada' reserva.pk %}">{% csrf_token %}
+          <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Registrar llegada</button>
+        </form>
+      {% endif %}
+      {% if reserva.puede_salir %}
+        <a href="{% url 'reservas:registrar_salida' reserva.pk %}" class="btn cp-btn-reservar btn-lg"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Registrar salida</a>
+      {% endif %}
+      {% if reserva.vencida %}
+        <a href="{% url 'reservas:recuperar_reserva' reserva.pk %}" class="btn btn-primary btn-lg"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Recuperar</a>
+      {% endif %}
+      {% if reserva.huesped.telefono %}
+        <a class="btn cp-btn-whatsapp" href="https://wa.me/{{ reserva.huesped.telefono|cut:'+' }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_consulta.txt' %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Escribirle por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+      {% endif %}
+      {% if enlace_opinion and reserva.huesped.telefono %}
+        <a class="btn cp-btn-whatsapp" href="https://wa.me/{{ reserva.huesped.telefono|cut:'+' }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_opinion.txt' %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-chat-heart" aria-hidden="true"></i> Pedirle una opinión<span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span></a>
+      {% endif %}
+    </div>
+
+    <h2 class="h4">Quiénes se alojan</h2>
+    {% if reserva.evento %}
+    <p class="cp-sub mb-2"><i class="bi bi-balloon" aria-hidden="true"></i> Es parte del evento <a href="{{ reserva.evento.get_absolute_url }}">{{ reserva.evento.nombre }}</a>.</p>
+    {% endif %}
+    <ul class="cp-pagos mb-3">
+      {% if reserva.duerme_el_titular %}{% include "reservas/_titular.html" with huesped=reserva.huesped volver=reserva.get_absolute_url %}{% endif %}
+      {% for persona in reserva.acompanantes.all %}{% include "reservas/_persona.html" with fijo=reserva.salida %}{% endfor %}
+    </ul>
+    {% if reserva.estado != "cancelada" and not reserva.salida %}
+      {% with faltan=reserva.nombres_que_faltan %}
+      {% if faltan %}<p class="cp-sub mb-3">Falta{{ faltan|pluralize:",n" }} {{ faltan }} nombre{{ faltan|pluralize }}. Si no los mandan, se completan cuando llegan.</p>{% endif %}
+      {% if faltan or reserva.huesped.datos_incompletos %}
+      {% url "reservas:cargar_acompanantes" reserva.pk as url_personas %}
+      {% include "reservas/_sumar_personas.html" with huesped=reserva.huesped personas=reserva.personas llegada=reserva.ingreso salida=reserva.egreso %}
+      {% endif %}
+      {% endwith %}
+    {% endif %}
+
+    {% if resena %}
+    <h2 class="h4">Su opinión</h2>
+    <div class="cp-panel mb-4">
+      <p class="mb-1">{% include "_estrellas.html" with valor=resena.puntaje %} <strong>{{ resena.puntaje }} de 5</strong> · {{ resena.nombre }} <span class="cp-badge {% if resena.estado == 'publicada' %}cp-badge--confirmada{% elif resena.estado == 'oculta' %}cp-badge--inactivo{% else %}cp-etapa--en-curso{% endif %}">{{ resena.get_estado_display }}</span></p>
+      <p class="mb-2">{{ resena.texto|linebreaksbr }}</p>
+      {% if perms.reservas.change_resena %}
+      <a class="btn btn-outline-primary" href="{% url 'reservas:revisar_opinion' resena.pk %}"><i class="bi bi-check2-square" aria-hidden="true"></i> {% if resena.estado == "nueva" %}Revisar la opinión{% else %}Cambiar{% endif %}</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <h2 class="h4">La estadía</h2>
     <dl class="cp-ficha__datos">
       <div class="cp-ficha__item"><dt>Huésped</dt>
-      <dd><a href="{% url 'huespedes:detalle_huesped' reserva.huesped.pk %}">{{ reserva.huesped.nombre }}</a></dd></div>
+      <dd><a href="{% url 'huespedes:detalle_huesped' reserva.huesped.pk %}">{{ reserva.huesped.nombre }}</a>{% if reserva.huesped.telefono %}<br><small class="text-muted">{{ reserva.huesped.telefono_para_mostrar }}</small>{% endif %}</dd></div>
       <div class="cp-ficha__item"><dt>Habitación</dt>
       <dd><a href="{% url 'habitaciones:detalle_habitacion' reserva.habitacion.pk %}">{{ reserva.habitacion }}</a></dd></div>
       <div class="cp-ficha__item"><dt>Ingreso</dt>
-      <dd>{{ reserva.ingreso|date:"l j \d\e F \d\e Y" }}</dd></div>
+      <dd>{{ reserva.ingreso|date:"l j \d\e F \d\e Y"|lower }}</dd></div>
       <div class="cp-ficha__item"><dt>Egreso</dt>
-      <dd>{{ reserva.egreso|date:"l j \d\e F \d\e Y" }}</dd></div>
+      <dd>{{ reserva.egreso|date:"l j \d\e F \d\e Y"|lower }}</dd></div>
       <div class="cp-ficha__item"><dt>Personas</dt>
       <dd>{{ reserva.personas }}</dd></div>
       <div class="cp-ficha__item"><dt>Estadía</dt>
       <dd>{{ reserva.noches }} noche{{ reserva.noches|pluralize }}</dd></div>
-      <div class="cp-ficha__item cp-ficha__item--total"><dt>Total</dt>
-      <dd><strong>$ {{ reserva.total|floatformat:"2g" }}</strong> <span class="text-muted">(precio pactado)</span></dd></div>
+      <div class="cp-ficha__item"><dt>Forma de pago</dt>
+      <dd>{{ reserva.get_forma_pago_display }}</dd></div>
+      {% if reserva.llegada %}<div class="cp-ficha__item"><dt>Llegó</dt><dd>{{ reserva.llegada|date:"j/n/Y H:i" }}</dd></div>{% endif %}
+      {% if reserva.salida %}<div class="cp-ficha__item"><dt>Se fue</dt><dd>{{ reserva.salida|date:"j/n/Y H:i" }}</dd></div>{% endif %}
       <div class="cp-ficha__item"><dt>Cargada el</dt>
       <dd>{{ reserva.creada|date:"d/m/Y H:i" }}</dd></div>
     </dl>
 
-    {% if reserva.estado == "cancelada" %}
-      <p class="text-muted">Esta reserva está cancelada: se conserva en el historial y las fechas quedaron libres.</p>
+    <h2 class="h4">Pagos</h2>
+    {% if pagos %}
+    <ul class="cp-pagos">
+      {% for pago in pagos %}
+      <li>
+        <span><strong>{{ pago.get_tipo_display }}</strong> · {{ pago.get_medio_display }}
+          <small>{{ pago.fecha|date:"j/n/Y" }}</small></span>
+        <span class="d-flex align-items-center flex-wrap gap-3">
+          <span class="cp-pagos__monto{% if pago.tipo == 'devolucion' %} cp-pagos__monto--devolucion{% endif %}">{% if pago.tipo == "devolucion" %}− {% endif %}$ {{ pago.monto|floatformat:"0g" }}</span>
+          {% if pago.comprobante %}<a class="btn btn-outline-primary" href="{% url 'reservas:ver_comprobante' pago.pk %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Ver comprobante<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="cp-sub mb-3">Todavía no hay pagos.</p>
     {% endif %}
 
     <div class="cp-ficha__acciones">
+      {% if reserva.pagado %}
+        <a href="{% url 'reservas:registrar_pago' reserva.pk %}" class="btn btn-outline-primary"><i class="bi bi-wallet2" aria-hidden="true"></i> Devolver plata</a>
+      {% endif %}
+      {% if reserva.estado != "cancelada" %}
+        <a href="{% url 'reservas:ficha_para_firmar' reserva.pk %}" class="btn btn-outline-primary"><i class="bi bi-printer" aria-hidden="true"></i> Ficha para imprimir</a>
+      {% endif %}
+      {% if reserva.puede_moverse %}
+        <a href="{% url 'reservas:mover_reserva' reserva.pk %}" class="btn btn-outline-primary"><i class="bi bi-calendar2-range" aria-hidden="true"></i> Cambiar fechas o habitación</a>
+      {% endif %}
       {% if reserva.puede_cancelarse %}
-        <a href="{% url 'reservas:cancelar_reserva' reserva.pk %}" class="btn btn-outline-danger">
-          <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar reserva
-        </a>
+        <a href="{% url 'reservas:cancelar_reserva' reserva.pk %}" class="btn btn-outline-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar reserva</a>
       {% endif %}
       <a href="{% url 'reservas:listar_reservas' %}" class="btn btn-outline-primary">Volver al listado</a>
     </div>

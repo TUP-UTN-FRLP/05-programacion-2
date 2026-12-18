@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}Caja{% endblock %}
+{% block contenido %}
+{% comment %}Cierre de caja del día, solo efectivo (D-120). Contexto: caja (desde, movimientos, cobrado, devuelto, esperado,
+transferencias), form (CierreCajaForm) y cierres (los últimos 10).{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Caja</h1>
+    <p class="cp-sub">Al final del día, contá el efectivo y cerrá. Las transferencias no se cuentan: van directo a la cuenta.</p>
+  </div>
+</header>
+
+<div class="cp-angosto cp-angosto--izq">
+  <div class="cp-caja-total"><span>Efectivo que tendría que haber<br><small class="text-muted">desde el {{ caja.desde|date:"j/n" }} a las {{ caja.desde|date:"H:i" }}</small></span><strong>$ {{ caja.esperado|floatformat:"0g" }}</strong></div>
+
+  <form method="post" class="cp-tarjeta-form" novalidate>
+    {% csrf_token %}
+    {% include "_errores_formulario.html" with form=form %}
+    <input type="hidden" name="esperado" value="{{ caja.esperado|stringformat:'.2f' }}">
+    {% include "_campo_formulario.html" with campo=form.contado %}
+    {% include "_campo_formulario.html" with campo=form.nota %}
+    <div class="cp-form-acciones">
+      <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-check2-circle" aria-hidden="true"></i> Cerrar la caja</button>
+    </div>
+  </form>
+
+  <details class="cp-plegable mb-5">
+    <summary><i class="bi bi-list-ul" aria-hidden="true"></i> De dónde sale: {{ caja.movimientos|length }} movimiento{{ caja.movimientos|length|pluralize }} en efectivo</summary>
+    <div>
+      {% if caja.movimientos %}
+      <ul class="cp-pagos">
+        {% for pago in caja.movimientos %}
+        <li><span><strong>{{ pago.reserva.huesped.nombre }}</strong><small>{{ pago.get_tipo_display }} · Hab. {{ pago.reserva.habitacion.numero }} · {{ pago.creado|date:"j/n H:i" }}</small></span>
+          <span class="cp-pagos__monto{% if pago.tipo == 'devolucion' %} cp-pagos__monto--devolucion{% endif %}">{% if pago.tipo == "devolucion" %}− {% endif %}$ {{ pago.monto|floatformat:"0g" }}</span></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>Todavía no entró efectivo.</p>
+      {% endif %}
+      {% if caja.transferencias %}<p class="cp-sub">Además entraron $ {{ caja.transferencias|floatformat:"0g" }} por transferencia, que no se cuentan acá.</p>{% endif %}
+    </div>
+  </details>
+
+  <h2 class="h4 mb-3">Últimos cierres</h2>
+  {% if cierres %}
+  <ul class="cp-filas" aria-label="Últimos cierres de caja">
+    {% for cierre in cierres %}
+    <li class="cp-fila">
+      <span class="cp-fecha-chica cp-fila__media"><strong>{{ cierre.creado|date:"j" }}</strong>{{ cierre.creado|date:"M" }}</span>
+      <span class="cp-fila__titulo">{{ cierre.resultado }}</span>
+      <span class="cp-fila__datos">{{ cierre.quien }} · {{ cierre.creado|date:"H:i" }} h{% if cierre.nota %} · {{ cierre.nota }}{% endif %}</span>
+      <span class="cp-fila__monto">$ {{ cierre.contado|floatformat:"0g" }}{% if cierre.diferencia %}<small>registrado $ {{ cierre.esperado|floatformat:"0g" }}</small>{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="cp-panel">Todavía no se cerró ninguna caja.</p>
+  {% endif %}
+</div>
+{% endblock %}

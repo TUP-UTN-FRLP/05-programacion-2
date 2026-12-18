@@ -1,0 +1,65 @@
+{% comment %}Los campos de "Huésped y pago": los usan Nueva reserva y Nuevo evento. Va dentro del <form>.
+Contexto: form (DatosReservaForm) y conocidos (huéspedes activos, para el buscador).{% endcomment %}
+{% csrf_token %}
+{% include "_errores_formulario.html" with form=form %}
+
+<h2 class="cp-subtitulo-form mt-0">Huésped</h2>
+{% include "_campo_formulario.html" with campo=form.primera_vez %}
+<div class="cp-ya-vino">
+  {% include "_campo_formulario.html" with campo=form.buscar %}
+  <datalist id="huespedes-conocidos">{% for conocido in conocidos %}<option value="{{ conocido.para_elegir }}"></option>{% endfor %}</datalist>
+  {% if form.coincidencias %}
+  <fieldset class="mb-3">
+    <legend class="form-label fs-6">¿Es alguien de estos?</legend>
+    <div class="cp-opciones">
+      {% for persona in form.coincidencias %}
+      <label class="cp-opcion cp-opcion--chica"><input type="radio" name="huesped" value="{{ persona.pk }}"><span class="cp-opcion__texto"><span class="cp-opcion__nombre">{{ persona.nombre }}</span>{{ persona.telefono_para_mostrar|default:persona.documento }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% endif %}
+</div>
+<div class="cp-primera-vez">
+  {% include "_campo_formulario.html" with campo=form.nombre %}
+  {% include "_campo_formulario.html" with campo=form.telefono %}
+  <p class="cp-sub mb-2">El documento y el país se pueden completar cuando llega.</p>
+  <div class="row">
+    <div class="col-sm-6">{% include "_campo_formulario.html" with campo=form.documento %}</div>
+    <div class="col-sm-6">{% include "_campo_formulario.html" with campo=form.pais %}</div>
+  </div>
+</div>
+{% include "_campo_formulario.html" with campo=form.tiene_alergias %}
+{% include "_campo_formulario.html" with campo=form.alergias %}
+
+{% if form.personas > 1 %}{% include "_campo_formulario.html" with campo=form.acompanantes %}{% endif %}
+
+<h2 class="cp-subtitulo-form">¿Cómo paga?</h2>
+<div class="cp-campo{% if form.forma_pago.errors %} cp-campo--error{% endif %}">
+  <fieldset>
+    <legend class="visually-hidden">Forma de pago</legend>
+    <div class="cp-opciones cp-opciones--pago">
+      {% for radio in form.forma_pago %}
+      <label class="cp-opcion" for="{{ radio.id_for_label }}">{{ radio.tag }}<span class="cp-opcion__texto"><span class="cp-opcion__nombre">{{ radio.choice_label }}</span></span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% for error in form.forma_pago.errors %}<div class="cp-campo__error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>{% endfor %}
+</div>
+
+<h2 class="cp-subtitulo-form">¿Ya pagó?</h2>
+<div class="cp-campo{% if form.pago.errors %} cp-campo--error{% endif %}">
+  <fieldset>
+    <legend class="visually-hidden">Pago</legend>
+    <div class="cp-opciones">
+      {% for radio in form.pago %}
+      <label class="cp-opcion" for="{{ radio.id_for_label }}">{{ radio.tag }}<span class="cp-opcion__texto"><span class="cp-opcion__nombre">{{ radio.choice_label }}</span></span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% for error in form.pago.errors %}<div class="cp-campo__error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>{% endfor %}
+</div>
+<div class="cp-pago-ahora">
+  {% include "_campo_formulario.html" with campo=form.monto %}
+  {% include "_campo_formulario.html" with campo=form.comprobante %}
+  {% include "_campo_formulario.html" with campo=form.verificado %}
+</div>

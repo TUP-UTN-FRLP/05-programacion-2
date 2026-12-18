@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}{{ empleado.nombre }}{% endblock %}
+{% block contenido %}
+{% comment %}Ficha del empleado (§15.5). Contexto: empleado, cambios (más nuevo primero), es_uno_mismo.
+Los botones que no corresponden no se muestran: no se da de baja a quien ya está de baja ni a uno mismo.{% endcomment %}
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <a href="{% url 'oficina:listar_empleados' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Empleados</a>
+</nav>
+
+<article class="cp-ficha">
+  <div class="cp-ficha__cabecera">
+    <span class="cp-avatar cp-avatar--lg" aria-hidden="true">{{ empleado.iniciales }}</span>
+    <div>
+      <h1>{{ empleado.nombre }}</h1>
+      <p class="cp-sub">{{ empleado.get_puesto_display }}</p>
+    </div>
+    {% if empleado.activo %}<span class="cp-badge cp-badge--activo">Trabaja hoy</span>
+    {% else %}<span class="cp-badge cp-badge--baja">De baja desde el {{ empleado.fecha_egreso|date:"j/n/Y" }}</span>{% endif %}
+  </div>
+  <div class="cp-ficha__cuerpo">
+    <dl class="cp-plata" aria-label="Sueldo">
+      <div><dt>Cobra por mes</dt><dd>{% include "oficina/_importe.html" with valor=empleado.sueldo_actual %}</dd></div>
+      <div><dt>Entró con</dt><dd>{% include "oficina/_importe.html" with valor=empleado.sueldo_mensual %}</dd></div>
+    </dl>
+
+    <div class="cp-ficha__acciones border-0 pt-0 mb-4">
+      {% if empleado.activo %}
+      <a class="btn cp-btn-reservar btn-lg" href="{% url 'oficina:cambiar_sueldo' empleado.pk %}"><i class="bi bi-cash-coin" aria-hidden="true"></i> Cambiar el sueldo</a>
+      <a class="btn btn-outline-primary" href="{% url 'oficina:editar_empleado' empleado.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar datos</a>
+      {% if empleado.puesto == "duenio" or empleado.puesto == "recepcion" %}
+      <a class="btn btn-outline-primary" href="{% url 'oficina:dar_acceso' empleado.pk %}"><i class="bi bi-key" aria-hidden="true"></i> {% if empleado.usuario_id %}Cambiar la clave{% else %}Darle acceso al sistema{% endif %}</a>
+      {% endif %}
+      {% if not es_uno_mismo %}
+      <a class="btn btn-outline-danger" href="{% url 'oficina:baja_empleado' empleado.pk %}"><i class="bi bi-person-dash" aria-hidden="true"></i> Dar de baja</a>
+      {% endif %}
+      {% else %}
+      <a class="btn cp-btn-reservar btn-lg" href="{% url 'oficina:reactivar_empleado' empleado.pk %}"><i class="bi bi-person-check" aria-hidden="true"></i> Volver a sumar al equipo</a>
+      {% endif %}
+    </div>
+
+    <h2 class="h4">Datos</h2>
+    <dl class="cp-ficha__datos">
+      <div class="cp-ficha__item"><dt>DNI</dt><dd>{{ empleado.dni }}</dd></div>
+      <div class="cp-ficha__item"><dt>Entró el</dt><dd>{{ empleado.fecha_ingreso|date:"j/n/Y" }}</dd></div>
+      {% if empleado.fecha_egreso %}<div class="cp-ficha__item"><dt>Último día</dt><dd>{{ empleado.fecha_egreso|date:"j/n/Y" }}</dd></div>{% endif %}
+      <div class="cp-ficha__item"><dt>Seguro (ART)</dt><dd>{{ empleado.art }}{% if empleado.poliza %}<br><small class="text-muted">Póliza {{ empleado.poliza }}</small>{% endif %}</dd></div>
+      <div class="cp-ficha__item"><dt>Entra al sistema</dt>
+        <dd>{% if empleado.usuario_id %}Sí{% if not empleado.usuario.is_active %} (acceso cortado){% endif %}{% else %}No{% endif %}{% if es_uno_mismo %} · sos vos{% endif %}</dd></div>
+    </dl>
+
+    <h2 class="h4">Cómo cambió el sueldo</h2>
+    <ul class="cp-sueldos-hist">
+      {% for cambio in cambios %}
+      <li><span>Desde el {{ cambio.desde|date:"j/n/Y" }}</span><strong>{% include "oficina/_importe.html" with valor=cambio.sueldo %}</strong></li>
+      {% endfor %}
+      <li><span>Al entrar, el {{ empleado.fecha_ingreso|date:"j/n/Y" }}</span><strong>{% include "oficina/_importe.html" with valor=empleado.sueldo_mensual %}</strong></li>
+    </ul>
+  </div>
+</article>
+{% endblock %}

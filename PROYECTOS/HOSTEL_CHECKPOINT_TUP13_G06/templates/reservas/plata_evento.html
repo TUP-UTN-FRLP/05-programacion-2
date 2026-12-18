@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Plata de {{ evento.nombre }}{% endblock %}
+{% block contenido %}
+{% comment %}La plata de un evento, igual que la de una reserva. Contexto: evento, form (PagoForm o None si está pago) y
+form_devolver (None si no se cobró nada). El pago se reparte solo entre las habitaciones.{% endcomment %}
+<nav aria-label="Ruta de navegación" class="mb-3">
+  <a href="{{ evento.get_absolute_url }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al evento</a>
+</nav>
+<div class="cp-angosto">
+  <header class="cp-cabecera">
+    <div>
+      <h1>{% if form %}Registrar pago{% else %}Devolver plata{% endif %}</h1>
+      <p class="cp-sub">{{ evento.nombre }} · {{ evento.titular.nombre }}</p>
+    </div>
+  </header>
+  <dl class="cp-plata" aria-label="Plata del evento">
+    {% if evento.activas %}<div><dt>Total</dt><dd>$ {{ evento.total|floatformat:"0g" }}</dd></div>{% endif %}
+    <div><dt>{% if evento.activas %}Pagado{% else %}Cobrado{% endif %}</dt><dd>$ {{ evento.pagado|floatformat:"0g" }}</dd></div>
+    {% if evento.activas %}<div class="cp-plata__falta{% if not evento.saldo %} cp-plata__falta--cero{% endif %}"><dt>Falta</dt><dd>$ {{ evento.saldo|floatformat:"0g" }}</dd></div>{% endif %}
+  </dl>
+  {% if form %}
+  <div class="cp-tarjeta-form">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include "_errores_formulario.html" with form=form %}
+      <p class="cp-sub">Con una seña alcanza para confirmar todas las habitaciones: el pago se reparte solo.</p>
+      {% for campo in form.visible_fields %}{% include "_campo_formulario.html" with campo=campo %}{% endfor %}
+      <div class="cp-form-acciones">
+        <button type="submit" class="btn cp-btn-reservar btn-lg"><i class="bi bi-check2" aria-hidden="true"></i> Registrar pago</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+  {% if form_devolver %}
+  <details class="cp-plegable"{% if not form %} open{% endif %}>
+    <summary><i class="bi bi-arrow-return-left" aria-hidden="true"></i> Devolver plata</summary>
+    <form method="post" action="{% url 'reservas:devolver_evento' evento.pk %}" novalidate>
+      {% csrf_token %}
+      {% for campo in form_devolver %}{% include "_campo_formulario.html" with campo=campo %}{% endfor %}
+      <button type="submit" class="btn btn-primary">Registrar devolución</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

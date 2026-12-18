@@ -3,31 +3,35 @@
   <div class="container">
     <div class="row g-4">
       <div class="col-12 col-md-4">
-        <a class="cp-marca" href="{% url 'habitaciones:portada' %}">
-          <img src="{% static 'img/isotipo.svg' %}" alt="" width="28" height="28"><span>CHECKPOINT</span>
+        <a class="cp-marca" href="{% url 'reservas:portada' %}">
+          <img src="{% static 'img/isotipo.svg' %}" alt="" width="30" height="30"><span>CHECKPOINT</span>
         </a>
-        <p class="mt-3 mb-0">Tu punto de encuentro en el viaje.</p>
+        <p class="mt-3 mb-0">Un hostel en San Carlos de Bariloche: descanso, lago, cerro y desayuno con vista.</p>
       </div>
       <div class="col-12 col-sm-6 col-md-4">
         <h2>Explorá</h2>
         <ul>
-          <li><a href="{% url 'habitaciones:portada' %}">Portada</a></li>
+          <li><a href="{% url 'reservas:portada' %}">Portada</a></li>
           <li><a href="{% url 'habitaciones:catalogo' %}">Habitaciones</a></li>
-          {% if not user.is_authenticated %}<li><a href="{% url 'login' %}">Acceso del personal</a></li>{% endif %}
+          <li><a href="{% url 'reservas:disponibilidad' %}">Disponibilidad por fechas</a></li>
+          <li><a href="{% url 'reservas:portada' %}#grupos">Eventos y grupos</a></li>
         </ul>
       </div>
       <div class="col-12 col-sm-6 col-md-4">
         <h2>Contacto</h2>
         <ul>
-          <li><i class="bi bi-geo-alt" aria-hidden="true"></i> <a href="{% url 'habitaciones:portada' %}#ubicacion">Av. 60 esq. 124, frente a la UTN La Plata</a></li>
-          <li><i class="bi bi-envelope" aria-hidden="true"></i> hola@checkpoint.example</li>
-          <li><i class="bi bi-clock" aria-hidden="true"></i> Recepción 24 h</li>
+          <li><i class="bi bi-geo-alt" aria-hidden="true"></i> <a href="{% url 'reservas:portada' %}#ubicacion">{{ contacto_direccion }}</a></li>
+          <li><i class="bi bi-whatsapp" aria-hidden="true"></i> <a href="https://wa.me/{{ contacto_whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></li>
+          <li><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:{{ contacto_email }}">{{ contacto_email }}</a></li>
+          <li><i class="bi bi-clock" aria-hidden="true"></i> Recepción: ingreso desde las {{ hora_ingreso }}, salida hasta las {{ hora_egreso }}</li>
         </ul>
+        <p class="cp-footer__nota">Pedís tu lugar desde la página y te respondemos por WhatsApp: no hace falta crear una cuenta. La dirección es ficticia.</p>
       </div>
     </div>
     <div class="cp-footer__base d-flex flex-column flex-md-row justify-content-between gap-1">
       <span>TFI Programación 2 — Julián, Lucio y Kevin</span>
-      <span>&copy; {% now "Y" %} CHECKPOINT</span>
+      {# Acceso discreto: el login es solo del personal y no compite con la consulta del visitante (D-64) #}
+      <span>&copy; {% now "Y" %} CHECKPOINT{% if not user.is_authenticated %} · <a class="cp-footer__personal" href="{% url 'login' %}">Acceso del personal</a>{% endif %}</span>
     </div>
   </div>
 </footer>

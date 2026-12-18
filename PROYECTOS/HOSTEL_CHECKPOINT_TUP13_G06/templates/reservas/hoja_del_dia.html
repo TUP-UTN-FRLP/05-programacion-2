@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block titulo %}Hojas del {{ dia|date:"j/n" }}{% endblock %}
+{% block contenido %}
+{% comment %}Hojas para imprimir (D-112). Contexto: dia, es_manana, hoja (todo, recepcion, limpieza o desayunos) y servicios.hoja_del_dia():
+llegan, se_van, duermen, personas, alergias, limpieza[{habitacion, motivo, llega}]. Al imprimir se ocultan el menú y los botones (@media print).
+Los cuadraditos son para tildar a mano, en el papel.{% endcomment %}
+<div class="cp-no-imprimir">
+  <nav aria-label="Ruta de navegación" class="mb-3"><a href="{% url 'reservas:panel' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Hoy</a></nav>
+  <header class="cp-cabecera">
+    <div>
+      <h1>Hojas para imprimir</h1>
+      <p class="cp-sub">Elegí el día y qué querés llevarte en papel.</p>
+    </div>
+  </header>
+  <nav class="cp-segmentos" aria-label="Qué día">
+    <a class="btn btn-secondary" href="?dia=hoy&amp;hoja={{ hoja }}"{% if not es_manana %} aria-current="page"{% endif %}>Hoy</a>
+    <a class="btn btn-secondary" href="?dia=manana&amp;hoja={{ hoja }}"{% if es_manana %} aria-current="page"{% endif %}>Mañana</a>
+  </nav>
+  {% with d=es_manana|yesno:"manana,hoy" %}
+  <nav class="cp-segmentos" aria-label="Qué hoja">
+    <a class="btn btn-secondary" href="?dia={{ d }}&amp;hoja=todo"{% if hoja == "todo" %} aria-current="page"{% endif %}>Todo</a>
+    <a class="btn btn-secondary" href="?dia={{ d }}&amp;hoja=recepcion"{% if hoja == "recepcion" %} aria-current="page"{% endif %}><i class="bi bi-person-check" aria-hidden="true"></i> Huéspedes</a>
+    <a class="btn btn-secondary" href="?dia={{ d }}&amp;hoja=limpieza"{% if hoja == "limpieza" %} aria-current="page"{% endif %}><i class="bi bi-stars" aria-hidden="true"></i> Limpieza</a>
+    <a class="btn btn-secondary" href="?dia={{ d }}&amp;hoja=desayunos"{% if hoja == "desayunos" %} aria-current="page"{% endif %}><i class="bi bi-cup-hot" aria-hidden="true"></i> Desayunos</a>
+  </nav>
+  {% endwith %}
+  {% include "_como_imprimir.html" %}
+</div>
+
+<article class="cp-hoja">
+  <header class="cp-hoja__cabecera">
+    <strong>CHECKPOINT Bariloche</strong>
+    <span>{{ dia|date:"l j \d\e F \d\e Y"|lower|capfirst }}</span>
+  </header>
+
+  {% if hoja == "todo" or hoja == "recepcion" %}
+  <section aria-labelledby="hoja-llegan">
+    <h2 id="hoja-llegan">Llegan ({{ llegan|length }})</h2>
+    {% if llegan %}
+    <table>
+      <thead><tr><th scope="col" class="cp-hoja__tilde"><span class="visually-hidden">Listo</span></th><th scope="col">Hab.</th><th scope="col">Huésped</th><th scope="col">Pers.</th><th scope="col">Hasta</th><th scope="col">WhatsApp</th><th scope="col" class="text-end">Falta cobrar</th></tr></thead>
+      <tbody>
+        {% for r in llegan %}
+        <tr><td class="cp-hoja__tilde">{% if r.llegada %}<span title="Ya llegó">✓</span>{% else %}<span class="cp-cuadrito"></span>{% endif %}</td><td><strong>{{ r.habitacion.numero }}</strong></td><td>{{ r.huesped.nombre }}{% if r.huesped.datos_incompletos %}<small>Pedirle documento y país</small>{% endif %}</td><td>{{ r.personas }}</td><td>{{ r.egreso|date:"d/m" }}</td><td>{{ r.huesped.telefono_para_mostrar|default:"-" }}</td><td class="text-end">{% if r.saldo %}$&nbsp;{{ r.saldo|floatformat:"0g" }}{% else %}Nada{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p>No llega nadie.</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="hoja-van">
+    <h2 id="hoja-van">Se van ({{ se_van|length }})</h2>
+    {% if se_van %}
+    <table>
+      <thead><tr><th scope="col" class="cp-hoja__tilde"><span class="visually-hidden">Listo</span></th><th scope="col">Hab.</th><th scope="col">Huésped</th><th scope="col">Pers.</th><th scope="col" class="text-end">Falta cobrar</th></tr></thead>
+      <tbody>
+        {% for r in se_van %}
+        <tr><td class="cp-hoja__tilde">{% if r.salida %}<span title="Ya se fue">✓</span>{% else %}<span class="cp-cuadrito"></span>{% endif %}</td><td><strong>{{ r.habitacion.numero }}</strong></td><td>{{ r.huesped.nombre }}</td><td>{{ r.personas }}</td><td class="text-end">{% if r.saldo %}$&nbsp;{{ r.saldo|floatformat:"0g" }}{% else %}Nada{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p>No se va nadie.</p>{% endif %}
+  </section>
+
+  <section aria-labelledby="hoja-duermen">
+    <h2 id="hoja-duermen">Duermen esa noche ({{ personas }} persona{{ personas|pluralize }})</h2>
+    {% if duermen %}
+    <table>
+      <thead><tr><th scope="col">Hab.</th><th scope="col">Huésped</th><th scope="col">Pers.</th><th scope="col">Se va</th></tr></thead>
+      <tbody>
+        {% for r in duermen %}
+        <tr><td><strong>{{ r.habitacion.numero }}</strong></td><td>{{ r.huesped.nombre }}</td><td>{{ r.personas }}</td><td>{{ r.egreso|date:"D d/m" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p>No hay nadie alojado.</p>{% endif %}
+  </section>
+
+  {% with proximas=proximas_actividades %}
+  <section aria-labelledby="hoja-actividades">
+    <h2 id="hoja-actividades">Actividades</h2>
+    <ul class="cp-hoja__lista">
+      {% for a in proximas %}{% if a.fecha_proxima == dia %}<li><strong>{{ a.hora|time:"H:i" }}</strong> {{ a.nombre }} · {{ a.lugar }} · {% if a.es_gratis %}incluida{% else %}$&nbsp;{{ a.precio|floatformat:"0g" }}{% endif %}</li>{% endif %}{% endfor %}
+    </ul>
+    <p class="cp-hoja__vacio">No hay actividades para lo que queda del día.</p>
+  </section>
+  {% endwith %}
+  {% endif %}
+
+  {% if hoja == "todo" or hoja == "limpieza" %}
+  <section aria-labelledby="hoja-limpieza">
+    <h2 id="hoja-limpieza">Habitaciones para limpiar ({{ limpieza|length }})</h2>
+    {% if limpieza %}
+    <table>
+      <thead><tr><th scope="col" class="cp-hoja__tilde"><span class="visually-hidden">Listo</span></th><th scope="col">Hab.</th><th scope="col">Por qué</th><th scope="col">Apuro</th><th scope="col">Anotaciones</th></tr></thead>
+      <tbody>
+        {% for f in limpieza %}
+        <tr><td class="cp-hoja__tilde"><span class="cp-cuadrito"></span></td><td><strong>{{ f.habitacion.numero }}</strong></td><td>{{ f.motivo }}</td><td>{% if f.llega %}<strong>Primero:</strong> llegan {{ f.llega.personas }}{% else %}-{% endif %}</td><td class="cp-hoja__renglon"></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p>No hay habitaciones para limpiar.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if hoja == "todo" or hoja == "desayunos" %}
+  <section aria-labelledby="hoja-desayunos">
+    <h2 id="hoja-desayunos">Desayunos de la mañana siguiente</h2>
+    <p class="cp-hoja__grande">{{ personas }} desayuno{{ personas|pluralize }}</p>
+    {% if alergias %}
+    <table>
+      <thead><tr><th scope="col">Hab.</th><th scope="col">Huésped</th><th scope="col">Alergia o dieta</th></tr></thead>
+      <tbody>{% for r in alergias %}<tr><td><strong>{{ r.habitacion.numero }}</strong></td><td>{{ r.huesped.nombre }}</td><td><strong>{{ r.huesped.alergias }}</strong></td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p>Nadie avisó alergias.</p>{% endif %}
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

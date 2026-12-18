@@ -1,45 +1,58 @@
 {% extends "base.html" %}
 {% block titulo %}Habitaciones{% endblock %}
 {% block contenido %}
-<header class="cp-cabecera">
+<header class="cp-cabecera cp-ventana">
+  {% if not user.is_authenticated %}{% include "_paisaje.html" with escena="noche" alt="" %}{% endif %}
   <div>
     <h1>Habitaciones</h1>
-    <p class="cp-sub">Elegí la que mejor te quede.</p>
+    <p class="cp-sub">Dormitorios para grupos y privadas para descansar. ¿Ya tenés fechas? <a href="{% url 'reservas:disponibilidad' %}">Mirá qué está libre y cuánto sale</a>.</p>
   </div>
 </header>
+<div class="cp-pliego">
 
 <form method="get" action="{% url 'habitaciones:catalogo' %}" class="cp-filtros" aria-label="Filtrar habitaciones">
-  <div class="row g-3 align-items-end">
-    <div class="col-12 col-md-5">
-      <label class="form-label" for="{{ form.comodidad.id_for_label }}">{{ form.comodidad.label }}</label>
-      {{ form.comodidad }}
-    </div>
-    <div class="col-12 col-md-3">
-      <label class="form-label" for="{{ form.personas.id_for_label }}">{{ form.personas.label }}</label>
+  <details class="cp-desplegable"{% if elegidas %} open{% endif %}>
+    <summary><i class="bi bi-ui-checks" aria-hidden="true"></i> ¿Qué no puede faltar?{% if elegidas %} <span class="cp-menu-cuenta">{{ elegidas|length }}<span class="visually-hidden"> elegida{{ elegidas|length|pluralize }}</span></span>{% endif %} <i class="bi bi-chevron-down cp-flecha" aria-hidden="true"></i></summary>
+    <fieldset class="cp-opciones cp-opciones--grilla">
+      <legend class="visually-hidden">Comodidades: la habitación tiene que tenerlas todas</legend>
+      {% for radio in form.comodidades %}
+      <label class="cp-opcion cp-opcion--chica" for="{{ radio.id_for_label }}">{{ radio.tag }}<span class="cp-opcion__texto"><span class="cp-opcion__nombre">{{ radio.choice_label }}</span></span></label>
+      {% endfor %}
+    </fieldset>
+  </details>
+  {% if elegidas %}
+  <ul class="cp-chips" aria-label="Comodidades elegidas">
+    {% for c in elegidas %}<li class="cp-chip cp-chip--elegida"><i class="bi {{ c.icono_o_generico }}" aria-hidden="true"></i> {{ c.nombre }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <div class="row g-3 align-items-end mt-1">
+    <div class="col-12 col-sm-5 col-md-4">
+      <label class="form-label" for="{{ form.personas.id_for_label }}">{{ form.personas.label|default:"Personas" }}</label>
       {{ form.personas }}
     </div>
-    <div class="col-12 col-md-4 d-flex flex-wrap gap-2">
+    <div class="col-12 col-sm-7 col-md-8 d-flex flex-wrap gap-2">
       <button type="submit" class="btn btn-primary"><i class="bi bi-funnel" aria-hidden="true"></i> Filtrar</button>
       <a class="btn btn-secondary" href="{% url 'habitaciones:catalogo' %}">Limpiar</a>
     </div>
   </div>
 </form>
 
-{% with total=habitaciones|length %}
-{% if total %}
-<p class="cp-contador" role="status">{{ total }} {% if total == 1 %}habitación{% else %}habitaciones{% endif %}{% if filtrando %} con esos filtros{% endif %}</p>
-<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-  {% for habitacion in habitaciones %}
-  <div class="col">{% include "habitaciones/_tarjeta_habitacion.html" with habitacion=habitacion %}</div>
-  {% endfor %}
+{# No llamarla 'total': la tarjeta usa ese nombre para la plata #}
+{% with cantidad=habitaciones|length %}
+{% if cantidad %}
+<p class="cp-contador" role="status">{{ cantidad }} {% if cantidad == 1 %}habitación{% else %}habitaciones{% endif %}{% if filtrando %} con esos filtros{% endif %}</p>
+{% regroup habitaciones by titulo as tipos %}
+<div class="cp-tipos">
+  {% for tipo in tipos %}{% include "habitaciones/_tipo.html" with titulo=tipo.grouper habitaciones=tipo.list %}{% endfor %}
 </div>
 {% else %}
 {% url 'habitaciones:catalogo' as url_catalogo %}
 {% if filtrando %}
-{% include "_estado_vacio.html" with icono="bi-door-open" titulo="No hay habitaciones con esos filtros" texto="Probá con otra comodidad o con menos personas." url=url_catalogo accion="Ver todas" %}
+{% include "_estado_vacio.html" with icono="bi-door-open" titulo="No hay habitaciones con todo eso" texto="Probá sacando alguna comodidad de la lista o con menos personas: la habitación tiene que tenerlas todas." url=url_catalogo accion="Ver todas" %}
 {% else %}
 {% include "_estado_vacio.html" with icono="bi-door-open" titulo="Todavía no hay habitaciones" texto="Cuando se carguen, van a aparecer acá." %}
 {% endif %}
 {% endif %}
 {% endwith %}
+</div>
 {% endblock %}

@@ -1,0 +1,7 @@
+{% comment %}Plazo de una reserva en palabras. Uso: {% include "reservas/_plazo.html" with reserva=reserva %}
+Solo escribe algo si la reserva espera el pago (pendiente) o si el plazo venció.{% endcomment %}
+{% now "Y-m-d" as dia_de_hoy %}
+{% if reserva.estado == "pendiente" and reserva.vence_en %}
+  {% if reserva.vencida %}<span class="cp-plazo cp-plazo--vencido"><i class="bi bi-alarm" aria-hidden="true"></i> Venció el plazo (hace {{ reserva.vence_en|timesince }})</span>
+  {% else %}<span class="cp-plazo"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Guardada hasta {% if reserva.vence_en|date:"Y-m-d" == dia_de_hoy %}hoy{% else %}el {{ reserva.vence_en|date:"j/n" }}{% endif %} a las {{ reserva.vence_en|date:"H:i" }} · quedan {{ reserva.vence_en|timeuntil }}</span>{% endif %}
+{% endif %}

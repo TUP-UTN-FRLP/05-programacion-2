@@ -1,0 +1,356 @@
+/* =========================================================
+   CHECKPOINT - sendero.css: la página del visitante.
+   Idea: los carteles de madera de los senderos. Tablón marrón, letra amarilla, dos postes.
+   El cartel informa y la foto queda limpia: nunca hay velos ni degradados encima de una foto.
+   Se carga DESPUÉS de checkpoint.css. La oficina del personal solo cambia de colores (sección 14). Sin JavaScript.
+   Videos (static/video): hechos con fotos de Unsplash de Emilio Luján (lago), Pablo Manzoni (muelle)
+   y Lance Reis (noche). El movimiento del agua, las nubes y las luces se agregó por código.
+   ========================================================= */
+[data-bs-theme="light"] {
+  --se-tablon: #3A2618;
+  --se-canto: #24160D;       /* el canto del tablón y los postes */
+  --se-calado: #F4CE5E;      /* la letra pintada */
+  --se-nieve: #E6EAE4;
+  --se-lenga: #8A2E1A;       /* la lenga en otoño: enlaces */
+  --se-pino: #1C241F;
+  --se-bosque: #22352B;      /* el coihue a la sombra */
+  --cp-fondo: #E6EAE4; --cp-superficie: #F5F7F2; --cp-superficie-2: #D9DFD6;
+  --cp-texto: #1C241F; --cp-texto-suave: #48544C;
+  --cp-acento: #8A2E1A; --cp-acento-hover: #5F1D0F; --cp-acento-bg: #EBDDD3;
+  --cp-primario: #3A2618; --cp-primario-hover: #24160D;
+  --cp-reservar: #F4CE5E; --cp-reservar-hover: #FFE08A; --cp-sobre-reservar: #24160D;
+  --cp-madera: #3A2618; --cp-sobre-madera: #F4CE5E; --cp-madera-texto: #3A2618;
+  --cp-borde: #B9C2B7; --cp-borde-control: #6C786F;
+  --cp-radio: 0; --cp-radio-lg: 0; --cp-radio-xl: 0; --cp-sombra: none;
+  --bs-link-color: #8A2E1A; --bs-link-color-rgb: 138, 46, 26; --bs-link-hover-color: #5F1D0F; --bs-link-hover-color-rgb: 95, 29, 15;
+  --bs-border-radius: 0; --bs-body-color: #1C241F;
+}
+:root { --se-ancho: 100vw; --se-margen: max(1.25rem, calc((100vw - 1296px) / 2)); }
+@media (min-width: 992px) { .es-personal { --se-ancho: calc(100vw - 16rem); --se-margen: 2.5rem; } }
+html[data-bs-theme="light"] .btn, html[data-bs-theme="light"] .form-control, html[data-bs-theme="light"] .form-select { border-radius: 0; }
+
+/* ---------- 1. Barra: un tablón fijo arriba, con la reserva siempre a mano ---------- */
+.cp-navbar { position: sticky; top: 0; z-index: 1020; background: var(--se-tablon); border: 0; padding-block: .5rem; --cp-texto: #fff; --cp-acento: var(--se-calado); --bs-navbar-active-color: var(--se-calado); }
+.cp-navbar .nav-link:hover { text-decoration: underline; text-underline-offset: .5em; }
+.cp-navbar .navbar-toggler { border-color: #fff; border-radius: 0; }
+.cp-navbar .navbar-toggler-icon { filter: invert(1) brightness(3); }
+@media (max-width: 479.98px) { .cp-navbar .cp-marca { font-size: 1.1rem; gap: .4rem; } .cp-navbar .btn { padding-inline: .7rem; font-size: 1rem; } .cp-navbar .navbar-toggler { padding-inline: .5rem; } }
+
+/* ---------- 2. Paisaje: foto con movimiento, sin nada encima ---------- */
+.cp-paisaje { position: absolute; inset: 0; overflow: hidden; background: var(--se-canto, #24160D); }
+.cp-paisaje img, .cp-paisaje video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cp-paisaje--lago img, .cp-paisaje--lago video { object-position: 66% 60%; }
+.cp-paisaje--muelle img, .cp-paisaje--muelle video { object-position: 26% 60%; }
+.cp-paisaje--noche img, .cp-paisaje--noche video { object-position: 44% 45%; }
+.cp-paisaje__volver { display: none; }
+.cp-paisaje:target { position: fixed; z-index: 1100; }
+.cp-paisaje:target .cp-paisaje__volver { position: absolute; inset: auto 0 0 0; height: 30vh; display: flex; align-items: flex-end; justify-content: flex-end; padding: 1.5rem; color: #fff; font-family: var(--cp-cartel); font-weight: 600; text-shadow: 0 0 6px #000, 0 0 2px #000; animation: se-esconde 1s 4s both; }
+.cp-paisaje:target .cp-paisaje__volver:hover, .cp-paisaje:target .cp-paisaje__volver:focus-visible { animation: none; }
+body:has(.cp-paisaje:target) { overflow: hidden; }
+@keyframes se-esconde { to { opacity: .6; } }
+
+/* ---------- 3. El cartel ---------- */
+.cp-cartelon { position: relative; background: var(--se-tablon); color: #fff; padding: 1.75rem 2rem 1.6rem; box-shadow: inset 0 -5px 0 var(--se-canto); }
+.cp-cartelon h1, .cp-cartelon h2 { font-family: var(--cp-cartel); font-weight: 700; text-transform: uppercase; letter-spacing: .015em; line-height: 1.02; color: var(--se-calado); margin: 0 0 .75rem; }
+.cp-cartelon h1 { font-size: clamp(1.9rem, 3.5vw, 3.1rem); text-wrap: wrap; }
+.cp-cartelon p { margin: 0 0 .75rem; }
+.cp-cartelon a { color: #fff; text-underline-offset: .3em; }
+.cp-cartelon a:hover { color: var(--se-calado); }
+
+/* ---------- 4. Portada ---------- */
+.cp-portada { color: var(--cp-texto); background: var(--se-nieve); width: var(--se-ancho); margin: 0 calc(50% - var(--se-ancho) / 2); }
+body:has(.cp-portada) .cp-pagina { padding-block: 0; }
+body:has(.cp-portada) .cp-footer { margin-top: 0; }
+.cp-portada h2 { font-size: clamp(2rem, 4vw, 3.25rem); margin: 0; }
+.cp-portada h3 { font-size: clamp(1.4rem, 2vw, 1.75rem); margin: 0 0 .4rem; }
+
+.cp-apertura { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(calc(100svh - 3.75rem), 38rem); }
+.cp-apertura .cp-cartelon { width: min(36rem, 100%); margin: 0 0 2.25rem var(--se-margen); }
+/* los postes bajan desde el cartel hasta el tablón del buscador */
+.cp-apertura .cp-cartelon::before { content: ""; position: absolute; z-index: 0; inset: 100% 2.5rem -2.25rem; background: linear-gradient(90deg, var(--se-canto) 1rem, transparent 1rem calc(100% - 1rem), var(--se-canto) calc(100% - 1rem)); }
+.cp-apertura .cp-buscador { margin: 0; gap: 1.5rem; align-items: flex-end; padding: 1rem var(--se-margen) 1.25rem; background: var(--se-tablon); border: 0; box-shadow: none; border-radius: 0; }
+.cp-apertura .cp-buscador__campo { padding: 0; border: 0; }
+.cp-apertura .cp-buscador label { color: #fff; margin-bottom: .3rem; }
+.cp-apertura .cp-buscador .form-control, .cp-apertura .cp-buscador .form-select { background: #fff; padding: .35rem .75rem; min-height: 3.25rem; font-size: 1.125rem; }
+.cp-apertura .cp-buscador__campo:focus-within { outline: 3px solid var(--se-calado); outline-offset: 3px; }
+.cp-apertura .cp-buscador__boton { min-height: 3.25rem; }
+
+.cp-a-saber { margin: 0; padding: clamp(2.5rem, 5vw, 4rem) var(--se-margen) 0; font-size: clamp(1.15rem, 1.7vw, 1.4rem); line-height: 1.5; }
+.cp-a-saber { max-width: calc(var(--se-margen) + 54rem); padding-right: 1.25rem; }
+.cp-a-saber strong { font-family: var(--cp-cartel); font-size: 1.35em; }
+
+.cp-tramo { padding: clamp(3.5rem, 7vw, 6.5rem) var(--se-margen); }
+.cp-tramo__titulo { margin-bottom: 1.75rem; }
+.cp-tramo__titulo p { margin: .35rem 0 0; color: var(--cp-texto-suave); }
+.cp-tramo__sigue { margin: 1.75rem 0 0; font-size: 1.125rem; font-weight: 600; }
+
+/* ---------- 5. Habitaciones por tipo ---------- */
+.cp-tipos { display: grid; gap: clamp(2.5rem, 5vw, 4.5rem); }
+.cp-tipo { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(1.5rem, 3.5vw, 3.5rem); align-items: start; }
+.cp-tipo__foto { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--cp-superficie-2); }
+.cp-tipo__foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cp-tipo h3 { font-size: clamp(1.5rem, 2.3vw, 2.1rem); line-height: 1.1; margin: 0 0 .6rem; }
+.cp-tipo__tiene { margin: 0 0 1.25rem; color: var(--cp-texto-suave); }
+.cp-tipo__lista { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--cp-texto); }
+.cp-tipo__lista li { border-bottom: 1px solid var(--cp-borde); }
+.cp-tipo__lista a { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: .6rem 0; color: var(--cp-texto); text-decoration: none; }
+.cp-tipo__lista a:hover .cp-tipo__plazas { text-decoration: underline; text-underline-offset: .25em; }
+.cp-numero { min-width: 3.6rem; padding: .5rem .6rem .4rem; text-align: center; font-family: var(--cp-cartel); font-weight: 700; font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--cp-sobre-madera); background: var(--cp-madera); }
+.cp-tipo__precio { font-family: var(--cp-cartel); font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cp-tipo__nota { margin: .6rem 0 0; font-size: .9375rem; color: var(--cp-texto-suave); }
+/* en la portada la foto sale hasta el borde de la pantalla */
+.cp-portada .cp-tipo { grid-template-columns: 8fr 5fr; align-items: end; }
+.cp-portada .cp-tipo__foto { margin-left: calc(var(--se-margen) * -1); aspect-ratio: 16 / 10; }
+
+/* ---------- 6. Un día en el hostel ---------- */
+.cp-jornada { background: var(--se-bosque); color: #fff; padding: clamp(3.5rem, 7vw, 6rem) 0; }
+.cp-jornada h2, .cp-jornada h3 { color: #fff; }
+.cp-jornada a { color: var(--se-calado); }
+.cp-jornada a:hover { color: #fff; }
+.cp-jornada > h2 { padding: 0 var(--se-margen) clamp(1.75rem, 3vw, 2.5rem); }
+.cp-jornada__desayuno { display: grid; grid-template-columns: 7fr 5fr; align-items: end; gap: clamp(1.5rem, 4vw, 4rem); padding-right: var(--se-margen); }
+.cp-jornada__desayuno img { width: 100%; aspect-ratio: 6 / 5; object-fit: cover; object-position: 50% 40%; }
+.cp-jornada h3 { font-size: clamp(2rem, 4.4vw, 3.75rem); line-height: 1; margin-bottom: .75rem; }
+.cp-jornada p { font-size: 1.2rem; max-width: 32ch; margin: 0; }
+.cp-jornada figure { margin: 0; }
+.cp-jornada__ancho { padding-top: clamp(3rem, 7vw, 6.5rem); scroll-margin-top: 3.75rem; display: grid; grid-template-rows: auto auto; }
+.cp-jornada__ancho .cp-paisaje:not(:target) { position: relative; inset: auto; height: min(78svh, 44vw); min-height: 22rem; }
+.cp-jornada__ancho--alto .cp-paisaje:not(:target) { height: min(88svh, 60vw); }
+.cp-jornada__ancho:has(.cp-paisaje:target) { padding-bottom: min(78svh, 44vw); }
+.cp-jornada figcaption { padding: 1rem var(--se-margen) 0; font-size: 1.125rem; }
+.cp-jornada figcaption strong { font-family: var(--cp-cartel); font-size: 1.25em; display: block; }
+.cp-jornada__tarde { display: grid; grid-template-columns: 4fr 1fr 6fr; grid-template-areas: "mate . senda" "texto . senda"; align-items: start; padding: clamp(3rem, 7vw, 6.5rem) var(--se-margen) 0; }
+.cp-jornada__tarde img { width: 100%; object-fit: cover; }
+.cp-jornada__tarde img:first-child { grid-area: mate; aspect-ratio: 1; margin-top: 6rem; }
+.cp-jornada__tarde div { grid-area: texto; padding-top: 1.25rem; }
+.cp-jornada__tarde img:last-child { grid-area: senda; aspect-ratio: 5 / 6; }
+
+/* ---------- 7. Opiniones ---------- */
+.cp-dicen { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.cp-dicen > img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.cp-dicen figure { margin: 0; padding: 1.25rem 0; border-bottom: 1px solid var(--cp-borde); }
+.cp-dicen blockquote { margin: 0 0 .35rem; font-size: 1.2rem; overflow-wrap: anywhere; }
+.cp-dicen h2 + figure blockquote { font-family: var(--cp-cartel); font-weight: 600; font-size: clamp(1.6rem, 2.6vw, 2.25rem); line-height: 1.15; }
+.cp-dicen figcaption { color: var(--cp-texto-suave); }
+
+/* ---------- 8. El tablón: promo y cartelera ---------- */
+.cp-tablon { position: relative; background: var(--se-tablon); color: #fff; padding: clamp(3rem, 6vw, 5.5rem) var(--se-margen); }
+.cp-tablon h2 { color: var(--se-calado); margin-bottom: 1.5rem; }
+.cp-tablon a { color: var(--se-calado); }
+.cp-tablon a:hover { color: #fff; }
+.cp-promo { width: min(26rem, 100%); margin: calc(clamp(3rem, 6vw, 5.5rem) * -1 - 2rem) 0 2.5rem auto; padding: 1.1rem 1.35rem; background: var(--se-calado); color: var(--se-canto); }
+.cp-promo + .cp-promo { margin-top: -1.5rem; }
+.cp-promo strong { display: block; font-family: var(--cp-cartel); font-size: 2rem; line-height: 1.1; }
+.cp-promo a, .cp-promo a:hover { color: var(--se-canto); font-weight: 600; }
+.cp-cartelera { border-top: 2px solid currentColor; }
+.cp-renglon { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 14rem auto; gap: .5rem 2rem; align-items: start; padding: 1.25rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.cp-renglon p { margin: 0; }
+.cp-renglon__fecha { font-family: var(--cp-cartel); font-weight: 600; line-height: 1.25; }
+.cp-renglon__fecha strong { font-size: 2.5rem; line-height: .9; font-variant-numeric: tabular-nums; }
+.cp-renglon__fecha span { display: block; font-family: var(--cp-fuente); font-weight: 400; font-size: 1rem; }
+.cp-tablon .cp-renglon__fecha strong { color: var(--se-calado); }
+.cp-renglon h3 { font-size: 1.5rem; margin: 0 0 .2rem; color: inherit; }
+.cp-renglon__ir { align-self: center; min-height: 2.75rem; display: inline-flex; align-items: center; font-family: var(--cp-cartel); font-weight: 700; font-size: 1.125rem; text-underline-offset: .3em; }
+
+/* ---------- 9. Cómo se reserva: la senda punteada ---------- */
+.cp-como { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(1.5rem, 5vw, 5rem); align-items: center; }
+.cp-como > img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 60% 70%; }
+.cp-senda { list-style: none; counter-reset: paso; margin: 2rem 0 1rem; padding: 0; max-width: 38rem; }
+.cp-senda li { counter-increment: paso; position: relative; padding: 0 0 2rem 5rem; min-height: 5.5rem; }
+.cp-senda li::before { content: counter(paso); position: absolute; z-index: 1; left: 0; top: 0; width: 3.1rem; height: 3.1rem; display: grid; place-items: center; background: var(--se-tablon); color: var(--se-calado); font-family: var(--cp-cartel); font-weight: 700; font-size: 1.75rem; line-height: 1; }
+.cp-senda li:not(:last-child)::after { content: ""; position: absolute; left: calc(1.55rem - 2px); top: 3.1rem; bottom: 0; border-left: 4px dotted var(--se-tablon); }
+.cp-senda p { margin: 0; }
+.cp-como .cp-consulta { max-width: 30rem; }
+
+/* ---------- 10. Mapa con cartel ---------- */
+.cp-mapa { position: relative; scroll-margin-top: 3.75rem; background: #CFD8CF; }
+.cp-mapa iframe { display: block; width: 100%; height: 32rem; border: 0; }
+.cp-mapa .cp-cartelon { position: absolute; left: var(--se-margen); top: 50%; transform: translateY(-50%); width: 25rem; padding-right: 4.5rem; box-shadow: none; clip-path: polygon(0 0, calc(100% - 3rem) 0, 100% 50%, calc(100% - 3rem) 100%, 0 100%); }
+.cp-mapa address { margin: 0; }
+
+/* ---------- 11. Páginas internas: una ventana al paisaje y el pliego que pasa por encima ---------- */
+html[data-bs-theme="light"] { background: var(--se-nieve); }
+body:not(.es-personal) .cp-ventana { position: relative; display: block; width: 100vw; margin: calc(var(--cp-pad) * -1) calc(50% - 50vw) 0; padding-top: clamp(13rem, 46vh, 26rem); }
+body:not(.es-personal) .cp-ventana > .cp-paisaje { position: fixed; inset: 3.5rem 0 0; z-index: -1; }
+body:not(.es-personal) .cp-ventana > .cp-paisaje ~ div { position: relative; z-index: 1; width: fit-content; max-width: min(42rem, calc(100vw - 2.5rem)); margin-left: var(--se-margen); margin-bottom: -2.5rem; padding: 1.35rem 1.75rem 1.3rem; background: var(--se-tablon); box-shadow: inset 0 -5px 0 var(--se-canto); }
+body:not(.es-personal) .cp-ventana h1 { font-size: clamp(1.9rem, 3.6vw, 3rem); text-transform: uppercase; letter-spacing: .015em; line-height: 1.02; color: var(--se-calado); }
+body:not(.es-personal) .cp-ventana .cp-sub { color: #fff; margin-top: .6rem; }
+body:not(.es-personal) .cp-ventana .cp-sub a { color: #fff; }
+body:not(.es-personal) .cp-pliego { position: relative; width: 100vw; margin-inline: calc(50% - 50vw); padding: 5rem var(--se-margen) 4rem; background: var(--se-nieve); }
+body:not(.es-personal):has(.cp-ventana) .cp-pagina { padding-bottom: 0; }
+body:not(.es-personal):has(.cp-ventana) .cp-footer { margin-top: 0; }
+body:not(.es-personal):has(.cp-ventana) { background: none; }
+.cp-pliego .cp-filtros { background: none; border: 0; padding: 0 0 1.5rem; }
+.cp-pliego .cp-vacio { border: 0; background: none; text-align: left; padding: 1rem 0; }
+.cp-pliego .cp-vacio > .bi { display: none; }
+.cp-pliego .cp-vacio p { margin-left: 0; }
+body:not(.es-personal) .cp-pliego .cp-opinion { background: none; border: 0; border-bottom: 1px solid var(--cp-borde); padding: 1.25rem 0; }
+body:not(.es-personal) .cp-pliego .cp-opinion__texto { font-size: 1.3rem; max-width: 60ch; }
+.cp-hab__tiene { margin: .6rem 0 0; color: var(--cp-texto-suave); font-size: .9688rem; }
+.cp-hab:hover .cp-hab__foto img { transform: none; }
+
+/* en pantallas anchas el paisaje se sigue viendo a los costados del pliego */
+body:not(.es-personal):not(:has(.cp-ventana, .cp-portada))::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url("../video/lago.jpg") 60% 55% / cover; }
+body:not(.es-personal):not(:has(.cp-ventana, .cp-portada)) { background: none; }
+body:not(.es-personal):not(:has(.cp-ventana, .cp-portada)) .cp-pagina { background: var(--se-nieve); }
+body:not(.es-personal):not(:has(.cp-ventana, .cp-portada)) .cp-footer { margin-top: 0; }
+@media (min-width: 1200px) {
+  body:not(.es-personal) { --se-hoja: max(4rem, calc((100vw - 1360px) / 2)); }
+  body:not(.es-personal):has(.cp-ventana) { --se-margen: calc(var(--se-hoja) + 4rem); }
+  body:not(.es-personal) .cp-pliego { width: calc(100vw - 2 * var(--se-hoja)); margin-inline: calc(50% - 50vw + var(--se-hoja)); padding-inline: 4rem; }
+  body:not(.es-personal):not(:has(.cp-ventana, .cp-portada)) .cp-pagina { max-width: calc(100vw - 2 * var(--se-hoja)); padding-inline: 4rem; margin-block: 2.5rem 0; }
+}
+
+/* ---------- 12. Pie ---------- */
+.cp-footer { background: var(--se-canto); color: #E9DFD3; --cp-pie-texto: #E9DFD3; --cp-pie-linea: #5A4332; }
+.cp-footer h2 { color: var(--se-calado); }
+
+/* ---------- Miniatura de cada habitación y fechas especiales ---------- */
+.cp-tipo__lista li a:has(.cp-tipo__mini) { grid-template-columns: auto auto 1fr auto; }
+.cp-tipo__mini { display: block; width: 5.25rem; aspect-ratio: 3 / 2; overflow: hidden; background: var(--cp-superficie-2); }
+.cp-tipo__mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cp-cartelon .cp-cartelon__saludo { margin: 0 0 .35rem; font-family: var(--cp-cartel); font-weight: 600; font-size: 1.2rem; }
+.cp-apertura .cp-decorado--navidad ~ .cp-cartelon, .cp-apertura .cp-decorado--anio_nuevo ~ .cp-cartelon { padding-top: 1.75rem; }
+.cp-fechas { padding-bottom: 0; }
+.cp-galeria:not(:has(li)) { display: none; }
+.cp-foto-detalle:has(+ .cp-galeria:not(:has(li))) { margin-bottom: 1.5rem; }
+.cp-fechas ul { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem; }
+.cp-fechas li { background: var(--se-tablon); color: #fff; padding: 1.4rem 1.5rem; box-shadow: inset 0 -5px 0 var(--se-canto); max-width: 30rem; }
+.cp-fechas h3 { color: var(--se-calado); }
+.cp-fechas p { margin: 0 0 .6rem; }
+.cp-fechas__cuando { font-weight: 700; }
+.cp-fechas a { color: #fff; font-weight: 600; text-underline-offset: .3em; }
+.cp-fechas a:hover { color: var(--se-calado); }
+
+/* ---------- 13. Celular ---------- */
+@media (max-width: 991.98px) {
+  .cp-renglon { grid-template-columns: 7rem minmax(0, 1fr); }
+  .cp-renglon__datos, .cp-renglon__ir { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 767.98px) {
+  .cp-apertura { min-height: 0; padding-top: 56svh; }
+  .cp-apertura > .cp-paisaje:not(:target) { inset: 0 0 auto; height: calc(56svh + 4rem); }
+  .cp-apertura .cp-cartelon { width: auto; margin: 0 1.25rem; padding: 1.35rem 1.35rem 1.25rem; }
+  .cp-apertura .cp-cartelon::before { display: none; }
+  .cp-apertura .cp-buscador { align-items: stretch; gap: .85rem; padding-top: 1.5rem; margin-top: -.75rem; background: none; }
+  .cp-apertura .cp-buscador label { color: var(--cp-texto); }
+  .cp-apertura .cp-buscador__boton { margin-top: .25rem; }
+  .cp-tipo, .cp-portada .cp-tipo, .cp-jornada__desayuno, .cp-dicen, .cp-como { grid-template-columns: 1fr; }
+  .cp-portada .cp-tipo__foto { margin-right: -1.25rem; }
+  .cp-jornada__desayuno { padding-right: 0; }
+  .cp-jornada__desayuno > div { padding-inline: 1.25rem; }
+  .cp-jornada__tarde { grid-template-columns: 1fr 2fr; grid-template-areas: "mate texto" "senda senda"; gap: 1.25rem; align-items: center; }
+  .cp-jornada__tarde img:first-child { margin-top: 0; }
+  .cp-jornada__tarde div { padding: 0; }
+  .cp-jornada__tarde img:last-child { margin-inline: -1.25rem; width: 100vw; aspect-ratio: 1; }
+  .cp-jornada__ancho .cp-paisaje:not(:target), .cp-jornada__ancho--alto .cp-paisaje:not(:target) { height: 120vw; max-height: 80svh; }
+  .cp-dicen > img { margin-inline: -1.25rem; width: 100vw; }
+  .cp-como > img { order: -1; margin-inline: -1.25rem; width: 100vw; aspect-ratio: 5 / 4; }
+  .cp-promo { margin-left: 0; }
+  .cp-mapa { display: flex; flex-direction: column-reverse; }
+  .cp-mapa .cp-cartelon { position: static; transform: none; width: auto; margin: 0 1.25rem; clip-path: none; padding-right: 1.5rem; }
+  .cp-mapa { background: var(--se-nieve); }
+  .cp-mapa iframe { height: 20rem; margin-top: 1.25rem; }
+}
+@media (max-width: 479.98px) {
+  .cp-renglon { grid-template-columns: 1fr; }
+  .cp-renglon__datos, .cp-renglon__ir { grid-column: 1; }
+  .cp-tipo__lista a { gap: .6rem; }
+  .cp-tipo__mini { width: 3.75rem; }
+  .cp-numero { min-width: 3.1rem; font-size: 1.15rem; padding-inline: .4rem; }
+  .cp-tipo__plazas { font-size: .9375rem; line-height: 1.3; }
+  .cp-tipo__precio { font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cp-paisaje video { display: none; } .cp-paisaje:target .cp-paisaje__volver { animation: none !important; } }
+@media print { .cp-paisaje video { display: none; } }
+
+/* ---------- 14. Oficina del personal: los mismos colores que la página, sin mover nada ----------
+   El azul pasa a bosque de noche, el menú es el tablón de madera y lo que hay que tocar va en el amarillo de los carteles. */
+@media screen {
+  .es-personal {
+    --cp-fondo: #171B17; --cp-superficie: #20261F; --cp-superficie-2: #2B332B;
+    --cp-texto: #EEF0E8; --cp-texto-suave: #B7BFB2;
+    --cp-acento: #F0CE70; --cp-acento-hover: #FFE3A0; --cp-acento-bg: #3A3420;
+    --cp-primario: #7A4E30; --cp-primario-hover: #93603D;
+    --cp-reservar: #F4CE5E; --cp-reservar-hover: #FFE08A; --cp-sobre-reservar: #24160D; --cp-sobre-texto: #171B17;
+    --cp-madera: #5A3B26; --cp-sobre-madera: #F4CE5E; --cp-madera-texto: #F0CE70; --cp-noche: #0F120F;
+    --cp-borde: #3C463B; --cp-borde-control: #849080;
+    --cp-neutro: #B7BFB2; --cp-neutro-bg: #2B332B; --cp-aviso-bg: #3D3317; --cp-mal-bg: #42241F; --cp-ok-bg: #1B3A2A;
+    --cp-etiqueta-bg: rgba(23, 27, 23, .92); --cp-foco-sombra: rgba(240, 206, 112, .35); --cp-hover-col: rgba(240, 206, 112, .1);
+    --cp-lateral: #3A2618; --lat-texto: #F3EADF; --lat-suave: #D3C0AC; --lat-linea: rgba(243, 234, 223, .2);
+    --lat-hover: rgba(243, 234, 223, .1); --lat-activo-bg: rgba(0, 0, 0, .28); --lat-activo: #F4CE5E;
+    --cp-ingresos: #7FB6C9; --cp-egresos: #E59A5C; --cp-linea-suave: #2F382E;
+    --bs-body-bg-rgb: 23, 27, 23; --bs-body-color-rgb: 238, 240, 232; --bs-emphasis-color-rgb: 238, 240, 232;
+    --bs-link-color-rgb: 240, 206, 112; --bs-link-hover-color-rgb: 255, 227, 160;
+  }
+}
+
+/* ---------- 15. Eventos y grupos: el poste con las flechas, la combinación y las otras fechas ---------- */
+.cp-grupos { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; padding: clamp(3.5rem, 7vw, 6.5rem) var(--se-margen); scroll-margin-top: 3.75rem; }
+.cp-grupos__entrada { font-size: clamp(1.15rem, 1.7vw, 1.4rem); line-height: 1.5; margin: 0 0 1.5rem; }
+.cp-grupos__puntos { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; max-width: 38rem; }
+.cp-grupos__puntos li { position: relative; padding-left: 2.25rem; font-size: 1.0625rem; }
+.cp-grupos__puntos li::before { content: ""; position: absolute; left: 0; top: .2rem; width: 1.25rem; height: 1.25rem; background: var(--se-tablon); clip-path: polygon(0 0, 60% 0, 100% 50%, 60% 100%, 0 100%); }
+/* el poste: un palo de madera y las tablas en flecha, una para cada lado */
+.cp-poste { position: relative; justify-self: center; width: min(23rem, 100%); padding-bottom: 3.5rem; }
+.cp-poste::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.25rem; transform: translateX(-50%); background: var(--se-canto); }
+.cp-poste__cabeza { position: relative; width: fit-content; margin: 0 auto 1.5rem; padding: .65rem 1.2rem .55rem; background: var(--se-tablon); color: var(--se-calado); font-family: var(--cp-cartel); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .03em; box-shadow: inset 0 -4px 0 var(--se-canto); }
+.cp-poste__tablas { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+.cp-poste__tablas li:nth-child(odd) { margin-right: 1.5rem; }
+.cp-poste__tablas li:nth-child(even) { margin-left: 1.5rem; }
+.cp-poste__tablas a { display: flex; align-items: center; gap: .5rem; min-height: 3.6rem; padding: .7rem 3.25rem .55rem 1.4rem; background: var(--se-tablon); color: var(--se-calado); font-family: var(--cp-cartel); font-weight: 700; font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1; text-transform: uppercase; letter-spacing: .02em; text-decoration: none; box-shadow: inset 0 -5px 0 var(--se-canto); clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 50%, calc(100% - 2rem) 100%, 0 100%); transition: transform .25s ease, background-color .25s ease; }
+.cp-poste__tablas li:nth-child(even) a { justify-content: flex-end; padding: .7rem 1.4rem .55rem 3.25rem; clip-path: polygon(2rem 0, 100% 0, 100% 100%, 2rem 100%, 0 50%); }
+.cp-poste__tablas a:hover, .cp-poste__tablas a:focus-visible { background: var(--se-lenga); color: var(--se-calado); outline: none; }
+.cp-poste__tablas li:nth-child(odd) a:hover { transform: translateX(.6rem); }
+.cp-poste__tablas li:nth-child(even) a:hover { transform: translateX(-.6rem); }
+.cp-poste__tablas li:has(a:focus-visible), .cp-otras-fechas__lista li:has(a:focus-visible) { outline: 3px solid var(--se-tablon); outline-offset: 4px; }
+.cp-poste__tablas a.cp-poste__otra { background: var(--se-bosque); color: #fff; font-size: 1.1rem; letter-spacing: .01em; }
+.cp-poste__tablas a.cp-poste__otra:hover, .cp-poste__tablas a.cp-poste__otra:focus-visible { background: #2E4A3B; color: #fff; }
+/* las tablas asoman desde el poste mientras se baja (solo si el navegador lo sabe hacer y nadie pidió menos movimiento) */
+@keyframes cp-asoma { from { opacity: 0; transform: translateX(-3rem) rotate(-4deg); } to { opacity: 1; transform: none; } }
+@keyframes cp-asoma-izq { from { opacity: 0; transform: translateX(3rem) rotate(4deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .cp-poste__tablas li { animation: cp-asoma linear both; animation-timeline: view(); animation-range: entry 0% cover 20%; }
+    .cp-poste__tablas li:nth-child(even) { animation-name: cp-asoma-izq; }
+  }
+}
+
+/* Disponibilidad: la combinación para el grupo y las otras fechas, con las tablas del sendero */
+body:not(.es-personal) .cp-grupo { background: none; border: 0; border-radius: 0; padding: 0; }
+body:not(.es-personal) .cp-grupo h2, body:not(.es-personal) .cp-otras-fechas h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
+.cp-grupo .cp-filas { border-radius: 0; }
+.cp-grupo .cp-fila { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.cp-grupo .cp-fila__foto { grid-column: 2; grid-row: 1 / span 2; }
+.cp-grupo .cp-fila__titulo, .cp-grupo .cp-fila__datos { grid-column: 3; }
+.cp-grupo .cp-fila__monto { grid-column: 4; }
+.cp-total__persona { display: grid; text-align: right; }
+.cp-total__valor-chico { font-family: var(--cp-cartel); font-weight: 700; font-size: 1.75rem; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cp-total__persona span:last-child { font-size: .9375rem; }
+body:not(.es-personal) .cp-grupo .cp-total { background: var(--se-tablon); color: #fff; border: 0; border-radius: 0; padding: 1.25rem 1.5rem 1.4rem; box-shadow: inset 0 -5px 0 var(--se-canto); }
+body:not(.es-personal) .cp-grupo .cp-total__etiqueta { color: #E9DFD3; text-transform: uppercase; letter-spacing: .04em; }
+body:not(.es-personal) .cp-grupo .cp-total__valor, body:not(.es-personal) .cp-grupo .cp-total__valor-chico { color: var(--se-calado); }
+body:not(.es-personal) .cp-otra-fecha { min-height: 0; padding: 1rem 3.5rem 1.1rem 1.4rem; background: var(--se-tablon); color: #fff; border: 0; border-radius: 0; box-shadow: inset 0 -5px 0 var(--se-canto); clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 50%, calc(100% - 2rem) 100%, 0 100%); transition: transform .25s ease, background-color .25s ease; }
+body:not(.es-personal) .cp-otra-fecha:hover, body:not(.es-personal) .cp-otra-fecha:focus-visible { background: var(--se-lenga); color: #fff; outline: none; transform: translateX(.4rem); }
+body:not(.es-personal) .cp-otra-fecha__fechas { color: var(--se-calado); text-transform: uppercase; letter-spacing: .015em; }
+body:not(.es-personal) .cp-otra-fecha__datos { color: #E9DFD3; }
+body:not(.es-personal) .cp-otra-fecha__datos strong { color: #fff; }
+
+/* Ahorro: el precio sin la promo, tachado, y la etiqueta amarilla */
+.cp-precio__antes { color: var(--cp-texto-suave); font-weight: 400; font-size: .8em; text-decoration-thickness: 2px; white-space: nowrap; }
+.cp-ahorro { display: inline-block; padding: .25rem .55rem .2rem; background: var(--se-calado, #F4CE5E); color: var(--se-canto, #24160D); font-family: var(--cp-cartel); font-weight: 700; font-size: .9375rem; line-height: 1.2; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; vertical-align: middle; }
+
+@media (max-width: 767.98px) {
+  .cp-grupos { grid-template-columns: 1fr; }
+  .cp-poste { width: min(24rem, 100%); }
+}
+@media (max-width: 575.98px) {
+  .cp-grupo .cp-fila { grid-template-columns: auto auto minmax(0, 1fr); }
+  .cp-grupo .cp-fila__monto { grid-column: 3; grid-row: auto; text-align: left; }
+  .cp-total__persona { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-poste__tablas a, .cp-otra-fecha { transition: none !important; }
+  .cp-poste__tablas li a:hover, body:not(.es-personal) .cp-otra-fecha:hover { transform: none !important; }
+}
+.cp-resumen-estadia__total:has(.cp-ahorro) { white-space: normal; }

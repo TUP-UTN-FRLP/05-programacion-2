@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block titulo %}Resultados{% endblock %}
+{% block contenido %}
+{% comment %}Resultados del dueño (§15.3, §15.6). Contexto: form, desde, hasta, resumen (con margen: entero o None), atajos, periodo.
+resumen = {ingresos {cobrado, devuelto, total, por_medio[{medio, etiqueta, monto, porcentaje}]}, gastos {filas[{nombre, monto}], total},
+neto, tope, grupos[{etiqueta, nombre, ingresos, egresos, neto, alto_ingresos, alto_egresos}]}.
+Indicadores, estado de resultados y dos gráficos en HTML y CSS; cada gráfico con su tabla en un <details>. Los colores de las series nunca pintan texto.{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Resultados</h1>
+    <p class="cp-periodo"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ periodo }}</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn cp-btn-reservar" href="{% url 'oficina:crear_gasto' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cargar un gasto</a>
+  </div>
+</header>
+
+{% include "_solapas.html" with grupo="numeros" %}
+
+{% include "oficina/_atajos.html" with atajos=atajos form=form %}
+
+{% with neto=resumen.neto %}
+<section aria-labelledby="cuenta-titulo">
+  <h2 id="cuenta-titulo" class="visually-hidden">Indicadores del período</h2>
+  <div class="cp-kpis">
+    <div class="cp-kpi">
+      <span class="cp-kpi__etiqueta">Ingresos brutos</span>
+      <span class="cp-kpi__valor">{% include "oficina/_importe.html" with valor=resumen.ingresos.total %}</span>
+      <span class="cp-kpi__nota">Cobros{% if resumen.ingresos.devuelto %} menos devoluciones{% endif %}</span>
+    </div>
+    <div class="cp-kpi">
+      <span class="cp-kpi__etiqueta">Gastos totales</span>
+      <span class="cp-kpi__valor">{% include "oficina/_importe.html" with valor=resumen.gastos.total %}</span>
+      <span class="cp-kpi__nota">Sueldos y gastos cargados</span>
+    </div>
+    <div class="cp-kpi cp-kpi--neto {% if neto > 0 %}cp-kpi--positivo{% elif neto < 0 %}cp-kpi--negativo{% else %}cp-kpi--cero{% endif %}">
+      <span class="cp-kpi__etiqueta">Resultado neto</span>
+      <span class="cp-kpi__valor">{% include "oficina/_importe.html" with valor=neto %}</span>
+      <span class="cp-kpi__nota">{% if resumen.margen is not None %}Margen neto: {{ resumen.margen }}&nbsp;%{% else %}Sin ingresos en el período{% endif %}</span>
+      {% if neto > 0 %}<span class="cp-badge cp-badge--activo">Positivo</span>
+      {% elif neto < 0 %}<span class="cp-badge cp-badge--cancelada">Negativo</span>
+      {% else %}<span class="cp-badge cp-badge--inactivo">En cero</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="cp-estado-resultados" aria-labelledby="estado-titulo">
+  <h2 id="estado-titulo">Estado de resultados</h2>
+  <div class="cp-tabla-envoltorio">
+    <table class="table cp-tabla">
+      <caption class="visually-hidden">Estado de resultados del período: cobros, devoluciones, gastos y resultado neto</caption>
+      <thead><tr><th scope="col">Concepto</th><th scope="col" class="cp-num">Importe</th></tr></thead>
+      <tbody>
+        <tr class="cp-estado__grupo"><th scope="row" colspan="2">Ingresos</th></tr>
+        <tr class="cp-estado__sangria"><th scope="row">Cobros</th><td class="cp-num">{% include "oficina/_importe.html" with valor=resumen.ingresos.cobrado %}</td></tr>
+        <tr class="cp-estado__sangria"><th scope="row">Menos devoluciones</th><td class="cp-num">{% include "oficina/_importe.html" with valor=resumen.ingresos.devuelto %}</td></tr>
+        <tr class="cp-estado__subtotal"><th scope="row">Ingresos brutos</th><td class="cp-num">{% include "oficina/_importe.html" with valor=resumen.ingresos.total %}</td></tr>
+        <tr class="cp-estado__grupo"><th scope="row" colspan="2">Gastos</th></tr>
+        {% for fila in resumen.gastos.filas %}
+        <tr class="cp-estado__sangria"><th scope="row">{{ fila.nombre }}{% if fila.nombre == "Sueldos" %}<small>Se suman solos, hasta hoy</small>{% endif %}</th><td class="cp-num">{% include "oficina/_importe.html" with valor=fila.monto %}</td></tr>
+        {% empty %}
+        <tr class="cp-estado__sangria"><th scope="row">No hay gastos en estas fechas</th><td class="cp-num">{% include "oficina/_importe.html" with valor=0 %}</td></tr>
+        {% endfor %}
+        <tr class="cp-estado__subtotal"><th scope="row">Total de gastos</th><td class="cp-num">{% include "oficina/_importe.html" with valor=resumen.gastos.total %}</td></tr>
+        <tr class="cp-estado__total"><th scope="row">Resultado neto</th><td class="cp-num">{% include "oficina/_importe.html" with valor=neto %}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cp-sub"><a class="cp-link-flecha" href="{% url 'oficina:listar_gastos' %}">Ver todos los gastos <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+</section>
+{% endwith %}
+
+{% if not resumen.tope %}
+  {% include "_estado_vacio.html" with icono="bi-graph-up" titulo="Todavía no hay movimientos" texto="No hay plata cobrada ni gastos cargados en estas fechas. Probá con otro período." %}
+{% else %}
+
+<section class="cp-grafico" aria-labelledby="grafico-1">
+  <h2 id="grafico-1">Ingresos brutos y gastos por período</h2>
+  <ul class="cp-leyenda" aria-label="Referencias del gráfico">
+    <li class="cp-serie--ingresos"><span class="cp-leyenda__cuadro" aria-hidden="true"></span> Ingresos</li>
+    <li class="cp-serie--egresos"><span class="cp-leyenda__cuadro" aria-hidden="true"></span> Gastos</li>
+  </ul>
+  <ul class="cp-columnas">
+    {% for g in resumen.grupos %}
+    <li class="cp-col" tabindex="0" role="img" aria-label="{{ g.nombre }}: ingresos $ {{ g.ingresos|floatformat:'0g' }} y gastos $ {{ g.egresos|floatformat:'0g' }}">
+      <span class="cp-col__barras" aria-hidden="true">
+        <span class="cp-barra cp-serie--ingresos" style="height: {{ g.alto_ingresos }}%"></span>
+        <span class="cp-barra cp-serie--egresos" style="height: {{ g.alto_egresos }}%"></span>
+      </span>
+      <span class="cp-col__etiqueta" aria-hidden="true">{{ g.etiqueta }}</span>
+      <span class="cp-globo" aria-hidden="true">
+        <strong>{{ g.nombre }}</strong>
+        <span>Ingresos $&nbsp;{{ g.ingresos|floatformat:"0g" }}</span>
+        <span>Gastos $&nbsp;{{ g.egresos|floatformat:"0g" }}</span>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="cp-eje">La línea de arriba equivale a <span class="cp-importe">$&nbsp;{{ resumen.tope|floatformat:"0g" }}.</span> Tocá o pasá el mouse por una columna para ver los montos.</p>
+  <details class="cp-ver">
+    <summary><i class="bi bi-table" aria-hidden="true"></i> Ver los números</summary>
+    <div>
+      <div class="cp-tabla-envoltorio">
+        <table class="table cp-tabla cp-tabla--apilable">
+          <caption class="visually-hidden">Ingresos, gastos y resultado en cada tramo del período</caption>
+          <thead><tr><th scope="col">Período</th><th scope="col" class="cp-num">Ingresos</th><th scope="col" class="cp-num">Gastos</th><th scope="col" class="cp-num">Resultado</th></tr></thead>
+          <tbody>
+            {% for g in resumen.grupos %}
+            <tr>
+              <th scope="row" data-label="Período">{{ g.nombre }}</th>
+              <td class="cp-num" data-label="Ingresos">{% include "oficina/_importe.html" with valor=g.ingresos %}</td>
+              <td class="cp-num" data-label="Gastos">{% include "oficina/_importe.html" with valor=g.egresos %}</td>
+              <td class="cp-num" data-label="Resultado">{% include "oficina/_importe.html" with valor=g.neto %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="cp-grafico" aria-labelledby="grafico-2">
+  <h2 id="grafico-2">Ingresos por forma de pago</h2>
+  <p class="cp-sub">Efectivo y transferencia, neto de devoluciones.</p>
+  <ul class="cp-reparto">
+    {% for medio in resumen.ingresos.por_medio %}
+    <li>
+      <div class="cp-reparto__txt">
+        <span>{{ medio.etiqueta }}</span>
+        <span class="cp-reparto__monto">{% include "oficina/_importe.html" with valor=medio.monto %} <small>{{ medio.porcentaje }}&nbsp;%</small></span>
+      </div>
+      <div class="cp-reparto__pista" aria-hidden="true"><span style="width: {{ medio.porcentaje }}%"></span></div>
+    </li>
+    {% endfor %}
+  </ul>
+  <details class="cp-ver">
+    <summary><i class="bi bi-table" aria-hidden="true"></i> Ver los números</summary>
+    <div>
+      <div class="cp-tabla-envoltorio">
+        <table class="table cp-tabla cp-tabla--apilable">
+          <caption class="visually-hidden">Plata cobrada por forma de pago</caption>
+          <thead><tr><th scope="col">Forma de pago</th><th scope="col" class="cp-num">Monto</th><th scope="col" class="cp-num">Del total</th></tr></thead>
+          <tbody>
+            {% for medio in resumen.ingresos.por_medio %}
+            <tr>
+              <th scope="row" data-label="Forma de pago">{{ medio.etiqueta }}</th>
+              <td class="cp-num" data-label="Monto">{% include "oficina/_importe.html" with valor=medio.monto %}</td>
+              <td class="cp-num" data-label="Del total">{{ medio.porcentaje }}&nbsp;%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</section>
+{% endif %}
+
+<div class="cp-no-imprimir mt-4">{% include "_como_imprimir.html" %}</div>
+{% endblock %}

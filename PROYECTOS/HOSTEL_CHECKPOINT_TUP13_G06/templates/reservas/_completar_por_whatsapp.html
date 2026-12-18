@@ -1,0 +1,13 @@
+{% comment %}Pedir los datos por WhatsApp y pegar la respuesta, antes del formulario "Huésped y pago" (D-117).
+Contexto: form_respuesta, personas, ingreso y egreso. El botón "leer" no guarda nada: llena el formulario de abajo.{% endcomment %}
+<details class="cp-plegable mt-0 mb-4">
+  <summary><i class="bi bi-whatsapp" aria-hidden="true"></i> Que mande sus datos por WhatsApp</summary>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <p class="cp-sub"><strong>1.</strong> Mandale la lista para completar.</p>
+    <p><a class="btn cp-btn-whatsapp" href="https://wa.me/?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_pedir_datos.txt' with llegada=ingreso salida=egreso nombre=None %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-send" aria-hidden="true"></i> Pedirle los datos<span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span></a></p>
+    <p class="cp-sub"><strong>2.</strong> Cuando conteste, copiá su mensaje y pegalo acá. El formulario de abajo se llena solo.</p>
+    {% include "_campo_formulario.html" with campo=form_respuesta.texto %}
+    <button type="submit" name="leer" value="1" class="btn btn-primary"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Completar los datos</button>
+  </form>
+</details>

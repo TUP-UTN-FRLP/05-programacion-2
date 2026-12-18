@@ -1,0 +1,9 @@
+{% load static %}{% comment %}Uso: {% include "_paisaje.html" with escena="lago" alt="..." volver="inicio" %}. Escenas: lago, muelle y noche (static/video/).
+Con foto="nieve" va la foto quieta de static/img/fotos/lugar/ en lugar del video; escena queda solo como nombre.
+La foto con movimiento. Un enlace a #lago la abre a pantalla completa (:target, sin JavaScript) y "Volver" lleva a #<volver>.
+Si el video no se reproduce, o la persona pidió menos movimiento, queda la foto quieta.{% endcomment %}
+<div class="cp-paisaje cp-paisaje--{{ escena }}"{% if volver %} id="{{ escena }}"{% endif %}>
+  {% if foto %}<img src="{% static 'img/fotos/lugar/' %}{{ foto }}.jpg" alt="{{ alt }}">{% else %}<img src="{% static 'video/' %}{{ escena }}.jpg" alt="{{ alt }}">
+  <video autoplay muted loop playsinline disablepictureinpicture aria-hidden="true" tabindex="-1"><source src="{% static 'video/' %}{{ escena }}.mp4" type="video/mp4"></video>{% endif %}
+  {% if volver %}<a class="cp-paisaje__volver" href="#{{ volver }}">Volver a la página</a>{% endif %}
+</div>

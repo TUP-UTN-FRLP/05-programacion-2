@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0F1B3D">
+  <meta name="theme-color" content="#F6F8F7">
   <title>Error del servidor · CHECKPOINT</title>
   {# Autónomo: con handler500 no hay request ni contexto, por eso no extiende base.html ni usa {% url %} #}
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: light; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #0F1B3D; color: #FFFFFF;
-           font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6; }
-    header { background: #0A1330; border-bottom: 1px solid #2A3B6E; padding: 1rem 1.25rem; }
-    header span { color: #fff; font-weight: 600; letter-spacing: .14em; font-size: 1.125rem; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #F6F8F7; color: #14262B;
+           font-family: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1.0625rem; line-height: 1.6; }
+    header { background: #FFFFFF; border-bottom: 1px solid #D6DFE0; padding: 1rem 1.25rem; }
+    header span { color: #14262B; font-weight: 700; font-size: 1.3rem; }
     main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 1.25rem; text-align: center; }
-    .num { font-weight: 700; font-size: clamp(7rem, 30vw, 13rem); line-height: .9; letter-spacing: -.04em; margin: 0; color: #8FB8FF; }
-    .sello { display: inline-block; border: 1px solid #6F7FAD; color: #A7B2CF; border-radius: 999px; padding: .3rem 1rem;
-             font-weight: 500; font-size: .8125rem; letter-spacing: .16em; }
-    h1 { font-weight: 600; letter-spacing: -.02em; color: #FFFFFF; font-size: clamp(1.9rem, 5vw, 2.8rem); margin: .75rem 0 .5rem; line-height: 1.15; }
-    p.msg { color: #A7B2CF; max-width: 44ch; margin: 0 auto 1.5rem; font-size: 1.125rem; }
+    .num { font-weight: 800; font-size: clamp(7rem, 30vw, 13rem); line-height: .9; margin: 0; color: #5B3A24; }
+    .sello { display: inline-block; border: 1px solid #788A90; color: #4C6067; border-radius: .5rem; padding: .2rem .9rem;
+             font-weight: 600; font-size: .875rem; letter-spacing: .1em; text-transform: uppercase; }
+    h1 { font-weight: 700; color: #14262B; font-size: clamp(1.9rem, 5vw, 2.8rem); margin: .75rem 0 .5rem; line-height: 1.15; }
+    p.msg { color: #4C6067; max-width: 44ch; margin: 0 auto 1.5rem; font-size: 1.1875rem; }
     a.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .5rem 1.75rem;
-              background: #FFFFFF; color: #0F1B3D; font-weight: 600; text-decoration: none; border-radius: 999px; }
-    a.boton:hover { background: #DCE6FF; }
-    a.boton:focus-visible { outline: 3px solid #8FB8FF; outline-offset: 3px; }
+              background: #FFC857; color: #14262B; font-weight: 700; text-decoration: none; border-radius: .5rem; }
+    a.boton:hover { background: #FFD888; }
+    a.boton:focus-visible { outline: 3px solid #1F5D70; outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -30,9 +30,9 @@
   <main>
     <section>
       <p class="num" aria-hidden="true">500</p>
-      <span class="sello">FUERA DE SERVICIO</span>
+      <span class="sello">Cerrado por una nevada</span>
       <h1>Algo salió mal de nuestro lado</h1>
-      <p class="msg">Tuvimos un problema inesperado y ya quedó registrado. Probá de nuevo en unos minutos.</p>
+      <p class="msg">Tuvimos un problema y ya quedó anotado. Probá de nuevo en unos minutos.</p>
       <a class="boton" href="/">Volver a la portada</a>
     </section>
   </main>

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Hostel en San Carlos de Bariloche{% endblock %}
+{% block contenido %}
+<div class="cp-portada" data-bs-theme="light">
+{# La foto, la decoración, el saludo y los textos se eligen en "Mi página" (D-119) #}
+{% with tema=portada_de_hoy %}
+<section class="cp-apertura" id="inicio" aria-labelledby="apertura-titulo">
+  {% if tema.foto == "portada" %}{% include "_paisaje.html" with escena="lago" alt=tema.alt volver="inicio" %}
+  {% elif tema.foto == "verano" %}{% include "_paisaje.html" with escena="muelle" alt=tema.alt volver="inicio" %}
+  {% elif tema.foto == "noche" %}{% include "_paisaje.html" with escena="noche" alt=tema.alt volver="inicio" %}
+  {% else %}{% include "_paisaje.html" with escena=tema.clave foto=tema.foto alt=tema.alt volver="inicio" %}{% endif %}
+  <div class="cp-decorado cp-decorado--{{ tema.clave }}" aria-hidden="true"></div>
+  <div class="cp-cartelon">
+    {% if tema.saludo %}<p class="cp-cartelon__saludo">{{ tema.saludo }}</p>{% endif %}
+    <h1 id="apertura-titulo">{% if tema.titulo %}{{ tema.titulo }}{% else %}Hostel a orillas del lago, en Bariloche{% endif %}</h1>
+    <p>{% if tema.texto %}{{ tema.texto }}{% else %}Habitaciones para uno, para dos, para la familia o para todo el grupo.{% endif %}</p>
+    <a href="#{% if tema.foto == "portada" %}lago{% elif tema.foto == "verano" %}muelle{% elif tema.foto == "noche" %}noche{% else %}{{ tema.clave }}{% endif %}">Ver solo el paisaje</a>{% if user.is_authenticated %} <a class="ms-3" href="{% url 'reservas:panel' %}">Ir a Hoy</a>{% endif %}
+  </div>
+  {# Buscador por fechas: GET a la disponibilidad, sin JavaScript #}
+  <form class="cp-buscador" method="get" action="{% url 'reservas:disponibilidad' %}" aria-label="Buscar lugar por fechas">
+    <div class="cp-buscador__campo">
+      <label for="{{ buscador.ingreso.id_for_label }}">Llegada</label>
+      {{ buscador.ingreso }}
+    </div>
+    <div class="cp-buscador__campo">
+      <label for="{{ buscador.egreso.id_for_label }}">Salida</label>
+      {{ buscador.egreso }}
+    </div>
+    <div class="cp-buscador__campo cp-buscador__campo--chico">
+      <label for="{{ buscador.personas.id_for_label }}">Personas</label>
+      {{ buscador.personas }}
+    </div>
+    <button type="submit" class="btn cp-btn-reservar cp-buscador__boton">Ver disponibilidad</button>
+  </form>
+</section>
+{% endwith %}
+
+<p class="cp-a-saber">{% if precio_desde %}<strong>Desde $&nbsp;{{ precio_desde|floatformat:"0g" }}</strong> la habitación por noche. {% endif %}Podés entrar desde las {{ hora_ingreso }} y te vas hasta las {{ hora_egreso }}. Si te surge algo, cancelás sin costo hasta el día de llegada.</p>
+
+{% with especiales=fechas_especiales %}
+{% if especiales %}
+<section class="cp-tramo cp-fechas" aria-labelledby="especiales-titulo">
+  <h2 id="especiales-titulo">Fechas especiales</h2>
+  <ul>
+    {% for fecha in especiales|slice:":3" %}
+    <li>
+      <h3>{{ fecha.titulo }}</h3>
+      <p class="cp-fechas__cuando">Del {{ fecha.ingreso|date:"j \d\e F" }} al {{ fecha.egreso|date:"j \d\e F" }}</p>
+      <p>{{ fecha.texto }}</p>
+      <a href="{% url 'reservas:disponibilidad' %}?ingreso={{ fecha.ingreso|date:'Y-m-d' }}&amp;egreso={{ fecha.egreso|date:'Y-m-d' }}&amp;personas=2">Ver si hay lugar<span class="visually-hidden">: {{ fecha.titulo }}</span></a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endwith %}
+
+<section class="cp-tramo" aria-labelledby="destacadas-titulo">
+  <div class="cp-tramo__titulo">
+    {% if son_las_mas_reservadas %}
+    <h2 id="destacadas-titulo">Las más reservadas</h2>
+    <p>Según las reservas confirmadas.</p>
+    {% else %}
+    <h2 id="destacadas-titulo">Algunas de nuestras habitaciones</h2>
+    {% endif %}
+  </div>
+  {% if destacadas %}
+  {% regroup destacadas|dictsort:"titulo" by titulo as tipos %}
+  <div class="cp-tipos">
+    {% for tipo in tipos %}{% include "habitaciones/_tipo.html" with titulo=tipo.grouper habitaciones=tipo.list %}{% endfor %}
+  </div>
+  <p class="cp-tramo__sigue"><a href="{% url 'habitaciones:catalogo' %}">Ver todas las habitaciones</a></p>
+  {% else %}
+  {% include "_estado_vacio.html" with icono="bi-door-open" titulo="Pronto vamos a mostrar nuestras habitaciones" texto="Todavía no hay habitaciones cargadas. Volvé a pasar en unos días." %}
+  {% endif %}
+</section>
+
+{# Eventos y grupos: solo abre WhatsApp o lleva al buscador (el pedido de grupo se sacó). Cada tabla del poste aparece si entran. #}
+<section class="cp-grupos" id="grupos" aria-labelledby="grupos-titulo">
+  <div class="cp-grupos__texto">
+    <h2 id="grupos-titulo">¿Festejan algo? Vengan todos</h2>
+    <p class="cp-grupos__entrada">Cumpleaños, egresados, despedidas o un viaje con amigos: en el hostel entran hasta <strong>{{ lugares }} persona{{ lugares|pluralize }}</strong>.</p>
+    <ul class="cp-grupos__puntos">
+      <li><strong>Te armamos las habitaciones.</strong> Si ninguna alcanza sola, el buscador junta las que hagan falta y te dice cuánto sale por persona.</li>
+      <li><strong>Una sola seña</strong> para todo el grupo, con efectivo o transferencia.</li>
+      <li><strong>La lista, por WhatsApp.</strong> Los nombres y documentos nos los pasan cuando los tengan.</li>
+    </ul>
+    <p class="cp-tramo__sigue"><a href="#inicio">Buscar fechas para el grupo</a></p>
+  </div>
+  <div class="cp-poste">
+    <p class="cp-poste__cabeza">¿Cuántos son?</p>
+    <ul class="cp-poste__tablas" aria-label="Escribinos por WhatsApp según cuántos son">
+      {% if lugares >= 10 %}<li><a href="https://wa.me/{{ contacto_whatsapp }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_consulta_evento.txt' with cantidad=10 %}{% endfilter %}" target="_blank" rel="noopener noreferrer">Somos 10<span class="visually-hidden">: escribinos por WhatsApp (se abre en una pestaña nueva)</span></a></li>{% endif %}
+      {% if lugares >= 20 %}<li><a href="https://wa.me/{{ contacto_whatsapp }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_consulta_evento.txt' with cantidad=20 %}{% endfilter %}" target="_blank" rel="noopener noreferrer">Somos 20<span class="visually-hidden">: escribinos por WhatsApp (se abre en una pestaña nueva)</span></a></li>{% endif %}
+      {% if lugares >= 40 %}<li><a href="https://wa.me/{{ contacto_whatsapp }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_consulta_evento.txt' with cantidad=40 %}{% endfilter %}" target="_blank" rel="noopener noreferrer">Somos 40<span class="visually-hidden">: escribinos por WhatsApp (se abre en una pestaña nueva)</span></a></li>{% endif %}
+      <li><a class="cp-poste__otra" href="https://wa.me/{{ contacto_whatsapp }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_consulta_evento.txt' %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Contanos qué festejan<span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="cp-jornada" aria-labelledby="jornada-titulo">
+  <h2 id="jornada-titulo">Un día en el hostel</h2>
+  <div class="cp-jornada__desayuno">
+    <img src="{% static 'img/fotos/lugar/desayuno.jpg' %}" alt="Frascos de dulce y frutas sobre la mesa del desayuno (foto de ejemplo)" loading="lazy">
+    <div><h3>Desayuno</h3><p>Mate, café, panificados y dulces regionales. De ahí, cada uno arranca para donde quiere.</p></div>
+  </div>
+  <figure class="cp-jornada__ancho" id="el-muelle">
+    {% if portada_de_hoy.foto == "verano" %}{% include "_paisaje.html" with escena="lago" alt="Lago al amanecer, con montañas nevadas (foto de ejemplo)" volver="el-muelle" %}{% else %}{% include "_paisaje.html" with escena="muelle" alt="Muelle de madera sobre un lago azul (foto de ejemplo)" volver="el-muelle" %}{% endif %}
+    <figcaption><strong>El lago y el cerro quedan a pocos minutos.</strong> En verano, playa y trekking. En invierno, nieve y esquí. <a href="#{% if portada_de_hoy.foto == "verano" %}lago{% else %}muelle{% endif %}">Ver solo el paisaje</a></figcaption>
+  </figure>
+  <div class="cp-jornada__tarde">
+    <img src="{% static 'img/fotos/lugar/mate.jpg' %}" alt="Un mate recién cebado (foto de ejemplo)" loading="lazy">
+    <div><h3>Unos mates</h3><p>Hayas salido a caminar o no.</p></div>
+    <img src="{% static 'img/fotos/lugar/trekking.jpg' %}" alt="Dos personas caminando hacia una montaña nevada (foto de ejemplo)" loading="lazy">
+  </div>
+  <figure class="cp-jornada__ancho cp-jornada__ancho--alto" id="la-noche">
+    {% if portada_de_hoy.foto == "noche" %}{% include "_paisaje.html" with escena="hogar" foto="hogar" alt="Ambiente de madera con el hogar prendido (foto de ejemplo)" volver="la-noche" %}{% else %}{% include "_paisaje.html" with escena="noche" alt="Casa de madera de noche, con luces en el frente y las ventanas encendidas (foto de ejemplo)" volver="la-noche" %}{% endif %}
+    <figcaption><strong>A la vuelta, la calefacción ya está prendida.</strong> Y las camas, abrigadas. <a href="#{% if portada_de_hoy.foto == "noche" %}hogar{% else %}noche{% endif %}">Ver solo el paisaje</a></figcaption>
+  </figure>
+</section>
+
+{% if opiniones %}
+<section class="cp-tramo cp-dicen" aria-labelledby="opiniones-titulo">
+  <img src="{% static 'img/fotos/lugar/fogon.jpg' %}" alt="Ronda de gente alrededor de un fogón, de noche (foto de ejemplo)" loading="lazy">
+  <div>
+    <h2 id="opiniones-titulo">Qué dicen los que ya vinieron</h2>
+    {% for opinion in opiniones %}
+    <figure>
+      <blockquote>{{ opinion.texto|linebreaksbr }}</blockquote>
+      <figcaption>{{ opinion.nombre }}, {{ opinion.creada|date:"F \d\e Y"|lower }}. Le puso {{ opinion.puntaje }} de 5.</figcaption>
+    </figure>
+    {% endfor %}
+    <p class="cp-tramo__sigue">{% if resumen_opiniones.promedio %}En promedio nos dan {{ resumen_opiniones.promedio|floatformat:"1" }} de 5. {% endif %}<a href="{% url 'reservas:opiniones' %}">{% if resumen_opiniones.cantidad == 1 %}Leer la opinión{% else %}Leer las {{ resumen_opiniones.cantidad }} opiniones{% endif %}</a></p>
+  </div>
+</section>
+{% endif %}
+
+{% with proximas=proximas_actividades promociones=promociones_vigentes %}
+{% if proximas or promociones %}
+<section class="cp-tablon" aria-label="Promociones y actividades">
+  {% for promo in promociones|slice:":3" %}
+  <p class="cp-promo"><strong>{{ promo.descuento }}&nbsp;% menos</strong> {{ promo.nombre }}: noches del {{ promo.desde|date:"j/n" }} al {{ promo.hasta|date:"j/n" }}. El precio que ves ya tiene el descuento. <a href="{% url 'reservas:disponibilidad' %}">Buscar fechas</a></p>
+  {% endfor %}
+  {% if proximas %}
+  <h2>Lo que viene en el hostel</h2>
+  <div class="cp-cartelera">
+    {% for actividad in proximas|slice:":3" %}{% include "_tarjeta_actividad.html" with actividad=actividad %}{% endfor %}
+  </div>
+  <p class="cp-tramo__sigue"><a href="{% url 'oficina:actividades' %}">Ver todas las actividades</a></p>
+  {% endif %}
+</section>
+{% endif %}
+{% endwith %}
+
+<section class="cp-tramo cp-como" aria-labelledby="como-titulo">
+  <div>
+    <h2 id="como-titulo">Cómo se reserva</h2>
+    <ol class="cp-senda">
+      <li><h3>Elegís y mandás tu pedido</h3><p>Ves qué hay libre y cuánto sale toda la estadía. No hace falta crear una cuenta. Todavía no queda nada reservado.</p></li>
+      <li><h3>Te guardamos el lugar</h3><p>Cuando aceptamos tu pedido, te guardamos la habitación por un tiempo y te pasamos los datos para pagar.</p></li>
+      <li><h3>Vemos el pago y queda confirmada</h3><p>Se paga en efectivo o por transferencia. La página no cobra nada.</p></li>
+    </ol>
+    {% if not user.is_authenticated %}{% include "_consulta_contacto.html" with habitacion=None %}{% endif %}
+  </div>
+  <img src="{% static 'img/fotos/lugar/nieve.jpg' %}" alt="Cabaña con las luces prendidas en medio de la nieve (foto de ejemplo)" loading="lazy">
+</section>
+
+{% comment %}Mapa: iframe de Google Maps sin clave de API (no es JavaScript propio). [EXTERNO] en TRAZABILIDAD.
+   Muestra la zona de San Carlos de Bariloche; la dirección del hostel es ficticia (contacto_direccion).{% endcomment %}
+<section class="cp-mapa" id="ubicacion" aria-labelledby="ubicacion-titulo">
+  <iframe title="Mapa de la zona de San Carlos de Bariloche"
+              src="https://www.google.com/maps?q=San+Carlos+de+Bariloche&amp;z=13&amp;output=embed"
+              loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  <div class="cp-cartelon cp-cartelon--flecha">
+    <h2 id="ubicacion-titulo">Cómo llegar</h2>
+    <address>
+      <p>{{ contacto_direccion }}<br><small>La dirección es ficticia, de ejemplo para este proyecto.</small></p>
+      <p>Ingreso desde las {{ hora_ingreso }}, salida hasta las {{ hora_egreso }}.</p>
+    </address>
+    <a href="https://www.google.com/maps/dir/?api=1&amp;destination=San+Carlos+de+Bariloche" target="_blank" rel="noopener noreferrer">Abrir el recorrido en Google Maps<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+  </div>
+</section>
+</div>
+{% endblock %}

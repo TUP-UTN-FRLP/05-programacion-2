@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}Administrar actividades{% endblock %}
+{% block contenido %}
+{% comment %}Personal. Contexto: activas (se muestran), pasadas (quitadas o de un día que ya pasó; fecha_proxima puede ser None).
+Quitar y volver a mostrar son POST con csrf (no se borra nada).{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Actividades</h1>
+    <p class="cp-sub">Lo que se muestra en la página, con botón de WhatsApp para quienes quieran ir.</p>
+  </div>
+  <div class="cp-cabecera__acciones">
+    <a class="btn cp-btn-reservar btn-lg" href="{% url 'oficina:crear_actividad' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva actividad</a>
+  </div>
+</header>
+
+{% include "_solapas.html" with grupo="web" %}
+
+<h2 class="h4 mb-3">Se muestran en la página</h2>
+{% if activas %}
+<ul class="cp-filas mb-5" aria-label="Actividades que se muestran">
+  {% for actividad in activas %}
+  <li class="cp-fila">
+    <span class="cp-fecha-chica cp-fila__media"><strong>{{ actividad.fecha_proxima|date:"j" }}</strong>{{ actividad.fecha_proxima|date:"M" }}</span>
+    <span class="cp-fila__titulo">{{ actividad.nombre }}</span>
+    <span class="cp-fila__datos">{{ actividad.fecha_proxima|date:"l"|lower|capfirst }} {{ actividad.hora|time:"H:i" }} h · {{ actividad.lugar }}{% if actividad.semanal %} <span class="cp-badge cp-etapa--proxima">Todas las semanas</span>{% endif %}</span>
+    <span class="cp-fila__monto">{% if actividad.es_gratis %}Incluida{% else %}$ {{ actividad.precio|floatformat:"0g" }}{% endif %}</span>
+    <div class="cp-fila__acciones">
+      <a class="btn btn-outline-primary" href="{% url 'oficina:editar_actividad' actividad.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> {{ actividad.nombre }}</span></a>
+      <a class="btn btn-outline-primary" href="{% url 'oficina:lista_actividad' actividad.pk %}"><i class="bi bi-printer" aria-hidden="true"></i> Lista para anotarse<span class="visually-hidden">: {{ actividad.nombre }}</span></a>
+      <form method="post" action="{% url 'oficina:cambiar_actividad' actividad.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-eye-slash" aria-hidden="true"></i> Quitar de la página<span class="visually-hidden">: {{ actividad.nombre }}</span></button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% url 'oficina:crear_actividad' as url_nueva %}
+<div class="mb-5">{% include "_estado_vacio.html" with icono="bi-calendar-event" titulo="No hay actividades a la vista" texto="Cargá la primera: un asado, una caminata, una noche de juegos." url=url_nueva accion="Nueva actividad" %}</div>
+{% endif %}
+
+{% if pasadas %}
+<h2 class="h4 mb-3">Quitadas o que ya pasaron</h2>
+<ul class="cp-filas" aria-label="Actividades quitadas o pasadas">
+  {% for actividad in pasadas %}
+  <li class="cp-fila">
+    <span class="cp-fecha-chica cp-fila__media"><strong>{{ actividad.dia|date:"j" }}</strong>{{ actividad.dia|date:"M" }}</span>
+    <span class="cp-fila__titulo">{{ actividad.nombre }} {% if not actividad.activa %}<span class="cp-badge cp-badge--inactivo">Quitada</span>{% else %}<span class="cp-badge cp-badge--baja">Ya pasó</span>{% endif %}</span>
+    <span class="cp-fila__datos">{{ actividad.hora|time:"H:i" }} h · {{ actividad.lugar }}{% if actividad.semanal %} · Todas las semanas{% endif %}</span>
+    <span class="cp-fila__monto">{% if actividad.es_gratis %}Incluida{% else %}$ {{ actividad.precio|floatformat:"0g" }}{% endif %}</span>
+    <div class="cp-fila__acciones">
+      <a class="btn btn-outline-primary" href="{% url 'oficina:editar_actividad' actividad.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Editar<span class="visually-hidden"> {{ actividad.nombre }}</span></a>
+      {% if not actividad.activa %}
+      <form method="post" action="{% url 'oficina:cambiar_actividad' actividad.pk %}">{% csrf_token %}
+        <button type="submit" class="btn btn-outline-primary"><i class="bi bi-eye" aria-hidden="true"></i> Volver a mostrar<span class="visually-hidden">: {{ actividad.nombre }}</span></button>
+      </form>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

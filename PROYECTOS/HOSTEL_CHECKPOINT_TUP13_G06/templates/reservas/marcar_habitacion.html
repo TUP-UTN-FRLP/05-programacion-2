@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Marcar la habitación {{ habitacion.numero }}{% endblock %}
+{% block contenido %}
+{% comment %}Marca de una habitación. Contexto: habitacion, form (MarcaForm: marca = sucia / mantenimiento / "" "Está lista", y hasta).
+"hasta" se muestra solo con "mantenimiento" (CSS :has(), sin JavaScript) o si trae errores.{% endcomment %}
+<div class="cp-angosto">
+  <header class="cp-cabecera">
+    <div>
+      <h1>Habitación {{ habitacion.numero }}</h1>
+      <p class="cp-sub">¿En qué estado está ahora?</p>
+    </div>
+  </header>
+  <div class="cp-tarjeta-form">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errores_formulario.html" with form=form %}
+      {% for oculto in form.hidden_fields %}{{ oculto }}{% endfor %}
+      <div class="cp-campo{% if form.marca.errors %} cp-campo--error{% endif %}">
+        <fieldset>
+          <legend class="form-label fs-6">{{ form.marca.label }}</legend>
+          <div class="cp-opciones">
+            {% for radio in form.marca %}
+            <label class="cp-opcion" for="{{ radio.id_for_label }}">{{ radio.tag }}<span class="cp-opcion__texto"><span class="cp-opcion__nombre">{{ radio.choice_label }}</span></span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% if form.marca.help_text %}<div class="form-text">{{ form.marca.help_text }}</div>{% endif %}
+        {% for error in form.marca.errors %}<div class="cp-campo__error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ error }}</span></div>{% endfor %}
+      </div>
+      <div class="cp-marca-hasta">
+        {% include "_campo_formulario.html" with campo=form.hasta %}
+      </div>
+      <div class="cp-form-acciones">
+        <button type="submit" class="btn btn-primary btn-lg">Seguir <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+        <a class="btn btn-secondary" href="{% url 'reservas:panel' %}">Volver a Hoy</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

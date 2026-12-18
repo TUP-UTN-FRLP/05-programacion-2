@@ -7,9 +7,9 @@ from .models import Huesped
 class HuespedAdmin(admin.ModelAdmin):
     """Admin de huéspedes con acciones de baja y reactivación."""
 
-    list_display = ["nombre", "documento", "pais", "email", "activo"]
+    list_display = ["nombre", "documento", "pais", "telefono", "email", "tiene_alergias", "activo"]
     list_filter = ["activo", "pais"]
-    search_fields = ["nombre", "documento"]
+    search_fields = ["nombre", "documento", "telefono"]
     actions = ["dar_de_baja", "reactivar"]
 
     def has_delete_permission(self, request, obj=None):

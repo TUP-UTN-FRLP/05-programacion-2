@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}¿Cambiar la habitación {{ habitacion.numero }}?{% endblock %}
+{% block contenido %}
+{% comment %}Segundo paso de marcar una habitación (D-111). Contexto: habitacion, form (MarcaForm ya validado),
+aviso (None o {ocupada, reserva}) y afectadas (reservas que caen en el mantenimiento).{% endcomment %}
+<section class="cp-confirmar" aria-labelledby="confirmar-titulo">
+  <i class="bi bi-question-circle" aria-hidden="true"></i>
+  <h1 id="confirmar-titulo" class="mt-3 fs-2">¿Seguro que querés cambiarla?</h1>
+  <p class="cp-confirmar__objeto mb-0">Habitación {{ habitacion.numero }}: {{ form.marca_en_palabras }}{% if form.cleaned_data.hasta and form.cleaned_data.marca == "mantenimiento" %}, hasta el {{ form.cleaned_data.hasta|date:"j/n" }}{% endif %}</p>
+
+  {% if aviso.ocupada %}
+  <div class="cp-bloque-aviso cp-bloque-aviso--mal mt-3 text-start" role="alert">
+    <h2><i class="bi bi-person-fill-exclamation" aria-hidden="true"></i> Ojo: se supone que está ocupada</h2>
+    <p class="mb-2"><strong>{{ aviso.reserva.huesped.nombre }}</strong> tiene la habitación hasta el {{ aviso.reserva.egreso|date:"l j/n"|lower }} y no se registró su salida. Cambiar el estado no termina su estadía.</p>
+    {% if aviso.reserva.puede_salir %}<a class="btn btn-outline-danger" href="{% url 'reservas:registrar_salida' aviso.reserva.pk %}"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Ya se fue: registrar la salida</a>
+    {% else %}<a class="btn btn-outline-danger" href="{% url 'reservas:detalle_reserva' aviso.reserva.pk %}"><i class="bi bi-journal-check" aria-hidden="true"></i> Ver su reserva</a>{% endif %}
+  </div>
+  {% elif aviso %}
+  <div class="cp-bloque-aviso mt-3 text-start" role="note">
+    <p class="mb-0"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Hoy llega <strong>{{ aviso.reserva.huesped.nombre }}</strong> a esta habitación.</p>
+  </div>
+  {% endif %}
+
+  {% if afectadas %}
+  <div class="cp-bloque-aviso mt-3 text-start" role="note">
+    <h2>Hay reservas en esos días</h2>
+    <p class="mb-1">No se cancelan solas: después avisales o cambialas de habitación.</p>
+    <ul class="mb-0">{% for reserva in afectadas %}<li>{{ reserva.huesped.nombre }}, del {{ reserva.ingreso|date:"j/n" }} al {{ reserva.egreso|date:"j/n" }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <div class="cp-confirmar__acciones">
+    <a class="btn btn-secondary" href="{% url 'reservas:marcar_habitacion' habitacion.pk %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> No, volver</a>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="marca" value="{{ form.cleaned_data.marca }}">
+      <input type="hidden" name="hasta" value="{{ form.cleaned_data.hasta|date:'Y-m-d' }}">
+      <button type="submit" name="confirmado" value="si" class="btn {% if aviso.ocupada %}btn-danger{% else %}btn-primary{% endif %}">{% if aviso.ocupada %}Sí, cambiarla igual{% else %}Sí, cambiarla{% endif %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

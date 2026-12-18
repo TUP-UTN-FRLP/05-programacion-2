@@ -1,0 +1,11 @@
+{# Mensaje de WhatsApp para pedir los datos de quienes se alojan (D-117). Autoescape off: incluirlo SOLO dentro de {% filter urlencode:"" %}. Usa personas y, si hay, nombre, llegada y salida. Los renglones tienen que empezar así: los lee huespedes/mensajes.py. #}{% autoescape off %}Hola{% if nombre %} {{ nombre }}{% endif %}, para tu reserva en CHECKPOINT{% if llegada %} del {{ llegada|date:"d/m" }} al {{ salida|date:"d/m" }}{% endif %} necesitamos estos datos. Copiá este mensaje, completalo y mandalo por acá. Si preferís, los cargamos cuando llegan.
+
+Nombre y apellido: 
+DNI o pasaporte: 
+País: 
+WhatsApp: 
+Alergias: {% if personas > 1 %}
+Acompañantes (nombre, apellido y DNI, uno por renglón):
+1) {% if personas > 2 %}
+2) {% endif %}{% if personas > 3 %}
+3) {% endif %}{% endif %}{% endautoescape %}

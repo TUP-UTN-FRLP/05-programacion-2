@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block titulo %}Disponibilidad{% endblock %}
+{% block contenido %}
+<header class="cp-cabecera cp-ventana">
+  {% if not user.is_authenticated %}{% if combinacion %}{% include "_paisaje.html" with escena="noche" alt="" %}{% else %}{% include "_paisaje.html" with escena="lago" alt="" %}{% endif %}{% endif %}
+  <div>
+    <h1>¿Hay lugar en tus fechas?</h1>
+    {% if user.is_authenticated %}
+    <p class="cp-sub">Buscá lugar para un huésped y cargá la reserva con los datos precargados.</p>
+    {% else %}
+    <p class="cp-sub">Elegí llegada, salida y cuántos son: te mostramos lo que está libre y el total de la estadía. Si te sirve, mandás un pedido: te respondemos por WhatsApp y el lugar se guarda cuando lo aceptamos.</p>
+    {% endif %}
+  </div>
+</header>
+<div class="cp-pliego">
+
+<form method="get" action="{% url 'reservas:disponibilidad' %}" class="cp-filtros" aria-label="Buscar disponibilidad" novalidate>
+  {% include "_errores_formulario.html" with form=form %}
+  {{ form.habitacion }}
+  <div class="row g-3 align-items-start">
+    <div class="col-12 col-sm-6 col-lg-3">{% include "_campo_formulario.html" with campo=form.ingreso %}</div>
+    <div class="col-12 col-sm-6 col-lg-3">{% include "_campo_formulario.html" with campo=form.egreso %}</div>
+    <div class="col-12 col-sm-6 col-lg-2">{% include "_campo_formulario.html" with campo=form.personas %}</div>
+    <div class="col-12 col-sm-6 col-lg-4 cp-filtros__boton">
+      <button type="submit" class="btn cp-btn-reservar w-100"><i class="bi bi-search" aria-hidden="true"></i> Buscar</button>
+    </div>
+  </div>
+</form>
+
+{% if resultados is None %}
+  {% url 'habitaciones:catalogo' as url_catalogo %}
+  {% include "_estado_vacio.html" with icono="bi-calendar-check" titulo="Elegí tus fechas" texto="Con las fechas te decimos qué habitaciones están libres y cuánto sale todo. Si solo querés mirar, pasá por el catálogo." url=url_catalogo accion="Ver todas las habitaciones" %}
+{% else %}
+  {% with llegada=form.cleaned_data.ingreso salida=form.cleaned_data.egreso personas=form.cleaned_data.personas %}
+
+  {% if pedida %}
+    {% if elegida %}
+    <section class="cp-elegida" aria-labelledby="elegida-titulo">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <div>
+        <h2 id="elegida-titulo">¡{{ pedida.titulo }} está libre!</h2>
+        <p class="mb-1">Del {{ llegada|date:"j \d\e F" }} al {{ salida|date:"j \d\e F" }}, para {{ personas }} persona{{ personas|pluralize }}:
+          {{ elegida.noches }} noche{{ elegida.noches|pluralize }}:
+          {% if elegida.ahorro %}<s class="cp-precio__antes">$&nbsp;{{ elegida.lista|floatformat:"0g" }}</s> {% endif %}<strong>$ {{ elegida.total|floatformat:"0g" }}</strong> en total, con efectivo o transferencia.{% if elegida.ahorro %} <span class="cp-ahorro">Ahorrás $&nbsp;{{ elegida.ahorro|floatformat:"0g" }}</span>{% endif %}</p>
+        <p class="cp-sub mb-0">Cancelación sin costo hasta el día de llegada.</p>
+        {% if user.is_authenticated %}
+        <a class="btn cp-btn-reservar mt-3" href="{% url 'reservas:crear_reserva' %}?habitacion={{ pedida.pk }}&amp;{{ consulta }}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Cargar la reserva</a>
+        {% else %}
+        <a class="btn cp-btn-reservar btn-lg mt-3" href="{% url 'reservas:crear_pedido' %}?habitacion={{ pedida.pk }}&amp;{{ consulta }}"><i class="bi bi-send" aria-hidden="true"></i> Pedir esta habitación<span class="visually-hidden">: {{ pedida.titulo }}</span></a>
+        <p class="cp-sub mt-2 mb-2">Te respondemos por WhatsApp. El lugar se guarda cuando aceptamos tu pedido. ¿Preferís escribirnos?</p>
+        {% include "_consulta_contacto.html" with habitacion=pedida llegada=llegada salida=salida personas=personas total=elegida.total %}
+        {% endif %}
+      </div>
+    </section>
+    {% else %}
+    <p class="cp-panel" role="status"><i class="bi bi-info-circle" aria-hidden="true"></i>
+      {{ pedida.titulo }} no está libre en esas fechas o no entran {{ personas }} persona{{ personas|pluralize }}.
+      {% if resultados %}Mirá estas otras opciones:{% endif %}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if resultados %}
+  <p class="cp-contador" role="status">
+    {% with cantidad=resultados|length %}
+    {% if cantidad <= 2 %}<strong class="cp-escasez">Quedan solo {{ cantidad }}</strong>{% else %}Hay {{ cantidad }}{% endif %}
+    {{ cantidad|pluralize:"habitación,habitaciones" }} libre{{ cantidad|pluralize }} del {{ llegada|date:"d/m" }} al {{ salida|date:"d/m" }} para {{ personas }} persona{{ personas|pluralize }}.
+    {% endwith %}
+  </p>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+    {% for resultado in resultados %}
+    {% with habitacion=resultado.habitacion %}
+    <div class="col cp-resultado">
+      {% include "habitaciones/_tarjeta_habitacion.html" with habitacion=habitacion noches=resultado.noches total=resultado.total ahorro=resultado.ahorro lista=resultado.lista consulta=consulta %}
+      <div class="cp-resultado__acciones">
+        {% if user.is_authenticated %}
+        <a class="btn cp-btn-reservar w-100" href="{% url 'reservas:crear_reserva' %}?habitacion={{ habitacion.pk }}&amp;{{ consulta }}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Reservar<span class="visually-hidden"> {{ habitacion.titulo }}</span></a>
+        {% else %}
+        <a class="btn cp-btn-reservar w-100" href="{% url 'reservas:crear_pedido' %}?habitacion={{ habitacion.pk }}&amp;{{ consulta }}"><i class="bi bi-send" aria-hidden="true"></i> Pedir esta habitación<span class="visually-hidden">: {{ habitacion.titulo }}</span></a>
+        {% include "_consulta_contacto.html" with habitacion=habitacion llegada=llegada salida=salida personas=personas total=resultado.total %}
+        {% endif %}
+      </div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+  <p class="cp-sub mt-4"><i class="bi bi-calendar2-heart" aria-hidden="true"></i> Cancelación sin costo hasta el día de llegada. Los dormitorios se reservan completos, pensados para grupos.{% if not user.is_authenticated %} El lugar se guarda cuando aceptamos tu pedido; te respondemos por WhatsApp.{% endif %}</p>
+  {% elif combinacion %}
+  {# Grupo: ninguna habitación sola alcanza, pero juntando estas entran todos. No manda pedido: cierra por WhatsApp. #}
+  <section class="cp-grupo" aria-labelledby="grupo-titulo">
+    <h2 id="grupo-titulo">Entran todos en {{ combinacion.filas|length }} habitaciones</h2>
+    <p class="cp-sub">Ninguna habitación sola alcanza para {{ combinacion.personas }} personas, pero juntando estas sí. Del {{ llegada|date:"j \d\e F" }} al {{ salida|date:"j \d\e F" }}: {{ combinacion.noches }} noche{{ combinacion.noches|pluralize }}.</p>
+    <ul class="cp-filas" aria-label="Habitaciones para el grupo">
+      {% for fila in combinacion.filas %}
+      <li class="cp-fila">
+        <span class="cp-numero cp-fila__media"><span class="visually-hidden">Habitación </span>{{ fila.habitacion.numero }}</span>
+        <span class="cp-tipo__mini cp-fila__foto">{% include "habitaciones/_foto_habitacion.html" with habitacion=fila.habitacion lazy=True %}</span>
+        <span class="cp-fila__titulo">{{ fila.habitacion.titulo }}</span>
+        <span class="cp-fila__datos">{{ fila.personas }} persona{{ fila.personas|pluralize }} · hasta {{ fila.habitacion.capacidad }}</span>
+        <span class="cp-fila__monto">$ {{ fila.total|floatformat:"0g" }}<small>toda la estadía</small></span>
+        {% if user.is_authenticated %}
+        <div class="cp-fila__acciones">
+          <a class="btn cp-btn-reservar" href="{% url 'reservas:crear_reserva' %}?habitacion={{ fila.habitacion.pk }}&amp;ingreso={{ llegada|date:'Y-m-d' }}&amp;egreso={{ salida|date:'Y-m-d' }}&amp;personas={{ fila.personas }}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Cargar la reserva<span class="visually-hidden"> de la habitación {{ fila.habitacion.numero }}</span></a>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="cp-total">
+      <div>
+        <span class="cp-total__etiqueta">Todo el grupo</span>
+        <span class="cp-total__valor">$&nbsp;{{ combinacion.total|floatformat:"0g" }}</span>
+      </div>
+      <div class="cp-total__persona">
+        <span class="cp-total__valor-chico">$&nbsp;{{ combinacion.por_persona|floatformat:"0g" }}</span>
+        <span>por persona y por noche · efectivo o transferencia</span>
+      </div>
+    </div>
+    {% if not user.is_authenticated %}
+    <p class="cp-sub mt-2 mb-2">Escribinos por todo el grupo: te respondemos y el lugar se guarda cuando lo aceptamos.</p>
+    <div class="cp-consulta">
+      <a class="btn cp-btn-whatsapp" href="https://wa.me/{{ contacto_whatsapp }}?text={% filter urlencode:'' %}{% include 'reservas/_mensaje_grupo.txt' %}{% endfilter %}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Consultar por este grupo<span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span></a>
+      <a class="btn cp-btn-claro" href="mailto:{{ contacto_email }}?subject={% filter urlencode:'' %}Consulta de grupo{% endfilter %}&amp;body={% filter urlencode:'' %}{% include 'reservas/_mensaje_grupo.txt' %}{% endfilter %}"><i class="bi bi-envelope" aria-hidden="true"></i> Por mail<span class="visually-hidden"> por este grupo</span></a>
+    </div>
+    {% endif %}
+  </section>
+  {% elif otras_fechas %}
+  <section class="cp-otras-fechas" aria-labelledby="otras-titulo">
+    <h2 id="otras-titulo">No hay lugar en esas fechas, pero sí en estas</h2>
+    <p class="cp-sub">Mismas noches y {{ personas }} persona{{ personas|pluralize }}. Tocá una para ver las habitaciones.</p>
+    <ul class="cp-otras-fechas__lista">
+      {% for otra in otras_fechas %}
+      <li><a class="cp-otra-fecha" href="{% url 'reservas:disponibilidad' %}?ingreso={{ otra.ingreso|date:'Y-m-d' }}&amp;egreso={{ otra.egreso|date:'Y-m-d' }}&amp;personas={{ personas }}">
+        <span class="cp-otra-fecha__fechas">Del {{ otra.ingreso|date:"j \d\e F" }} al {{ otra.egreso|date:"j \d\e F" }}</span>
+        <span class="cp-otra-fecha__datos">{{ otra.noches }} noche{{ otra.noches|pluralize }} · desde <strong>$ {{ otra.total|floatformat:"0g" }}</strong> en total</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% else %}
+  {% url 'habitaciones:catalogo' as url_catalogo %}
+  {% include "_estado_vacio.html" with icono="bi-calendar-x" titulo="No hay lugar en esas fechas" texto="Probá con otras fechas o con menos personas. Si tus fechas son fijas, escribinos y vemos qué se puede hacer." url=url_catalogo accion="Ver todas las habitaciones" %}
+  {% endif %}
+  {% if not resultados and not user.is_authenticated and not combinacion %}
+  <div class="cp-consulta-ayuda">
+    <p class="mb-2">¿Fechas fijas? Escribinos y te ayudamos a encontrar lugar.</p>
+    {% include "_consulta_contacto.html" with habitacion=None llegada=llegada salida=salida personas=personas %}
+  </div>
+  {% endif %}
+
+  {% endwith %}
+{% endif %}
+</div>
+{% endblock %}

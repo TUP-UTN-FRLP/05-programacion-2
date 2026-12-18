@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Historial{% endblock %}
+{% block contenido %}
+{% comment %}Historial (D-88). Contexto: page_obj (30 RegistroCambio). Un renglón por movimiento del personal, agrupado por día.{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Historial</h1>
+    <p class="cp-sub">Lo que cargó, cambió o eliminó cada persona del hostel.</p>
+  </div>
+</header>
+
+{% if page_obj %}
+{% regroup page_obj by fecha|date:"Y-m-d" as dias %}
+{% for dia in dias %}
+<h2 class="cp-dia">{{ dia.list.0.fecha|date:"l j \d\e F"|lower|capfirst }}</h2>
+<ul class="cp-filas mb-3">
+  {% for r in dia.list %}
+  <li class="cp-fila">
+    <span class="cp-fila__hora cp-sub">{{ r.fecha|date:"H:i" }}</span>
+    <span class="cp-fila__frase"><strong>{{ r.quien }}</strong> {{ r.get_accion_display|lower }} {{ r.objeto }}</span>
+    <span class="cp-fila__etiqueta"><span class="cp-badge cp-badge--{% if r.accion == 'alta' %}activo{% elif r.accion == 'borrado' %}cancelada{% else %}pendiente{% endif %}">{{ r.get_accion_display }}</span></span>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+{% include "_paginacion.html" with page_obj=page_obj %}
+{% else %}
+  {% include "_estado_vacio.html" with icono="bi-clock-history" titulo="No hay movimientos" texto="Cuando alguien cargue o cambie algo, queda anotado acá." %}
+{% endif %}
+{% endblock %}

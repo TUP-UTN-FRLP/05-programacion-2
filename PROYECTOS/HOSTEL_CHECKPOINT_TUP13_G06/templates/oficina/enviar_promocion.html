@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Mandar {{ promocion.nombre }}{% endblock %}
+{% block contenido %}
+{% comment %}Mandar una promoción (D-114). Contexto: promocion, canal (whatsapp o mail), huespedes (cada uno con link de WhatsApp),
+texto, link_general (WhatsApp sin destinatario) y tandas[{cantidad, link}] de mail. El sistema no manda nada solo: abre WhatsApp o el mail con el mensaje escrito.{% endcomment %}
+<nav aria-label="Ruta de navegación" class="mb-3"><a href="{% url 'oficina:listar_promociones' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Promociones</a></nav>
+<header class="cp-cabecera">
+  <div>
+    <h1>{{ promocion.nombre }}</h1>
+    <p class="cp-sub">{{ promocion.descuento }} % menos, noches del {{ promocion.desde|date:"j/n" }} al {{ promocion.hasta|date:"j/n" }}</p>
+  </div>
+</header>
+
+{% if not promocion.vigente %}
+<p class="cp-faltan-datos" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Esta promoción ya no está activa: no conviene mandarla.</p>
+{% endif %}
+
+<h2 class="h4">¿Por dónde la mandás?</h2>
+<nav class="cp-segmentos" aria-label="Por dónde mandarla">
+  <a class="btn btn-secondary" href="?canal=whatsapp"{% if canal == "whatsapp" %} aria-current="page"{% endif %}><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+  <a class="btn btn-secondary" href="?canal=mail"{% if canal == "mail" %} aria-current="page"{% endif %}><i class="bi bi-envelope" aria-hidden="true"></i> Mail</a>
+</nav>
+
+<section class="cp-panel mb-4" aria-labelledby="mensaje-titulo">
+  <h2 id="mensaje-titulo" class="h5">El mensaje</h2>
+  <p class="cp-mensaje-listo mb-0">{{ texto }}</p>
+</section>
+
+{% if huespedes %}
+  {% if canal == "mail" %}
+  <div class="d-flex flex-wrap gap-2 mb-2">
+    {% for tanda in tandas %}<a class="btn cp-btn-reservar btn-lg" href="{{ tanda.link }}"><i class="bi bi-envelope" aria-hidden="true"></i> Escribirles a {{ tanda.cantidad }}{% if tandas|length > 1 %} (tanda {{ forloop.counter }}){% endif %}</a>{% endfor %}
+  </div>
+  <p class="cp-sub">Se abre tu programa de mail con todo escrito y las direcciones ocultas: nadie ve los mails de los demás. Revisalo y apretá Enviar.</p>
+  <ul class="cp-filas" aria-label="Huéspedes con mail">
+    {% for huesped in huespedes %}
+    <li class="cp-fila"><span class="cp-avatar cp-fila__media" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span><span class="cp-fila__titulo">{{ huesped.nombre }}</span><span class="cp-fila__datos text-break">{{ huesped.email }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mb-2"><a class="btn cp-btn-whatsapp btn-lg" href="{{ link_general }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Elegir varios en WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></p>
+  <p class="cp-sub">O de a uno, con su nombre en el saludo. Se abre el chat con el mensaje escrito y vos apretás Enviar.</p>
+  <ul class="cp-filas" aria-label="Huéspedes con WhatsApp">
+    {% for huesped in huespedes %}
+    <li class="cp-fila">
+      <span class="cp-avatar cp-fila__media" aria-hidden="true">{{ huesped.nombre|slice:":1" }}</span>
+      <span class="cp-fila__titulo">{{ huesped.nombre }}</span>
+      <span class="cp-fila__datos">{{ huesped.telefono_para_mostrar }}</span>
+      <div class="cp-fila__acciones"><a class="btn cp-btn-whatsapp" href="{{ huesped.link }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Mandarle<span class="visually-hidden"> a {{ huesped.nombre }} (se abre en una pestaña nueva)</span></a></div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="cp-sub mt-3">No aparecen quienes ya tienen una reserva en esas fechas.</p>
+{% else %}
+<p class="cp-panel">No hay huéspedes con {% if canal == "mail" %}mail{% else %}teléfono{% endif %} cargado para avisarles.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titulo %}Opiniones{% endblock %}
+{% block contenido %}
+{% comment %}Revisar opiniones (personal). Contexto: nuevas (sin revisar), revisadas (publicadas u ocultas). "Sin revisar" va primero.{% endcomment %}
+<header class="cp-cabecera">
+  <div>
+    <h1>Opiniones</h1>
+    <p class="cp-sub">Publicalas u ocultalas. El puntaje y el texto no se editan.</p>
+  </div>
+</header>
+
+{% include "_solapas.html" with grupo="web" %}
+
+<h2 class="h4 mb-3">Sin revisar{% if nuevas %} <span class="cp-menu-cuenta">{{ nuevas|length }}</span>{% endif %}</h2>
+{% if nuevas %}
+<ul class="cp-filas mb-5" aria-label="Opiniones sin revisar">
+  {% for resena in nuevas %}
+  <li class="cp-fila">
+    <span class="cp-fecha-chica cp-fila__media"><strong>{{ resena.puntaje }}</strong>de 5</span>
+    <span class="cp-fila__titulo">{{ resena.nombre }} <span class="cp-badge cp-etapa--en-curso">Sin revisar</span></span>
+    <span class="cp-fila__datos">{{ resena.texto }}<br>Hab. {{ resena.reserva.habitacion.numero }} · {{ resena.creada|date:"j/n/Y" }}</span>
+    <div class="cp-fila__acciones">
+      <a class="btn cp-btn-reservar" href="{% url 'reservas:revisar_opinion' resena.pk %}"><i class="bi bi-check2-square" aria-hidden="true"></i> Revisar<span class="visually-hidden"> la opinión de {{ resena.nombre }}</span></a>
+      <a class="btn btn-outline-primary" href="{% url 'reservas:detalle_reserva' resena.reserva.pk %}">Ver la reserva</a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="cp-panel mb-5" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i> No hay opiniones sin revisar.</p>
+{% endif %}
+
+<h2 class="h4 mb-3">Ya revisadas</h2>
+{% if revisadas %}
+<ul class="cp-filas" aria-label="Opiniones revisadas">
+  {% for resena in revisadas %}
+  <li class="cp-fila">
+    <span class="cp-fecha-chica cp-fila__media"><strong>{{ resena.puntaje }}</strong>de 5</span>
+    <span class="cp-fila__titulo">{{ resena.nombre }} <span class="cp-badge {% if resena.estado == 'publicada' %}cp-badge--confirmada{% else %}cp-badge--inactivo{% endif %}">{{ resena.get_estado_display }}</span></span>
+    <span class="cp-fila__datos">{{ resena.texto }}<br>Hab. {{ resena.reserva.habitacion.numero }} · {{ resena.creada|date:"j/n/Y" }}</span>
+    <div class="cp-fila__acciones">
+      <a class="btn btn-outline-primary" href="{% url 'reservas:revisar_opinion' resena.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i> Cambiar<span class="visually-hidden"> la opinión de {{ resena.nombre }}</span></a>
+      <a class="btn btn-outline-primary" href="{% url 'reservas:detalle_reserva' resena.reserva.pk %}">Ver la reserva</a>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+{% include "_estado_vacio.html" with icono="bi-chat-heart" titulo="Todavía no revisaste ninguna" texto="Las que publiques u ocultes van a aparecer acá." %}
+{% endif %}
+{% endblock %}
