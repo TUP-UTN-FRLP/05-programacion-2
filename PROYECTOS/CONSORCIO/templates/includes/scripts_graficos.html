@@ -1,0 +1,4 @@
+{% load static %}
+{# Chart.js 4 (UMD) solo en las páginas con gráficos, y después el que los dibuja #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script src="{% static 'js/graficos.js' %}?v=1" defer></script>

@@ -1,0 +1,34 @@
+{% load l10n %}
+{% comment %}
+  Navegador de período: ‹ Enero 2027 › + Hoy + selects de mes y año (GET, a la misma página).
+  Uso: {% include 'includes/navegador_periodo.html' %}
+  Necesita `navegacion` (servicios.navegacion_de_periodo) y `selector` (SelectorPeriodoForm).
+  Los selects se envían solos con static/js/periodo.js; sin JS, aparece el botón "Ver".
+  |unlocalize: el año en la URL va 2027, no 2.027.
+{% endcomment %}
+{% with actual=navegacion.actual anterior=navegacion.anterior siguiente=navegacion.siguiente hoy=navegacion.hoy %}
+  <nav class="navegador-periodo card card-body mb-3" aria-label="Período">
+    <div class="navegador-periodo-flechas">
+      <a class="btn btn-light btn-flecha" href="{{ request.path }}?mes={{ anterior.mes|unlocalize }}&amp;anio={{ anterior.anio|unlocalize }}"
+         aria-label="Mes anterior: {{ anterior.nombre|lower }}" title="{{ anterior.nombre }}">
+        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+      </a>
+      <span class="navegador-periodo-actual">{{ actual.nombre }}</span>
+      <a class="btn btn-light btn-flecha" href="{{ request.path }}?mes={{ siguiente.mes|unlocalize }}&amp;anio={{ siguiente.anio|unlocalize }}"
+         aria-label="Mes siguiente: {{ siguiente.nombre|lower }}" title="{{ siguiente.nombre }}">
+        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+      </a>
+      <a class="btn btn-sm btn-outline-primary ms-1{% if navegacion.es_hoy %} active{% endif %}"
+         href="{{ request.path }}?mes={{ hoy.mes|unlocalize }}&amp;anio={{ hoy.anio|unlocalize }}"
+         {% if navegacion.es_hoy %}aria-current="date"{% endif %} title="{{ hoy.nombre }}">Hoy</a>
+    </div>
+
+    <form method="get" class="navegador-periodo-selects">
+      <label class="visually-hidden" for="{{ selector.mes.id_for_label }}">Mes</label>
+      {{ selector.mes }}
+      <label class="visually-hidden" for="{{ selector.anio.id_for_label }}">Año</label>
+      {{ selector.anio }}
+      <noscript><button type="submit" class="btn btn-outline-primary">Ver</button></noscript>
+    </form>
+  </nav>
+{% endwith %}

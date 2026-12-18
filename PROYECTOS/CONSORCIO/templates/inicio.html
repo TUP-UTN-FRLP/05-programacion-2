@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load l10n %}
+{% load static l10n %}
 
 {% block titulo %}Panel{% endblock %}
 {% block encabezado_pretitulo %}<p class="encabezado-pretitulo">Resumen general</p>{% endblock %}
@@ -61,22 +61,10 @@
       <div class="card h-100">
         <div class="card-header"><h2 class="card-titulo">Cobranza de {{ resumen.mes|stringformat:"02d" }}/{{ resumen.anio|unlocalize }}</h2></div>
         <div class="card-body">
-          {% if resumen.porcentaje_cobrado is not None %}
-            <div class="d-flex justify-content-between align-items-baseline mb-2">
-              <span class="kpi-valor">{{ resumen.porcentaje_cobrado }}%</span>
-              <span class="text-secondary small">cobrado</span>
-            </div>
-            {# unlocalize: el ancho CSS necesita "45.5", no "45,5" #}
-            <div class="progress mb-3" role="progressbar" aria-label="Porcentaje cobrado del mes"
-                 aria-valuenow="{{ resumen.porcentaje_cobrado|unlocalize }}" aria-valuemin="0" aria-valuemax="100">
-              <div class="progress-bar" style="width: {{ resumen.porcentaje_cobrado|unlocalize }}%"></div>
-            </div>
-            <dl class="row mb-0 small">
-              <dt class="col-6 fw-normal text-secondary">Emitido</dt>
-              <dd class="col-6 text-end mb-1 monto">${{ resumen.emitido_mes }}</dd>
-              <dt class="col-6 fw-normal text-secondary">Cobrado</dt>
-              <dd class="col-6 text-end mb-1 monto">${{ resumen.cobrado_mes }}</dd>
-            </dl>
+          {% if grafico %}
+            {# Anillo cobrado/pendiente con el % cobrado en el centro (servicios.grafico_cobranza) #}
+            {% include 'includes/grafico_anillo.html' with grafico=grafico id_grafico='cobranza' %}
+            <p class="dato-secundario mt-3 mb-0">Emitido en el mes: <span class="monto">${{ resumen.emitido_mes }}</span></p>
           {% else %}
             {% url 'expensas:generar' as url_generar %}
             {% include 'includes/vacio.html' with icono='calendar-x' titulo='Sin expensas este mes' texto='Todavía no se emitieron las expensas del mes.' url=url_generar accion='Generar expensas' %}
@@ -119,4 +107,8 @@
       </div>
     </div>
   </div>
+{% endblock %}
+
+{% block scripts %}
+  {% if grafico %}{% include 'includes/scripts_graficos.html' %}{% endif %}
 {% endblock %}

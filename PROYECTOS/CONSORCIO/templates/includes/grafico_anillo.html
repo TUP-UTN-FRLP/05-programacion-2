@@ -1,0 +1,24 @@
+{% comment %}
+  Gráfico de anillo con su leyenda escrita (categoría, monto y %: el color nunca solo).
+  Uso: {% include 'includes/grafico_anillo.html' with grafico=grafico id_grafico='gastos' %}
+  `grafico`: servicios.Grafico (o None: entonces no se incluye; ver cada página).
+  Los datos van al JS por json_script; el dibujo lo hace static/js/graficos.js.
+  Si Chart.js no carga, queda la leyenda con todos los datos.
+{% endcomment %}
+<div class="grafico-anillo">
+  <div class="grafico-anillo-lienzo">
+    <canvas id="grafico-{{ id_grafico }}" data-grafico="datos-{{ id_grafico }}" role="img"
+            aria-label="{{ grafico.resumen }}"></canvas>
+    {% if grafico.centro %}<span class="grafico-anillo-centro" aria-hidden="true">{{ grafico.centro }}</span>{% endif %}
+  </div>
+  <ul class="grafico-leyenda">
+    {% for porcion in grafico.porciones %}
+      <li>
+        <span class="grafico-color" style="background: {{ porcion.color }}" aria-hidden="true"></span>
+        <span class="grafico-etiqueta">{{ porcion.etiqueta }}</span>
+        <span class="grafico-cifras"><span class="grafico-monto">${{ porcion.monto }}</span> · <span class="grafico-porcentaje">{{ porcion.porcentaje }} %</span></span>
+      </li>
+    {% endfor %}
+  </ul>
+  {% with id_datos='datos-'|add:id_grafico %}{{ grafico.datos|json_script:id_datos }}{% endwith %}
+</div>

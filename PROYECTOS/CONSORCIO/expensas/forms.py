@@ -52,6 +52,24 @@ class PeriodoForm(EstiloBootstrapMixin, forms.Form):
     )
 
 
+class SelectorPeriodoForm(EstiloBootstrapMixin, forms.Form):
+    """
+    Los selects del navegador de período (GET). El año es un select con unos años
+    alrededor del elegido y del actual. Los valores van como texto ('2027'): con
+    el separador de miles, un número se dibujaría '2.027'.
+    """
+    mes = forms.TypedChoiceField(label='Mes', choices=MESES, coerce=int)
+    anio = forms.TypedChoiceField(label='Año', coerce=int)
+
+    def __init__(self, mes, anio, hoy=None):
+        super().__init__(initial={'mes': mes, 'anio': anio})
+        hoy = hoy or timezone.localdate()
+        anios = range(min(anio, hoy.year) - 2, max(anio, hoy.year) + 2)
+        self.fields['anio'].choices = [(str(a), str(a)) for a in anios]
+        self.fields['mes'].widget.attrs['data-autoenviar'] = ''
+        self.fields['anio'].widget.attrs['data-autoenviar'] = ''
+
+
 def periodo_elegido(datos):
     """
     (mes, anio) que viene en la URL (?mes=3&anio=2026), si es válido;

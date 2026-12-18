@@ -3,7 +3,7 @@ from django.shortcuts import redirect, resolve_url
 from django.urls import reverse
 from django.views.generic import TemplateView
 
-from expensas.servicios import resumen_general
+from expensas.servicios import grafico_cobranza, resumen_general
 
 from .formularios import FormularioLogin
 from .permisos import SoloStaffMixin, es_staff, es_usuario_portal
@@ -44,4 +44,5 @@ class InicioView(SoloStaffMixin, TemplateView):
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         contexto['resumen'] = resumen_general()
+        contexto['grafico'] = grafico_cobranza(contexto['resumen'])
         return contexto

@@ -9,7 +9,7 @@ from django.utils import timezone
 from consorcio.permisos import puede_pagar_en_el_portal
 from unidades.models import Unidad
 
-from .models import CuponPago, Expensa, Gasto, ItemExpensa, generar_codigo_cupon
+from .models import MESES, CuponPago, Expensa, Gasto, ItemExpensa, generar_codigo_cupon
 
 CENTAVO = Decimal('0.01')
 
@@ -365,6 +365,48 @@ def periodo_siguiente(mes, anio):
     return (1, anio + 1) if mes == 12 else (mes + 1, anio)
 
 
+def periodo_anterior(mes, anio):
+    """(2, 2026) para (3, 2026); (12, 2026) para (1, 2027)."""
+    return (12, anio - 1) if mes == 1 else (mes - 1, anio)
+
+
+NOMBRES_MESES = dict(MESES)
+
+
+@dataclass
+class Periodo:
+    mes: int
+    anio: int
+
+    @property
+    def nombre(self):
+        """'Enero 2027' (el año como texto: sin separador de miles)."""
+        return f'{NOMBRES_MESES[self.mes]} {self.anio}'
+
+
+@dataclass
+class NavegacionPeriodo:
+    """Lo que dibuja includes/navegador_periodo.html: el período y sus vecinos."""
+    actual: Periodo
+    anterior: Periodo
+    siguiente: Periodo
+    hoy: Periodo
+
+    @property
+    def es_hoy(self):
+        return self.actual == self.hoy
+
+
+def navegacion_de_periodo(mes, anio, hoy=None):
+    hoy = hoy or timezone.localdate()
+    return NavegacionPeriodo(
+        actual=Periodo(mes, anio),
+        anterior=Periodo(*periodo_anterior(mes, anio)),
+        siguiente=Periodo(*periodo_siguiente(mes, anio)),
+        hoy=Periodo(hoy.month, hoy.year),
+    )
+
+
 def periodo_emitido(mes, anio):
     """
     True si en ese período ya hay expensas CON detalle (ítems). Las expensas cargadas
@@ -461,4 +503,143 @@ def resumen_general(hoy=None):
             impagas.select_related('unidad__titular')
             .order_by('anio', 'mes', 'unidad__piso', 'unidad__depto')[:5]
         ),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Datos de los gráficos de anillo (el dibujo lo hace static/js/graficos.js)
+# ---------------------------------------------------------------------------
+
+MAXIMO_PORCIONES = 5                      # las 5 más grandes; el resto va a "Otros"
+ETIQUETA_OTROS = 'Otros'
+# Paleta del sitio: primario #0f4c5c, acento #e36414 y variantes. "Otros" en gris.
+COLORES_CATEGORIAS = ['#0f4c5c', '#e36414', '#3f8496', '#f29b5f', '#8fbcc7']
+COLOR_OTROS = '#adb5bd'
+COLOR_COBRADO = '#2a9d8f'
+COLOR_PENDIENTE = '#ced4da'
+
+
+@dataclass
+class Porcion:
+    etiqueta: str
+    monto: Decimal
+    porcentaje: Decimal          # con un decimal; las porciones suman 100,0
+    color: str
+
+
+@dataclass
+class Grafico:
+    porciones: list
+    resumen: str                 # texto para aria-label del canvas
+    centro: str = ''             # texto en el medio del anillo (opcional)
+
+    def datos(self):
+        """Lo que viaja al JS con json_script (los Decimal como texto, sin perder centavos)."""
+        return {
+            'etiquetas': [p.etiqueta for p in self.porciones],
+            'montos': [str(p.monto) for p in self.porciones],
+            'porcentajes': [str(p.porcentaje) for p in self.porciones],
+            'colores': [p.color for p in self.porciones],
+        }
+
+
+def porcentajes_que_suman_100(montos):
+    """
+    Porcentajes con un decimal que suman EXACTAMENTE 100,0 (método del mayor resto):
+    se redondea todo para abajo y las décimas que faltan van a los que más
+    perdieron al redondear. Redondeando cada uno por separado podría dar 99,9 o 100,1.
+    """
+    total = sum(montos, Decimal('0'))
+    if total <= 0:
+        return [Decimal('0.0')] * len(montos)
+    decimas = [monto * 1000 / total for monto in montos]          # en décimas de punto
+    enteras = [int(d) for d in decimas]
+    faltan = 1000 - sum(enteras)
+    por_resto = sorted(range(len(montos)), key=lambda i: decimas[i] - enteras[i], reverse=True)
+    for i in por_resto[:faltan]:
+        enteras[i] += 1
+    return [(Decimal(e) / 10).quantize(Decimal('0.1')) for e in enteras]   # 60 -> 60.0
+
+
+def texto_porcentaje(porcentaje):
+    return f'{porcentaje:.1f}'.replace('.', ',')
+
+
+def armar_resumen(titulo, porciones):
+    partes = ', '.join(f'{p.etiqueta} {texto_porcentaje(p.porcentaje)} %' for p in porciones)
+    return f'{titulo}: {partes}.'
+
+
+def grafico_por_categoria(pares, titulo):
+    """
+    pares: (categoría, monto). Suma por categoría, ordena de mayor a menor y deja
+    las 5 más grandes; el resto se suma en "Otros" (junto con la categoría real
+    "Otros", si la hay: no aparecen dos porciones con el mismo nombre).
+    None si no hay montos para graficar.
+    """
+    totales = {}
+    for categoria, monto in pares:
+        if monto and monto > 0:
+            totales[categoria] = totales.get(categoria, Decimal('0')) + monto
+    if not totales:
+        return None
+    ordenadas = sorted(totales.items(), key=lambda par: (-par[1], par[0]))
+    principales, resto = ordenadas[:MAXIMO_PORCIONES], ordenadas[MAXIMO_PORCIONES:]
+    if resto:
+        principales = dict(principales)
+        principales[ETIQUETA_OTROS] = (
+            principales.get(ETIQUETA_OTROS, Decimal('0')) + sum((m for _, m in resto), Decimal('0'))
+        )
+        principales = sorted(principales.items(), key=lambda par: (-par[1], par[0]))
+
+    porcentajes = porcentajes_que_suman_100([monto for _, monto in principales])
+    colores = iter(COLORES_CATEGORIAS)
+    porciones = [
+        Porcion(
+            etiqueta=etiqueta,
+            monto=monto.quantize(CENTAVO),
+            porcentaje=porcentaje,
+            color=COLOR_OTROS if etiqueta == ETIQUETA_OTROS else next(colores),
+        )
+        for (etiqueta, monto), porcentaje in zip(principales, porcentajes)
+    ]
+    return Grafico(porciones=porciones, resumen=armar_resumen(titulo, porciones))
+
+
+def grafico_gastos_del_periodo(gastos, mes, anio):
+    """¿En qué se gastó? Los gastos del período por categoría."""
+    return grafico_por_categoria(
+        ((gasto.get_categoria_display(), gasto.monto) for gasto in gastos),
+        f'Gastos de {mes:02d}/{anio}',
+    )
+
+
+def grafico_de_expensa(expensa, detalle):
+    """A qué va la expensa: lo que le toca a la unidad por categoría. None sin detalle."""
+    if not detalle.items:
+        return None
+    return grafico_por_categoria(
+        ((item.get_categoria_display(), item.monto) for item in detalle.items),
+        f'Expensa {expensa.periodo} de la unidad {expensa.unidad}',
+    )
+
+
+def grafico_cobranza(resumen):
+    """
+    Cobrado vs. pendiente del mes del resumen. El % cobrado es el mismo del panel
+    (resumen.porcentaje_cobrado) y el pendiente, lo que falta para 100.
+    None si en el mes no se emitieron expensas.
+    """
+    if resumen.porcentaje_cobrado is None:
+        return None
+    cobrado = resumen.porcentaje_cobrado
+    porciones = [
+        Porcion('Cobrado', resumen.cobrado_mes, cobrado, COLOR_COBRADO),
+        Porcion('Pendiente', (resumen.emitido_mes - resumen.cobrado_mes).quantize(CENTAVO),
+                Decimal('100.0') - cobrado, COLOR_PENDIENTE),
+    ]
+    return Grafico(
+        porciones=porciones,
+        resumen=armar_resumen(f'Cobranza de {resumen.mes:02d}/{resumen.anio}', porciones),
+        centro=f'{texto_porcentaje(cobrado)} %',
     )

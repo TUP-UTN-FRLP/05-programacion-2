@@ -1,0 +1,20 @@
+{% comment %}
+  Reglas de la contraseña nueva (salen de AUTH_PASSWORD_VALIDATORS). Sin JS se leen
+  como ayuda; static/js/contrasenas.js las va marcando mientras se escribe.
+  El estado nunca es solo color: cambia el ícono y un texto para lectores de pantalla.
+{% endcomment %}
+<ul class="checklist-contrasena" id="{{ campo.auto_id }}_checklist" aria-live="polite">
+  {% for regla in campo.form.reglas_contrasena %}
+    {% if regla.verificable %}
+      <li data-regla="{{ regla.clave }}">
+        <i class="bi bi-circle" aria-hidden="true"></i>
+        <span>{{ regla.texto }}<span class="visually-hidden estado-regla"> (pendiente)</span></span>
+      </li>
+    {% else %}
+      <li data-regla="{{ regla.clave }}" class="regla-al-enviar">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <span>{{ regla.texto }} <span class="regla-nota">(se verifica al enviar)</span></span>
+      </li>
+    {% endif %}
+  {% endfor %}
+</ul>

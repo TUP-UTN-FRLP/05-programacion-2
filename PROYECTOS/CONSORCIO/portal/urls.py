@@ -7,6 +7,7 @@ app_name = 'portal'
 urlpatterns = [
     path('', views.MiCuentaView.as_view(), name='mi_cuenta'),
     path('expensas/', views.MisExpensasView.as_view(), name='mis_expensas'),
+    path('contrasena/', views.CambiarContrasenaView.as_view(), name='cambiar_contrasena'),
     path('expensas/<int:pk>/', views.MiExpensaView.as_view(), name='mi_expensa'),
     path('expensas/<int:pk>/pdf/', views.MiExpensaPdfView.as_view(), name='mi_expensa_pdf'),
     path('expensas/<int:pk>/cupon/', views.GenerarCuponView.as_view(), name='generar_cupon'),

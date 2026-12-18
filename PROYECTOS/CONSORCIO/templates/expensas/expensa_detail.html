@@ -46,6 +46,14 @@
   {% url 'expensas:pdf' expensa.pk as url_pdf %}
   {% include 'includes/detalle_gastos.html' with url_pdf=url_pdf %}
 
+  {% if grafico %}
+    {# Solo con detalle de gastos: lo que le toca a la unidad por categoría #}
+    <div class="card mt-3">
+      <div class="card-header"><h2 class="card-titulo">A qué va esta expensa</h2></div>
+      <div class="card-body">{% include 'includes/grafico_anillo.html' with grafico=grafico id_grafico='expensa' %}</div>
+    </div>
+  {% endif %}
+
   <div class="card mt-3">
     <div class="card-header"><h2 class="card-titulo">Cupones de pago</h2></div>
     {% if cupones %}
@@ -75,4 +83,8 @@
       {% include 'includes/vacio.html' with icono='upc-scan' titulo='Sin cupones' texto='Nadie generó un cupón de pago para esta expensa desde el portal.' %}
     {% endif %}
   </div>
+{% endblock %}
+
+{% block scripts %}
+  {% if grafico %}{% include 'includes/scripts_graficos.html' %}{% endif %}
 {% endblock %}

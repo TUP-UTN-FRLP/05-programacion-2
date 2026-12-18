@@ -10,7 +10,7 @@ from consorcio.permisos import SoloStaffMixin
 from unidades.models import Unidad
 
 from . import servicios
-from .forms import ExpensaForm, GastoForm, GenerarExpensasForm, PeriodoForm, periodo_elegido
+from .forms import ExpensaForm, GastoForm, GenerarExpensasForm, SelectorPeriodoForm, periodo_elegido
 from .models import Expensa, Gasto
 from .pdf import respuesta_pdf
 
@@ -38,6 +38,7 @@ class ExpensaDetailView(SoloStaffMixin, DetailView):
             'generado_por__propietario', 'pagado_por__propietario',
         )
         contexto['detalle'] = servicios.detalle_de_expensa(self.object)
+        contexto['grafico'] = servicios.grafico_de_expensa(self.object, contexto['detalle'])
         return contexto
 
 
@@ -156,11 +157,8 @@ class GenerarExpensasView(SoloStaffMixin, FormView):
         mes, anio = self.periodo(contexto['form'])
         gastos = list(servicios.gastos_del_periodo(mes, anio))
         unidades = Unidad.objects.select_related('titular')
+        contexto.update(contexto_de_periodo(mes, anio))
         contexto.update({
-            'selector': PeriodoForm(initial={'mes': mes, 'anio': anio}),
-            'mes': mes,
-            'anio': anio,
-            'periodo': f'{mes:02d}/{anio}',
             'gastos': gastos,
             'total_gastos': servicios.total_de_gastos(gastos),
             'emitido': servicios.periodo_emitido(mes, anio),
@@ -201,6 +199,23 @@ def url_gastos(mes, anio):
     return f"{reverse('expensas:gastos')}?mes={mes}&anio={anio}"
 
 
+def url_nuevo_gasto(mes, anio):
+    """Nuevo gasto con el período ya elegido (el form arranca en ese mes y año)."""
+    return f"{reverse('expensas:gasto_crear')}?mes={mes}&anio={anio}"
+
+
+def contexto_de_periodo(mes, anio):
+    """Lo que necesitan Gastos y Generar para el navegador y el estado vacío."""
+    return {
+        'mes': mes,
+        'anio': anio,
+        'periodo': f'{mes:02d}/{anio}',
+        'navegacion': servicios.navegacion_de_periodo(mes, anio),
+        'selector': SelectorPeriodoForm(mes, anio),
+        'url_cargar_gastos': url_nuevo_gasto(mes, anio),
+    }
+
+
 class GastoListView(SoloStaffMixin, ListView):
     template_name = 'expensas/gasto_list.html'
     context_object_name = 'gastos'
@@ -213,12 +228,10 @@ class GastoListView(SoloStaffMixin, ListView):
         contexto = super().get_context_data(**kwargs)
         gastos = list(contexto['gastos'])
         mes_siguiente, anio_siguiente = servicios.periodo_siguiente(self.mes, self.anio)
+        contexto.update(contexto_de_periodo(self.mes, self.anio))
         contexto.update({
             'gastos': gastos,
-            'selector': PeriodoForm(initial={'mes': self.mes, 'anio': self.anio}),
-            'mes': self.mes,
-            'anio': self.anio,
-            'periodo': f'{self.mes:02d}/{self.anio}',
+            'grafico': servicios.grafico_gastos_del_periodo(gastos, self.mes, self.anio),
             'periodo_siguiente': f'{mes_siguiente:02d}/{anio_siguiente}',
             'url_periodo_siguiente': url_gastos(mes_siguiente, anio_siguiente),
             'total': servicios.total_de_gastos(gastos),

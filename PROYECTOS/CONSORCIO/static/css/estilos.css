@@ -475,7 +475,7 @@ body {
 }
 
 /* ---------- 12. Inquilinos ---------------------------------------------- */
-.login-ancho { max-width: 480px; }   /* el registro tiene más campos que el login */
+.login-registro { max-width: 640px; }   /* el registro tiene más campos (y dos columnas en md+) */
 .codigo-invitacion {
   display: inline-block;
   padding: .15rem .55rem;
@@ -535,4 +535,85 @@ body {
   .card { border: 1px solid #999 !important; box-shadow: none !important; break-inside: avoid; }
   .pagina-cupon .col-lg-8 { flex: 0 0 100%; max-width: 100%; }
   .codigo-cupon { background: #fff !important; border-color: #000 !important; color: #000 !important; }
+}
+
+/* ---------- 14. Contraseñas y formularios de cuenta --------------------- */
+/* Ojito: botón a la derecha del input, con el borde de los campos */
+.btn-ojito {
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  background: var(--bs-body-bg);
+  color: var(--cs-texto-suave);
+}
+.btn-ojito:hover { background: var(--bs-tertiary-bg); color: var(--cs-primario); }
+.btn-ojito:focus-visible { border-color: var(--cs-primario); box-shadow: 0 0 0 .2rem rgba(15, 76, 92, .25); }
+.btn-ojito .bi { margin-right: 0; }
+.input-group-invalido .btn-ojito { border-color: var(--bs-form-invalid-border-color); }
+
+/* Checklist de la contraseña nueva */
+.checklist-contrasena {
+  display: grid;
+  gap: .3rem;
+  margin: .5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .85rem;
+}
+.checklist-contrasena li { display: flex; align-items: flex-start; gap: .45rem; color: var(--cs-texto-suave); }
+.checklist-contrasena .bi { margin-top: .1rem; }
+.checklist-contrasena li.cumplida { color: var(--bs-success-text-emphasis); }
+.checklist-contrasena li.cumplida .bi { color: var(--bs-success); }
+.checklist-contrasena .regla-nota { font-style: italic; }
+
+/* Bloques del registro: Invitación / Tus datos / Tu cuenta */
+.bloque-form { margin-bottom: .5rem; }
+.bloque-form + .bloque-form { padding-top: 1rem; border-top: 1px solid var(--bs-border-color-translucent); }
+.bloque-form-titulo {
+  float: none;
+  margin-bottom: .75rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--cs-texto-suave);
+}
+.form-control::placeholder { color: var(--bs-secondary-color); opacity: .7; }
+
+/* Consejos (cambiar contraseña) */
+.lista-consejos { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+.lista-consejos li { display: flex; align-items: flex-start; gap: .65rem; }
+.lista-consejos .bi { flex-shrink: 0; margin-top: .1rem; font-size: 1.1rem; color: var(--cs-primario); }
+
+/* ---------- 15. Navegador de período y gráficos de anillo --------------- */
+/* flex-direction: row explícito: .card de Bootstrap es columna */
+.navegador-periodo { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.navegador-periodo-flechas { display: flex; align-items: center; gap: .35rem; }
+.navegador-periodo-actual { min-width: 9.5rem; font-size: 1.1rem; font-weight: 600; text-align: center; }
+.btn-flecha { padding: .35rem .6rem; }
+.btn-flecha .bi { margin-right: 0; }
+.navegador-periodo-selects { display: flex; gap: .5rem; }
+.navegador-periodo-selects .form-select { width: auto; }
+
+/* Anillo + leyenda: lado a lado si hay lugar; si no (celular), la leyenda abajo */
+.grafico-anillo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.25rem; }
+.grafico-anillo-lienzo { position: relative; flex: 0 0 auto; width: 9rem; height: 9rem; }
+.grafico-anillo-centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--cs-primario);
+  pointer-events: none;
+}
+/* Cada ítem en dos líneas (categoría / monto · %): entra al costado del anillo en una columna angosta */
+.grafico-leyenda { flex: 1 1 10rem; display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; }
+.grafico-leyenda li { display: grid; grid-template-columns: auto 1fr; column-gap: .5rem; align-items: baseline; }
+.grafico-color { width: .8rem; height: .8rem; border-radius: .2rem; transform: translateY(.1rem); }
+.grafico-etiqueta { font-weight: 500; }
+.grafico-cifras { grid-column: 2; font-size: .8rem; color: var(--cs-texto-suave); font-variant-numeric: tabular-nums; }
+@media (max-width: 575.98px) {
+  /* En celular, la leyenda siempre debajo del anillo, a lo ancho */
+  .grafico-anillo { flex-direction: column; }
+  .grafico-leyenda { flex: none; width: 100%; }
 }
