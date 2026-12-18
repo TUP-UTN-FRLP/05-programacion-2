@@ -26,7 +26,7 @@ def conocenos(request):
 
 def ingresar(request):
     if request.user.is_authenticated:
-        return redirect(destino_seguro(request, '/admin/' if request.user.is_staff else 'reservas:mias'))
+        return redirect(destino_seguro(request, 'reservas:agenda' if request.user.is_staff else 'reservas:mias'))
 
     if request.method == 'POST':
         email = request.POST.get('email', '').strip().lower()
@@ -34,7 +34,7 @@ def ingresar(request):
         usuario = authenticate(request, email=email, password=password)
         if usuario is not None:
             login(request, usuario)
-            return redirect(destino_seguro(request, '/admin/' if usuario.is_staff else 'reservas:disponibilidad'))
+            return redirect(destino_seguro(request, 'reservas:agenda' if usuario.is_staff else 'reservas:disponibilidad'))
 
         cuenta_inhabilitada = Usuario.objects.filter(
             email__iexact=email,

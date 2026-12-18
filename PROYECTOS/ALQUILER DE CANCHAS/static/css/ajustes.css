@@ -234,3 +234,30 @@ footer { font-size: var(--font-size-sm); }.marca-footer { font-size: var(--font-
 @media (max-width: 950px) { .agenda-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }.agenda-filtros .boton { grid-column: span 2; } }
 @media (max-width: 600px) { .agenda-cabecera { align-items: stretch; }.agenda-cabecera .boton { width: 100%; }.agenda-filtros { grid-template-columns: 1fr; }.agenda-filtros .boton { grid-column: auto; }.agenda-fecha { flex-wrap: wrap; gap: .55rem .8rem; }.agenda-fecha strong { flex-basis: 100%; text-align: center; }.agenda-leyenda { gap: .55rem; } }
 .agenda-hora-actual { left: var(--posicion-hora-actual); }
+
+/* Turnos que ya empezaron: no se pueden elegir. */
+.turno.turno-pasado { border-color: #d0d4d9; background: #eceef1; color: #9aa1a9; cursor: not-allowed; }
+
+/* Firma del equipo de desarrollo (TTL Soluciones) */
+.firma-dev { display: inline-flex; align-items: center; gap: .4rem; margin-top: .8rem; color: var(--gris); font-size: .8rem; text-decoration: none; }
+.firma-dev img { width: auto; height: 22px; }
+.firma-dev strong { color: var(--tinta); font-weight: 700; }
+.firma-dev:hover strong { text-decoration: underline; }
+.equipo-logo { margin: .3rem 0 .6rem; line-height: 0; }
+.equipo-logo img { width: min(360px, 100%); height: auto; }
+.equipo-firma img { width: auto; height: 24px; vertical-align: middle; margin-right: .3rem; }
+
+/* Fondo blanco liso, igual para cliente y staff. */
+body, body.theme-staff { background: #fff; }
+
+/* El pie siempre queda al final de la pantalla, aunque la página tenga poco contenido. */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+body > main { flex: 1 0 auto; width: 100%; }
+body > footer { flex-shrink: 0; }
+
+/* Encabezados de página: texto más oscuro para que se lea bien sobre el fondo. */
+main .pagina-cabecera h1, main .public-courts-header h1, main .pasos-cabecera h2 { color: var(--tinta); }
+main .pagina-cabecera p:not(.eyebrow), main .public-courts-header p:not(.eyebrow) { color: var(--tinta); font-weight: 500; }
+
+/* El menú Gestión usa la clase .activo, que también pinta las etiquetas de estado: sin fondo acá. */
+.menu-desplegable.activo { background: transparent; }

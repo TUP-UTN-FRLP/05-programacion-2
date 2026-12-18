@@ -20,7 +20,7 @@ def es_ultimo_staff_activo(usuario):
     ).exclude(pk=usuario.pk).exists()
 
 
-@staff_required(login_url='/admin/login/')
+@staff_required
 def lista_usuarios(solicitud):
     usuarios = Usuario.objects.all()
     filtros = {
@@ -58,7 +58,7 @@ def lista_usuarios(solicitud):
     })
 
 
-@staff_required(login_url='/admin/login/')
+@staff_required
 def crear_usuario(solicitud):
     formulario = FormularioAltaUsuario(solicitud.POST or None)
     if solicitud.method == 'POST' and formulario.is_valid():
@@ -71,7 +71,7 @@ def crear_usuario(solicitud):
     })
 
 
-@staff_required(login_url='/admin/login/')
+@staff_required
 def editar_usuario(solicitud, usuario_id):
     usuario = obtener_o_404(Usuario, pk=usuario_id)
     era_ultimo_staff_activo = es_ultimo_staff_activo(usuario)
@@ -90,7 +90,7 @@ def editar_usuario(solicitud, usuario_id):
     })
 
 
-@staff_required(login_url='/admin/login/')
+@staff_required
 def eliminar_usuario(solicitud, usuario_id):
     usuario = obtener_o_404(Usuario, pk=usuario_id)
     if solicitud.method == 'POST':

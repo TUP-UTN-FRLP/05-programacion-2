@@ -68,6 +68,10 @@ class ReservaForm(forms.ModelForm):
             if fin <= inicio:
                 raise forms.ValidationError('La hora de fin debe ser posterior a la hora de inicio.')
 
+            ahora = timezone.localtime()
+            if fecha == ahora.date() and inicio < ahora.time():
+                raise forms.ValidationError('Ese horario ya pasó. Elegí un turno que todavía no haya empezado.')
+
             if inicio.minute or fin.minute or (fin.hour - inicio.hour) not in (1, 2, 3):
                 raise forms.ValidationError('Elegí entre una y tres horas completas consecutivas.')
             solapada = Reserva.objects.filter(

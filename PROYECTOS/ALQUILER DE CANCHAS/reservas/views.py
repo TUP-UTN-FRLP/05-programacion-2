@@ -60,6 +60,16 @@ def disponibilidad(request):
 
     horas = [franja['inicio'] for franja in _franjas_horarias()]
 
+    # Los turnos que ya empezaron no se pueden elegir: en días pasados, ninguno;
+    # hoy, los anteriores a la hora actual; en días futuros, todos están a tiempo.
+    hoy = timezone.localdate()
+    if fecha_consulta < hoy:
+        hora_limite = time.max
+    elif fecha_consulta == hoy:
+        hora_limite = timezone.localtime().time()
+    else:
+        hora_limite = time.min
+
     return render(request, 'reservas/disponibilidad.html', {
         'deportes': deportes,
         'canchas': canchas,
@@ -68,7 +78,7 @@ def disponibilidad(request):
         'canchas_habilitadas': canchas_habilitadas,
         'reservas': reservas,
         'filtros': {'deporte': deporte_id or '', 'cancha': cancha_id or '', 'fecha': fecha_consulta.isoformat()},
-        'horas': horas, 'hoy': timezone.localdate(),
+        'horas': horas, 'hoy': hoy, 'hora_limite': hora_limite,
         'dia_anterior': fecha_consulta - timedelta(days=1),
         'dia_siguiente': fecha_consulta + timedelta(days=1),
     })
@@ -217,6 +227,7 @@ def crear_reserva(request):
             duracion = (datetime.combine(fecha_reserva, fin) - datetime.combine(fecha_reserva, inicio)).seconds // 3600
             if (
                 fecha_reserva < timezone.localdate() or inicio < HORA_APERTURA
+                or (fecha_reserva == timezone.localdate() and inicio < timezone.localtime().time())
                 or fin > HORA_CIERRE or fin <= inicio or duracion not in (1, 2, 3)
             ):
                 raise ValueError
